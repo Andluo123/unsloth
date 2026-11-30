@@ -15,6 +15,7 @@ import {
   FULL_ACCESS_BANNER_HIDDEN_KEY,
   useChatRuntimeStore,
 } from "./stores/chat-runtime-store";
+import { useT } from "@/i18n";
 
 let closedThisSession = false;
 
@@ -29,6 +30,7 @@ function hiddenForGood(): boolean {
 export function FullAccessBanner({
   className,
 }: { className?: string }): ReactElement | null {
+  const t = useT();
   const full = useChatRuntimeStore((s) => s.permissionMode === "full");
   const allowed = useFullAccessAllowed();
   const [hidden, setHidden] = useState(
@@ -41,7 +43,7 @@ export function FullAccessBanner({
 
   return (
     <section
-      aria-label="Full access is on"
+      aria-label={t("chat.fullAccessIsOn")}
       data-full-access-banner=""
       className={cn(
         "glass-float-surface flex w-full items-center gap-4 rounded-[calc(22px*var(--ui-space-scale,1))] bg-white py-3.5 pr-3 pl-4 shadow-[var(--composer-shadow)] fade-in animate-in duration-300 dark:bg-card",

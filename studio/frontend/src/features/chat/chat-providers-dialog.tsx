@@ -2882,7 +2882,7 @@ export function ChatProvidersSettings({
                   if (request !== codexCatalogRequestRef.current) return;
                   const ids = [...new Set(models.map((model) => model.id))];
                   if (ids.length === 0) {
-                    throw new Error("GitHub Copilot returned no models for this account.");
+                    throw new Error(translate("chat.githubCopilotReturnedNoModels"));
                   }
                   const saved = providersRef.current.find((provider) => provider.id === id);
                   const selected = saved?.models.filter((model) => ids.includes(model)) ?? [];

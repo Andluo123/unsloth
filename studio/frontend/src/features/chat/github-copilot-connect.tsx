@@ -16,6 +16,7 @@ import {
   type ProviderAuthStatus,
 } from "./api/providers-api";
 import { SubscriptionConnectionSection } from "./subscription-connection-section";
+import { useT } from "@/i18n";
 
 const GITHUB_DEVICE_URL = "https://github.com/login/device";
 type DeviceFlow = GitHubCopilotFlow & { providerId: string | null };
@@ -33,6 +34,7 @@ export function GitHubCopilotConnect({
   onChanged: (id: string, connected: boolean) => Promise<void>;
   onStartChat: () => void;
 }) {
+  const t = useT();
   const [flow, setFlow] = useState<DeviceFlow | null>(null);
   const [busy, setBusy] = useState<"starting" | "cancelling" | "disconnecting" | null>(null);
   const [cancelled, setCancelled] = useState(false);
@@ -201,19 +203,19 @@ export function GitHubCopilotConnect({
 
   return (
     <SubscriptionConnectionSection
-      title="GitHub Copilot subscription"
+      title={t("chat.githubCopilotSubscription")}
       description={
         connected
-          ? "Connected securely on this Unsloth installation."
+          ? t("chat.connectedSecurelyOnThisUnslothInstallation")
           : expired
-            ? "Your saved authorization is no longer valid. Reconnect to continue."
-            : "Authorize in your system browser with a GitHub device code. Tokens never enter browser storage."
+            ? t("chat.yourSavedAuthorizationIsNoLonger")
+            : t("chat.authorizeWithGithubDeviceCode")
       }
     >
       {flow && !loadingModels ? (
         <div data-reload-snapshot-sensitive className="space-y-2 text-sm">
-          <p>{copied ? "Paste the copied code on GitHub." : "Enter this code on GitHub:"}</p>
-          <code aria-label="GitHub device code" className="block w-fit select-all rounded-full bg-muted px-3 py-2 font-mono text-base">
+          <p>{copied ? t("chat.pasteTheCopiedCodeOnGithub") : "Enter this code on GitHub:"}</p>
+          <code aria-label={t("chat.githubDeviceCode")} className="block w-fit select-all rounded-full bg-muted px-3 py-2 font-mono text-base">
             {flow.user_code}
           </code>
           <Button
@@ -280,8 +282,8 @@ export function GitHubCopilotConnect({
                 : busy === "cancelling"
                   ? "Cancelling sign-in…"
                   : expired
-                    ? "Reconnect in browser"
-                    : "Connect in browser"}
+                    ? t("chat.reconnectInBrowser")
+                    : t("chat.connectInBrowser")}
             </Button>
           )}
         </div>

@@ -9313,6 +9313,13 @@ export const en = {
     conflicted: "chat.conflicted",
     uiResource: "/{v0}/ui-resource?{v1}",
     couldNotCopyTheFolderPath: "Could not copy the folder path",
+    githubCopilotSubscription: "GitHub Copilot subscription",
+    authorizeWithGithubDeviceCode: "Authorize in your system browser with a GitHub device code. Tokens never enter browser storage.",
+    pasteTheCopiedCodeOnGithub: "Paste the copied code on GitHub.",
+    githubDeviceCode: "GitHub device code",
+    githubCopilotReturnedNoModels: "GitHub Copilot returned no models for this account.",
+    fullAccessIsOn: "Full access is on",
+    couldnTChangeMemory: "Couldn't change memory",
   },
   "data-recipes": {
     noRecipesYet: "No recipes yet",
@@ -11733,6 +11740,7 @@ export const en = {
     reloadAllModels2: "Reload all {v0} models",
     reloadNoModelLoaded2: "Reload {v0} (no model loaded)",
     moeLayer: "MoE layer",
+    resizeRequestList: "Resize request list",
   },
   assistantUi: {
     theOriginalImageReferenceIsMissing: "The original image reference is missing. Generate the image again, then retry the edit.",

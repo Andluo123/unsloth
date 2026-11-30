@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { BracesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
+import { useT } from "@/i18n";
 
 const PROMPT_VARIABLE_PATTERN = /{{\s*[a-zA-Z_$][a-zA-Z0-9_$.-]*\s*}}/;
 
@@ -84,6 +85,7 @@ function SystemPromptEditorBody({
 }: Omit<SystemPromptEditorDialogProps, "open" | "onOpenChange"> & {
   onClose: () => void;
 }) {
+  const t = useT();
   const [promptDraft, setPromptState] = useState(
     draft?.systemPrompt ?? systemPrompt,
   );
@@ -192,7 +194,7 @@ function SystemPromptEditorBody({
                   "ring-1 ring-destructive focus-visible:ring-destructive",
               )}
               rows={5}
-              aria-label="Prompt variables JSON"
+              aria-label={t("chat.promptVariablesJson")}
               aria-invalid={Boolean(variablesError)}
             />
             {variablesError ? (
@@ -213,7 +215,7 @@ function SystemPromptEditorBody({
           <Textarea
             value={promptDraft}
             onChange={(event) => setPromptDraft(event.target.value)}
-            placeholder="You are a helpful assistant..."
+            placeholder={t("chat.youAreAHelpfulAssistant")}
             fieldSizing="fixed"
             className="min-h-[min(calc(20rem*var(--ui-space-scale,1)),48dvh)] max-h-[48dvh] overflow-y-auto rounded-none border-0 text-sm leading-6 focus-visible:ring-0"
             rows={14}

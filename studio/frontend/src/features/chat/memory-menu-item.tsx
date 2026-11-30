@@ -13,6 +13,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
 import { refreshContextUsage } from "./utils/refresh-context-usage";
+import { translate } from "@/i18n";
 
 // Off turns "Use memory" off account-wide; on turns it on, plus this chat if Settings disabled it.
 export function MemoryMenuItem({ threadId }: { threadId?: string | null }) {
@@ -53,7 +54,7 @@ export function MemoryMenuItem({ threadId }: { threadId?: string | null }) {
             void refreshContextUsage({ invalidate: true });
           })
           .catch((error: unknown) => {
-            toast.error("Couldn't change memory", {
+            toast.error(translate("chat.couldnTChangeMemory"), {
               description:
                 error instanceof Error ? error.message : String(error),
             });
