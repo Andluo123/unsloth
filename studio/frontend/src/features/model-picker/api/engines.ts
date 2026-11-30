@@ -16,6 +16,10 @@ export interface EngineStatus {
   restored?: boolean;
   can_rollback: boolean;
   unsupported_reason: string | null;
+  /** A stable code for unsupported_reason; absent when the backend only knows the English text. */
+  unsupported_reason_code?: string | null;
+  /** Placeholders for unsupported_reason_code. */
+  unsupported_reason_params?: Record<string, string | number> | null;
   /** Load precisions this host's build of the engine supports; absent from older backends. */
   precisions?: string[];
   /** "rocm": the engine runs on an AMD GPU. */

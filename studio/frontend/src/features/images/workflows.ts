@@ -12,7 +12,7 @@ import { ExpandArrowsIcon } from "../../lib/expand-icons.ts";
 import { AiImageIcon } from "../../lib/hugeicons-derived.ts";
 import { ImagesIcon } from "../../lib/hugeicons-derived.ts";
 import { PaintbrushIcon } from "../../lib/paintbrush-icon.ts";
-import { translate } from "@/i18n";
+import { translate, type TranslationKey } from "@/i18n";
 
 export type WorkflowId =
   | "create"
@@ -108,18 +108,18 @@ export function recipeWorkflowTab(workflow: string | null | undefined): Workflow
   return WORKFLOW_TABS.find((t) => t.requires === workflow)?.id ?? "create";
 }
 
-export const WORKFLOW_EXAMPLE_PROMPTS: Record<WorkflowId, string> = {
-  create:
-    translate("images.aCozyWoodenCabinOnA"),
-  edit: "Make the sky a bright sunset orange and add a red kite flying above the trees.",
-  transform:
-    translate("images.turnThisIntoAWatercolorPainting"),
-  inpaint:
-    translate("images.aFluffyOrangeCatCurledUp"),
-  extend:
-    translate("images.continueTextTheSceneOutwardWithMore"),
-  upscale: translate("images.sharpHighlyDetailedPhotoWithCrisp"),
-  reference:
-    translate("images.theCharacterFromTheReferenceExploring"),
+const EXAMPLE_PROMPT_KEYS: Record<WorkflowId, TranslationKey> = {
+  create: "images.aCozyWoodenCabinOnA",
+  edit: "images.makeTheSkyABrightSunset",
+  transform: "images.turnThisIntoAWatercolorPainting",
+  inpaint: "images.aFluffyOrangeCatCurledUp",
+  extend: "images.continueTextTheSceneOutwardWithMore",
+  upscale: "images.sharpHighlyDetailedPhotoWithCrisp",
+  reference: "images.theCharacterFromTheReferenceExploring",
 };
+
+/** Resolved on read: a module-level translate() would freeze the first locale it saw. */
+export function workflowExamplePrompt(workflow: WorkflowId): string {
+  return translate(EXAMPLE_PROMPT_KEYS[workflow] ?? EXAMPLE_PROMPT_KEYS.create);
+}
 

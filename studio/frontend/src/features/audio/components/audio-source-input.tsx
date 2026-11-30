@@ -156,7 +156,7 @@ export function AudioSourceInput({
   maxRecordSeconds,
   expiredMessage = REFERENCE_EXPIRED_MESSAGE,
   usesFirstSeconds = REFERENCE_MAX_SECONDS,
-  recordHint = "Read a sentence or two in a quiet room.",
+  recordHint,
   idealSeconds,
   headerAction,
 }: {
@@ -180,6 +180,8 @@ export function AudioSourceInput({
   headerAction?: ReactNode;
 }) {
   const t = useT();
+  const effectiveRecordHint =
+    recordHint ?? t("audio.readASentenceOrTwoIn");
   const active = useContext(AudioActiveContext);
   const source = useAudioSource({ value, onChange, maxRecordSeconds, active });
   const history = useContext(AudioHistoryContext);
@@ -475,7 +477,7 @@ export function AudioSourceInput({
                     . Press to stop.
                   </>
                 ) : (
-                  recordHint
+                  effectiveRecordHint
                 )}
               </span>
             </button>

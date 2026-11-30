@@ -7142,6 +7142,7 @@ export const en = {
     unslothServesAnOpenaiCompatibleApi: "Unsloth serves an OpenAI-compatible API. Point any client at this base URL and send the model name shown below it. Context and queue slots sit beside the model.",
   },
   audio: {
+    auto: "Auto",
     tryExamples: "Try",
     turnTextIntoSpeechWithA: "Turn text into speech with a built-in or designed voice",
     modelDefault: "Model default",
@@ -9942,6 +9943,7 @@ export const en = {
     governed: "Governed",
   },
   images: {
+    makeTheSkyABrightSunset: "Make the sky a bright sunset orange and add a red kite flying above the trees.",
     compareGrid: "Compare grid",
     everyCellDrawsItsOwn: "Every cell draws its own random seed when the Seed box is empty",
     gridMarginInPixels: "Grid margin in pixels",
@@ -13222,5 +13224,11 @@ export const en = {
     equal: "interfaceZoom.equal",
     minus: "interfaceZoom.minus",
     digit: "interfaceZoom.digit",
+  },
+  engineReason: {
+    platformUnsupported: "Managed engines currently require Linux x86_64 or Windows x64.",
+    glibcTooOld: "{engine} requires glibc {version} or newer.",
+    checkingNvidiaGpu: "Checking for a supported NVIDIA GPU.",
+    needsCuda80AndDriver: "Requires an NVIDIA GPU with compute capability 8.0 or newer and driver {driver} or newer.",
   },
 } as const;

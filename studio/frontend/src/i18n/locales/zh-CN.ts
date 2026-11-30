@@ -6978,6 +6978,7 @@ export const zhCN = {
     unslothServesAnOpenaiCompatibleApi: "Unsloth 提供兼容 OpenAI 的 API。将任意客户端指向此基础 URL，并发送其下方显示的模型名称。上下文与队列槽位位于模型旁边。",
   },
   audio: {
+    auto: "自动",
     tryExamples: "试试",
     turnTextIntoSpeechWithA: "用内置或设计好的声音把文字转成语音",
     modelDefault: "型号默认",
@@ -9778,6 +9779,7 @@ export const zhCN = {
     governed: "管辖",
   },
   images: {
+    makeTheSkyABrightSunset: "把天空变成明亮的日落橘色，并在树上方的天空加一只红色风筝。",
     compareGrid: "比较网格",
     everyCellDrawsItsOwn: "「种子」框为空时，每个单元格各自生成随机种子",
     gridMarginInPixels: "网格边距（像素）",
@@ -13055,8 +13057,14 @@ export const zhCN = {
     updateTransformersTo2: "将 transformers 更新为 {v0}",
   },
   interfaceZoom: {
-    equal: "接口Zoom.equal",
-    minus: "界面Zoom.minus",
-    digit: "接口Zoom.digit",
+    equal: "interfaceZoom.equal",
+    minus: "interfaceZoom.minus",
+    digit: "interfaceZoom.digit",
+  },
+  engineReason: {
+    platformUnsupported: "托管引擎目前需要 Linux x86_64 或 Windows x64。",
+    glibcTooOld: "{engine} 需要 glibc {version} 或更新版本。",
+    checkingNvidiaGpu: "正在检查受支持的 NVIDIA 显卡。",
+    needsCuda80AndDriver: "需要算力 8.0 或更新的 NVIDIA 显卡，以及 {driver} 或更新的驱动。",
   },
 } satisfies DeepPartialMessageTree<typeof en>;

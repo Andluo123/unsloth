@@ -25,6 +25,22 @@ from collections import deque
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
+class EngineReason(str):
+    """An unsupported-engine reason that also carries a stable code.
+
+    It stays a ``str`` so callers, logs and the existing tests keep reading the English
+    sentence, while the API can hand the UI a code to localize instead of shipping prose.
+    """
+
+    __slots__ = ("code", "params")
+
+    def __new__(cls, text: str, code: str, **params: object) -> "EngineReason":
+        reason = super().__new__(cls, text)
+        reason.code = code
+        reason.params = params
+        return reason
+
+
 PRECISIONS = ("auto", "bf16", "fp16", "int4", "int8", "fp8")
 ENGINE_NAMES = {"vllm": "vLLM", "sglang": "SGLang"}
 PROFILES = {
@@ -718,6 +734,17 @@ def _driver_rows(gpu_id: int | None, *, wait: bool = True):
         return _probe_rows(gpu_id) if rows is _PENDING else rows
 
 
+def _reason_payload(engine: str) -> dict:
+    """The reason text plus, when it knows one, the code the UI localizes from."""
+    reason = support_reason(engine, wait = False)
+    payload = {"unsupported_reason": reason}
+    code = getattr(reason, "code", None)
+    if code:
+        payload["unsupported_reason_code"] = code
+        payload["unsupported_reason_params"] = dict(reason.params)
+    return payload
+
+
 def support_reason(
     engine: str = "vllm",
     gpu_id: int | None = None,
@@ -732,16 +759,27 @@ def support_reason(
         if reason:
             return reason
     elif platform.system() != "Linux" or platform.machine() != "x86_64":
-        return "Managed engines currently require Linux x86_64 or Windows x64."
+        return EngineReason(
+            "Managed engines currently require Linux x86_64 or Windows x64.",
+            "engine.platformUnsupported",
+        )
     else:
         glibc = profile(engine).get("glibc", (2, 34))
         if tuple(int(x) for x in (platform.libc_ver()[1] or "0.0").split(".")[:2]) < glibc:
-            return f"{ENGINE_NAMES[engine]} requires glibc {glibc[0]}.{glibc[1]} or newer."
+            return EngineReason(
+                f"{ENGINE_NAMES[engine]} requires glibc {glibc[0]}.{glibc[1]} or newer.",
+                "engine.glibcTooOld",
+                engine = ENGINE_NAMES[engine],
+                version = f"{glibc[0]}.{glibc[1]}",
+            )
     if gpu_platform() == "rocm":
         return _rocm_reason(engine, gpu_id, wait)
     rows = _driver_rows(gpu_id, wait = wait)
     if rows is _PENDING:
-        return "Checking for a supported NVIDIA GPU."
+        return EngineReason(
+            "Checking for a supported NVIDIA GPU.",
+            "engine.checkingNvidiaGpu",
+        )
     try:
         if any(
             int(row[0].strip().split(".")[0]) >= profile(engine)["driver"] and float(row[1]) >= 8.0
@@ -751,7 +789,11 @@ def support_reason(
             return None
     except ValueError:
         pass
-    return f"Requires an NVIDIA GPU with compute capability 8.0 or newer and driver {profile(engine)['driver']} or newer."
+    return EngineReason(
+        f"Requires an NVIDIA GPU with compute capability 8.0 or newer and driver {profile(engine)['driver']} or newer.",
+        "engine.needsCuda80AndDriver",
+        driver = profile(engine)["driver"],
+    )
 
 
 ROCM_HOME = Path("/opt/rocm")
@@ -1150,7 +1192,7 @@ def status(engine: str) -> dict:
             and not stale(info["previous"])
             and built_for_this_gpu(engine, info["previous"])
         ),
-        "unsupported_reason": support_reason(engine, wait = False),
+        **_reason_payload(engine),
         "precisions": list(wanted["precisions"]),
         "platform": gpu_platform(),
         # Only priced while an install or update is on offer: the plan reads Studio's packages.

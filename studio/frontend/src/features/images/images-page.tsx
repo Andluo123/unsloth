@@ -182,7 +182,7 @@ import { isWorkflowEnabled, useImageWorkflowStore } from "./stores/image-workflo
 import { useVideoDeployStore } from "@/features/video/video-deploy-store";
 import {
   CONNECTION_WORKFLOWS,
-  WORKFLOW_EXAMPLE_PROMPTS,
+  workflowExamplePrompt,
   WORKFLOW_TABS,
   recipeWorkflowLabel,
   recipeWorkflowTab,
@@ -7387,7 +7387,7 @@ export function ImagesPage({
                 rows={4}
                 className={cn(PROMPT_BOX_CLASS, "min-h-32")}
                 placeholder={
-                  examplesDismissed[workflow] ? undefined : WORKFLOW_EXAMPLE_PROMPTS[workflow]
+                  examplesDismissed[workflow] ? undefined : workflowExamplePrompt(workflow)
                 }
                 value={prompt}
                 onFocus={() => {

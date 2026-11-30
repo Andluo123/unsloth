@@ -57,8 +57,8 @@ function isSlotDrag(event: React.DragEvent): boolean {
 export function ImageDropzone({
   value,
   onChange,
-  label = "Click or drop an image",
-  removeLabel = "Remove source image",
+  label,
+  removeLabel,
   className,
   maxSide = MAX_UPLOAD_IMAGE_SIDE,
   cropSubject,
@@ -73,6 +73,8 @@ export function ImageDropzone({
   cropSubject?: string;
 }) {
   const t = useT();
+  const labelText = label ?? t("components.clickOrDropAnImage");
+  const removeLabelText = removeLabel ?? t("images.removeSourceImage");
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
   // Only the newest selection may update the shared field.
@@ -246,7 +248,7 @@ export function ImageDropzone({
               type="button"
               variant="secondary"
               size="icon"
-              aria-label={removeLabel}
+              aria-label={removeLabelText}
               className="absolute right-1.5 top-1.5 size-7"
               onClick={() => {
                 selection.current += 1;
@@ -297,7 +299,7 @@ export function ImageDropzone({
       )}
     >
       <HugeiconsIcon icon={PlusSignIcon} className="size-5" />
-      <span>{label}</span>
+      <span>{labelText}</span>
       <input
         ref={inputRef}
         type="file"

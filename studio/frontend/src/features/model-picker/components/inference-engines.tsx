@@ -15,6 +15,7 @@ import { useIsAccountOwner } from "@/features/auth";
 import { SettingsRow } from "@/features/settings/components/settings-row";
 import { SettingsSection } from "@/features/settings/components/settings-section";
 import { translate, useLocale, useT } from "@/i18n";
+import { engineReason } from "../api/engine-reason";
 import { isEngineGpuDevice, useGpuDevices } from "@/hooks/use-gpu-info";
 import { formatGiB } from "@/lib/memory/format";
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
@@ -130,7 +131,7 @@ export function EngineInstall({
         </p>
       )}
       {!management && engine.unsupported_reason && (
-        <p className="text-muted-foreground">{engine.unsupported_reason}</p>
+        <p className="text-muted-foreground">{engineReason(engine)}</p>
       )}
       {running ? (
         <output

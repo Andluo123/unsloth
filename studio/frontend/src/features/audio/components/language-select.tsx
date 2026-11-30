@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useT } from "@/i18n";
 import { QWEN3_LANGUAGE_NAMES } from "../clone-policy";
 import { FieldLabel } from "./field";
 
@@ -19,7 +20,7 @@ export function LanguageSelect({
   label,
   value,
   onChange,
-  emptyLabel = "Auto",
+  emptyLabel,
   hint,
   disabled,
 }: {
@@ -31,6 +32,8 @@ export function LanguageSelect({
   hint?: string;
   disabled?: boolean;
 }) {
+  const t = useT();
+  const emptyLabelText = emptyLabel ?? t("audio.auto");
   const names: string[] = [...QWEN3_LANGUAGE_NAMES];
   if (value && !names.includes(value)) names.push(value);
   return (
@@ -50,7 +53,7 @@ export function LanguageSelect({
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={AUTO}>{emptyLabel}</SelectItem>
+          <SelectItem value={AUTO}>{emptyLabelText}</SelectItem>
           {names.map((name) => (
             <SelectItem key={name} value={name}>
               {name}
