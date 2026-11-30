@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export const PAGE_SIZE = 50;
@@ -12,13 +13,13 @@ export const TTS_PROMPT_CONTEXT_RESERVE = 2048;
 export const AUDIO_DEVICE_KEY = "unsloth_audio_device";
 
 export const SPEECH_TEXT_EXAMPLES = [
-  { label: "Phone greeting", text: "Thanks for calling. How can I help you today?" },
+  { label: translate("audio.phoneGreeting"), text: translate("audio.thanksForCallingHowCanI") },
   {
-    label: "Pangram",
+    label: translate("audio.pangram"),
     text: "The quick brown fox jumps over the lazy dog near the river bank.",
   },
   {
-    label: "Weekly update",
-    text: "Welcome back. Here is a short summary of what changed this week.",
+    label: translate("audio.weeklyUpdate"),
+    text: translate("audio.welcomeBackHereIsAShort"),
   },
 ] as const;

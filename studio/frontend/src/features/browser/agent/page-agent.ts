@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** The model's hands in a page: reads it as text with refs, and clicks, types and scrolls by ref.
@@ -115,7 +116,7 @@ export function installPageAgent(): PageAgent {
   const BUTTON_INPUTS = new Set(["button", "submit", "reset", "image"]);
   const NOT_TEXT = new Set([...BUTTON_INPUTS, "checkbox", "radio", "range", "file", "color", "hidden"]);
   const EDITABLE_TAGS = new Set(["input", "textarea"]);
-  const CARET_KEYS = new Set(["ArrowLeft", "ArrowRight", "Home", "End"]);
+  const CARET_KEYS = new Set(["ArrowLeft", "ArrowRight", translate("assistantUi.home"), "End"]);
 
   class AgentError extends Error {}
   const refs = new WeakMap<Element, number>();
@@ -295,7 +296,7 @@ export function installPageAgent(): PageAgent {
     };
     visit(document);
     // A frame's fields (card and code widgets often live in one) can't be read from here: hide it.
-    for (const frame of Array.from(document.querySelectorAll<HTMLElement>("iframe, frame"))) {
+    for (const frame of Array.from(document.querySelectorAll<HTMLElement>(translate("browser.iframeFrame")))) {
       masked.set(frame, frame.getAttribute("style"));
       frame.style.setProperty("visibility", "hidden", "important");
     }
@@ -543,7 +544,7 @@ export function installPageAgent(): PageAgent {
     const header = !ref && !fullPage ? position() : "";
     const tail = cut ? "\n… (more below: use browser_scroll, browser_find, or a snapshot ref)" : "";
     const dialog = document.querySelector("dialog[open], [role=dialog][aria-modal=true], [role=alertdialog]");
-    const notes = [header, dialog ? "A dialog is open." : ""].filter(Boolean).join(" ");
+    const notes = [header, dialog ? translate("browser.aDialogIsOpen") : ""].filter(Boolean).join(" ");
     return { ok: true, text: `${notes ? `${notes}\n` : ""}${text || "(nothing readable here)"}${tail}`, links };
   };
 
@@ -590,7 +591,7 @@ export function installPageAgent(): PageAgent {
         hits.push(`[${refOf(el)}] text ${quoted(clean(haystack, 160))}${where}`);
       }
     }
-    return { ok: true, text: hits.length ? hits.join("\n") : `Nothing on this page matches ${quoted(query)}.`, links };
+    return { ok: true, text: hits.length ? hits.join("\n") : translate("browser.nothingOnThisPageMatches2", { v0: String(quoted(query)) }), links };
   };
 
   // The normalized type: a button with an invalid type attribute is a submit button.
@@ -602,7 +603,7 @@ export function installPageAgent(): PageAgent {
    *  in tree order (form.elements leaves out <input type=image>). */
   const defaultButton = (form: HTMLFormElement | null) =>
     form
-      ? (Array.from(document.querySelectorAll("button, input")).find(
+      ? (Array.from(document.querySelectorAll(translate("browser.buttonInput"))).find(
           (node) => (node as HTMLInputElement).form === form && isSubmitter(node),
         ) as HTMLButtonElement | HTMLInputElement | undefined)
       : undefined;
@@ -654,7 +655,7 @@ export function installPageAgent(): PageAgent {
       host.setAttribute("aria-hidden", "true");
       const root = host.attachShadow({ mode: "closed" });
       const mover = styled(document.createElement("div"), {
-        position: "absolute", left: "0", top: "0", opacity: "0", "will-change": "transform, opacity",
+        position: "absolute", left: "0", top: "0", opacity: "0", "will-change": translate("browser.transformOpacity"),
         transition: "opacity 160ms ease-out",
       });
       const ring = styled(document.createElement("div"), {
@@ -739,7 +740,7 @@ export function installPageAgent(): PageAgent {
         // forced layout a transition reset would need.
         const glide = shown && !still;
         c.mover.style.transition = glide
-          ? `transform ${glideMs}ms cubic-bezier(.2,.7,.3,1), opacity 160ms ease-out`
+          ? translate("browser.transformMsCubicBezier272", { v0: glideMs })
           : "opacity 160ms ease-out";
         c.mover.style.transform = `translate3d(${Math.round(at.x)}px, ${Math.round(at.y)}px, 0)`;
         c.mover.style.opacity = masking ? "0" : "1";
@@ -794,7 +795,7 @@ export function installPageAgent(): PageAgent {
     }
     if (!el) throw new AgentError(outside);
     if (el instanceof HTMLIFrameElement || el.tagName.toLowerCase() === "frame") {
-      throw new AgentError("that point is inside an embedded frame, which the browser tools can't reach.");
+      throw new AgentError(translate("browser.thatPointIsInsideAnEmbedded"));
     }
     return el;
   };
@@ -804,7 +805,7 @@ export function installPageAgent(): PageAgent {
     // A click on text inside a button or label reaches that control (a label being its field or
     // button), which may submit; a point or a ref can land on text inside one, so gate the control.
     const control = point || ref ? (lineage(found).find((node) => roleOf(node) !== null) ?? found) : found;
-    const holder = control.closest("button, label") ?? control;
+    const holder = control.closest(translate("browser.buttonLabel")) ?? control;
     const el = holder instanceof HTMLLabelElement && holder.control ? holder.control : holder;
     const field = el as HTMLInputElement;
     const form = (field.form ?? el.closest("form")) as HTMLFormElement | null;
@@ -1016,7 +1017,7 @@ export function installPageAgent(): PageAgent {
     const html = drag?.html;
     drag = null;
     if (phase === "cancel") {
-      key(document.activeElement ?? document.body, "Escape");
+      key(document.activeElement ?? document.body, translate("components.escape"));
       if (html) dragEvent(html.source, "dragend", at, html.data);
       else {
         hoverTo(el, at, 1);
@@ -1039,7 +1040,7 @@ export function installPageAgent(): PageAgent {
       }
       if (html.accepted) dragEvent(el, "drop", at, html.data);
       dragEvent(html.source, "dragend", at, html.data);
-      return html.accepted ? { ok: true } : { ok: true, note: "Nothing at the end point took the drop." };
+      return html.accepted ? { ok: true } : { ok: true, note: translate("browser.nothingAtTheEndPointTook") };
     }
     hoverTo(el, at, 1);
     if (expect && stillAt(at, expect, sig) !== el) {
@@ -1071,7 +1072,7 @@ export function installPageAgent(): PageAgent {
     try {
       return String(value);
     } catch {
-      return "a value that can't be shown";
+      return translate("browser.aValueThatCanTBe");
     }
   };
   /** `doc`: the document the user approved the script on (`status` gives it); any other refuses. */
@@ -1145,11 +1146,11 @@ export function installPageAgent(): PageAgent {
   };
 
   const key = (target: Element, name: string): boolean => {
-    const codes: Record<string, string> = { " ": "Space", Space: "Space" };
-    const keyName = name === "Space" ? " " : name;
+    const codes: Record<string, string> = { " ": translate("browser.space"), Space: translate("browser.space") };
+    const keyName = name === translate("browser.space") ? " " : name;
     const init = { key: keyName, code: codes[name] ?? name, bubbles: true, cancelable: true, composed: true };
     const down = target.dispatchEvent(new KeyboardEvent("keydown", init));
-    if (down && keyName === "Enter") target.dispatchEvent(new KeyboardEvent("keypress", { ...init, charCode: 13, keyCode: 13 }));
+    if (down && keyName === translate("components.enter")) target.dispatchEvent(new KeyboardEvent("keypress", { ...init, charCode: 13, keyCode: 13 }));
     target.dispatchEvent(new KeyboardEvent("keyup", init));
     return down;
   };
@@ -1204,16 +1205,16 @@ export function installPageAgent(): PageAgent {
       window.removeEventListener("submit", mark, true);
       window.removeEventListener("click", mark, true);
     }
-    if (!proceed || acted) return submitted ? { ok: true, note: "Submitted the form." } : { ok: true };
+    if (!proceed || acted) return submitted ? { ok: true, note: translate("browser.submittedTheForm") } : { ok: true };
     const tag = target.tagName.toLowerCase();
-    if (name === "Enter") {
+    if (name === translate("components.enter")) {
       const field = target as HTMLInputElement;
       const inputType = tag === "input" ? (field.type || "text").toLowerCase() : "";
       // Only a text field sends its form on Enter, the case the panel gates as a submit.
       if (tag === "input" && field.form && !NOT_TEXT.has(inputType)) {
         // With the button describe() gated, so its formaction and formmethod apply here too.
         field.form.requestSubmit(defaultButton(field.form) ?? null);
-        return { ok: true, note: "Submitted the form." };
+        return { ok: true, note: translate("browser.submittedTheForm") };
       }
       if (tag === "button" || tag === "a" || BUTTON_INPUTS.has(inputType)) (target as HTMLElement).click();
       // A synthetic Enter inserts no line break.
@@ -1227,29 +1228,29 @@ export function installPageAgent(): PageAgent {
       } else if ((target as HTMLElement).isContentEditable) {
         if (!document.execCommand("insertParagraph")) document.execCommand("insertText", false, "\n");
       }
-    } else if (name === "Space" && (tag === "button" || (tag === "input" && ["checkbox", "radio"].includes((target as HTMLInputElement).type)))) {
+    } else if (name === translate("browser.space") && (tag === "button" || (tag === "input" && ["checkbox", "radio"].includes((target as HTMLInputElement).type)))) {
       (target as HTMLElement).click();
-    } else if ((name === "Backspace" || name === "Delete") && (tag === "input" || tag === "textarea")) {
+    } else if ((name === translate("audio.backspace") || name === translate("common.delete")) && (tag === "input" || tag === "textarea")) {
       const field = target as HTMLInputElement;
       const end = field.selectionEnd ?? field.value.length;
       const start = field.selectionStart ?? end;
       // A selection goes either way; otherwise one character before (Backspace) or after (Delete).
-      const [from, to] = start !== end ? [start, end] : name === "Backspace" ? [Math.max(0, start - 1), end] : [start, Math.min(field.value.length, end + 1)];
+      const [from, to] = start !== end ? [start, end] : name === translate("audio.backspace") ? [Math.max(0, start - 1), end] : [start, Math.min(field.value.length, end + 1)];
       setValue(field, field.value.slice(0, from) + field.value.slice(to));
       field.setSelectionRange?.(from, from);
-    } else if ((name === "Backspace" || name === "Delete") && (target as HTMLElement).isContentEditable) {
-      document.execCommand(name === "Backspace" ? "delete" : "forwardDelete");
+    } else if ((name === translate("audio.backspace") || name === translate("common.delete")) && (target as HTMLElement).isContentEditable) {
+      document.execCommand(name === translate("audio.backspace") ? "delete" : "forwardDelete");
     } else if (CARET_KEYS.has(name) && (tag === "input" || tag === "textarea")) {
       // A synthetic key doesn't move the caret, so move it as the key would on one line.
       const field = target as HTMLInputElement;
       const at = field.selectionStart ?? 0;
-      const to = name === "Home" ? 0 : name === "End" ? field.value.length : Math.max(0, Math.min(field.value.length, at + (name === "ArrowLeft" ? -1 : 1)));
+      const to = name === translate("assistantUi.home") ? 0 : name === "End" ? field.value.length : Math.max(0, Math.min(field.value.length, at + (name === "ArrowLeft" ? -1 : 1)));
       try {
         field.setSelectionRange(to, to);
       } catch {
         return { ok: false, error: "that key does nothing in this field; click or type instead." };
       }
-    } else if (active && (EDITABLE_TAGS.has(tag) || (target as HTMLElement).isContentEditable) && name !== "Escape" && name !== "Tab") {
+    } else if (active && (EDITABLE_TAGS.has(tag) || (target as HTMLElement).isContentEditable) && name !== translate("components.escape") && name !== "Tab") {
       // Not a field key we can act out: say so rather than report a change that didn't happen.
       return { ok: false, error: "that key does nothing in this field; click or type instead." };
     } else if (name === "Tab") {
@@ -1261,9 +1262,9 @@ export function installPageAgent(): PageAgent {
     } else if (!active) {
       const page = scroller();
       const step = window.innerHeight * 0.85;
-      if (name === "PageDown" || name === "Space") page.scrollBy(0, step);
+      if (name === "PageDown" || name === translate("browser.space")) page.scrollBy(0, step);
       else if (name === "PageUp") page.scrollBy(0, -step);
-      else if (name === "Home") page.scrollTo(0, 0);
+      else if (name === translate("assistantUi.home")) page.scrollTo(0, 0);
       else if (name === "End") page.scrollTo(0, page.scrollHeight);
       else if (name === "ArrowDown") page.scrollBy(0, 80);
       else if (name === "ArrowUp") page.scrollBy(0, -80);
@@ -1284,12 +1285,12 @@ export function installPageAgent(): PageAgent {
       // A date or time field drops a value it can't parse: tried on a detached field of the same
       // type first, so a bad value never blanks the page's field or fires its change handlers.
       // A number field drops text too, which would read as "typed" with the field left empty.
-      const format = DATE_FORMATS[field.type.toLowerCase()] ?? (field.type.toLowerCase() === "number" ? "a number such as 42" : "");
+      const format = DATE_FORMATS[field.type.toLowerCase()] ?? (field.type.toLowerCase() === "number" ? translate("browser.aNumberSuchAs42") : "");
       if (format && text) {
         const probe = document.createElement("input");
         probe.type = field.type;
         probe.value = text;
-        if (!probe.value) return { ok: false, error: `${ref} takes a value like ${format}.` };
+        if (!probe.value) return { ok: false, error: translate("browser.takesAValueLike2", { v0: ref, v1: format }) };
       }
       setValue(field, text);
     } else if ((el as HTMLElement).isContentEditable) {
@@ -1303,7 +1304,7 @@ export function installPageAgent(): PageAgent {
     } else {
       return { ok: false, error: `${ref} is not a text field.` };
     }
-    return submit ? press("Enter", el) : { ok: true };
+    return submit ? press(translate("components.enter"), el) : { ok: true };
   };
 
   const findOption = (select: HTMLSelectElement, value: string): HTMLOptionElement | undefined => {
@@ -1375,7 +1376,7 @@ export function installPageAgent(): PageAgent {
     }
     const before = target.scrollTop;
     target.scrollBy(0, sign * Math.max(200, target.clientHeight * 0.85));
-    if (target.scrollTop === before) return { ok: true, note: `Already at the ${direction === "up" ? "top" : "bottom"}.` };
+    if (target.scrollTop === before) return { ok: true, note: translate("browser.alreadyAtThe2", { v0: String(direction === "up" ? "top" : "bottom") }) };
     return { ok: true };
   };
 

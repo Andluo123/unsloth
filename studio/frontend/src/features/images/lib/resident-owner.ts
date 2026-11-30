@@ -2,9 +2,10 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { DiffusionStatus } from "../api";
+import { translate } from "@/i18n";
 
 export const HELD_BY_OTHER_ACCOUNT_NOTICE =
-  "Another account has an image model loaded. Select and load a model to generate with your own.";
+  translate("images.anotherAccountHasAnImageModel");
 
 /**
  * The status as this account sees it. Another account's resident answers `{loaded: true, yours: false}`

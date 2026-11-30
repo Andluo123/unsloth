@@ -61,8 +61,7 @@ export function ApiExampleDialog({
       <DialogContent className="corner-squircle dialog-soft-surface gap-5 sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("api-monitor.apiExample")}</DialogTitle>
-          <DialogDescription>
-            A request to <span className="font-mono">{model}</span> with the
+          <DialogDescription>{t("apiMonitor.aRequestTo")}<span className="font-mono">{model}</span> with the
             sampling it gets when a request leaves these out. Send your own
             values to override them.
           </DialogDescription>

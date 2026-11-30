@@ -56,11 +56,11 @@ export const MessageMenuTime: FC<{ onShowDetails: () => void }> = ({
       </TooltipTrigger>
       <TooltipContent side="top" className="tooltip-compact">
         {date
-          ? `${date.toLocaleString(
+          ? t("assistantUi.seeResponseDetails2", { v0: String(date.toLocaleString(
               locale,
               withTimeFormat({ dateStyle: "full", timeStyle: "short" }, locale),
-            )} · See response details`
-          : "See response details"}
+            )) })
+          : t("components.seeResponseDetails")}
       </TooltipContent>
     </Tooltip>
   );

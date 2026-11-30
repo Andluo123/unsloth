@@ -115,8 +115,8 @@ export function SpeakOutput(
       emptyTitle={t("audio.generatedSpeechWillAppearHere")}
       emptyText={
         modelReady
-          ? "Type a sentence and press Generate."
-          : "Load a speech model, type a sentence, and press Generate. For a conversation between several voices, load VibeVoice and write one line per speaker, like \"Speaker 1: Hi.\""
+          ? t("audio.typeASentenceAndPressGenerate")
+          : t("audio.loadASpeechModelTypeA")
       }
     />
   );

@@ -226,6 +226,7 @@ import type {
   ChatLoraSummary,
   ChatModelRow,
 } from "../types/runtime";
+import { translate } from "@/i18n";
 
 type LoadingModelState = {
   id: string;
@@ -467,9 +468,9 @@ function describeModel(model: {
   if (model.is_gguf) tags.push("GGUF");
   if (model.is_mlx) tags.push("MLX");
   if (model.is_lora) tags.push("LoRA");
-  if (model.is_vision) tags.push("Vision");
-  if (model.is_audio) tags.push("Audio");
-  if (model.has_audio_input) tags.push("Audio Input");
+  if (model.is_vision) tags.push(translate("assistantUi.vision"));
+  if (model.is_audio) tags.push(translate("shell.navigation.audio"));
+  if (model.has_audio_input) tags.push(translate("chat.audioInput"));
   if (
     !model.is_lora &&
     !model.is_vision &&
@@ -478,7 +479,7 @@ function describeModel(model: {
     !model.is_audio &&
     !model.has_audio_input
   )
-    tags.push("Base");
+    tags.push(translate("chat.base"));
   return tags.join(" · ");
 }
 
@@ -575,7 +576,7 @@ function toLoraSummary(lora: {
   return {
     id: lora.adapter_path,
     name: stripTrailingEpoch(lora.display_name),
-    baseModel: lora.base_model || "Unknown base model",
+    baseModel: lora.base_model || translate("chat.unknownBaseModel"),
     updatedAt,
     source: lora.source ?? undefined,
     exportType: lora.export_type ?? undefined,
@@ -666,7 +667,7 @@ function stopQueuedRuns(decision: StopRunningChatsDecision, scoped: boolean): vo
 }
 
 function unloadKeptModel(keptId: string): Promise<boolean> {
-  return confirmStopRunningChatsIfNeeded("Unloading this model", "unload", keptId).then(
+  return confirmStopRunningChatsIfNeeded(translate("chat.unloadingThisModel"), "unload", keptId).then(
     async (decision) => {
       if (!decision.proceed) return false;
       stopQueuedRuns(decision, true);
@@ -816,7 +817,7 @@ export async function syncInferenceStatusToStore(options?: {
         if (wasResident) {
           toast.info(`${wasResident} is no longer loaded`, {
             description:
-              "The server released it, as loading an image, video or audio model does, or its process stopped. Pick it again to keep chatting.",
+              translate("chat.theServerReleasedItAsLoading"),
           });
         }
         useChatRuntimeStore.getState().clearCheckpoint();
@@ -829,7 +830,7 @@ export async function syncInferenceStatusToStore(options?: {
     // The update screen already reports the backend it stopped.
     if (isSilencedDesktopUpdateFailure(error, downWhenIssued)) return;
     const message =
-      error instanceof Error ? error.message : "Failed to load models";
+      error instanceof Error ? error.message : translate("chat.failedToLoadModels");
     setModelsError(message);
     toast.error("Failed to refresh models", {
       description: message,
@@ -906,7 +907,7 @@ export function useChatModelRuntime() {
 
   useEffect(() => {
     let cancelled = false;
-    loadMultiModelEnabled("Failed to read the multiple models setting").then(
+    loadMultiModelEnabled(translate("apiMonitor.failedToReadTheMultipleModels")).then(
       (enabled) => {
         if (!cancelled) {
           useChatRuntimeStore.getState().setKeepModelsLoaded(enabled);
@@ -1068,7 +1069,7 @@ export function useChatModelRuntime() {
       toast.info("Stopping model load", {
         description: isCachedOrLocal
           ? undefined
-          : "The current download may still finish in the background.",
+          : translate("chat.theCurrentDownloadMayStillFinish"),
       });
       const cancelPromise = (async (): Promise<boolean> => {
         try {
@@ -1089,8 +1090,8 @@ export function useChatModelRuntime() {
           return true;
         } catch (error) {
           const detail =
-            error instanceof Error ? error.message : "Unknown unload error";
-          const message = `Failed to stop ${model?.displayName ?? "the model"}`;
+            error instanceof Error ? error.message : translate("chat.unknownUnloadError");
+          const message = translate("chat.failedToStop2", { v0: String(model?.displayName ?? "the model") });
           setModelsError(`${message}: ${detail}`);
           toast.error(message, { description: detail });
           // The request failed, so reconcile against the backend before releasing the
@@ -1105,7 +1106,7 @@ export function useChatModelRuntime() {
             const refreshDetail =
               refreshError instanceof Error
                 ? refreshError.message
-                : "Unknown status refresh error";
+                : translate("chat.unknownStatusRefreshError");
             setModelsError(
               `${message}: ${detail}. Failed to refresh model status: ${refreshDetail}`,
             );
@@ -1506,7 +1507,7 @@ export function useChatModelRuntime() {
         inheritCancelledRunRollback(activeRun);
         if (modelSelectionIntentEpoch !== loadIntentId) {
           if (throwOnError) {
-            throw new Error("Model selection was superseded by a newer choice.");
+            throw new Error(translate("chat.modelSelectionWasSupersededByA"));
           }
           return;
         }
@@ -1515,7 +1516,7 @@ export function useChatModelRuntime() {
           // The unload failed, so the backend state is uncertain; drop the inherited rollback.
           pendingReplacementRollback = null;
           const message =
-            "The current model could not be stopped, so the new model was not loaded.";
+            translate("chat.theCurrentModelCouldNotBe");
           setModelsError(message);
           if (throwOnError) throw new Error(message);
           return;
@@ -1537,7 +1538,7 @@ export function useChatModelRuntime() {
       };
       if (modelSelectionIntentEpoch !== loadIntentId) {
         if (throwOnError) {
-          throw new Error("Model selection was superseded by a newer choice.");
+          throw new Error(translate("chat.modelSelectionWasSupersededByA"));
         }
         return;
       }
@@ -1757,7 +1758,7 @@ export function useChatModelRuntime() {
       if (lifecycleLease === null) {
         restorePreviousConfig();
         toast.info("A model is loading", {
-          description: "Wait for it to finish or cancel it first.",
+          description: translate("chat.waitForItToFinishOr"),
         });
         return;
       }
@@ -1779,7 +1780,7 @@ export function useChatModelRuntime() {
       // vLLM and SGLang always replace the loaded models, so they keep the running-chat prompt.
       let keepsOthers =
         keepModelsLoaded && !forceReload && (paramsNow.engine ?? "auto") === "auto";
-      let switchingNote = keepsOthers ? "Keeping the loaded models." : "Switching models.";
+      let switchingNote = keepsOthers ? translate("chat.keepingTheLoadedModels") : translate("chat.switchingModels");
       // Reloading one of several touches only its own slot, so only its chats stop. The target, not
       // the selected model: the API page reloads any served row.
       const touchesOnlySelected =
@@ -1793,7 +1794,7 @@ export function useChatModelRuntime() {
               preStreamRunTokens: [],
             }
           : await confirmStopRunningChatsIfNeeded(
-              forceReload ? "Applying these settings" : "Loading a different model",
+              forceReload ? translate("chat.applyingTheseSettings") : translate("chat.loadingADifferentModel"),
               "reload",
               touchesOnlySelected
                 ? servedCheckpoint(loadedNow, modelId, ggufVariant)
@@ -1897,7 +1898,7 @@ export function useChatModelRuntime() {
       setLoadProgress(
         isDownloaded || isCachedLora
           ? { percent: null, label: null, phase: "starting" }
-          : { percent: 0, label: "Preparing download", phase: "downloading" },
+          : { percent: 0, label: translate("chat.preparingDownload"), phase: "downloading" },
       );
       loadingModelRef.current = loadInfo;
       const abortCtrl = new AbortController();
@@ -1980,7 +1981,7 @@ export function useChatModelRuntime() {
       let progressEngramPrecision: string | null = null;
       try {
         async function performLoad(): Promise<void> {
-          if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+          if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
           // The cancelled run may have unloaded the rollback model; ensure the compensating reload runs.
           let previousWasUnloaded =
             inheritedPendingRollback?.residentUnloaded === true;
@@ -2049,7 +2050,7 @@ export function useChatModelRuntime() {
             ).isDiffusion;
           }
           // The staged-metadata read cannot be aborted, so check after it.
-          if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+          if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
           const targetIsDiffusion = isDiffusion === true;
           if (pendingLoadConfig) {
             applyPerModelConfigToRuntime(pendingLoadConfig, {
@@ -2431,7 +2432,7 @@ export function useChatModelRuntime() {
             });
             isLora = validation.is_lora ?? isLora;
             // validateModel cannot be aborted, so stop here if a replacement superseded this load.
-            if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+            if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
             const engineOffer =
               !isGguf && loadEngineFields.engine === "auto"
                 ? validation.managed_engine_offer
@@ -2443,7 +2444,7 @@ export function useChatModelRuntime() {
                 ...modelLoadToastOptions(
                   renderLoadDescription(
                     "Waiting for an engine…",
-                    `Choose how to run ${displayName}.`,
+                    translate("chat.chooseHowToRun2", { v0: displayName }),
                   ),
                 ),
               });
@@ -2452,7 +2453,7 @@ export function useChatModelRuntime() {
                 engineOffer,
                 abortCtrl.signal,
               );
-              if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+              if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
               if (engine) {
                 toast(null, {
                   id: toastId,
@@ -2463,7 +2464,7 @@ export function useChatModelRuntime() {
               }
               if (!engine) {
                 throw new Error(
-                  `${displayName} is quantized with ${engineOffer.quantization}, which the default engine cannot run. Set Inference engine to ${engineOffer.engines[0] === "sglang" ? "SGLang" : "vLLM"} in its run settings to load it.`,
+                  translate("chat.isQuantizedWithWhichTheDefault2", { v0: displayName, v1: engineOffer.quantization, v2: String(engineOffer.engines[0] === "sglang" ? "SGLang" : "vLLM") }),
                 );
               }
               loadEngineFields = {
@@ -2477,10 +2478,10 @@ export function useChatModelRuntime() {
               if (keepsOthers) {
                 // vLLM and SGLang replace every loaded model, so ask as any replacing load does.
                 stopDecision = await confirmStopRunningChatsIfNeeded(
-                  "Loading a different model",
+                  translate("chat.loadingADifferentModel"),
                   "reload",
                 );
-                if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+                if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
                 if (!stopDecision.proceed) {
                   modelLoadCancelEpoch += 1;
                   // Declined before anything was unloaded: exit as a cancellation, not a failed load.
@@ -2493,13 +2494,13 @@ export function useChatModelRuntime() {
                   toast.dismiss(toastId);
                   resetLoadingUiForRun(loadRun);
                   abortCtrl.abort();
-                  throw new Error("Cancelled");
+                  throw new Error(translate("assistantUi.cancelled"));
                 }
                 keepsOthers = false;
                 forceCancelActive = stopDecision.forceCancelActive;
                 loadRun.forceCancelActive = forceCancelActive;
-                loadingDescription = loadingDescription.replace(switchingNote, "Switching models.");
-                switchingNote = "Switching models.";
+                loadingDescription = loadingDescription.replace(switchingNote, translate("chat.switchingModels"));
+                switchingNote = translate("chat.switchingModels");
               }
               // Re-validate as that engine before unloading; a spent Desktop path lease relies on /load.
               if (!nativePathToken) {
@@ -2507,14 +2508,14 @@ export function useChatModelRuntime() {
                   validation,
                   await validateModel(loadRequest(), { signal: abortCtrl.signal }),
                 );
-                if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+                if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
               }
             }
             if (validation.mlx_loads_base_model) {
               mlxLoadProgress = true;
               const mlxBaseDescription = isLora
-                ? `Loading the adapter with ${validation.mlx_loads_base_model} in place of its bitsandbytes base, downloading it first if needed.`
-                : `Loading ${validation.mlx_loads_base_model} instead, downloading it first if needed.`;
+                ? translate("chat.loadingTheAdapterWithInPlace2", { v0: validation.mlx_loads_base_model })
+                : translate("chat.loadingInsteadDownloadingItFirstIf2", { v0: validation.mlx_loads_base_model });
               progressModelIds = isLora && !isLocal
                 ? [modelId, validation.mlx_loads_base_model]
                 : [validation.mlx_loads_base_model];
@@ -2528,7 +2529,7 @@ export function useChatModelRuntime() {
                 .join(" ");
               setLoadProgress({
                 percent: 0,
-                label: "Preparing download",
+                label: translate("chat.preparingDownload"),
                 phase: "downloading",
               });
               toast.info("MLX cannot use 4-bit bitsandbytes weights", {
@@ -2560,7 +2561,7 @@ export function useChatModelRuntime() {
                 throw new Error(getTransformersUpgradeRequiredMessage(displayName));
               }
             }
-            if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+            if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
             // Opens even with trustRemoteCode on: the worker needs a fingerprint only the dialog makes.
             if (
               validation.requires_trust_remote_code
@@ -2579,7 +2580,7 @@ export function useChatModelRuntime() {
                 throw new Error(getTrustRemoteCodeRequiredMessage(displayName));
               }
             }
-            if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+            if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
             const loadNativePathLease = nativePathToken
               ? (await consumeNativePathToken(nativePathToken, "load-model")).nativePathLease
               : undefined;
@@ -2598,7 +2599,7 @@ export function useChatModelRuntime() {
               // already_loaded before the gate.
               previousWasUnloaded = true;
             }
-            if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+            if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
 
             // On a switch, fall back to the standing spec preference so forced MTP does not follow.
             if (resetsPerModelSettings) {
@@ -2658,7 +2659,7 @@ export function useChatModelRuntime() {
             toastEvicted(evictedSlots);
             resyncEvicted(evictedSlots, "chat");
 
-            if (abortCtrl.signal.aborted) throw new Error("Cancelled");
+            if (abortCtrl.signal.aborted) throw new Error(translate("assistantUi.cancelled"));
 
             // The load applied this spec mode, so persist the user's standing preference now: the requested
             // intent, not the resolved echo, since saveSpeculativeType keeps only the universal auto/ngram/off.
@@ -3141,7 +3142,7 @@ export function useChatModelRuntime() {
           duration: Infinity,
           closeButton: true,
           cancel: {
-            label: "Cancel",
+            label: translate("browser.agentSettings.cancel"),
             onClick: cancelLoading,
           },
           classNames: MODEL_LOAD_TOAST_CLASSNAMES,
@@ -3159,7 +3160,7 @@ export function useChatModelRuntime() {
               toastTitle,
               loadingDescription,
               isCachedLoad ? null : 0,
-              isCachedLoad ? null : "Preparing download",
+              isCachedLoad ? null : translate("chat.preparingDownload"),
             ),
           ),
         );
@@ -3202,7 +3203,7 @@ export function useChatModelRuntime() {
           const base =
             totalGb > 0
               ? `${dlGb.toFixed(1)} of ${totalGb.toFixed(1)} GB`
-              : `${dlGb.toFixed(1)} GB downloaded`;
+              : translate("chat.gbDownloaded3", { v0: String(dlGb.toFixed(1)) });
           const est = estimate(samples, bytes, total);
           if (!est.stable) return base;
           const rateStr = formatRate(est.rate);
@@ -3319,7 +3320,7 @@ export function useChatModelRuntime() {
               const est = estimate(dlSamples, prog.downloaded_bytes, 0);
               const rateSuffix =
                 est.stable ? ` • ${formatRate(est.rate)}` : "";
-              const unknownTotalLabel = `${dlGb.toFixed(1)} GB downloaded${rateSuffix}`;
+              const unknownTotalLabel = translate("chat.gbDownloaded4", { v0: String(dlGb.toFixed(1)), v1: rateSuffix });
               if (loadToastDismissedRef.current) {
                 setLoadProgress({
                   percent: null,
@@ -3350,7 +3351,7 @@ export function useChatModelRuntime() {
               if (loadToastDismissedRef.current) {
                 setLoadProgress({
                   percent: 100,
-                  label: "Download complete",
+                  label: translate("browser.downloads.complete"),
                   phase: "starting",
                 });
               } else {
@@ -3360,10 +3361,10 @@ export function useChatModelRuntime() {
                     renderLoadDescription(
                       "Starting model…",
                       hasShownProgress
-                        ? "Download complete. Loading the model into memory."
+                        ? translate("chat.downloadCompleteLoadingTheModelInto")
                         : loadingDescription,
                       hasShownProgress ? 100 : null,
-                      hasShownProgress ? "Download complete" : null,
+                      hasShownProgress ? translate("browser.downloads.complete") : null,
                     ),
                   ),
                 });
@@ -3389,20 +3390,20 @@ export function useChatModelRuntime() {
             }
             if ((managedLoad || engineSwitched) && prog.bytes_total <= 0) {
               const label = prog.phase === "warming_up"
-                ? "Warming up inference kernels. The first load can take several minutes."
+                ? translate("chat.warmingUpInferenceKernelsTheFirst")
                 : prog.phase === "loading_weights"
-                  ? "Loading model weights into GPU memory."
-                  : "Starting the inference engine and preparing model files.";
+                  ? translate("chat.loadingModelWeightsIntoGpuMemory")
+                  : translate("chat.startingTheInferenceEngineAndPreparing");
               if (loadToastDismissedRef.current) {
                 setLoadProgress({ percent: 0, label, phase: "starting" });
               } else {
-                toast(null, { id: toastId, ...modelLoadToastOptions(renderLoadDescription("Starting model...", label)) });
+                toast(null, { id: toastId, ...modelLoadToastOptions(renderLoadDescription(translate("chat.startingModel"), label)) });
               }
               return;
             }
             if (prog.phase === "fit") {
               mmapSamples.length = 0;
-              const label = "Finding a GPU layer split that fits in memory.";
+              const label = translate("chat.findingAGpuLayerSplitThat");
               if (loadToastDismissedRef.current) {
                 setLoadProgress({ percent: null, label, phase: "starting" });
               } else {
@@ -3417,7 +3418,7 @@ export function useChatModelRuntime() {
             const pct = Math.min(99, Math.round(prog.fraction * 100));
             const est = estimate(mmapSamples, prog.bytes_loaded, prog.bytes_total);
             // Bytes the server has read or paged in, not bytes resident in RAM: weights headed for VRAM pass through.
-            const base = `${loadedGb.toFixed(1)} of ${totalGb.toFixed(1)} GB loaded`;
+            const base = translate("chat.ofGbLoaded2", { v0: String(loadedGb.toFixed(1)), v1: String(totalGb.toFixed(1)) });
             const label = est.stable
               ? `${base} • ${formatRate(est.rate)}${
                   formatEta(est.eta) !== "--" ? ` • ${formatEta(est.eta)} left` : ""
@@ -3436,7 +3437,7 @@ export function useChatModelRuntime() {
               ...modelLoadToastOptions(
                 renderLoadDescription(
                   "Starting model…",
-                  "Loading model weights.",
+                  translate("chat.loadingModelWeights"),
                   pct,
                   label,
                 ),
@@ -3462,7 +3463,7 @@ export function useChatModelRuntime() {
             activeLoadingDescription = cacheMissDescription;
             setLoadProgress({
               percent: verdict.percent,
-              label: "Downloading the rest of the model",
+              label: translate("chat.downloadingTheRestOfTheModel"),
               phase: "downloading",
             });
             return true;
@@ -3519,7 +3520,7 @@ export function useChatModelRuntime() {
         } catch (err) {
           if (!abortCtrl.signal.aborted) {
             const message =
-              err instanceof Error ? err.message : "Failed to load model";
+              err instanceof Error ? err.message : translate("apiMonitor.failedToLoadModel");
             const { summary, detail } = loadFailureToastParts(message);
             const managedLogsAction =
               err instanceof LoadModelError
@@ -3568,7 +3569,7 @@ export function useChatModelRuntime() {
         if (abortCtrl.signal.aborted) return;
         resetLoadingUiForRun(loadRun);
         const message =
-          error instanceof Error ? error.message : "Failed to load model";
+          error instanceof Error ? error.message : translate("apiMonitor.failedToLoadModel");
         setModelsError(message);
         setLastModelLoadError(message);
         if (throwOnError) {
@@ -3611,14 +3612,14 @@ export function useChatModelRuntime() {
       const contextLength = savedContextPin(config);
       if (loadingModelRef.current ?? store.loadingModelPick) {
         toast.info("Another model is already loading", {
-          description: "Wait for it to finish or cancel it first.",
+          description: translate("chat.waitForItToFinishOr"),
         });
         return;
       }
       const lease = store.beginModelLoading("preparing");
       if (lease === null) {
         toast.info("A model is loading", {
-          description: "Wait for it to finish or cancel it first.",
+          description: translate("chat.waitForItToFinishOr"),
         });
         return;
       }
@@ -3678,7 +3679,7 @@ export function useChatModelRuntime() {
         loadingModelRef.current = loadInfo;
         useChatRuntimeStore.getState().setLoadingModelPick(pickOf(loadInfo));
         setLoadProgress({ percent: null, label: null, phase: "starting" });
-        toastId = toast.loading(`Loading ${displayName} on the NPU`);
+        toastId = toast.loading(translate("chat.loadingOnTheNpu2", { v0: displayName }));
         loadToastIdRef.current = toastId;
         loadRun.forceCancelActive = stopDecision.forceCancelActive;
         loadRun.loadAttemptPath = modelPath;
@@ -3706,7 +3707,7 @@ export function useChatModelRuntime() {
         });
         syncModelCapabilities(modelPath, status);
         void refreshContextUsage({ afterModelLoad: true });
-        toast.success(`${displayName} loaded on the NPU`, {
+        toast.success(translate("chat.loadedOnTheNpu2", { v0: displayName }), {
           id: toastId,
           closeButton: true,
           duration: 4000,
@@ -3714,7 +3715,7 @@ export function useChatModelRuntime() {
       } catch (error) {
         if (signal.aborted) return;
         const message =
-          error instanceof Error ? error.message : "Failed to load model";
+          error instanceof Error ? error.message : translate("apiMonitor.failedToLoadModel");
         setModelsError(message);
         setLastModelLoadError(message);
         modelErrorToast(message, {
@@ -3736,18 +3737,18 @@ export function useChatModelRuntime() {
     confirmed?: StopRunningChatsDecision,
   ): Promise<boolean> => {
     if (modelId && modelId !== checkpoint) {
-      const toastId = toast.loading("Unloading model");
+      const toastId = toast.loading(translate("chat.unloadingModel"));
       try {
         if (!(await unloadKeptModel(modelId))) {
           toast.dismiss(toastId);
           return false;
         }
         await refresh();
-        toast.success("Model unloaded", { id: toastId, duration: 1200 });
+        toast.success(translate("apiMonitor.modelUnloaded"), { id: toastId, duration: 1200 });
         return true;
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Failed to unload model",
+          err instanceof Error ? err.message : translate("chat.failedToUnloadModel"),
           { id: toastId },
         );
         return false;
@@ -3764,7 +3765,7 @@ export function useChatModelRuntime() {
         return true;
       }
       toast.info("A model is loading", {
-        description: "Wait for it to finish or cancel it first.",
+        description: translate("chat.waitForItToFinishOr"),
       });
       return true;
     };
@@ -3785,8 +3786,8 @@ export function useChatModelRuntime() {
         return false;
       }
       // Before the running-chats check, which open chat streams can queue (#10339).
-      const toastId = toast.loading("Unloading model", {
-        description: "Checking for running chats.",
+      const toastId = toast.loading(translate("chat.unloadingModel"), {
+        description: translate("chat.checkingForRunningChats"),
       });
       // Resolved once: a refresh during the confirmation can move the selection.
       const target = servedSelection();
@@ -3823,17 +3824,17 @@ export function useChatModelRuntime() {
       const unloadPromise = performUnload();
       toast.promise(unloadPromise, {
         id: toastId,
-        loading: "Unloading model",
-        success: { message: "Model unloaded", duration: 1200 },
+        loading: translate("chat.unloadingModel"),
+        success: { message: translate("apiMonitor.modelUnloaded"), duration: 1200 },
         error: (err) =>
-          err instanceof Error ? err.message : "Failed to unload model",
-        description: "Releases VRAM and resets inference state.",
+          err instanceof Error ? err.message : translate("chat.failedToUnloadModel"),
+        description: translate("chat.releasesVramAndResetsInferenceState"),
       });
       await unloadPromise;
       return true;
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to unload model";
+        error instanceof Error ? error.message : translate("chat.failedToUnloadModel");
       setModelsError(message);
       return false;
     } finally {
@@ -3852,7 +3853,7 @@ export function useChatModelRuntime() {
     const selectedLocal =
       Boolean(checkpoint) && !isExternalModelId(checkpoint);
     const decision = await confirmStopRunningChatsIfNeeded(
-      "Unloading every model",
+      translate("chat.unloadingEveryModel"),
       "unload",
     );
     if (!decision.proceed) return false;
@@ -3873,7 +3874,7 @@ export function useChatModelRuntime() {
       setModelsError(
         failed.reason instanceof Error
           ? failed.reason.message
-          : "Failed to unload every model",
+          : translate("chat.failedToUnloadEveryModel"),
       );
       return false;
     }

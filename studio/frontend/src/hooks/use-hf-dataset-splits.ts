@@ -19,6 +19,7 @@ import {
   loadHfDatasetSplits,
   normalizeDatasetSplitsError,
 } from "./hf-dataset-split-sources";
+import { translate } from "@/i18n";
 
 export type { HfSplitEntry } from "./hf-dataset-split-sources";
 
@@ -91,7 +92,7 @@ async function fetchLocalSplits({
   });
   if (!response.ok) {
     throw new Error(
-      `Failed to read cached dataset metadata (${response.status})`,
+      translate("lib.failedToReadCachedDatasetMetadata2", { v0: response.status }),
     );
   }
   const payload = (await response.json()) as { splits?: unknown };
@@ -112,7 +113,7 @@ async function fetchRemoteSplits({
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     throw new Error(
-      body?.error || `Failed to fetch splits (${response.status})`,
+      body?.error || translate("lib.failedToFetchSplits2", { v0: response.status }),
     );
   }
   const payload = (await response.json()) as HfSplitsResponse;
@@ -135,7 +136,7 @@ async function fetchHubSplits({
   });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to read dataset options"),
+      await readFastApiError(response, translate("lib.failedToReadDatasetOptions")),
     );
   }
   const payload = (await response.json()) as { splits?: unknown };
@@ -225,7 +226,7 @@ export function useHfDatasetSplits(
               ? err.message
               : typeof err === "string"
                 ? err
-                : "Failed to fetch dataset splits";
+                : translate("lib.failedToFetchDatasetSplits");
           console.warn("[useHfDatasetSplits] Failed to fetch dataset splits", {
             datasetName,
             message: rawErrorMessage,

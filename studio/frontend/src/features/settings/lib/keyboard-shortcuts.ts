@@ -109,9 +109,9 @@ function def(
   return {
     id,
     labelKey:
-      `settings.keyboardShortcuts.actions.${id}.label` as TranslationKey,
+      translate("settings.settingsKeyboardshortcutsActionsLabel2", { v0: id }) as TranslationKey,
     descriptionKey:
-      `settings.keyboardShortcuts.actions.${id}.description` as TranslationKey,
+      translate("settings.settingsKeyboardshortcutsActionsDescription2", { v0: id }) as TranslationKey,
     defaultBinding,
     ...extra,
   };
@@ -195,8 +195,8 @@ export const SHORTCUT_DEFS: ShortcutDef[] = [
   def("logOut", null),
   def("openSettings", "Mod+Comma"),
   // Bare ⏎ / Esc register only while a tool call is waiting.
-  def("approveToolRequest", "Enter", { allowBareKey: true }),
-  def("declineToolRequest", "Escape", { allowBareKey: true }),
+  def("approveToolRequest", translate("components.enter"), { allowBareKey: true }),
+  def("declineToolRequest", translate("components.escape"), { allowBareKey: true }),
 
   def("attachFiles", null),
   // No browser or OS claims ⇧⌘. / Ctrl+Shift+., and ⌘. beside it already stops generation.
@@ -244,7 +244,7 @@ export interface ShortcutGroup {
 function group(id: ShortcutGroupId, ids: ShortcutId[]): ShortcutGroup {
   return {
     id,
-    labelKey: `settings.keyboardShortcuts.groups.${id}` as TranslationKey,
+    labelKey: translate("settings.settingsKeyboardshortcutsGroups2", { v0: id }) as TranslationKey,
     ids,
   };
 }
@@ -439,7 +439,7 @@ export function isBrowserUnreachableBinding(
  * these with no modifier has to leave that click alone, or pressing Enter on a focused Deny
  * button would run the shortcut and preventDefault would cancel the button's own activation.
  */
-const ACTIVATION_CODES = new Set(["Enter", "NumpadEnter", "Space"]);
+const ACTIVATION_CODES = new Set([translate("components.enter"), "NumpadEnter", translate("browser.space")]);
 
 const ACTIVATABLE_TAGS = new Set(["BUTTON", "A", "SUMMARY", "SELECT", translate("components.enter")]);
 
@@ -494,7 +494,7 @@ export function isModEnter(
   },
   mac = isMacPlatform(),
 ): boolean {
-  if (event.key !== "Enter") return false;
+  if (event.key !== translate("components.enter")) return false;
   if (event.isComposing || event.nativeEvent?.isComposing) return false;
   return mac
     ? event.metaKey && !event.ctrlKey
@@ -509,9 +509,9 @@ export function modEnterLabel(mac = isMacPlatform()): string {
 export function formatBindingValue(binding: ShortcutBinding): string {
   const parts: string[] = [];
   if (binding.mod) parts.push("Mod");
-  if (binding.ctrl) parts.push("Ctrl");
+  if (binding.ctrl) parts.push(translate("settings.ctrl"));
   if (binding.alt) parts.push("Alt");
-  if (binding.shift) parts.push("Shift");
+  if (binding.shift) parts.push(translate("images.shift"));
   parts.push(binding.code);
   return parts.join("+");
 }
@@ -607,17 +607,17 @@ function keyToCode(key: string): string {
   if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`;
   if (/^[0-9]$/.test(key)) return `Digit${key}`;
   const punctuation: Record<string, string> = {
-    ",": "Comma",
-    ".": "Period",
-    "/": "Slash",
-    ";": "Semicolon",
-    "'": "Quote",
+    ",": translate("settings.comma"),
+    ".": translate("settings.period"),
+    "/": translate("settings.slash"),
+    ";": translate("settings.semicolon"),
+    "'": translate("settings.quote"),
     "[": "BracketLeft",
     "]": "BracketRight",
-    "\\": "Backslash",
-    "-": "Minus",
-    "=": "Equal",
-    "`": "Backquote",
+    "\\": translate("settings.backslash"),
+    "-": translate("settings.minus"),
+    "=": translate("settings.equal"),
+    "`": translate("settings.backquote"),
   };
   return punctuation[key] ?? key;
 }
@@ -628,7 +628,7 @@ function typedPunctuation(
 ): string {
   const key = event.key ?? "";
   if ((mac && event.altKey) || key.length !== 1) return "";
-  if (event.code.startsWith("Numpad")) return "";
+  if (event.code.startsWith(translate("settings.numpad"))) return "";
   const typed = keyToCode(key);
   return typed === key || /^(Key|Digit)/.test(typed) ? "" : typed;
 }
@@ -641,7 +641,7 @@ function eventCode(
 ): string {
   const code = event.code || keyToCode(event.key ?? "");
   const key = event.key ?? "";
-  if ((mac && event.altKey) || key.length !== 1 || code.startsWith("Numpad")) {
+  if ((mac && event.altKey) || key.length !== 1 || code.startsWith(translate("settings.numpad"))) {
     return code;
   }
   if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`;
@@ -705,14 +705,14 @@ const NUMPAD_NAMES: Record<string, string> = {
   Decimal: ".",
   Comma: ",",
   Equal: "=",
-  Enter: "Enter",
+  Enter: translate("components.enter"),
 };
 
 /** Human label for a code: "KeyO" -> "O", "Comma" -> ",", "ArrowUp" -> "↑". */
 export function formatCode(code: string, mac = isMacPlatform()): string {
   if (code.startsWith("Key") && code.length === 4) return code.slice(3);
-  if (code.startsWith("Digit") && code.length === 6) return code.slice(5);
-  if (code.startsWith("Numpad")) {
+  if (code.startsWith(translate("settings.digit")) && code.length === 6) return code.slice(5);
+  if (code.startsWith(translate("settings.numpad"))) {
     const rest = code.slice(6);
     return `Num ${NUMPAD_NAMES[rest] ?? rest}`;
   }
@@ -732,16 +732,16 @@ export function formatCode(code: string, mac = isMacPlatform()): string {
     Minus: "-",
     Equal: "=",
     Backquote: "`",
-    Space: "Space",
-    Enter: mac ? "↩" : "Enter",
+    Space: translate("browser.space"),
+    Enter: mac ? "↩" : translate("components.enter"),
     Escape: "Esc",
-    Backspace: mac ? "⌫" : "Backspace",
+    Backspace: mac ? "⌫" : translate("audio.backspace"),
     Delete: "Del",
     Insert: "Ins",
-    Home: "Home",
+    Home: translate("assistantUi.home"),
     End: "End",
-    PageUp: "Page Up",
-    PageDown: "Page Down",
+    PageUp: translate("settings.pageUp"),
+    PageDown: translate("settings.pageDown"),
     Tab: "Tab",
     ArrowUp: "↑",
     ArrowDown: "↓",
@@ -765,9 +765,9 @@ export function formatBindingLabel(
     return `${out}${key}`;
   }
   const parts: string[] = [];
-  if (binding.mod || binding.ctrl) parts.push("Ctrl");
+  if (binding.mod || binding.ctrl) parts.push(translate("settings.ctrl"));
   if (binding.alt) parts.push("Alt");
-  if (binding.shift) parts.push("Shift");
+  if (binding.shift) parts.push(translate("images.shift"));
   parts.push(key);
   return parts.join("+");
 }
@@ -827,5 +827,5 @@ export function isAcceptableBinding(
   if (allowBareKey) return true;
   if (/^F\d{1,2}$/.test(binding.code)) return true;
   // Bare Escape declines tool calls and exits the recorder; with Shift it is free.
-  return binding.code === "Escape" && binding.shift;
+  return binding.code === translate("components.escape") && binding.shift;
 }

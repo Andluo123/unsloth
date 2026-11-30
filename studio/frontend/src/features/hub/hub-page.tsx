@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { PipelineType } from "@huggingface/hub";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { matchesHubAudioTask } from "@/lib/hub-audio-task";
 import { useHfEndpoint, useHubSource } from "@/lib/hf-endpoint";
@@ -273,9 +273,9 @@ function buildFocusedHeading({
   isDataset: boolean;
 }): string {
   const trimmed = query.trim();
-  if (trimmed) return `Results for "${trimmed}"`;
+  if (trimmed) return translate("hub.resultsFor2", { v0: trimmed });
   if (channel && channel.id !== DEFAULT_DISCOVER_CHANNEL) return channel.label;
-  return isDataset ? "Datasets" : "Models";
+  return isDataset ? translate("settings.mcp.toolLabels.datasets") : translate("shell.search.tabs.models");
 }
 
 // "All models" defaults to split layout; the choice persists across sessions.
@@ -1231,7 +1231,7 @@ export function ModelsPage() {
           isAvailableOnDevice: availableSet.has(lower),
           isPartialOnDevice: partialSet.has(lower),
           isDownloadingOnDevice: partialSet.has(lower) && downloadingSet.has(lower),
-          summary: summaryParts.join(" · ") || ds.prettyName || "Dataset",
+          summary: summaryParts.join(" · ") || ds.prettyName || translate("studio.wizard.datasetTitle"),
           capabilities: [],
         };
       });
@@ -1784,7 +1784,7 @@ export function ModelsPage() {
   const headerGpu = gpu.available ? gpu : inferenceGpu;
   const gpuLabel = headerGpu.available
     ? `${Math.round(headerGpu.dedicatedMemoryTotalGb)} GiB`
-    : "Unavailable";
+    : t("settings.about.desktopAppVersionUnavailable");
   const gpuSharedLabel =
     headerGpu.available && headerGpu.memorySharedGb > 0
       ? `${Math.round(headerGpu.memorySharedGb)} GiB`
@@ -1792,11 +1792,11 @@ export function ModelsPage() {
   const ramLabel =
     gpu.systemRamTotalGb > 0
       ? `${Math.round(gpu.systemRamTotalGb)} GiB`
-      : "Unavailable";
+      : t("settings.about.desktopAppVersionUnavailable");
   const coreLabel =
     gpu.cpuCore > 0 && gpu.cpuThread > 0
       ? `${gpu.cpuCore}/${gpu.cpuThread}`
-      : "Unavailable";
+      : t("settings.about.desktopAppVersionUnavailable");
   const handleSearchHub = useCallback(
     (next: string) => {
       const trimmed = next.trim();
@@ -2153,7 +2153,7 @@ export function ModelsPage() {
         {isChannelListMode ? (
           <HubListHeader
             title={
-              channelSection ? HUB_SECTION_TITLE[channelSection] : "Models"
+              channelSection ? HUB_SECTION_TITLE[channelSection] : translate("shell.search.tabs.models")
             }
             count={listCount}
             view={allModelsView}

@@ -17,6 +17,7 @@ import {
   PinnedChatsValidationError,
   validatePinnedIds,
 } from "../utils/pinned-chats-sync";
+import { translate } from "@/i18n";
 
 /** Scoped to one auth session; every refresh probes for a backend upgrade. */
 export function createChatPinsApi(sessionSignal: AbortSignal) {
@@ -69,13 +70,13 @@ export function createChatPinsApi(sessionSignal: AbortSignal) {
             ? data.detail
             : null;
         throw new ChatSettingsRequestError(
-          `Unable to sync pinned chats (${response.status})`,
+          translate("chat.unableToSyncPinnedChats2", { v0: response.status }),
           response.status,
           detail,
         );
       }
       if (!data || typeof data !== "object" || Array.isArray(data))
-        throw new PinnedChatsValidationError("Invalid pinned chats response");
+        throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
       supportsOperationId = true;
       return validatePinnedIds(
         "pinnedIds" in data ? data.pinnedIds : undefined,

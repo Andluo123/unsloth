@@ -22,6 +22,7 @@ import {
   ToolFallbackTrigger,
 } from "./tool-fallback";
 import { useToolActivityOpen } from "./use-tool-activity-open";
+import { useT } from "@/i18n";
 
 function MemoryIcon(props: { className?: string }) {
   return <HugeiconsIcon icon={Brain03Icon} strokeWidth={1.75} {...props} />;
@@ -35,6 +36,7 @@ export const MemoryToolUI: ToolCallMessagePartComponent<MemoryArgs> = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const scope = toolArgText(args?.scope);
   const value = toolArgText(args?.value);
   const text = result == null ? "" : stringifyToolResult(result);
@@ -67,7 +69,7 @@ export const MemoryToolUI: ToolCallMessagePartComponent<MemoryArgs> = ({
       awaitingApproval={awaitingApproval}
     >
       <ToolFallbackTrigger
-        toolName="Memory"
+        toolName={t("settings.resources.liveMonitor.memory")}
         status={status}
         icon={status?.type === "complete" ? MemoryIcon : undefined}
       />
@@ -93,9 +95,7 @@ export const MemoryToolUI: ToolCallMessagePartComponent<MemoryArgs> = ({
                     },
                   })
                 }
-              >
-                Manage memory
-              </button>
+              >{t("assistantUi.manageMemory")}</button>
             </div>
           )}
         </div>

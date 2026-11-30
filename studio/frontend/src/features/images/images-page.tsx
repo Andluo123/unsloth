@@ -623,10 +623,10 @@ const CONDITIONED_WORKFLOW_INPUTS: Record<string, string> = {
 
 // Friendly labels for ControlNet control types; unknown types fall back to a capitalized "(map)" label.
 const CONTROL_TYPE_LABELS: Record<string, string> = {
-  passthrough: "Passthrough (already a map)",
-  canny: "Canny (trace edges)",
-  depth: "Depth (map)",
-  pose: "Pose (map)",
+  passthrough: translate("images.passthroughAlreadyAMap"),
+  canny: translate("images.cannyTraceEdges"),
+  depth: translate("images.depthMap"),
+  pose: translate("images.poseMap"),
 };
 
 // The number box accepts higher typed values on purpose.
@@ -772,7 +772,7 @@ async function downloadImage(
     const filename = exportFilename(image, outputFormat);
     const savedFileName = await downloadFile(output, filename, output.type || "image/png");
     if (savedFileName !== undefined) {
-      toast.success("Image saved", { description: savedFileName });
+      toast.success(translate("images.imageSaved"), { description: savedFileName });
     }
   } catch (error) {
     if (isDownloadCancelled(error)) {
@@ -819,7 +819,7 @@ async function settleLostGeneration(
       else idle = true;
     } catch {
       fails += 1;
-      if (fails >= SETTLE_MAX_FAILS) throw new Error("Lost connection to the image server.");
+      if (fails >= SETTLE_MAX_FAILS) throw new Error(translate("images.lostConnectionToTheImageServer"));
     }
     if (!idle) continue;
     if (sawActive) return;
@@ -835,12 +835,12 @@ async function settleLostGeneration(
       if (sawNew) return;
     } catch {
       fails += 1;
-      if (fails >= SETTLE_MAX_FAILS) throw new Error("Lost connection to the image server.");
+      if (fails >= SETTLE_MAX_FAILS) throw new Error(translate("images.lostConnectionToTheImageServer"));
       continue;
     }
-    throw new Error("The image generation request did not reach the server.");
+    throw new Error(translate("images.theImageGenerationRequestDidNot"));
   }
-  throw new Error("Timed out waiting for the image generation to finish.");
+  throw new Error(translate("images.timedOutWaitingForTheImage"));
 }
 
 const LOAD_TOAST_CLASSNAMES = {
@@ -854,8 +854,8 @@ function loadStatus(p: DiffusionLoadProgress) {
   if (p.phase === "saving_chat_context") {
     return {
       title: "Saving chat context…",
-      brief: "Saving chat context",
-      message: "Saving the chat model's context so it can resume after this load.",
+      brief: translate("images.savingChatContext"),
+      message: translate("images.savingTheChatModelSContext"),
       progressPercent: null,
       progressLabel: null,
     };
@@ -869,10 +869,10 @@ function loadStatus(p: DiffusionLoadProgress) {
       : p.phase === "finalizing"
         ? "Loading to GPU…"
         : "Starting model…",
-    brief: downloading ? "Downloading" : p.phase === "finalizing" ? "Loading to GPU" : "Starting",
+    brief: downloading ? translate("browser.downloads.inProgressLabel") : p.phase === "finalizing" ? translate("images.loadingToGpu") : translate("images.starting"),
     message: downloading
-      ? "Downloading the files required to load this model."
-      : "Loading the model.",
+      ? translate("images.downloadingTheFilesRequiredToLoad")
+      : translate("images.loadingTheModel"),
     progressPercent: hasTotal ? p.fraction * 100 : null,
     progressLabel: hasTotal
       ? `${formatBytes(p.bytes_downloaded)} of ${formatBytes(p.bytes_total)}`
@@ -899,7 +899,7 @@ function loadToastArgs(p: DiffusionLoadProgress, onCancel: () => void) {
     description: <ModelLoadDescription {...loadStatus(p)} />,
     duration: Infinity,
     closeButton: true,
-    cancel: { label: "Cancel", onClick: onCancel },
+    cancel: { label: translate("browser.agentSettings.cancel"), onClick: onCancel },
     classNames: LOAD_TOAST_CLASSNAMES,
   };
 }
@@ -1308,7 +1308,7 @@ function scaleToCanvas(source: CanvasImageSource, w: number, h: number): HTMLCan
   dst.width = w;
   dst.height = h;
   const dctx = dst.getContext("2d");
-  if (!dctx) throw new Error("Could not scale the extended canvas");
+  if (!dctx) throw new Error(translate("images.couldNotScaleTheExtendedCanvas"));
   dctx.drawImage(source, 0, 0, w, h);
   return dst;
 }
@@ -1346,7 +1346,7 @@ async function buildOutpaint(
   ic.width = nw;
   ic.height = nh;
   const ictx = ic.getContext("2d");
-  if (!ictx) throw new Error("Could not build the extended canvas");
+  if (!ictx) throw new Error(translate("images.couldNotBuildTheExtendedCanvas"));
   ictx.drawImage(img, l, t, w, h);
   if (l) ictx.drawImage(img, 0, 0, 1, h, 0, t, l, h);
   if (r) ictx.drawImage(img, w - 1, 0, 1, h, l + w, t, r, h);
@@ -1366,7 +1366,7 @@ async function buildOutpaint(
   mc.width = nw;
   mc.height = nh;
   const mctx = mc.getContext("2d");
-  if (!mctx) throw new Error("Could not build the extend mask");
+  if (!mctx) throw new Error(translate("images.couldNotBuildTheExtendMask"));
   mctx.fillStyle = "#ffffff";
   mctx.fillRect(0, 0, nw, nh);
   mctx.fillStyle = "#000000";
@@ -1439,9 +1439,7 @@ function RecipePopover({
     <Popover open={active && open} onOpenChange={(o) => setOpen(active && o)}>
       <PopoverTrigger asChild>
         <Button size="sm" variant="ghost" className="gap-1.5">
-          <HugeiconsIcon icon={InformationCircleIcon} className="size-4" />
-          Recipe
-        </Button>
+          <HugeiconsIcon icon={InformationCircleIcon} className="size-4" />{t("studio.datasetPicker.sourceRecipe")}</Button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
@@ -1454,17 +1452,17 @@ function RecipePopover({
           <p className="text-ui-11 text-muted-foreground">{formatTimestamp(image.created_at)}</p>
         </div>
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3 text-xs">
-          <RecipeRow label="Prompt" value={image.prompt} wrap />
+          <RecipeRow label={t("translate.promptLabel")} value={image.prompt} wrap />
           {hasEnhancedPrompt(image) ? (
             <EnhancedPromptRecipeRow caption={(image.enhanced_prompt ?? t("translate.promptLabel")).trim()} />
           ) : null}
           {image.negative_prompt ? (
-            <RecipeRow label="Negative" value={image.negative_prompt} wrap />
+            <RecipeRow label={t("images.negative")} value={image.negative_prompt} wrap />
           ) : null}
-          {image.model ? <RecipeRow label="Model" value={image.model} /> : null}
-          {image.gguf_filename ? <RecipeRow label="File" value={image.gguf_filename} mono /> : null}
+          {image.model ? <RecipeRow label={t("settings.voice.dictation.customModelLabel")} value={image.model} /> : null}
+          {image.gguf_filename ? <RecipeRow label={t("images.file")} value={image.gguf_filename} mono /> : null}
           {image.transformer_quant ? (
-            <RecipeRow label="Transformer" value={image.transformer_quant} />
+            <RecipeRow label={t("images.transformer")} value={image.transformer_quant} />
           ) : null}
           {image.text_encoder_quant ? (
             <RecipeRow label={t("images.teQuant")} value={image.text_encoder_quant} />
@@ -1472,26 +1470,26 @@ function RecipePopover({
           {image.memory_mode ||
           (image.offload_policy && image.offload_policy !== "none") ? (
             <RecipeRow
-              label="Memory"
+              label={t("settings.resources.liveMonitor.memory")}
               value={memoryRecipeValue(image.memory_mode, image.offload_policy)}
             />
           ) : null}
           {recipePlacement ? (
             <RecipeRow
-              label="Placement"
+              label={t("images.placement")}
               value={recipePlacement.label}
               title={recipePlacement.detail}
             />
           ) : null}
           {image.speed_mode ? (
             <RecipeRow
-              label="Speed"
+              label={t("settings.voice.readAloud.speedLabel")}
               value={formatResolvedValue("speed_mode", image.speed_mode)}
             />
           ) : null}
           {image.attention_backend ? (
             <RecipeRow
-              label="Attention"
+              label={t("images.attention")}
               value={formatResolvedValue("attention_backend", image.attention_backend)}
             />
           ) : null}
@@ -1505,32 +1503,32 @@ function RecipePopover({
             <RecipeRow label={t("images.cpuOffload")} value={formatResolvedValue("cpu_offload", true)} />
           ) : null}
           {image.baked_loras?.length ? (
-            <RecipeRow label="Baked" value={image.baked_loras.join(", ")} wrap />
+            <RecipeRow label={t("images.baked")} value={image.baked_loras.join(", ")} wrap />
           ) : null}
           {image.loras?.length ? (
             <RecipeRow label="LoRAs" value={image.loras.join(", ")} wrap />
           ) : null}
           {image.controlnet ? <RecipeRow label="ControlNet" value={image.controlnet} wrap /> : null}
-          <RecipeRow label="Workflow" value={recipeWorkflowLabel(image.workflow)} />
+          <RecipeRow label={t("images.workflow")} value={recipeWorkflowLabel(image.workflow)} />
           {image.strength != null &&
           (image.workflow === "img2img" ||
             image.workflow === "edit" ||
             image.workflow === "inpaint" ||
             image.workflow === "upscale") ? (
-            <RecipeRow label="Strength" value={String(image.strength)} />
+            <RecipeRow label={t("audio.strength")} value={String(image.strength)} />
           ) : null}
           {image.upscale != null && image.workflow === "upscale" ? (
-            <RecipeRow label="Upscale" value={`${image.upscale}×`} />
+            <RecipeRow label={t("images.upscale")} value={`${image.upscale}×`} />
           ) : null}
           {image.upscale_model && image.workflow === "upscale" ? (
-            <RecipeRow label="Upscaler" value={HIRES_UPSCALER_LABELS[image.upscale_model] ?? image.upscale_model.replace(/^local:/, "")} />
+            <RecipeRow label={t("images.upscaler")} value={HIRES_UPSCALER_LABELS[image.upscale_model] ?? image.upscale_model.replace(/^local:/, "")} />
           ) : null}
           {image.hires_scale != null ? (
             <RecipeRow label={t("images.hiresFix")} value={hiresSummary(hiresFromRecipe(image))} wrap />
           ) : null}
           {image.reference_image_count != null &&
           (image.workflow === "reference" || image.workflow === "edit") ? (
-            <RecipeRow label="References" value={String(image.reference_image_count)} />
+            <RecipeRow label={t("images.references")} value={String(image.reference_image_count)} />
           ) : null}
           {image.localized_edit ? (
             <RecipeRow
@@ -1538,31 +1536,31 @@ function RecipePopover({
               value={image.localized_edit.charAt(0).toUpperCase() + image.localized_edit.slice(1)}
             />
           ) : null}
-          <RecipeRow label="Size" value={`${image.width} × ${image.height}`} />
+          <RecipeRow label={t("library.toolbar.sortSize")} value={`${image.width} × ${image.height}`} />
           {image.generation_seconds != null ? (
             <RecipeRow
-              label="Time"
+              label={t("scheduledTasks.columns.time")}
               value={`${image.generation_seconds.toFixed(image.generation_seconds < 1 ? 2 : 1)} s${(image.generation_count ?? 1) > 1 ? ` (batch of ${image.generation_count})` : ""}`}
               title={t("images.elapsedTimeUntilImagesAre")}
             />
           ) : null}
-          {!viaConnection && <RecipeRow label="Steps" value={String(image.steps)} />}
-          {!viaConnection && <RecipeRow label="Guidance" value={String(image.guidance)} />}
+          {!viaConnection && <RecipeRow label={t("settings.profile.stats.trainingSteps")} value={String(image.steps)} />}
+          {!viaConnection && <RecipeRow label={t("audio.guidance")} value={String(image.guidance)} />}
           {fastCfgLabel(image.cfg_interval_end) ? (
             <RecipeRow label={t("images.fastCfg")} value={fastCfgLabel(image.cfg_interval_end) ?? ""} />
           ) : null}
           {samplerRecipeLabel(image.sampler, image.schedule_type) ? (
             <RecipeRow
-              label="Sampler"
+              label={t("audio.sampler")}
               value={samplerRecipeLabel(image.sampler, image.schedule_type) ?? ""}
             />
           ) : null}
           {sdControlsRecipeRows(image).map(([label, value]) => (
             <RecipeRow key={label} label={label} value={value} />
           ))}
-          {!viaConnection && <RecipeRow label="Seed" value={String(image.seed)} mono />}
+          {!viaConnection && <RecipeRow label={t("managedEngines.seed")} value={String(image.seed)} mono />}
           {detailerSummary(detailerRecordOf(image.detailer)) ? (
-            <RecipeRow label="Detailer" value={detailerSummary(detailerRecordOf(image.detailer)) ?? ""} />
+            <RecipeRow label={t("images.detailer")} value={detailerSummary(detailerRecordOf(image.detailer)) ?? ""} />
           ) : null}
         </div>
         <div className="shrink-0 border-t border-border/60 px-3 py-2.5">
@@ -1605,12 +1603,10 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
   const multiGpu = multiGpuPlacementRow(status.multi_gpu);
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border/60 px-2.5 py-2 text-ui-11">
-      <div className="flex items-center gap-1 pb-0.5 text-xs font-medium text-muted-foreground">
-        Loaded build
-        <InfoHint>{t("images.whatTheLoadedModelIsActually")}</InfoHint>
+      <div className="flex items-center gap-1 pb-0.5 text-xs font-medium text-muted-foreground">{t("images.loadedBuild")}<InfoHint>{t("images.whatTheLoadedModelIsActually")}</InfoHint>
       </div>
       <BuildRow
-        label="Transformer"
+        label={t("images.transformer")}
         value={
           status.transformer_quant
             ? formatResolvedValue("transformer_quant", status.transformer_quant)
@@ -1637,7 +1633,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
         />
       ) : null}
       <BuildRow
-        label="Memory"
+        label={t("settings.resources.liveMonitor.memory")}
         value={
           offload === "none"
             ? `${status.memory_mode ?? "auto"} · resident`
@@ -1646,7 +1642,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
       />
       {placement ? (
         <BuildRow
-          label="Placement"
+          label={t("images.placement")}
           value={placement.label}
           badge={<InfoHint>{placement.detail}</InfoHint>}
         />
@@ -1666,7 +1662,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
         />
       ) : null}
       <BuildRow
-        label="Attention"
+        label={t("images.attention")}
         value={
           engagedAttentionBackend(status)
             ? formatResolvedValue("attention_backend", engagedAttentionBackend(status))
@@ -1674,7 +1670,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
             :
               isNativeEngineStatus(status)
               ? "sd.cpp built-in"
-              : "Native SDPA"
+              : t("images.nativeSdpa")
         }
       />
     </div>
@@ -1764,11 +1760,10 @@ class StripTileActionsBox {
 }
 
 function EditImageMenuItem({ onClick }: { onClick: () => void }) {
+  const t = useT();
   return (
     <DropdownMenuItem onClick={onClick}>
-      <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
-      Edit image
-    </DropdownMenuItem>
+      <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />{t("library.menu.editImage")}</DropdownMenuItem>
   );
 }
 
@@ -2570,7 +2565,7 @@ export function ImagesPage({
         setLoras([{ id: deploy.loraId, weight: 1 }]);
       } else {
         toast.error(
-          `The trained adapter is for ${deploy.family}, but the loaded model is ` +
+          translate("images.theTrainedAdapterIsForBut2", { v0: deploy.family }) +
             `${fam ?? "a different family"}, so it was not applied.`,
         );
       }
@@ -2606,7 +2601,7 @@ export function ImagesPage({
     setLoras([]);
     toast.info("LoRA selection cleared", {
       description:
-        "This quantized build takes LoRAs only when it loads. Pick them again and Generate reloads the model with them.",
+        translate("images.thisTextQuantizedBuildTakesLorasOnly"),
     });
   }, [loraCapable, residentBuildKey, status?.resolved, loras]);
 
@@ -2993,7 +2988,7 @@ export function ImagesPage({
         await deleteGalleryImage(id);
       } catch (err) {
         pendingShelfMutations.current -= 1;
-        toast.error(err instanceof Error ? err.message : "Failed to delete image");
+        toast.error(err instanceof Error ? err.message : translate("images.failedToDeleteImage"));
         return;
       }
       dropFromStrip(id, true);
@@ -3075,7 +3070,7 @@ export function ImagesPage({
         // The server stamps `pinned_at` on PATCH, so requests run one at a time to follow click order.
         await serializeById("image-pin", () => setGalleryImageFlags(id, { pinned }));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to pin image");
+        toast.error(err instanceof Error ? err.message : translate("images.failedToPinImage"));
         if (pinAttempt.current.get(id) === attempt) {
           pinAttempt.current.delete(id);
           stripEpoch.current += 1;
@@ -3126,7 +3121,7 @@ export function ImagesPage({
           return out;
         });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to move image");
+        toast.error(err instanceof Error ? err.message : translate("images.failedToMoveImage"));
         stripEpoch.current += 1;
         const epoch = stripEpoch.current;
         try {
@@ -3160,7 +3155,7 @@ export function ImagesPage({
         await setGalleryImageFlags(id, { archived: true });
       } catch (err) {
         pendingShelfMutations.current -= 1;
-        toast.error(err instanceof Error ? err.message : "Failed to archive image");
+        toast.error(err instanceof Error ? err.message : translate("images.failedToArchiveImage"));
         return;
       }
       dropFromStrip(id, false);
@@ -3185,8 +3180,8 @@ export function ImagesPage({
     // An unsupported tab would fall back to Create and pair these settings with Create's draft.
     const reopened = recipeWorkflowTab(image.workflow);
     if (!isWorkflowEnabled(reopened, supported)) {
-      toast.warning(`This image was made with ${recipeWorkflowLabel(image.workflow)}, which the loaded model cannot run`, {
-        description: "Load a model that supports it, then restore its settings again.",
+      toast.warning(translate("images.thisTextImageWasMadeWithWhich2", { v0: String(recipeWorkflowLabel(image.workflow)) }), {
+        description: translate("images.loadAModelThatSupportsIt"),
       });
       return false;
     }
@@ -3276,9 +3271,9 @@ export function ImagesPage({
       restoreInputsNote(image) ?? CONDITIONED_WORKFLOW_INPUTS[image.workflow ?? ""];
     if (via === "vary") return true;
     if (conditioned) {
-      toast.success(`Settings restored. Add ${conditioned} again to reproduce this image.`, rescaled);
+      toast.success(translate("images.settingsRestoredAddAgainToReproduce2", { v0: conditioned }), rescaled);
     } else {
-      toast.success("Settings restored to inputs", rescaled);
+      toast.success(translate("images.settingsRestoredToInputs"), rescaled);
     }
     // sd.cpp has no off switch for (word:1.2) syntax, so a literal-prompt run would replay weighted.
     const literal =
@@ -3294,8 +3289,8 @@ export function ImagesPage({
       ...(via === "restore" ? fastCfgNotApplied(image.cfg_interval_end, cfgIntervalSupported) : []),
     ];
     if (notApplied.length > 0) {
-      toast.warning("Some settings in this image were not applied", {
-        description: `Not applied: ${notApplied.join(", ")}. This model or build does not support them.`,
+      toast.warning(translate("images.someSettingsInThisImageWere"), {
+        description: translate("images.notAppliedThisModelOrBuild2", { v0: String(notApplied.join(", ")) }),
       });
     }
     return true;
@@ -3321,8 +3316,8 @@ export function ImagesPage({
       { inpaint_only_masked: true, inpaint_padding: inpaintPadding },
       false,
     );
-    toast.warning("Some settings were not applied", {
-      description: `Not applied: ${missed.join(", ")}. This model or build does not support them.`,
+    toast.warning(translate("images.someSettingsWereNotApplied"), {
+      description: translate("images.notAppliedThisModelOrBuild2", { v0: String(missed.join(", ")) }),
     });
   }, [status, inpaintOnlyMasked, inpaintPadding]);
   // A later import supersedes one still waiting on the LoRA lookup.
@@ -3348,7 +3343,7 @@ export function ImagesPage({
         tagged = {
           loras: [],
           unmatched: [],
-          notes: loraTagNames(recipe.lora_tags).map((n) => `LoRA ${n} (model changed during import)`),
+          notes: loraTagNames(recipe.lora_tags).map((n) => translate("images.loraModelChangedDuringImport2", { v0: n })),
         };
       }
       // TI hashes: the prompt names each embedding, so on a model that takes them an installed one applies.
@@ -3393,9 +3388,9 @@ export function ImagesPage({
       const loaded = status?.display_repo_id ?? status?.repo_id ?? null;
       const quant = typeof recipe.gguf_filename === "string" ? recipe.gguf_filename : null;
       if (settings.model && settings.model !== loaded) {
-        toast(`Made with ${settings.model}${quant ? ` (${quant})` : ""}`, {
+        toast(translate("images.madeWith3", { v0: settings.model, v1: String(quant ? ` (${quant})` : "") }), {
           // Loading a model applies its own default steps and guidance.
-          description: "Load that model, then load settings from this image again to reproduce it.",
+          description: translate("images.loadThatModelThenLoadSettings"),
         });
       } else if (settings.model && status?.loaded) {
         // Same model, another build: null on either side means dense / no quant.
@@ -3407,7 +3402,7 @@ export function ImagesPage({
         );
         if (differs.length > 0) {
           toast(
-            `Made with ${differs.map((key) => (key === "gguf_filename" ? String(recipe[key] ?? "the dense model") : `${key.replace(/_/g, " ")} ${String(recipe[key] ?? "off")}`)).join(", ")}`,
+            translate("images.madeWith4", { v0: String(differs.map((key) => (key === "gguf_filename" ? String(recipe[key] ?? "the dense model") : `${key.replace(/_/g, " ")} ${String(recipe[key] ?? "off")}`)).join(", ")) }),
             { description: "Reload the model with that build to reproduce this image exactly." },
           );
         }
@@ -3419,8 +3414,8 @@ export function ImagesPage({
           Boolean(status?.loaded && isNativeEngineStatus(status)),
           sdCaps,
         ),
-        ...tagged.unmatched.map((name) => `LoRA ${name} (not installed)`),
-        ...lorasOverLimit(merged).map((id) => `LoRA ${id} (over the ${MAX_LORAS} adapter limit)`),
+        ...tagged.unmatched.map((name) => translate("images.loraNotInstalled2", { v0: name })),
+        ...lorasOverLimit(merged).map((id) => translate("images.loraOverTheAdapterLimit2", { v0: id, v1: MAX_LORAS })),
         ...tagged.notes,
         ...shiftNotApplied(recipe, shiftControl),
         ...fastCfgNotApplied(recipe.cfg_interval_end, cfgIntervalSupported),
@@ -3480,12 +3475,12 @@ export function ImagesPage({
         }
       }
       if (notApplied.length > 0 || newerRecipeSchema(recipe)) {
-        toast.warning("Some settings in this image were not applied", {
+        toast.warning(translate("images.someSettingsInThisImageWere"), {
           description:
-            (notApplied.length > 0 ? `Not applied: ${notApplied.join(", ")}. ` : "") +
+            (notApplied.length > 0 ? translate("images.notApplied3", { v0: String(notApplied.join(", ")) }) : "") +
             (newerRecipeSchema(recipe)
               ? "It was made with a newer Unsloth; update to use every setting."
-              : "This model or build does not support them."),
+              : translate("images.thisTextModelOrBuildDoesNot")),
         });
       }
       return true;
@@ -3503,7 +3498,7 @@ export function ImagesPage({
       }
       if (!recipe) {
         toast.error("No generation settings found in this image", {
-          description: "Images saved by Unsloth, ComfyUI, or tools that write a parameters block can be loaded.",
+          description: translate("images.imagesSavedByUnslothComfyuiOr"),
         });
         return;
       }
@@ -3516,7 +3511,7 @@ export function ImagesPage({
       const recipe = pastedParameters(text);
       if (!recipe) {
         toast.error("No generation parameters found in that text", {
-          description: "Paste the prompt, the Negative prompt: line and the Steps: ... line as AUTOMATIC1111, Forge or Civitai copy them.",
+          description: translate("images.pasteThePromptTheNegativePrompt"),
         });
         return false;
       }
@@ -3546,14 +3541,14 @@ export function ImagesPage({
   );
   const previewDropRef = useNativeDropTarget({ onDrop: (paths) => void importNativePath(paths[0]) });
   const onImportDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
-    if (event.dataTransfer.types.includes("Files")) {
+    if (event.dataTransfer.types.includes(translate("shell.search.tabs.files"))) {
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
     }
   }, []);
   const onImportDrop = useCallback(
     (event: DragEvent<HTMLDivElement>) => {
-      if (!event.dataTransfer.types.includes("Files")) return;
+      if (!event.dataTransfer.types.includes(translate("shell.search.tabs.files"))) return;
       // Claimed even for a file this cannot read, or the browser navigates away to it.
       event.preventDefault();
       const file = Array.from(event.dataTransfer.files).find((f) => f.type.startsWith("image/"));
@@ -3695,7 +3690,7 @@ export function ImagesPage({
     (failure: unknown, code?: string | null): boolean => {
       const attempt = lastLoadAttempt.current;
       if (!attempt || !shouldOfferLoadAnyway({ code, failure, overrideSent: attempt.overrideSent })) return false;
-      offerLoadAnyway(failureMessage(failure) || "Failed to load model", attempt.retry);
+      offerLoadAnyway(failureMessage(failure) || translate("apiMonitor.failedToLoadModel"), attempt.retry);
       return true;
     },
     [offerLoadAnyway],
@@ -3737,7 +3732,7 @@ export function ImagesPage({
         }
         const evicted = pendingEvicted.current;
         pendingEvicted.current = [];
-        toast.success("Model loaded", evictedToastOptions(evicted));
+        toast.success(translate("apiMonitor.modelLoaded"), evictedToastOptions(evicted));
         const started = lastLoad.current;
         const finished = finishedLoadTarget(started, loaded);
         // An incomplete retired-copy snapshot loaded as the base it copies: Reapply and the recall name that base now.
@@ -3773,7 +3768,7 @@ export function ImagesPage({
         pendingRecalledGeneration.current = null;
         pendingEvicted.current = [];
         dismissLoadToast();
-        if (!offerLoadAnywayFor(p.error, p.error_code)) reportLoadFailure(p.error, "Failed to load model");
+        if (!offerLoadAnywayFor(p.error, p.error_code)) reportLoadFailure(p.error, translate("apiMonitor.failedToLoadModel"));
         setBusy(null);
         // A load that failed AFTER starting leaves the previous pipeline loaded.
         if (quantRevert.current) {
@@ -3884,7 +3879,7 @@ export function ImagesPage({
     if (finished.some((job) => job.status === "done")) refreshLoadedGallery();
     let latest: ImageQueueJob | null = null;
     for (const job of finished) {
-      if (job.status === "failed") toast.error(job.error ?? "A queued generation failed");
+      if (job.status === "failed") toast.error(job.error ?? translate("images.aQueuedGenerationFailed"));
       if (job.status === "done" && queuedHere.current.delete(job.id) && typeof job.seed_used === "number") {
         if (!latest || (job.finished_at ?? 0) > (latest.finished_at ?? 0)) latest = job;
       }
@@ -4330,7 +4325,7 @@ export function ImagesPage({
         // Engine select from the resident build rather than replay the refused pick on the next Reapply.
         setEngineSeed("");
         dismissLoadToast();
-        if (!offerLoadAnywayFor(err)) reportLoadFailure(err, "Failed to start load");
+        if (!offerLoadAnywayFor(err)) reportLoadFailure(err, translate("images.failedToStartLoad"));
         setBusy(null);
         void refreshStatus().finally(() => setFailedLoadReseed((n) => n + 1));
         return settle(false);
@@ -4378,16 +4373,16 @@ export function ImagesPage({
       if (target) setWorkflow(target);
       handleInitChange(dataUrl);
       if (target === "edit") {
-        toast.success("Image added to Edit. Describe the change and hit Generate.");
+        toast.success(translate("images.imageAddedToEditDescribeThe"));
       } else if (target === "transform") {
-        toast.success("Image added to Transform", {
-          description: "The loaded model cannot follow edit instructions, so it redraws the image from your prompt.",
+        toast.success(translate("images.imageAddedToTransform"), {
+          description: translate("images.theLoadedModelCannotFollowEdit"),
         });
       } else if (target === "reference") {
-        toast.success("Image added to Reference. Describe the change and hit Generate.");
+        toast.success(translate("images.imageAddedToReferenceDescribeThe"));
       } else {
         toast.info("Image set as the source", {
-          description: "The loaded model cannot edit images. Load an edit model, then pick Edit.",
+          description: translate("images.theLoadedModelCannotEditImages"),
         });
       }
     },
@@ -4448,7 +4443,7 @@ export function ImagesPage({
   const { openCrop: openInpaintCrop, cropDialog: inpaintCropDialog } = useImageCrop(
     initImage,
     handleInitChange,
-    "Source image",
+    t("images.sourceImage"),
   );
 
   const pendingStagedLoad = useRef<{
@@ -4734,7 +4729,7 @@ export function ImagesPage({
           });
         }
         if (downloadOnly && plan.plan_failed) {
-          throw new Error("Required asset metadata is incomplete. Retry when it is available.");
+          throw new Error(translate("images.requiredAssetMetadataIsIncompleteRetry"));
         }
         incompatible = plan.incompatible_reason ?? null;
         incompatibleCode = plan.incompatible_code ?? null;
@@ -4795,7 +4790,7 @@ export function ImagesPage({
         }
         if (downloadOnly) {
           toast.error("Could not plan the download", {
-            description: error instanceof Error ? error.message : "Try selecting the model again.",
+            description: error instanceof Error ? error.message : translate("images.tryTextSelectingTheModelAgain"),
           });
           return true;
         }
@@ -4905,8 +4900,8 @@ export function ImagesPage({
           }),
         onAmbiguous: () =>
           toast.error(downloadOnly
-            ? "Pick a quantization for this model to download it"
-            : "Pick a quantization for this model to load it"),
+            ? translate("images.pickAQuantizationForThisModel")
+            : translate("images.pickAQuantizationForThisModel2")),
         onResolved: (filename) => {
           if (downloadOnly) return;
           quantRevert.current = revert;
@@ -5098,15 +5093,15 @@ export function ImagesPage({
       }
       if (!reapplyLoad(true)) {
         pendingRecalledGeneration.current = null;
-        toast.error(LORA_RELOAD_TITLE, { description: "Load the model again with the LoRAs selected." });
+        toast.error(LORA_RELOAD_TITLE, { description: translate("images.loadTheModelAgainWithThe") });
         return;
       }
       toast.info("Reloading the model with your LoRAs", {
         id: "images-lora-reload",
         description:
           thenGenerate && resumable
-            ? "Quantized builds take LoRAs only when they load. Generate runs once the model is ready."
-            : "Quantized builds take LoRAs only when they load.",
+            ? translate("images.quantizedBuildsTakeLorasOnlyWhen")
+            : translate("images.quantizedBuildsTakeLorasOnlyWhen2"),
       });
     },
     [busy, status, workflow, reapplyLoad],
@@ -5431,7 +5426,7 @@ export function ImagesPage({
         // Tracking RESTORED means the compensating unload failed and the load is still running.
         return !loadTrackingRestored.current;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to unload model");
+        toast.error(err instanceof Error ? err.message : translate("chat.failedToUnloadModel"));
         void refreshStatus();
         return false;
       }
@@ -5453,7 +5448,7 @@ export function ImagesPage({
     const wasLoading = busy === "loading";
     if (await handleUnload()) {
       toast.info("Stopped loading the model", {
-        description: "Anything already downloaded stays cached, so loading it again resumes.",
+        description: translate("images.anythingAlreadyDownloadedStaysCachedSo"),
       });
       return;
     }
@@ -5609,15 +5604,13 @@ export function ImagesPage({
               className="w-full"
               onClick={() => setReferenceImages((prev) => prev.filter((_, j) => j !== i))}
             >
-              <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-              Remove {imageWord.toLowerCase()} {numberOf(i)}
+              <HugeiconsIcon icon={TrashIcon} className="size-3.5" />{t("chatBackground.remove")}{imageWord.toLowerCase()} {numberOf(i)}
             </Button>
           </div>
         </Field>
       ))}
       {referenceImages.length > maxExtras && (
-        <p className="text-xs text-destructive">
-          This model takes {maxExtras} additional image{maxExtras === 1 ? "" : "s"} here. Remove{" "}
+        <p className="text-xs text-destructive">{t("images.thisTextModelTakes")}{maxExtras} additional image{maxExtras === 1 ? "" : "s"} here. Remove{" "}
           {referenceImages.length - maxExtras} to generate.
         </p>
       )}
@@ -5629,8 +5622,7 @@ export function ImagesPage({
           className="w-fit self-start"
           disabled={!initImage}
           onClick={() => setReferenceImages((prev) => [...prev, ""])}
-        >
-          Add {imageWord.toLowerCase()}
+        >{t("browser.capture.add")}{imageWord.toLowerCase()}
         </Button>
       )}
     </>
@@ -5684,22 +5676,22 @@ export function ImagesPage({
         />
       </Field>
       <Field
-        label="Resolution"
+        label={t("images.resolution")}
         hint={
           workflow === "transform"
-            ? "Caps the output size. The source image is scaled down to fit inside this box, keeping its aspect ratio, so the result may be smaller than the values shown."
+            ? t("images.capsTheOutputSizeTheSource")
             : workflow === "inpaint" ||
                 workflow === "extend" ||
                 workflow === "upscale" ||
                 (workflow === "edit" && !unifiedEdit)
               ? "Not used by this workflow: the output size comes from the source image. Upload a smaller image to generate at a smaller size."
-              : `Width and height in pixels. Sizes run from ${MIN_DIM} to ${sizeLimits.maxSide} in steps of ${sizeLimits.multiple}${sizeLimits.maxPixels < sizeLimits.maxSide * sizeLimits.maxSide ? `, up to ${(sizeLimits.maxPixels / 1e6).toFixed(1)} megapixels` : ""}. Most models are trained around 1 megapixel, so much larger sizes can look worse.`
+              : t("images.widthAndHeightInPixelsSizes2", { v0: MIN_DIM, v1: sizeLimits.maxSide, v2: sizeLimits.multiple, v3: String(sizeLimits.maxPixels < sizeLimits.maxSide * sizeLimits.maxSide ? `, up to ${(sizeLimits.maxPixels / 1e6).toFixed(1)} megapixels` : "") })
         }
       >
         <div className="flex items-center gap-2">
           <DimensionSelect
             icon={ArrowLeftRightIcon}
-            label="Width"
+            label={t("images.width")}
             value={width}
             open={active && widthOpen}
             onOpenChange={(o) => setWidthOpen(active && o)}
@@ -5709,7 +5701,7 @@ export function ImagesPage({
           />
           <DimensionSelect
             icon={ArrowUpDownIcon}
-            label="Height"
+            label={t("images.height")}
             value={height}
             open={active && heightOpen}
             onOpenChange={(o) => setHeightOpen(active && o)}
@@ -5734,7 +5726,7 @@ export function ImagesPage({
             }}
           >
             <SelectTrigger aria-label={presetsCopy.label}>
-              <SelectValue placeholder="Choose a size" />
+              <SelectValue placeholder={t("images.chooseASize")} />
             </SelectTrigger>
             <SelectContent>
               {officialPresets.map((p) => (
@@ -5753,7 +5745,7 @@ export function ImagesPage({
   const handleGenerate = useCallback(async (toQueue = false) => {
     // A model switch in flight replaces the resident model; the backend refuses the run meanwhile (409).
     if (!external && quantRevert.current) {
-      toast.info("Finish switching models first", { description: "Generate turns back on once the new model has loaded." });
+      toast.info("Finish switching models first", { description: translate("images.generateTurnsBackOnOnceThe") });
       return;
     }
     // Compare, Vary and Queue land here too: none of them can run a selection the build did not bake.
@@ -5784,16 +5776,16 @@ export function ImagesPage({
     const isEdit = workflow === "edit";
     const usesInit = isTransform || isInpaint || isExtend || isUpscale || isReference || isEdit;
     const tabLabel = isInpaint
-      ? "Inpaint"
+      ? translate("audio.inpaint")
       : isExtend
-        ? "Extend"
+        ? translate("audio.extend")
         : isUpscale
-          ? "Upscale"
+          ? translate("images.upscale")
           : isReference
-            ? "Reference"
+            ? translate("audio.reference")
             : isEdit
-              ? "Edit"
-              : "Transform";
+              ? translate("shell.sections.edit")
+              : translate("images.transform");
     if (usesInit && !initImage) {
       toast.error(`Upload a source image for ${tabLabel}`);
       return;
@@ -5806,8 +5798,8 @@ export function ImagesPage({
     if (unifiedEditRun && localizedMode && !localizedLayer) {
       toast.error(
         localizedMode === "annotate"
-          ? "Draw the annotations on the source image, or turn Localize off"
-          : "Paint the region on the source image, or turn Localize off",
+          ? translate("images.drawTheAnnotationsOnTheSource")
+          : translate("images.paintTheRegionOnTheSource"),
       );
       return;
     }
@@ -5994,7 +5986,7 @@ export function ImagesPage({
       try {
         for (let i = 0; i < runs; i++) queuedHere.current.add((await enqueueDiffusionImage(requestFor(i))).id);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not queue the generation");
+        toast.error(err instanceof Error ? err.message : translate("images.couldNotQueueTheGeneration"));
       }
       return;
     }
@@ -6108,7 +6100,7 @@ export function ImagesPage({
         res.images.forEach((image) => void ensureSrc(image));
         const detailFailed = detailerErrors(res.images);
         if (detailFailed.length > 0) {
-          toast.warning("The Detailer did not run on this image", {
+          toast.warning(translate("images.theDetailerDidNotRunOn"), {
             id: "images-detailer-error",
             description: detailFailed.join("; "),
           });
@@ -6117,7 +6109,7 @@ export function ImagesPage({
         setGenDone(i + 1);
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Image generation failed";
+      const msg = err instanceof Error ? err.message : translate("images.imageGenerationFailed");
       // Only a Stop the backend confirmed explains an error away.
       const report = shouldReportGenerateError({
         message: msg,
@@ -6127,7 +6119,7 @@ export function ImagesPage({
       // Not for a compare cell: the queued retry would run after the grid has ended, as a plain form generation.
       if (offerAnyway && compare) {
         toast.error(MEMORY_REFUSAL_TITLE, {
-          description: `${msg} To run the grid anyway, turn on "${ALLOW_OVERSIZED_LABEL}" and generate it again.`,
+          description: translate("images.toRunTheGridAnywayTurn2", { v0: msg, v1: ALLOW_OVERSIZED_LABEL }),
           duration: 20_000,
         });
       } else if (report && err instanceof LoraReloadRefusalError) {
@@ -6210,7 +6202,7 @@ export function ImagesPage({
       try {
         await action();
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Could not update the queue");
+        toast.error(err instanceof Error ? err.message : translate("images.couldNotUpdateTheQueue"));
       }
       await imageQueue.refresh();
     },
@@ -6328,8 +6320,8 @@ export function ImagesPage({
     if (!rememberedModel || !prompt.trim()) {
       toast.info(
         rememberedModel
-          ? "Enter a prompt first."
-          : "Pick an image model first.",
+          ? translate("images.enterAPromptFirst")
+          : translate("images.pickAnImageModelFirst"),
       );
       return;
     }
@@ -6464,13 +6456,13 @@ export function ImagesPage({
         value={modelSelectionAction}
         onValueChange={(v) => setModelSelectionAction(v as typeof modelSelectionAction)}
         options={[
-          ["load", "Download and load"],
-          ["download", "Download only"],
+          ["load", t("images.downloadAndLoad")],
+          ["download", t("images.downloadOnly")],
         ]}
       />
       {!external && engineSelectVisible(status) && (
         <AdvancedSelect
-          label="Engine"
+          label={t("audio.engine")}
           hint={
             status?.gguf_diffusers_allowed === false
               ? ENGINE_HINT_CPU_ONLY
@@ -6485,30 +6477,30 @@ export function ImagesPage({
         />
       )}
       <AdvancedSelect
-        label="Speed"
+        label={t("settings.voice.readAloud.speedLabel")}
         hint={t("images.autoPicksPerModelGguf")}
         badge={<ResolvedBadge status={status} controlKey="speed_mode" />}
         value={speedMode}
         onValueChange={(v) => setSpeedMode(v as typeof speedMode)}
         options={[
-          ["auto", "Auto"],
+          ["auto", t("settings.sandbox.memoryAuto")],
           ["off", "Off (bit-exact)"],
-          ["eager", "Eager"],
-          ["default", "Default (compile)"],
-          ["max", "Max"],
+          ["eager", t("images.eager")],
+          ["default", t("images.defaultTextCompile")],
+          ["max", t("assistantUi.max")],
         ]}
       />
       {!status?.loaded
       || (sendsTransformerQuant(status.model_kind, status.repo_id ?? "")
           && !isNativeEngineStatus(status)) ? (
         <AdvancedSelect
-          label="Precision"
+          label={t("managedEngines.precision")}
           hint={t("images.howTheModelComputesAuto")}
           badge={<ResolvedBadge status={status} controlKey="transformer_quant" />}
           value={transformerQuant}
           onValueChange={(v) => setTransformerQuant(v as typeof transformerQuant)}
           options={[
-            ["auto", "Auto (per model and GPU)"],
+            ["auto", t("images.autoPerModelAndGpu")],
             ["none", "Off (run the checkpoint as-is)"],
             // Mac and CPU-only hosts cannot run the dense tensor-core path these schemes need.
             ...(hostOffersDensePrecision(hostClass)
@@ -6529,15 +6521,13 @@ export function ImagesPage({
         />
       ) : (
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            Precision
-          </span>
+          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("managedEngines.precision")}</span>
           <span className="text-xs text-muted-foreground/60">{t("images.runsThisCheckpointSOwnPrecision")}</span>
         </div>
       )}
       <AdvancedSelect
         label={t("images.textEncoderPrecision")}
-        hint={`Shrinks the text encoder to save memory, at some cost to image quality. Default lets the model choose, which on Qwen-Image 2.1 means its hosted FP8 encoder (8.75 GB rather than 16.3); pick Dense (bf16) to pin the released encoder. FP8 (storage) is the safe pick and the only one that works with CPU offload. FP8 (compute) needs an RTX 40 series or newer.${nvfp4Diffusion ? " NVFP4 is the smallest." : ""} The loaded build below reports what was applied.`}
+        hint={`Shrinks the text encoder to save memory, at some cost to image quality. Default lets the model choose, which on Qwen-Image 2.1 means its hosted FP8 encoder (8.75 GB rather than 16.3); pick Dense (bf16) to pin the released encoder. FP8 (storage) is the safe pick and the only one that works with CPU offload. FP8 (compute) needs an RTX 40 series or newer.${nvfp4Diffusion ? t("images.nvfp4IsTheSmallest") : ""} The loaded build below reports what was applied.`}
         badge={<ResolvedBadge status={status} controlKey="text_encoder_quant" />}
         value={textEncoderQuant}
         onValueChange={(v) => setTextEncoderQuant(v as typeof textEncoderQuant)}
@@ -6570,17 +6560,17 @@ export function ImagesPage({
         onValueChange={setVaeFile}
       />
       <AdvancedSelect
-        label="Attention"
+        label={t("images.attention")}
         hint={ATTENTION_SELECT_HINT}
         badge={<ResolvedBadge status={status} controlKey="attention_backend" />}
         value={attentionBackend}
         onValueChange={(v) => setAttentionBackend(v as typeof attentionBackend)}
         options={[
-          ["auto", "Auto"],
-          ["native", "Native SDPA"],
+          ["auto", t("settings.sandbox.memoryAuto")],
+          ["native", t("images.nativeSdpa")],
           ["cudnn", "cuDNN"],
           ["flash3", "FlashAttention 3"],
-          ["sage", "SageAttention (INT8)"],
+          ["sage", t("images.sageattentionInt8")],
         ]}
       />
       <AdvancedSelect
@@ -6595,16 +6585,16 @@ export function ImagesPage({
         <VramBudgetControl image modelLoading={busy === "loading"} />
       )}
       <AdvancedSelect
-        label="Memory"
+        label={t("settings.resources.liveMonitor.memory")}
         hint="auto measures free VRAM. fast keeps everything resident. balanced streams the transformer. low_vram also streams the text encoders and tiles the VAE decode (lowest VRAM, slowest)."
         badge={<ResolvedBadge status={status} controlKey="memory_mode" />}
         value={memoryMode}
         onValueChange={(v) => setMemoryMode(v as typeof memoryMode)}
         options={[
-          ["auto", "Auto"],
-          ["fast", "Fast (resident)"],
-          ["balanced", "Balanced"],
-          ["low_vram", "Low VRAM"],
+          ["auto", t("settings.sandbox.memoryAuto")],
+          ["fast", t("images.fastResident")],
+          ["balanced", t("translate.model.balanced")],
+          ["low_vram", t("images.lowVram")],
         ]}
       />
       {gpuChoices.length > 0 && (
@@ -6614,7 +6604,7 @@ export function ImagesPage({
           value={selectedGpu}
           onValueChange={setSelectedGpu}
           options={[
-            ["auto", "Auto"],
+            ["auto", t("settings.sandbox.memoryAuto")],
             ...gpuChoices.map(
               (d) =>
                 [
@@ -6632,27 +6622,23 @@ export function ImagesPage({
         value={transformerCache}
         onValueChange={(v) => setTransformerCache(v as typeof transformerCache)}
         options={[
-          ["auto", "Auto"],
-          ["off", "Off"],
+          ["auto", t("settings.sandbox.memoryAuto")],
+          ["off", t("chatBackground.materialSolid")],
           ["fbcache", "First-Block-Cache"],
-          ["static", "Static skip"],
+          ["static", t("images.staticTextSkip")],
         ]}
       />
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          CPU offload
-          <InfoHint>Offload to CPU to fit low-VRAM cards (slower). Overridden by Memory mode when that is not Auto.</InfoHint>
+        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("images.cpuOffload")}<InfoHint>{t("images.offloadToCpuToFitLow")}</InfoHint>
           <ResolvedBadge status={status} controlKey="cpu_offload" />
         </span>
         <Switch checked={cpuOffload} onCheckedChange={setCpuOffload} />
       </div>
       {isOwner && swapSetting && (
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            Swap models for chat images
-            <InfoHint>{swapSetting.managed_by_env
+          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("images.swapModelsForChatImages")}<InfoHint>{swapSetting.managed_by_env
               ? "Configured by UNSLOTH_CHAT_IMAGE_SWAP."
-              : "Let chat load an image generator when you ask for an image, then resume with the same chat model."}</InfoHint>
+              : t("images.letTextChatLoadAnImageGenerator")}</InfoHint>
           </span>
           <Switch
             aria-label={t("images.swapModelsForChatImages")}
@@ -6674,12 +6660,10 @@ export function ImagesPage({
         />
       </div>
       <div className="flex items-center justify-between">
-        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          Live preview
-          <InfoHint>
+        <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("images.livePreview")}<InfoHint>
             {livePreviewUnavailable
               ? "The loaded model shows no preview while it denoises on this engine."
-              : "Show a rough preview of the image while it denoises. Costs no measurable speed and never changes the final image."}
+              : t("images.showARoughPreviewOfThe")}
           </InfoHint>
         </span>
         <Switch
@@ -6693,9 +6677,7 @@ export function ImagesPage({
         <>
           {sdCaps.prompt_weighting && (
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                Prompt weighting
-                <InfoHint>
+              <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("images.promptWeighting")}<InfoHint>
                   AUTOMATIC1111 syntax: (word:1.2) weights a word, (word) is 1.1x, [word] is 1/1.1x,
                   \( and \) type a literal bracket, BREAK starts a new 75-token chunk. Prompts past 75
                   tokens are encoded in chunks instead of cut off. A prompt without this syntax that fits in
@@ -6712,7 +6694,7 @@ export function ImagesPage({
           {sdCaps.clip_skip && (
             <SliderField
               label={t("images.clipSkip")}
-              hint={`AUTOMATIC1111 numbering: 1 uses the model's own text-encoder layer. SDXL already reads the penultimate layer, so 1 and 2 render the same (Pony and Illustrious cards often say 2). ${sdCaps.clip_skip.max > 2 ? "3 and up read earlier layers." : ""}`}
+              hint={`AUTOMATIC1111 numbering: 1 uses the model's own text-encoder layer. SDXL already reads the penultimate layer, so 1 and 2 render the same (Pony and Illustrious cards often say 2). ${sdCaps.clip_skip.max > 2 ? t("images.n3AndUpReadEarlier") : ""}`}
               value={sdChoice.clipSkip}
               min={1}
               max={sdCaps.clip_skip.max}
@@ -6725,7 +6707,7 @@ export function ImagesPage({
               label={t("images.cfgRescale")}
               hint={
                 controlnetEngaged
-                  ? "Not available with a ControlNet: the SDXL ControlNet pipeline has no CFG rescale. Set the ControlNet strength to 0 or clear it to use this."
+                  ? t("images.notAvailableWithAControlnetThe")
                   : sdCaps.cfg_rescale.recommended
                   ? `Rescales the guided prediction to fix overexposure. This is a v-prediction model: ${sdCaps.cfg_rescale.recommended} is the value from the zero-terminal-SNR paper. 0 = off.`
                   : "Rescales the guided prediction to fix overexposure, mostly for v-prediction checkpoints (0.7 there). 0 = off."
@@ -6834,9 +6816,7 @@ export function ImagesPage({
                     aria-label={t("images.cancelLoad")}
                     className="!h-[calc(34px*var(--ui-space-scale,1))] shrink-0 rounded-full text-xs"
                     onClick={() => void handleCancelLoad()}
-                  >
-                    Cancel load
-                  </Button>
+                  >{t("images.cancelLoad")}</Button>
                 </TooltipTrigger>
                 <TooltipContent>{t("images.stopLoadingThisModel")}</TooltipContent>
               </Tooltip>
@@ -6850,14 +6830,14 @@ export function ImagesPage({
           <div data-media-header-centre className="pointer-events-auto col-start-2 justify-self-center pt-[var(--studio-chat-header-padding-top,11px)]">
             <PillTabs
               dataTour="images-mode"
-              ariaLabel="Page mode"
+              ariaLabel={t("audio.pageMode")}
               value={pageMode}
               onValueChange={(v) => setPageMode(v as "create" | "train")}
               fit={true}
               className="h-[calc(34px*var(--ui-space-scale,1))] [&>button]:h-[calc(34px*var(--ui-space-scale,1))] [&>button]:px-7 @[68rem]:[&>button]:px-14 [[data-media-header-tight]_&]:[&>button]:px-4 @max-[30rem]:[&>button]:px-2.5 @max-[30rem]:[&>button>[data-pill-tab-label]]:sr-only"
               tabs={[
-                { value: "create", label: "Create", icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
-                { value: "train", label: "Train", icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
+                { value: "create", label: t("scheduledTasks.form.create"), icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
+                { value: "train", label: t("shell.navigation.train"), icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
               ]}
             />
           </div>
@@ -6962,7 +6942,7 @@ export function ImagesPage({
                   <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={t("images.sourceImage")} />
                 </Field>
                 <SliderField
-                  label="Strength"
+                  label={t("audio.strength")}
                   hint={t("images.howMuchToRedrawThe")}
                   value={strength}
                   min={0.1}
@@ -6985,7 +6965,7 @@ export function ImagesPage({
                 ) : (
                   <>
                     <Field
-                      label="Mask"
+                      label={t("images.mask")}
                       hint={t("images.brushOverTheRegionTo")}
                     >
                       <MaskCanvas
@@ -7017,9 +6997,7 @@ export function ImagesPage({
                           setMaskResetKey((k) => k + 1);
                         }}
                       >
-                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-                        Clear mask
-                      </Button>
+                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />{t("images.clearMask")}</Button>
                       <Button
                         type="button"
                         variant="secondary"
@@ -7027,9 +7005,7 @@ export function ImagesPage({
                         className="flex-1"
                         onClick={openInpaintCrop}
                       >
-                        <HugeiconsIcon icon={ImageCropIcon} className="size-3.5" />
-                        Crop
-                      </Button>
+                        <HugeiconsIcon icon={ImageCropIcon} className="size-3.5" />{t("components.crop")}</Button>
                       {inpaintCropDialog}
                       <Button
                         type="button"
@@ -7038,12 +7014,10 @@ export function ImagesPage({
                         className="flex-1"
                         onClick={() => handleInitChange(null)}
                       >
-                        <HugeiconsIcon icon={ImageAdd02Icon} className="size-3.5" />
-                        Replace image
-                      </Button>
+                        <HugeiconsIcon icon={ImageAdd02Icon} className="size-3.5" />{t("images.replaceImage")}</Button>
                     </div>
                     <SliderField
-                      label="Strength"
+                      label={t("audio.strength")}
                       hint={t("images.howMuchToRedrawThe2")}
                       value={strength}
                       min={0.1}
@@ -7063,9 +7037,7 @@ export function ImagesPage({
                     {status?.supports_inpaint_only_masked && (
                       <>
                         <div className="flex items-center justify-between">
-                          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                            Only masked
-                            <InfoHint>
+                          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">{t("images.onlyMasked")}<InfoHint>
                               Repaint just the masked area plus padding at full resolution, then paste it back. Sharper small edits on big images; the model sees less of the surroundings.
                             </InfoHint>
                           </span>
@@ -7077,7 +7049,7 @@ export function ImagesPage({
                         </div>
                         {inpaintOnlyMasked && (
                           <SliderField
-                            label="Padding"
+                            label={t("images.padding")}
                             hint={t("images.pixelsOfContextKeptAround")}
                             value={inpaintPadding}
                             min={0}
@@ -7110,7 +7082,7 @@ export function ImagesPage({
                   step={5}
                   onChange={setExtendPct}
                 />
-                <Field label="Sides" hint={t("images.whichEdgesToExtend")}>
+                <Field label={t("images.sides")} hint={t("images.whichEdgesToExtend")}>
                   <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
@@ -7154,7 +7126,7 @@ export function ImagesPage({
                   <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={t("images.sourceImage")} />
                 </Field>
                 <SliderField
-                  label="Scale"
+                  label={t("library.viewer.scale")}
                   hint={t("images.howMuchLargerToMake")}
                   value={upscaleFactor}
                   min={1.5}
@@ -7178,14 +7150,14 @@ export function ImagesPage({
             {workflow === "reference" && (
               <>
                 <Field
-                  label={unifiedEdit ? `${imageWord} 1` : "Reference image"}
+                  label={unifiedEdit ? `${imageWord} 1` : t("images.referenceImage")}
                   hint={t("images.aReferenceTheModelDraws")}
                 >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={unifiedEdit ? `${imageWord} 1` : "Reference image"} />
+                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={unifiedEdit ? `${imageWord} 1` : t("images.referenceImage")} />
                 </Field>
                 {renderAdditionalImages(
                   (i) => i + 2,
-                  "An extra reference combined with the others (e.g. one for the subject, one for the style). Refer to it in the prompt by its number.",
+                  t("images.anExtraReferenceCombinedWithThe"),
                 )}
                 {referenceDetailControl}
                 {engineNotes}
@@ -7195,19 +7167,19 @@ export function ImagesPage({
             {workflow === "edit" && !unifiedEdit && (
               <>
                 <Field
-                  label={multiImageEdit ? "Image 1 (source)" : "Source image"}
+                  label={multiImageEdit ? t("images.image1Source") : t("images.sourceImage")}
                   hint={t("images.theImageToEditDescribe")}
                 >
                   <ImageDropzone
                     value={initImage}
                     onChange={handleInitChange}
-                    cropSubject={multiImageEdit ? "Image 1" : "Source image"}
+                    cropSubject={multiImageEdit ? "Image 1" : t("images.sourceImage")}
                   />
                 </Field>
                 {multiImageEdit &&
                   renderAdditionalImages(
                     (i) => i + 2,
-                    "Another input the instruction can refer to by its number, such as a person, product or style to bring into the source. The output keeps the source's size.",
+                    t("images.anotherInputTheInstructionCanRefer"),
                   )}
               </>
             )}
@@ -7216,13 +7188,13 @@ export function ImagesPage({
               <>
                 {initImage && localizedMode ? (
                   <Field
-                    label="Image 1 (source)"
+                    label={t("images.image1Source")}
                     hint={
                       localizedMode === "annotate"
-                        ? "Draw outlines or marks around what to change, in the colours your instruction names."
+                        ? t("images.drawOutlinesOrMarksAroundWhat")
                         : localizedMode === "paint"
-                          ? "Paint the area to change in white. The model sees the white paint on the source."
-                          : "Paint the area to change. It is sent as a white-on-black mask, Image 2, right after the source."
+                          ? t("images.paintTheAreaToChangeIn")
+                          : t("images.paintTheAreaToChangeIt")
                     }
                   >
                     <div className="space-y-1.5">
@@ -7253,7 +7225,7 @@ export function ImagesPage({
                   <Field
                     label={`${imageWord} 1 (source)`}
                     hint={
-                      imageWord === "Picture"
+                      imageWord === t("images.picture")
                         ? "The image to edit. Describe the change in the instruction below; add up to 15 more pictures and refer to them as <Picture 1>, <Picture 2> and so on, saying what to keep and what to change."
                         : "The image to edit. Describe the change in the instruction below; add more images to combine them, and refer to them as Image 2, Image 3 and so on."
                     }
@@ -7263,7 +7235,7 @@ export function ImagesPage({
                 )}
                 {conditioning?.localized_edit_modes?.length ? (
                   <Field
-                    label="Localize"
+                    label={t("images.localize")}
                     hint={t("images.pointTheEditAtA")}
                   >
                     <Select
@@ -7274,7 +7246,7 @@ export function ImagesPage({
                         setLocalizedColors([]);
                       }}
                     >
-                      <SelectTrigger aria-label="Localize">
+                      <SelectTrigger aria-label={t("images.localize")}>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -7330,9 +7302,7 @@ export function ImagesPage({
                         className="flex-1"
                         disabled={!localizedLayer}
                         onClick={() => setLocalizedResetKey((k) => k + 1)}
-                      >
-                        Clear
-                      </Button>
+                      >{t("settings.general.clearToken")}</Button>
                       <Button
                         type="button"
                         variant="secondary"
@@ -7348,7 +7318,7 @@ export function ImagesPage({
                 )}
                 {renderAdditionalImages(
                   (i) => additionalImageNumber(i, localizedMode),
-                  "Another input the instruction can refer to by its number, such as a person, product or style to bring into the source.",
+                  t("images.anotherInputTheInstructionCanRefer2"),
                 )}
                 <Field
                   label={t("images.outputSize")}
@@ -7364,7 +7334,7 @@ export function ImagesPage({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="source">{t("images.matchImage1")}</SelectItem>
-                        <SelectItem value="custom">Custom</SelectItem>
+                        <SelectItem value="custom">{t("settings.profile.greetingCustom")}</SelectItem>
                       </SelectContent>
                     </Select>
                     {editSizing === "source" && matchSizeChoosable(status?.family) && (
@@ -7389,7 +7359,7 @@ export function ImagesPage({
                   </div>
                   <p className="text-ui-11 tabular-nums text-muted-foreground">
                     {editSizing === "source" && !sourceDims
-                      ? "Add Image 1 to size the output from it."
+                      ? t("images.addImage1ToSizeThe")
                       : `${editSize.width} × ${editSize.height}`}
                   </p>
                 </Field>
@@ -7409,7 +7379,7 @@ export function ImagesPage({
             )}
 
             <Field
-              label={workflow === "edit" ? "Instruction" : "Prompt"}
+              label={workflow === "edit" ? t("audio.instruction") : t("translate.promptLabel")}
               hint={external ? undefined : status?.prompt_hint || undefined}
             >
               <DeferredTextarea
@@ -7470,8 +7440,8 @@ export function ImagesPage({
                 onOpenChange={setNegativeOpen}
                 hint={
                   negativeMinGuidance === null
-                    ? "What to steer the image away from."
-                    : `What to steer the image away from. Only used when guidance is above ${negativeMinGuidance}.`
+                    ? t("images.whatToSteerTheImageAway")
+                    : t("images.whatToSteerTheImageAway3", { v0: negativeMinGuidance })
                 }
               />
             )}
@@ -7483,11 +7453,9 @@ export function ImagesPage({
             )}
             {!external && !loraCapable && offersCompiledLoraReload(status) && (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                <span>Speed compiled this model after a few images, so LoRAs are off. Reload it to add LoRAs.</span>
+                <span>{t("images.speedCompiledThisModelAfterA")}</span>
                 {(canReapply || residentReloadTarget(status) !== null) && (
-                  <Button size="sm" variant="secondary" className="shrink-0 text-xs" disabled={busy !== null} onClick={handleReapply}>
-                    Reload model
-                  </Button>
+                  <Button size="sm" variant="secondary" className="shrink-0 text-xs" disabled={busy !== null} onClick={handleReapply}>{t("images.reloadModel")}</Button>
                 )}
               </div>
             )}
@@ -7547,7 +7515,7 @@ export function ImagesPage({
                         </Button>
                       </div>
                       <SliderField
-                        label="Weight"
+                        label={t("images.weight")}
                         value={sel.weight}
                         min={0}
                         max={2}
@@ -7582,9 +7550,7 @@ export function ImagesPage({
                       title={t("images.addACustomModelsFolder")}
                       onClick={() => setLoraFoldersOpen(true)}
                     >
-                      <HugeiconsIcon icon={FolderAddIcon} className="size-3.5" />
-                      Folders
-                    </Button>
+                      <HugeiconsIcon icon={FolderAddIcon} className="size-3.5" />{t("library.tabs.folders")}</Button>
                   </div>
                 </div>
                 <div className="mt-2">
@@ -7612,7 +7578,7 @@ export function ImagesPage({
                 <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-2">
                   <Select value={controlnetId || undefined} onValueChange={setControlnetId}>
                     <SelectTrigger className="h-8 w-full text-xs">
-                      <SelectValue placeholder="Select a ControlNet" />
+                      <SelectValue placeholder={t("images.selectAControlnet")} />
                     </SelectTrigger>
                     <SelectContent>
                       {availableControlNets.map((c) => (
@@ -7642,7 +7608,7 @@ export function ImagesPage({
                         </Select>
                       </div>
                       <SliderField
-                        label="Strength"
+                        label={t("audio.strength")}
                         value={controlStrength}
                         min={0}
                         max={2}
@@ -7662,10 +7628,10 @@ export function ImagesPage({
               <>
                 <div className="pt-2">
                   <SliderField
-                    label="Steps"
+                    label={t("settings.profile.stats.trainingSteps")}
                     hint={
                       maxSteps !== null
-                        ? `The loaded model is distilled to ${maxSteps} steps, one output head per step: it runs 1 to ${maxSteps}, and the reference workflows use ${maxSteps}.`
+                        ? t("images.theLoadedModelIsDistilledTo3", { v0: maxSteps, v1: maxSteps, v2: maxSteps })
                         : "Number of denoising steps. Start with the selected model's default; more steps take longer and may not improve quality."
                     }
                     value={maxSteps !== null ? Math.min(steps, maxSteps) : steps}
@@ -7676,10 +7642,10 @@ export function ImagesPage({
                   />
                 </div>
                 <SliderField
-                  label="Guidance"
+                  label={t("audio.guidance")}
                   hint={
                     guidanceFixed
-                      ? "The loaded model is distilled to run without guidance, so this value has no effect and stays at its default."
+                      ? t("images.theLoadedModelIsDistilledTo2")
                       : "Controls how strongly the model follows the prompt. Start with the selected model's default; distilled models may require low or zero guidance."
                   }
                   value={effectiveGuidance}
@@ -7701,7 +7667,7 @@ export function ImagesPage({
               onChange={setBatchSize}
             />
             <SliderField
-              label="Runs"
+              label={t("settings.profile.stats.trainingRuns")}
               hint={t("images.howManyTimesToRepeat")}
               value={count}
               min={1}
@@ -7712,7 +7678,7 @@ export function ImagesPage({
             {/* A slider row ends flush with its track, so the label below needs room. */}
             {samplerOptions.length > 1 && (
               <Field
-                label="Sampler"
+                label={t("audio.sampler")}
                 hint={t("images.howEachDenoisingStepIs")}
                 className="pt-2"
               >
@@ -7721,7 +7687,7 @@ export function ImagesPage({
                     value={samplerChoice.sampler}
                     onValueChange={(v) => changeSamplerChoice({ sampler: v })}
                   >
-                    <SelectTrigger className="h-8 flex-1 text-xs" aria-label="Sampler">
+                    <SelectTrigger className="h-8 flex-1 text-xs" aria-label={t("audio.sampler")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -7775,7 +7741,7 @@ export function ImagesPage({
             {!external && (
               <>
                 <Field
-                  label="Seed"
+                  label={t("managedEngines.seed")}
                   hint={t("images.leaveEmptyForAFresh")}
                   className="pt-2"
                 >
@@ -7805,7 +7771,7 @@ export function ImagesPage({
                       size="icon"
                       className="size-9 rounded-full text-muted-foreground hover:text-foreground"
                       aria-label={t("images.reuseLastSeed")}
-                      title={lastSeed === null ? "No image generated yet" : `Reuse last seed (${lastSeed})`}
+                      title={lastSeed === null ? t("images.noImageGeneratedYet") : t("images.reuseLastSeed3", { v0: lastSeed })}
                       disabled={lastSeed === null}
                       onClick={() => {
                         if (lastSeed !== null) setSeed(String(lastSeed));
@@ -7870,9 +7836,7 @@ export function ImagesPage({
                   {stopButtonLabel({ stopping, done: genDone, count })}
                 </Button>
                 {canQueue && compareRun === null && (
-                  <Button className="relative z-10 text-ui-13" onClick={handleQueue} disabled={!imagePresets.hydrated}>
-                    Queue
-                  </Button>
+                  <Button className="relative z-10 text-ui-13" onClick={handleQueue} disabled={!imagePresets.hydrated}>{t("composerSettings.queue")}</Button>
                 )}
               </>
             ) : (
@@ -7895,9 +7859,7 @@ export function ImagesPage({
                           variant="secondary"
                           disabled={busy !== null || varyBlocked !== null}
                           onClick={handleVary}
-                        >
-                          Vary
-                        </Button>
+                        >{t("images.vary")}</Button>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -7919,9 +7881,7 @@ export function ImagesPage({
                         disabled={busy !== null}
                         onClick={handleReapply}
                       >
-                        <HugeiconsIcon icon={Refresh01Icon} className="size-4" />
-                        Reapply
-                      </Button>
+                        <HugeiconsIcon icon={Refresh01Icon} className="size-4" />{t("images.reapply")}</Button>
                     </TooltipTrigger>
                     <TooltipContent>{t("images.reloadTheCurrentModelWith")}</TooltipContent>
                   </Tooltip>
@@ -8007,7 +7967,7 @@ export function ImagesPage({
                   aria-label={openImageLabel(t, selected.prompt)}
                   onClick={openViewer}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
+                    if (event.key === translate("components.enter") || event.key === " ") {
                       event.preventDefault();
                       openViewer();
                     }
@@ -8035,21 +7995,15 @@ export function ImagesPage({
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild={true}>
                       <Button size="sm" variant="ghost" className="gap-1.5">
-                        <HugeiconsIcon icon={Download01Icon} className="size-4" />
-                        Download
-                      </Button>
+                        <HugeiconsIcon icon={Download01Icon} className="size-4" />{t("imageViewer.download")}</Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem
                         onClick={() => void downloadImage(selected, "png", selectedSrc)}
-                      >
-                        PNG (lossless)
-                      </DropdownMenuItem>
+                      >{t("images.pngLossless")}</DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => void downloadImage(selected, "jpeg", selectedSrc)}
-                      >
-                        JPEG (smaller)
-                      </DropdownMenuItem>
+                      >{t("images.jpegSmaller")}</DropdownMenuItem>
                       <DropdownMenuItem
                         onClick={() => void downloadImage(selected, "webp", selectedSrc)}
                       >
@@ -8059,9 +8013,7 @@ export function ImagesPage({
                       <DropdownMenuItem
                         onClick={() => useSettingsDialogStore.getState().openDialog("library")}
                         className="justify-between gap-4 text-muted-foreground"
-                      >
-                        Info stamp
-                        <span className="text-xs">{imageInfoStamp ? "On" : "Off"}</span>
+                      >{t("settings.library.imageInfoStamp")}<span className="text-xs">{imageInfoStamp ? t("settings.appearance.gpuRendering.on") : t("chatBackground.materialSolid")}</span>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -8127,8 +8079,8 @@ export function ImagesPage({
                 <HugeiconsIcon icon={ImageIcon} className="size-12" strokeWidth={1.5} />
                 <p className="text-sm">
                   {status?.loaded || external
-                    ? "Enter a prompt and hit Generate."
-                    : "Select image model to create an image"}
+                    ? t("images.enterAPromptAndHitGenerate")
+                    : t("images.selectImageModelToCreateAn")}
                 </p>
               </div>
             )}

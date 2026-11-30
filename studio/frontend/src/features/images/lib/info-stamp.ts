@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** `Model | date time | Seed: N` bar on the exported copy only, so the stored file stays clean and
@@ -16,7 +17,7 @@ const BRAND = "Unsloth";
 const PATH_SEP = /[\\/]/;
 const GGUF_SUFFIX = /(\.gguf|-gguf)$/i;
 const FONT_FAMILY =
-  'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+  translate("images.uiMonospaceSfmonoRegularMenloConsolas");
 
 /** Repo or file basename without a trailing -GGUF: `unsloth/FLUX.2-klein-4B-GGUF` -> `FLUX.2-klein-4B`. */
 export function stampModelName(model: string | null | undefined): string {

@@ -13,6 +13,7 @@ import {
 } from "../lib/sampler-choice.ts";
 import { SHIFT_MAX, type ShiftControl } from "../lib/shift-choice.ts";
 import { parseAxisValues, roundValue, type AxisValueType } from "./compare-values.ts";
+import { translate } from "@/i18n";
 
 export const MAX_COMPARE_CELLS = 64;
 const STEPS_MAX = 100;
@@ -149,7 +150,7 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
   const axes: AxisDef[] = [];
   axes.push({
     id: NOTHING,
-    label: "Nothing",
+    label: translate("images.nothing"),
     type: "str",
     placeholder: "",
     cost: 0,
@@ -158,11 +159,11 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
     format: () => "",
   });
   axes.push(
-    numberAxis("seed", "Seed", "int", -1, SEED_MAX, "-1, 11, 12 or 100-103", (c, v) => {
+    numberAxis("seed", translate("managedEngines.seed"), "int", -1, SEED_MAX, "-1, 11, 12 or 100-103", (c, v) => {
       c.seed = v < 0 ? "random" : v;
     }),
   );
-  axes.push(numberAxis("steps", "Steps", "int", 1, STEPS_MAX, "10, 20, 30 or 10-30 (+10)", (c, v) => (c.steps = v)));
+  axes.push(numberAxis("steps", translate("settings.profile.stats.trainingSteps"), "int", 1, STEPS_MAX, "10, 20, 30 or 10-30 (+10)", (c, v) => (c.steps = v)));
   if (!ctx.guidanceFixed) {
     const min = ctx.negativeMinGuidance;
     axes.push(
@@ -177,7 +178,7 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
     axes.push(
       choiceAxis(
         "sampler",
-        "Sampler",
+        translate("audio.sampler"),
         ctx.samplers.map((s) => ({ value: s.id, label: s.label })),
         (c, v) => (c.sampler = v),
       ),
@@ -187,7 +188,7 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
       axes.push(
         choiceAxis(
           "schedule",
-          "Schedule type",
+          translate("images.scheduleType"),
           schedules.map((t) => ({ value: t, label: SCHEDULE_LABELS[t] ?? t })),
           (c, v) => (c.schedule = v),
         ),
@@ -195,19 +196,19 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
     }
   }
   if (ctx.shift?.node === "sd3") {
-    axes.push(numberAxis("shift", "Shift", "float", 0, SHIFT_MAX, "1, 3, 6", (c, v) => (c.shift = v), {}, true));
+    axes.push(numberAxis("shift", translate("images.shift"), "float", 0, SHIFT_MAX, "1, 3, 6", (c, v) => (c.shift = v), {}, true));
   } else if (ctx.shift?.node === "flux") {
-    axes.push(numberAxis("base_shift", "Base shift", "float", 0, SHIFT_MAX, "0.25, 0.5, 1", (c, v) => (c.baseShift = v)));
-    axes.push(numberAxis("max_shift", "Max shift", "float", 0, SHIFT_MAX, "0.75, 1.15, 1.5", (c, v) => (c.maxShift = v)));
+    axes.push(numberAxis("base_shift", translate("images.baseShift"), "float", 0, SHIFT_MAX, "0.25, 0.5, 1", (c, v) => (c.baseShift = v)));
+    axes.push(numberAxis("max_shift", translate("images.maxShift"), "float", 0, SHIFT_MAX, "0.75, 1.15, 1.5", (c, v) => (c.maxShift = v)));
   }
   if (ctx.cfgInterval && !ctx.guidanceFixed) {
     axes.push(
-      numberAxis("cfg_interval_end", "Fast CFG stop", "float", 0, 1, "1, 0.8", (c, v) => (c.extra.cfg_interval_end = v), {}, true),
+      numberAxis("cfg_interval_end", translate("images.fastCfgStop"), "float", 0, 1, "1, 0.8", (c, v) => (c.extra.cfg_interval_end = v), {}, true),
     );
   }
   if (ctx.loraCapable) {
     ctx.loras.forEach((lora, index) => {
-      const name = ctx.loras.length > 1 ? `LoRA weight: ${lora.label}` : "LoRA weight";
+      const name = ctx.loras.length > 1 ? translate("images.loraWeight3", { v0: lora.label }) : translate("images.loraWeight2");
       axes.push(
         numberAxis(`lora:${index}`, name, "float", 0, LORA_WEIGHT_MAX, "0, 0.5, 1", (c, v) => (c.loraWeights[index] = v), {
           // Weight 0 drops the adapter from the request. Every weighted cell runs before any of those, outermost
@@ -223,25 +224,25 @@ export function availableAxes(ctx: CompareContext): AxisDef[] {
   const sd = ctx.sdControls;
   if (sd?.clip_skip) {
     const { min, max } = sd.clip_skip;
-    axes.push(numberAxis("clip_skip", "Clip skip", "int", min, max, "1, 2", (c, v) => (c.extra.clip_skip = v)));
+    axes.push(numberAxis("clip_skip", translate("images.clipSkip2"), "int", min, max, "1, 2", (c, v) => (c.extra.clip_skip = v)));
   }
   if (sd?.cfg_rescale && !ctx.controlnetEngaged) {
     const { min, max } = sd.cfg_rescale;
-    axes.push(numberAxis("cfg_rescale", "CFG rescale", "float", min, max, "0, 0.35, 0.7", (c, v) => (c.extra.cfg_rescale = v)));
+    axes.push(numberAxis("cfg_rescale", translate("images.cfgRescale"), "float", min, max, "0, 0.35, 0.7", (c, v) => (c.extra.cfg_rescale = v)));
   }
   if (sd?.variation_seed) {
     axes.push(
-      numberAxis("variation_seed", "Var. seed", "int", 0, 2 ** 32 - 1, "1, 2, 3", (c, v) => (c.extra.variation_seed = v)),
+      numberAxis("variation_seed", translate("images.varTextSeed"), "int", 0, 2 ** 32 - 1, "1, 2, 3", (c, v) => (c.extra.variation_seed = v)),
     );
     axes.push(
-      numberAxis("variation_strength", "Var. strength", "float", 0, 1, "0, 0.1, 0.3", (c, v) => (c.extra.variation_strength = v)),
+      numberAxis("variation_strength", translate("images.varTextStrength"), "float", 0, 1, "0, 0.1, 0.3", (c, v) => (c.extra.variation_strength = v)),
     );
   }
   axes.push({
     id: "prompt_sr",
     label: "Prompt S/R",
     type: "str",
-    placeholder: "red, blue, green (first value is searched for)",
+    placeholder: translate("images.redBlueGreenFirstValueIs"),
     // A new text length can retrace a dynamic-shape denoiser: outermost, so each prompt is entered once.
     cost: 3,
     resolve: (v) => ok(String(v)),
@@ -355,11 +356,11 @@ export function planCompare(
   }
   const cellCount = resolved.reduce((n, a) => n * a.values.length, 1);
   const max = options.maxCells ?? MAX_COMPARE_CELLS;
-  if (resolved.every((a) => a.def.id === NOTHING)) return { ok: false, error: "Pick at least one axis", cellCount: 1 };
+  if (resolved.every((a) => a.def.id === NOTHING)) return { ok: false, error: translate("images.pickAtLeastOneAxis"), cellCount: 1 };
   if (cellCount > max) {
     return {
       ok: false,
-      error: `${cellCount} cells is over the limit of ${max}. Use fewer values or drop an axis.`,
+      error: translate("images.cellsIsOverTheLimitOf2", { v0: cellCount, v1: max }),
       cellCount,
     };
   }
@@ -396,8 +397,8 @@ function cellProblem(plan: CompareGridPlan, ctx: CompareContext): string | null 
       if (!option?.schedule_types.includes(schedule)) {
         const label = SCHEDULE_LABELS[schedule] ?? schedule;
         return cell.schedule !== undefined
-          ? `Schedule type ${label} is not available with ${option?.label ?? sampler}. Drop it, or compare only samplers that take it.`
-          : `${option?.label ?? sampler} does not take the form's ${label} schedule. Set Schedule type to Automatic, or compare only samplers that take it.`;
+          ? translate("images.scheduleTypeIsNotAvailableWith2", { v0: label, v1: String(option?.label ?? sampler) })
+          : translate("images.doesNotTakeTheFormS2", { v0: String(option?.label ?? sampler), v1: label });
       }
     }
   }

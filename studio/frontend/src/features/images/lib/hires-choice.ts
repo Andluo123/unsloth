@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Hires fix (backend diffusion_hires.py). Upscaler labels match A1111's `Hires upscaler` so infotext maps back. */
@@ -191,14 +192,14 @@ export function matchHiresUpscaler(name: string, cap: HiresCapability): string |
 
 export function hiresNotApplied(choice: HiresChoice, cap: HiresCapability | null | undefined): string[] {
   if (!choice.enabled) return [];
-  if (!cap) return [`Hires fix (${hiresSummary(choice)})`];
+  if (!cap) return [translate("images.hiresFix4", { v0: String(hiresSummary(choice)) })];
   const notes: string[] = [];
   if (choice.upscaler && matchHiresUpscaler(choice.upscaler, cap) === null)
     notes.push(`Hires upscaler ${choice.upscaler} (not available; using ${labelOf(cap.default_upscaler, cap)})`);
   if (choice.guidance !== null && !hiresGuidanceSupported(cap))
     notes.push(`Hires CFG Scale ${choice.guidance} (not available on this engine; using the base guidance)`);
   if (choice.denoise < hiresMinDenoise(cap))
-    notes.push(`Hires denoise ${choice.denoise} (this engine needs at least ${hiresMinDenoise(cap)})`);
+    notes.push(translate("images.hiresDenoiseThisEngineNeedsAt2", { v0: choice.denoise, v1: String(hiresMinDenoise(cap)) }));
   else if (choice.denoise < hiresMinDenoiseFor(resolveRestoredHires(choice, cap), cap))
     notes.push(`Hires denoise ${choice.denoise} (the latent upscaler needs a refine pass; using ${hiresMinDenoiseFor(resolveRestoredHires(choice, cap), cap)})`);
   return notes;
@@ -215,7 +216,7 @@ function labelOf(id: string, cap?: HiresCapability | null): string {
 
 export const HIRES_UPSCALER_LABELS: Record<string, string> = {
   latent: "Latent (nearest-exact)",
-  lanczos: "Lanczos",
+  lanczos: translate("images.lanczos"),
   realesrgan_x4plus: "R-ESRGAN 4x+",
   realesrgan_x4plus_anime_6b: "R-ESRGAN 4x+ Anime6B",
 };
@@ -272,9 +273,9 @@ export function parseHiresInfotext(
   }
   // Without a factor or a usable size, Studio cannot size the pass: leave it all unapplied.
   if (scale === undefined) {
-    if (steps !== undefined) fields["Hires steps"] = String(steps);
-    if (upscaler !== undefined) fields["Hires upscaler"] = upscaler;
-    if (cfg !== undefined) fields["Hires CFG Scale"] = String(cfg);
+    if (steps !== undefined) fields[translate("images.hiresSteps")] = String(steps);
+    if (upscaler !== undefined) fields[translate("images.hiresUpscaler")] = upscaler;
+    if (cfg !== undefined) fields[translate("images.hiresCfgScale")] = String(cfg);
     return out;
   }
   out.hires_scale = scale;

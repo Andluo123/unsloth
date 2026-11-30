@@ -12,9 +12,10 @@ import {
   XET_NOTICE_DESCRIPTION_CLASS,
   XET_NOTICE_DURATION_MS,
 } from "./xet-progress-notice";
+import { translate } from "@/i18n";
 
 export function startToastId(jobKey: string): string {
-  return `download-start:${jobKey}`;
+  return translate("hub.downloadStart2", { v0: jobKey });
 }
 
 // Kind-scoped so a Chat model pick cannot erase an unrelated dataset notice on /hub.

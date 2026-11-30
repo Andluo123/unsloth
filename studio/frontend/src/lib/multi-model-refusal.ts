@@ -6,6 +6,7 @@
 // lives here rather than beside the image memory refusal.
 
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 /** The same header as MEMORY_REFUSAL_HEADER; the two refusals are told apart by its value. */
 export const REFUSAL_HEADER = "x-unsloth-refusal";
@@ -15,7 +16,7 @@ export const MULTI_MODEL_REFUSAL_MARKERS = [
   "is set to Always",
   "is set to keep loaded",
 ] as const;
-export const MULTI_MODEL_REFUSAL_TITLE = "Model not loaded";
+export const MULTI_MODEL_REFUSAL_TITLE = translate("lib.modelNotLoaded");
 
 type HeaderBag = Headers | Record<string, string> | null | undefined;
 

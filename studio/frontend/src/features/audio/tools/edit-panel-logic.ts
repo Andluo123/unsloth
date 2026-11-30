@@ -9,6 +9,7 @@ import {
   type EditAdapter,
 } from "../edit-adapters";
 import type { AudioToolPanel } from "./types";
+import { translate } from "@/i18n";
 
 export type EditPanelLogic = Omit<AudioToolPanel<null>, "Component"> & {
   adapter: EditAdapter;
@@ -20,7 +21,7 @@ function editPanelLogic(adapter: EditAdapter): EditPanelLogic {
     id: `edit-${family}`,
     families: [family],
     workflows: ["edit"],
-    title: "How edits apply",
+    title: translate("audio.howEditsApply"),
     claims: adapter.claims,
     adapter,
     // DotTTS-MF is dots_tts too but cannot edit.

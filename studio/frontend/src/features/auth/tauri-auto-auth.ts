@@ -16,6 +16,7 @@ import {
   OWNER_BROWSER_ACCOUNT,
   transitionBrowserAccount,
 } from "@/lib/account-transition";
+import { translate } from "@/i18n";
 
 type DesktopAuthResponse =
   | { access_token: string; refresh_token: string }
@@ -48,8 +49,8 @@ export async function clearDesktopSignedOut(): Promise<void> {
 }
 
 const TAURI_AUTH_FAILURE_FALLBACK =
-  "Desktop authentication failed. Update or repair the managed Unsloth install, then restart Unsloth.";
-const BACKEND_NOT_READY_MESSAGE = "Backend is not ready";
+  translate("auth.desktopAuthenticationFailedUpdateOrRepair");
+const BACKEND_NOT_READY_MESSAGE = translate("auth.backendIsNotReady");
 
 function authFailureMessage(error: unknown): string {
   if (typeof error === "string" && error) return error;

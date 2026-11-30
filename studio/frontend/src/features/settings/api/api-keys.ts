@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth/api";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface ApiKey {
   id: number;
@@ -31,7 +32,7 @@ async function actionError(res: Response): Promise<ApiKeyActionError> {
 
 export async function fetchApiKeys(): Promise<ApiKey[]> {
   const res = await authFetch("/api/auth/api-keys");
-  if (!res.ok) throw new Error("Failed to load API access");
+  if (!res.ok) throw new Error(translate("settings.failedToLoadApiAccess"));
   const data = (await res.json()) as { api_keys: ApiKey[] };
   return data.api_keys.filter((k) => k.is_active);
 }

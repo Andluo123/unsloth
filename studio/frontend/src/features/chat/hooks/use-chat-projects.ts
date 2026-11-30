@@ -21,6 +21,7 @@ import { useBookmarkedTurnsStore } from "../stores/bookmarked-turns-store";
 import { offerToDeleteKeptSandboxes } from "../utils/offer-kept-sandbox-files";
 import type { SidebarItem } from "./use-chat-sidebar-items";
 import { readFullListProjectActivity } from "./use-sidebar-row-pages";
+import { translate } from "@/i18n";
 
 let cachedProjects: ProjectRecord[] = [];
 let projectsLoaded = false;
@@ -188,7 +189,7 @@ export async function renameChatProject(
   name: string,
 ): Promise<void> {
   const trimmed = name.trim();
-  if (!trimmed) throw new Error("Project name is required.");
+  if (!trimmed) throw new Error(translate("chat.projectNameIsRequired"));
   await updateStoredChatProject(projectId, { name: trimmed });
 }
 

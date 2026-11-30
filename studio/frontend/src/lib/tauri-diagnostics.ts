@@ -4,6 +4,7 @@
 import { isTauri } from "@/lib/api-base";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { stripAnsi } from "@/lib/strip-ansi";
+import { translate } from "@/i18n";
 
 export interface FrontendSupportSnapshot {
   status?: string | null;
@@ -114,7 +115,7 @@ async function collectDiagnosticsReport(
 ): Promise<{ report: string; source: CopySupportDiagnosticsResult["source"] }> {
   if (!isTauri) {
     return {
-      report: buildFrontendFallbackReport(snapshot, "not running in Tauri"),
+      report: buildFrontendFallbackReport(snapshot, translate("lib.notRunningInTauri")),
       source: "frontend-fallback",
     };
   }
@@ -147,6 +148,6 @@ export async function copySupportDiagnostics(
     ok: false,
     report,
     source,
-    error: "Unable to write diagnostics to the clipboard. Select and copy the text manually.",
+    error: translate("lib.unableToWriteDiagnosticsToThe"),
   };
 }

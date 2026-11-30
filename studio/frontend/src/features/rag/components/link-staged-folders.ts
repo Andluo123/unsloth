@@ -11,6 +11,7 @@ import {
 } from "../api/rag-api";
 import { markProjectSourcesPending } from "./project-source-dropzone";
 import { EXPIRY_GRACE_MS } from "./staged-source";
+import { translate } from "@/i18n";
 
 /** LEASE_TTL in native_backend_lease.rs, for shells that do not send expiresAtMs. */
 const FOLDER_LEASE_TTL_MS = 2 * 60_000;
@@ -44,7 +45,7 @@ export async function linkStagedFolders(
       try {
         if (isFolderExpired(folder, Date.now())) {
           throw new Error(
-            "The selection expired. Link it again from the project.",
+            translate("rag.theSelectionExpiredLinkItAgain"),
           );
         }
         const { job } = await createLinkedFolder(

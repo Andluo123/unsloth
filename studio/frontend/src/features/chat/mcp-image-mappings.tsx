@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ export function McpImageMappings({
     try {
       const probe = await refreshMcpServerTools(id);
       if (!probe.ok) {
-        throw new Error(probe.error ?? "The server did not respond.");
+        throw new Error(probe.error ?? translate("chat.theServerDidNotRespond"));
       }
       const tools = await listMcpServerTools(id);
       setOptions(
@@ -140,9 +140,7 @@ export function McpImageMappings({
                 onClick={() =>
                   onChange(value.filter((m) => m.tool !== mapping.tool))
                 }
-              >
-                Remove
-              </Button>
+              >{t("chatBackground.remove")}</Button>
             </div>
           ))}
           {connectionUnsaved ? (
@@ -155,9 +153,7 @@ export function McpImageMappings({
               disabled={disabled || loading}
               onClick={() => void discover(serverId)}
             >
-              {loading ? <Spinner /> : null}
-              Choose image field
-            </Button>
+              {loading ? <Spinner /> : null}{t("chat.chooseImageField")}</Button>
           ) : options.length === 0 ? (
             <p className="text-xs text-muted-foreground">{t("chat.noToolOnThisServerTakes")}</p>
           ) : addable.length > 0 ? (

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   imeOwnsInputKeydown,
   inputImeHandlers,
@@ -82,10 +82,10 @@ import { BulkExportItems } from "./components/bulk-export-items";
 import { ExportFormatItems } from "./components/export-format-items";
 
 const EXPORT_FORMATS = [
-  { label: "Training JSONL", fn: exportConversationRawJsonl },
-  { label: "Message JSONL", fn: exportConversationMessagesJsonl },
+  { label: translate("assistantUi.trainingJsonl"), fn: exportConversationRawJsonl },
+  { label: translate("assistantUi.messageJsonl"), fn: exportConversationMessagesJsonl },
   { label: "CSV", fn: exportConversationCsv },
-  { label: "ShareGPT JSONL", fn: exportConversationShareGPT },
+  { label: translate("assistantUi.sharegptJsonl"), fn: exportConversationShareGPT },
   { label: CONVERSATION_MARKDOWN_LABEL, fn: exportConversationMarkdown },
   { label: CONVERSATION_HTML_LABEL, fn: exportConversationHtml },
   { label: CONVERSATION_PDF_LABEL, fn: exportConversationPdf },
@@ -199,7 +199,7 @@ export function ThreadSidebar({
   return (
     <>
       <SidebarHeader className="px-4 py-3">
-        <span className="text-base font-semibold tracking-tight">Playground</span>
+        <span className="text-base font-semibold tracking-tight">{t("chat.playground")}</span>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup className="px-4 pt-1">
@@ -215,7 +215,7 @@ export function ThreadSidebar({
                 <SidebarMenuItem>
                   <SidebarMenuButton onClick={onNewCompare}>
                     <HugeiconsIcon icon={ColumnInsertIcon} />
-                    <span>Compare</span>
+                    <span>{t("shell.navigation.compare")}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ) : null}
@@ -224,7 +224,7 @@ export function ThreadSidebar({
         </SidebarGroup>
         <SidebarGroup className="flex-1 px-4">
           <div className="flex items-center justify-between px-2 py-1.5">
-            <span className="text-xs font-medium text-muted-foreground/80">Recents</span>
+            <span className="text-xs font-medium text-muted-foreground/80">{t("browser.recents")}</span>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
@@ -238,9 +238,7 @@ export function ThreadSidebar({
               <DropdownMenuContent side="bottom" align="end" className="w-56">
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />
-                    Export Recents
-                  </DropdownMenuSubTrigger>
+                    <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />{t("chat.exportTextRecents")}</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent avoidCollisions={false} className="w-52">
                     <BulkExportItems onExport={(fmt, merged) => void handleBulkExport("recents", fmt, merged)} />
                   </DropdownMenuSubContent>
@@ -282,14 +280,10 @@ export function ThreadSidebar({
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="bottom" align="end" className="w-44">
                       <DropdownMenuItem onSelect={() => openRename(item)}>
-                        <HugeiconsIcon icon={PencilEdit02Icon} className="mr-2 size-4" />
-                        Rename
-                      </DropdownMenuItem>
+                        <HugeiconsIcon icon={PencilEdit02Icon} className="mr-2 size-4" />{t("browser.tabMenu.rename")}</DropdownMenuItem>
                       <DropdownMenuSub>
                         <DropdownMenuSubTrigger>
-                          <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />
-                          Export
-                        </DropdownMenuSubTrigger>
+                          <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />{t("browser.exportBookmarks")}</DropdownMenuSubTrigger>
                         <DropdownMenuSubContent avoidCollisions={false} className="w-52">
                           <ExportFormatItems
                             options={EXPORT_FORMATS.map(({ label }) => ({ key: label, label }))}
@@ -305,18 +299,14 @@ export function ThreadSidebar({
                         className="text-destructive focus:text-destructive"
                         onSelect={() => void handleDelete(item)}
                       >
-                        <HugeiconsIcon icon={TrashIcon} className="mr-2 size-4" />
-                        Delete
-                      </DropdownMenuItem>
+                        <HugeiconsIcon icon={TrashIcon} className="mr-2 size-4" />{t("common.delete")}</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>
             {items.length === 0 && (
-              <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-                No threads yet
-              </p>
+              <p className="px-2 py-6 text-center text-xs text-muted-foreground">{t("chat.noThreadsYet")}</p>
             )}
           </SidebarGroupContent>
         </SidebarGroup>
@@ -338,7 +328,7 @@ export function ThreadSidebar({
           className="flex items-center gap-2 rounded-full px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <HugeiconsIcon icon={NewReleasesIcon} className="size-4 shrink-0" strokeWidth={2} />
-          <span>What&apos;s new</span>
+          <span>{t("settings.about.whatsNew")}</span>
         </a>
       </SidebarFooter>
 
@@ -356,18 +346,16 @@ export function ThreadSidebar({
             {...inputImeHandlers(renameImeRef.current)}
             onKeyDown={(e) => {
               if (imeOwnsInputKeydown(e, renameImeRef.current)) return;
-              if (e.key === "Enter") void commitRename();
+              if (e.key === translate("components.enter")) void commitRename();
             }}
             autoFocus
           />
           <DialogFooter>
-            <Button variant="outline" onClick={() => setRenamingItem(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setRenamingItem(null)}>{t("browser.agentSettings.cancel")}</Button>
             <Button
               onClick={() => void commitRename()}
               disabled={!renameDraft.trim() || renameDraft.trim() === renamingItem?.title}
-            >
-              Rename
-            </Button>
+            >{t("browser.tabMenu.rename")}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

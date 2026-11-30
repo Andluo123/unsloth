@@ -71,7 +71,8 @@ export function paletteName(id: ColorThemeId, standard: string): string {
 }
 
 function Miniature({ colors }: { colors: ThemeModeColors }) {
-  const line = `color-mix(in oklab, ${colors.foreground} 22%, transparent)`;
+  const t = useT();
+  const line = t("onboarding.colorMixInOklab22Transparent2", { v0: colors.foreground });
   return (
     <div
       className="flex h-full w-full"
@@ -109,7 +110,7 @@ function Miniature({ colors }: { colors: ThemeModeColors }) {
         <div
           className="mt-auto flex h-3.5 items-center justify-end rounded-full p-0.5"
           style={{
-            backgroundColor: `color-mix(in oklab, ${colors.foreground} 8%, transparent)`,
+            backgroundColor: t("onboarding.colorMixInOklab8Transparent2", { v0: colors.foreground }),
           }}
         >
           <span

@@ -73,7 +73,7 @@ export function ShiftField({
         <NumberBox
           ariaLabel={t("app.shift")}
           value={value.shift}
-          placeholder={control.shift != null ? `Model default (${roundShift(control.shift)})` : "Model default"}
+          placeholder={control.shift != null ? t("images.modelDefault2", { v0: String(roundShift(control.shift)) }) : t("managedEngines.precisionAuto")}
           exclusiveMin
           onChange={(shift) => onChange({ ...value, shift })}
         />
@@ -88,14 +88,14 @@ export function ShiftField({
       />
       <div className="flex items-center gap-2">
         <NumberBox
-          ariaLabel="Base shift"
+          ariaLabel={t("images.baseShift")}
           value={value.baseShift}
           placeholder={`Base (${roundShift(control.base_shift ?? 0.5)})`}
           exclusiveMin={false}
           onChange={(baseShift) => onChange({ ...value, baseShift })}
         />
         <NumberBox
-          ariaLabel="Max shift"
+          ariaLabel={t("images.maxShift")}
           value={value.maxShift}
           placeholder={`Max (${roundShift(control.max_shift ?? 1.15)})`}
           exclusiveMin={false}
@@ -164,11 +164,10 @@ export function EmbeddingsField({
   return (
     <div className="flex flex-col gap-1.5 pt-2">
       <Label
-        label="Embeddings"
+        label={t("hub.embeddings")}
         hint={
-          <>
-            Textual inversion embeddings (.safetensors) such as EasyNegative. Put files in{" "}
-            {dir ? <code className="break-all">{dir}</code> : "the Unsloth embeddings folder"}; the file name is the
+          <>{t("images.textualInversionEmbeddingsSafetensorsSuchAs")}{" "}
+            {dir ? <code className="break-all">{dir}</code> : t("images.theUnslothEmbeddingsFolder")}; the file name is the
             trigger word, so writing it in the prompt or negative prompt uses the embedding.
           </>
         }

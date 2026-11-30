@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { MarkdownPreview } from "@/components/markdown/markdown-preview";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -176,7 +176,7 @@ function resolveNodeIcon(
 
 function getConfigSummary(config: NodeConfig | undefined): string {
   if (!config) {
-    return "Open settings";
+    return translate("settings.keyboardShortcuts.actions.openSettings.label");
   }
 
   if (config.kind === "sampler") {
@@ -186,9 +186,9 @@ function getConfigSummary(config: NodeConfig | undefined): string {
     }
     if (config.sampler_type === "subcategory") {
       if (config.subcategory_parent?.trim()) {
-        return `Based on ${config.subcategory_parent}`;
+        return translate("recipeStudio.basedOn2", { v0: config.subcategory_parent });
       }
-      return "Choose the main field";
+      return translate("recipeStudio.chooseTheMainField");
     }
     if (config.sampler_type === "datetime") {
       const start = config.datetime_start?.trim() || "?";
@@ -199,7 +199,7 @@ function getConfigSummary(config: NodeConfig | undefined): string {
       if (config.reference_column_name?.trim()) {
         return `From ${config.reference_column_name}`;
       }
-      return "Choose a date field";
+      return translate("recipeStudio.chooseADateField");
     }
     if (
       config.sampler_type === "person" ||
@@ -212,12 +212,12 @@ function getConfigSummary(config: NodeConfig | undefined): string {
       }
       return locale;
     }
-    return "Open settings";
+    return translate("settings.keyboardShortcuts.actions.openSettings.label");
   }
 
   if (config.kind === "llm") {
     if (config.llm_type === "structured") {
-      return "Set the response format in settings";
+      return translate("recipeStudio.setTheResponseFormatInSettings");
     }
     if (config.llm_type === "judge") {
       const scoreCount = config.scores?.length ?? 0;
@@ -226,7 +226,7 @@ function getConfigSummary(config: NodeConfig | undefined): string {
     if (config.tool_alias?.trim()) {
       return `Tools: ${config.tool_alias.trim()}`;
     }
-    return "Add your prompt in settings";
+    return translate("recipeStudio.addYourPromptInSettings");
   }
 
   if (config.kind === "tool_config") {
@@ -236,9 +236,9 @@ function getConfigSummary(config: NodeConfig | undefined): string {
     const providerLabel =
       providerCount === 1 ? "1 server" : `${providerCount} servers`;
     if (allowCount === 0) {
-      return `${providerLabel} · all tools allowed`;
+      return translate("recipeStudio.allToolsAllowed2", { v0: providerLabel });
     }
-    return `${providerLabel} · ${allowCount} selected tools`;
+    return translate("recipeStudio.selectedTools2", { v0: providerLabel, v1: allowCount });
   }
 
   if (config.kind === "validator") {
@@ -246,7 +246,7 @@ function getConfigSummary(config: NodeConfig | undefined): string {
     if (target) {
       return `Checks ${target}`;
     }
-    return "Choose code to check";
+    return translate("recipeStudio.chooseCodeToCheck");
   }
 
   if (config.kind === "seed") {
@@ -268,22 +268,22 @@ function getConfigSummary(config: NodeConfig | undefined): string {
       return config.hf_path.trim();
     }
     if (seedSourceType === "hf") {
-      return "Choose a dataset";
+      return translate("studio.training.chooseDataset");
     }
     if (seedSourceType === "local") {
-      return "Upload a table file";
+      return translate("recipeStudio.uploadATableFile");
     }
-    return "Upload a document";
+    return translate("recipeStudio.uploadADocument");
   }
 
   if (config.kind === "markdown_note") {
     if (config.markdown.trim()) {
-      return "Note preview";
+      return translate("recipeStudio.notePreview");
     }
-    return "Add note text";
+    return translate("recipeStudio.addNoteText");
   }
 
-  return "Open settings";
+  return translate("settings.keyboardShortcuts.actions.openSettings.label");
 }
 
 function renderNodeBody(
@@ -517,7 +517,7 @@ function RecipeGraphNodeBase({
                 setLlmAuxVisibility(id, !llmAuxVisible);
               }}
             >
-              {llmAuxVisible ? "Hide inputs" : "Show inputs"}
+              {llmAuxVisible ? t("recipeStudio.hideInputs") : t("recipeStudio.showInputs")}
             </Button>
           )}
           <Button
@@ -531,9 +531,7 @@ function RecipeGraphNodeBase({
               event.stopPropagation();
               openConfig(id);
             }}
-          >
-            Configure
-          </Button>
+          >{t("studio.tabs.configure")}</Button>
         </div>
       </BaseNodeHeader>
 

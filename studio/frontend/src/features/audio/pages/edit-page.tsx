@@ -120,7 +120,7 @@ function EditInputs({
           placeholder={
             transcriber.transcribing
               ? "Listening to the recording…"
-              : "What the recording says. It fills in once you add one."
+              : t("audio.whatTheRecordingSaysItFills")
           }
           className="min-h-16"
         />
@@ -135,9 +135,7 @@ function EditInputs({
               variant="link"
               className="h-auto p-0 text-ui-11p5 font-medium text-foreground"
               onClick={() => void transcriber.transcribe(source)}
-            >
-              Try again
-            </Button>
+            >{t("browser.error.retry")}</Button>
           </p>
         ) : (
           <p className="text-ui-12 leading-normal text-muted-foreground">
@@ -175,7 +173,7 @@ function EditInputs({
             dataTour="audio-edit-changes"
           />
           {edit.transcript.trim() && edit.edited === edit.transcript ? (
-            <div className="flex flex-wrap gap-1.5" aria-label="Examples">
+            <div className="flex flex-wrap gap-1.5" aria-label={t("studio.params.drafterMaxExamples")}>
               <Button
                 type="button"
                 variant="outline"
@@ -209,7 +207,7 @@ function EditInputs({
             min={0}
             max={deliveryRange.pitchSteps[1]}
             step={1}
-            format={(v) => (v > 0 ? `+${v} steps` : "Off")}
+            format={(v) => (v > 0 ? `+${v} steps` : t("chatBackground.materialSolid"))}
             disabled={disabled}
             onChange={(pitchSteps) => setDelivery({ pitchSteps })}
             commitWhileDragging
@@ -302,6 +300,7 @@ function EditComparePlayer({
   src: string;
   focusRef: ((element: HTMLElement | null) => void) | undefined;
 }) {
+  const t = useT();
   const sourceId = clip.source_clip_id ?? null;
   const [originalSrc, setOriginalSrc] = useState<string | null>(null);
   useEffect(() => {
@@ -328,13 +327,13 @@ function EditComparePlayer({
       original={{
         src: originalSrc,
         fileUrl: sourceId ? galleryFileUrl(sourceId) : null,
-        label: "Original",
+        label: t("audio.original"),
         durationS: null,
       }}
       edited={{
         src,
         fileUrl: galleryFileUrl(clip.id),
-        label: "Edited",
+        label: t("audio.edited"),
         durationS: clip.duration_s ?? null,
       }}
       autoFocusRef={focusRef}
@@ -374,7 +373,7 @@ export function EditOutput({
       emptyText={
         modelReady
           ? EDIT_COPY.emptyText
-          : "Load a model that can edit speech, add a recording, and press Generate."
+          : t("audio.loadAModelThatCanEdit2")
       }
     />
   );

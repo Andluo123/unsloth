@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /**
@@ -45,7 +46,7 @@ export type ThreadViewportLike = {
 };
 
 /** Chromium wraps a control's value in control-dependent block breaks, so the copy is refused. */
-const FORM_CONTROL = "input, textarea, select";
+const FORM_CONTROL = translate("assistantUi.inputTextareaSelect");
 
 const EDITABLE_ORIGIN =
   'input, textarea, select, [contenteditable=""], [contenteditable="true"], [contenteditable="plaintext-only"]';

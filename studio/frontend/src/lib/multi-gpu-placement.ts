@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** The backend's `multi_gpu` status (diffusion_multigpu.placement_status), the parts the Loaded build row reads. */
@@ -19,10 +20,10 @@ export interface MultiGpuStatus {
 
 const CHOSEN_LABELS: Record<string, string> = {
   companion_split: "Text encoder / VAE on a second card",
-  layer_split: "Denoiser split across cards",
-  cfg_replica: "Guidance pass on a second card",
-  one_card: "One card",
-  offload: "One card with offload",
+  layer_split: translate("lib.denoiserSplitAcrossCards"),
+  cfg_replica: translate("lib.guidancePassOnASecondCard"),
+  one_card: translate("lib.oneCard"),
+  offload: translate("lib.oneCardWithOffload"),
 };
 
 /** Component placement and the guidance split match one card exactly; a batch split does not (diffusion_multigpu). */
@@ -52,14 +53,14 @@ export function multiGpuPlacementRow(
   if (replicaReason && !summary.includes(stripPrefix(replicaReason))) {
     parts.push(
       replica?.chosen === "cfg_replica"
-        ? `Guidance pass on a second card: ${stripPrefix(replicaReason)}.`
-        : `No guidance pass on a second card: ${stripPrefix(replicaReason)}.`,
+        ? translate("lib.guidancePassOnASecondCard3", { v0: String(stripPrefix(replicaReason)) })
+        : translate("lib.noGuidancePassOnASecond2", { v0: String(stripPrefix(replicaReason)) }),
     );
   }
   const rejected = (decision.rejected ?? [])
     .map((r) => (r?.reason ?? "").trim())
     .filter((r) => r && !parts.some((p) => p.includes(r)));
-  if (rejected.length) parts.push(`Not chosen: ${rejected.join("; ")}.`);
+  if (rejected.length) parts.push(translate("lib.notChosen2", { v0: String(rejected.join("; ")) }));
   parts.push(MULTI_GPU_BATCH_NOTE);
   return { label: CHOSEN_LABELS[chosen] ?? chosen.replace(/_/g, " "), detail: parts.join(" ") };
 }

@@ -4,6 +4,7 @@
 // Free of app imports so the node test runner can load it directly.
 
 import { AUDIO_INPUT_MAX_BYTES } from "../audio-run-request";
+import { translate } from "@/i18n";
 
 export type AudioSourceStatus =
   | { phase: "idle" }
@@ -61,11 +62,11 @@ export const INITIAL_AUDIO_SOURCE_STATE: AudioSourceState = {
 
 /** Mirrors `CONVERT_EXPIRED_DETAIL` on the server: which Convert side's upload expired. */
 export const CONVERT_EXPIRED_MESSAGE = {
-  source: "This recording expired. Add it again.",
-  target: "This target voice expired. Add it again.",
+  source: translate("audio.thisRecordingExpiredAddIt"),
+  target: translate("audio.thisTextTargetVoiceExpiredAddIt"),
 } as const;
 export const REFERENCE_EXPIRED_MESSAGE =
-  "This reference expired. Add it again.";
+  translate("audio.thisTextReferenceExpiredAddItAgain");
 
 export function audioSourceReducer(
   state: AudioSourceState,
@@ -153,9 +154,9 @@ export function audioFileProblem(
   },
   maxBytes: number | null = AUDIO_INPUT_MAX_BYTES,
 ): string | null {
-  if (file.size <= 0) return "This file is empty.";
+  if (file.size <= 0) return translate("library.preview.emptyDocument");
   if (maxBytes !== null && file.size > maxBytes)
-    return `Audio is too large. Keep it under ${Math.floor(maxBytes / 2 ** 20)} MB.`;
+    return translate("audio.audioIsTooLargeKeepIt2", { v0: String(Math.floor(maxBytes / 2 ** 20)) });
   const type = file.type ?? "";
   const name = (file.name ?? "").toLowerCase();
   if (
@@ -165,7 +166,7 @@ export function audioFileProblem(
     type !== "application/octet-stream" &&
     !/\.(wav|mp3|flac|ogg|oga|opus|m4a|aac|webm|mp4)$/.test(name)
   ) {
-    return "This is not an audio file. Pick a WAV, MP3, FLAC, OGG or M4A file.";
+    return translate("audio.thisTextIsNotAnAudioFile");
   }
   return null;
 }
@@ -189,13 +190,13 @@ export function micErrorMessage(error: unknown, desktop: boolean): string {
     // The desktop WebView has no site-permission UI, so Settings is the only way back.
     return desktop
       ? "Microphone access is blocked. Open Settings > Voice and click Allow microphone, or upload a file instead."
-      : "Microphone access is blocked. Allow it for this page, or upload a file instead.";
+      : translate("audio.microphoneAccessIsBlockedAllowIt");
   }
   if (name === "NotFoundError" || name === "OverconstrainedError") {
-    return "No microphone was found. Connect one, or upload a file instead.";
+    return translate("audio.noMicrophoneWasFoundConnectOne");
   }
   if (name === "NotReadableError" || name === "AbortError") {
-    return "The microphone is in use or unavailable. Try again, or upload a file instead.";
+    return translate("audio.theMicrophoneIsInUseOr");
   }
-  return "Could not use the microphone. Allow access, or upload a file instead.";
+  return translate("audio.couldNotUseTheMicrophoneAllow");
 }

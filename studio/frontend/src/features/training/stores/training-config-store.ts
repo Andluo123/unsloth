@@ -753,7 +753,7 @@ export const useTrainingConfigStore = create<TrainingConfigStore>()(
               modelDefaultsError:
                 error instanceof Error
                   ? error.message
-                  : "Failed to load model defaults",
+                  : translate("training.failedToLoadModelDefaults"),
               ...(canApplyTrainingDefaults()
                 ? { visionImageSize: DEFAULT_HYPERPARAMS.visionImageSize }
                 : {}),

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -73,11 +73,11 @@ function isExpandableGguf(model: LocalModelInfo): boolean {
 function sourceLabel(model: LocalModelInfo): string {
   switch (model.source) {
     case "models_dir":
-      return "Models";
+      return translate("shell.search.tabs.models");
     case "hf_cache":
-      return "HF cache";
+      return translate("studio.datasetPicker.hfCacheLabel");
     case "lmstudio":
-      return "LM Studio";
+      return translate("studio.modelPicker.sourceLmStudio");
     case "omlx":
       return "oMLX";
     case "ollama":
@@ -85,9 +85,9 @@ function sourceLabel(model: LocalModelInfo): string {
     case "hermes":
       return "Hermes";
     case "custom":
-      return "Custom folder";
+      return translate("studio.modelPicker.sourceCustomFolder");
     default:
-      return "Local";
+      return translate("browser.local");
   }
 }
 
@@ -105,7 +105,7 @@ function getSelectedModelSummary(
   if (!selectedModel) {
     return {
       label: value,
-      source: "Local model",
+      source: translate("settings.general.rag.localModel"),
       isGguf: Boolean(ggufVariant),
     };
   }
@@ -147,7 +147,7 @@ function LocalGgufVariantList({
           return;
         }
         setError(
-          err instanceof Error ? err.message : "Failed to load variants.",
+          err instanceof Error ? err.message : translate("recipeStudio.failedToLoadVariants"),
         );
       })
       .finally(() => {
@@ -197,9 +197,7 @@ function LocalGgufVariantList({
 
   return (
     <div className="ml-6 mt-1 rounded-lg bg-muted/25 p-1.5">
-      <div className="mb-1 px-2 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground">
-        Quantization
-      </div>
+      <div className="mb-1 px-2 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground">{t("settings.voice.dictation.sttQuantLabel")}</div>
       <div className="space-y-0.5">
         {sortedVariants.map((variant) => {
           const selected = selectedVariant === variant.quant;
@@ -258,6 +256,7 @@ const SelectorTrigger = forwardRef<HTMLButtonElement, SelectorTriggerProps>(
     },
     ref,
   ): ReactElement {
+    const t = useT();
     const selected = getSelectedModelSummary(value, selectedModel, ggufVariant);
 
     return (
@@ -282,14 +281,14 @@ const SelectorTrigger = forwardRef<HTMLButtonElement, SelectorTriggerProps>(
               !selected.label && "text-muted-foreground",
             )}
           >
-            {selected.label || "Choose a local model"}
+            {selected.label || t("recipeStudio.chooseALocalModel")}
           </span>
           {compact ? null : (
             <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-ui-11 text-muted-foreground">
               <span className="truncate">
                 {selected.label
                   ? selected.source
-                  : "Select from local and cached models"}
+                  : t("recipeStudio.selectFromLocalAndCachedModels")}
               </span>
               {selected.isGguf ? <span>GGUF</span> : null}
               {ggufVariant ? (
@@ -420,9 +419,7 @@ function LocalModelResults({
     return (
       <div className="space-y-2 px-3 py-3 text-xs">
         <p className="text-destructive">{error}</p>
-        <Button type="button" variant="outline" size="xs" onClick={onRefresh}>
-          Try again
-        </Button>
+        <Button type="button" variant="outline" size="xs" onClick={onRefresh}>{t("browser.error.retry")}</Button>
       </div>
     );
   }
@@ -512,7 +509,7 @@ export function LocalRecipeModelSelector({
           return;
         }
         setError(
-          err instanceof Error ? err.message : "Failed to list local models.",
+          err instanceof Error ? err.message : translate("recipeStudio.failedToListLocalModels"),
         );
       })
       .finally(() => {

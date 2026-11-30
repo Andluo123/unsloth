@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { VideoContinuationKeep, VideoStatus } from "./api.ts";
+import { translate } from "@/i18n";
 
 // The pipeline keeps 5 frames of the clip (two latent frames); the rest of the length is generated.
 export const CONTINUATION_KEPT_FRAMES = 5;
@@ -12,8 +13,8 @@ export const CONTINUATION_KEEP_OPTIONS: ReadonlyArray<{
   value: VideoContinuationKeep;
   label: string;
 }> = [
-  { value: "last", label: "From its last frames" },
-  { value: "first", label: "From its first frames" },
+  { value: "last", label: translate("video.fromItsLastFrames") },
+  { value: "first", label: translate("video.fromItsFirstFrames") },
 ];
 
 export function supportsVideoContinuation(

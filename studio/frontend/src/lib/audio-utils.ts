@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // wav and mp3 pass through; the rest decode via libsndfile, PyAV's FFmpeg, or librosa.
@@ -35,7 +36,7 @@ export const MAX_AUDIO_SIZE_LABEL = `${MAX_AUDIO_SIZE_MB}MB`;
 
 export function getAudioSizeError(size: number): string | null {
   return size > MAX_AUDIO_SIZE
-    ? `Audio size exceeds ${MAX_AUDIO_SIZE_LABEL} limit`
+    ? translate("lib.audioSizeExceedsLimit2", { v0: MAX_AUDIO_SIZE_LABEL })
     : null;
 }
 
@@ -55,8 +56,8 @@ export function getAudioAddError(
 ): string | null {
   if (count >= maxFiles) {
     return maxFiles === 1
-      ? "This model takes one audio file per message. Load a GGUF model to send several."
-      : `Up to ${maxFiles} audio files can be attached per message.`;
+      ? translate("lib.thisTextModelTakesOneAudioFile")
+      : translate("lib.upToAudioFilesCanBe2", { v0: maxFiles });
   }
   if (count > 0 && totalSize + size > MAX_AUDIO_SIZE) {
     return `Audio files together exceed the ${MAX_AUDIO_SIZE_LABEL} per-message limit`;
@@ -72,7 +73,7 @@ export function fileToBase64(file: File): Promise<string> {
       const commaIndex = result.indexOf(",");
       resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
     };
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error(translate("studio.training.failedToReadFile")));
     reader.readAsDataURL(file);
   });
 }

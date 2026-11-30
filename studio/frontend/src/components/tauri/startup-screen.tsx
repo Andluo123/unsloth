@@ -50,6 +50,7 @@ const EASE_OUT_QUART: [number, number, number, number] = [0.165, 0.84, 0.44, 1];
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
 function Logo() {
+  const t = useT();
   return (
     <div className="flex items-center justify-center gap-3">
       <img
@@ -60,7 +61,7 @@ function Logo() {
       />
       <span
         className="text-ui-50 font-semibold leading-none tracking-[-0.02em] text-foreground"
-        style={{ fontFamily: '"Hellix", sans-serif' }}
+        style={{ fontFamily: t("tauri.hellixSansSerif") }}
       >
         unsloth
       </span>
@@ -152,7 +153,7 @@ function NotInstalledContent({
       <div className="mb-10 flex flex-col items-center gap-3">
         <p
           className="text-ui-13 font-semibold tracking-[-0.01em] text-muted-foreground"
-          style={{ fontFamily: '"Hellix", sans-serif' }}
+          style={{ fontFamily: t("tauri.hellixSansSerif") }}
         >
           {t("desktopStartup.installPrompt")}
         </p>

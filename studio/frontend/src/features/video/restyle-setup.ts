@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** What the Restyle tab shows about setup, from /video/restyle/status. Pure, so it is testable. */
@@ -37,10 +38,10 @@ export type RestyleSetupView =
     };
 
 const PHASE_LABEL: Record<string, string> = {
-  engine: "Installing the stable-diffusion.cpp server",
+  engine: translate("video.installingTheStableDiffusionCppServer"),
   download: "Downloading Cosmos3-Nano-Sim-Transfer",
-  merge: "Merging the transformer into one file",
-  vae: "Preparing the Wan2.2 VAE",
+  merge: translate("video.mergingTheTransformerIntoOneFile"),
+  vae: translate("video.preparingTheWan22Vae"),
   quantize: "Making the 8-bit copy for this GPU",
 };
 
@@ -60,7 +61,7 @@ export function restyleSetupView(
       done != null && total
         ? Math.min(100, Math.round((done / total) * 100))
         : null;
-    const base = PHASE_LABEL[setup.phase ?? ""] ?? "Setting up Restyle";
+    const base = PHASE_LABEL[setup.phase ?? ""] ?? translate("video.settingUpRestyle");
     const label =
       done != null && total ? `${base} (${gb(done)} of ${gb(total)})` : base;
     return {
@@ -75,7 +76,7 @@ export function restyleSetupView(
   if (!status.can_setup) {
     return {
       kind: "blocked",
-      message: status.reason ?? "Restyle is not set up here.",
+      message: status.reason ?? translate("video.restyleIsNotSetUpHere2"),
     };
   }
   const missing = status.missing ?? [];
@@ -85,12 +86,12 @@ export function restyleSetupView(
   if (missing.includes("weights")) {
     parts.push(
       status.weights === "q8_0"
-        ? "downloads the model (about 35 GB) and makes an 8-bit copy that fits this GPU (needs about 82 GB of free disk while it runs, 17 GB after)"
+        ? translate("video.downloadsTheModelAbout35Gb")
         : "downloads the model (about 35 GB; needs about 67 GB of free disk while it runs, 31 GB after)",
     );
   }
-  const message = `Set up Restyle ${parts.join(" and ")}. Tested on Linux with an NVIDIA GPU and on an Apple Silicon Mac.`;
+  const message = translate("video.setUpRestyleTestedOnLinux2", { v0: String(parts.join(" and ")) });
   const error =
-    setup?.phase === "error" ? (setup.error ?? "Restyle setup failed.") : null;
+    setup?.phase === "error" ? (setup.error ?? translate("video.restyleSetupFailed")) : null;
   return { kind: "offer", message, error };
 }

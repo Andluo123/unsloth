@@ -45,6 +45,7 @@ import {
 import { useHubPageUrl } from "../lib/hub-page-url";
 import { rehypeReadmeUrls } from "../lib/rehype-readme-urls";
 import { badgeRowsRef } from "../lib/badge-rows";
+import { useT, translate } from "@/i18n";
 
 type ReadmePlugins = NonNullable<ComponentProps<typeof Streamdown>["plugins"]>;
 
@@ -167,6 +168,7 @@ function ReadmeLink({
   children,
   ...props
 }: ComponentProps<"a"> & { node?: unknown }) {
+  const t = useT();
   void node;
   const online = useContext(ReadmeOnlineContext);
   const rawHref = useHubPageUrl(typeof href === "string" ? href.trim() : "");
@@ -179,7 +181,7 @@ function ReadmeLink({
     return (
       <span
         aria-disabled="true"
-        title={title ?? "Unavailable offline"}
+        title={title ?? t("hub.unavailableOffline")}
         className={cn(className, "cursor-not-allowed opacity-60")}
       >
         {children}
@@ -230,37 +232,37 @@ const README_COMPONENTS: Components = {
 };
 
 function readmeLoadingMessage(subject: ReadmeSubject): string {
-  if (subject === "dataset") return "Loading dataset card...";
-  if (subject === "baseModel") return "Loading base model card...";
-  return "Loading model card...";
+  if (subject === "dataset") return translate("hub.loadingDatasetCard");
+  if (subject === "baseModel") return translate("hub.loadingBaseModelCard");
+  return translate("hub.loadingModelCard");
 }
 
 function readmePreparingMessage(subject: ReadmeSubject): string {
-  if (subject === "dataset") return "Preparing dataset card...";
-  if (subject === "baseModel") return "Preparing base model card...";
-  return "Preparing model card...";
+  if (subject === "dataset") return translate("hub.preparingDatasetCard");
+  if (subject === "baseModel") return translate("hub.preparingBaseModelCard");
+  return translate("hub.preparingModelCard");
 }
 
 function readmeOfflineMessage(subject: ReadmeSubject): string {
-  if (subject === "dataset") return "Dataset card unavailable offline.";
-  if (subject === "baseModel") return "Base model card unavailable offline.";
-  return "Model card unavailable offline.";
+  if (subject === "dataset") return translate("hub.datasetCardUnavailableOffline");
+  if (subject === "baseModel") return translate("hub.baseModelCardUnavailableOffline");
+  return translate("hub.modelCardUnavailableOffline");
 }
 
 function readmeMissingMessage(subject: ReadmeSubject): string {
-  if (subject === "dataset") return "This dataset has no README.";
-  if (subject === "baseModel") return "This base model has no README.";
-  return "This repository has no README.";
+  if (subject === "dataset") return translate("hub.thisTextDatasetHasNoReadme");
+  if (subject === "baseModel") return translate("hub.thisTextBaseModelHasNoReadme");
+  return translate("hub.thisTextRepositoryHasNoReadme");
 }
 
 function readmeUnavailableMessage(subject: ReadmeSubject): string {
   if (subject === "dataset") {
-    return "Dataset card unavailable. It may be private, gated, or temporarily unreachable.";
+    return translate("hub.datasetCardUnavailableItMayBe");
   }
   if (subject === "baseModel") {
-    return "Base model card unavailable. It may be private, gated, or temporarily unreachable.";
+    return translate("hub.baseModelCardUnavailableItMay");
   }
-  return "Model card unavailable. It may be private, gated, or temporarily unreachable.";
+  return translate("hub.modelCardUnavailableItMayBe");
 }
 
 function isMissingReadmeError(error: string): boolean {
@@ -318,7 +320,7 @@ async function loadReadmeFromCache({
       return {
         body: null,
         baseUrl: null,
-        error: `No ${kind === "dataset" ? "dataset" : "model"} card available.`,
+        error: translate("hub.noCardAvailable2", { v0: String(kind === "dataset" ? "dataset" : "model") }),
       };
     }
     return {
@@ -463,7 +465,7 @@ export function ModelReadme({
             baseUrl: null,
             loading: false,
             error:
-              err instanceof Error ? err.message : "Failed to load model card",
+              err instanceof Error ? err.message : translate("hub.failedToLoadModelCard"),
             plugins: null,
           });
         });

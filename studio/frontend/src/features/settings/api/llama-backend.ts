@@ -10,6 +10,7 @@ import {
   parseLlamaBackendStatus,
   parseLlamaBackendSwitchStarted,
 } from "./llama-backend-payload";
+import { translate } from "@/i18n";
 
 export {
   LLAMA_BACKENDS,
@@ -37,7 +38,7 @@ export async function loadLlamaBackendStatus(
   );
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load llama.cpp backend status"),
+      await readFastApiError(res, translate("settings.failedToLoadLlamaCppBackend")),
     );
   }
   return parseLlamaBackendStatus(await res.json());
@@ -54,7 +55,7 @@ export async function switchLlamaBackend(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to switch the llama.cpp backend"),
+      await readFastApiError(res, translate("settings.failedToSwitchTheLlamaCpp")),
     );
   }
   return parseLlamaBackendSwitchStarted(await res.json());

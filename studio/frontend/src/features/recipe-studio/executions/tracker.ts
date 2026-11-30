@@ -28,6 +28,7 @@ import {
   applyExecutionStatusSnapshot,
   toExecutionLogLine,
 } from "./runtime";
+import { translate } from "@/i18n";
 
 type TrackRecipeExecutionParams = {
   label: string;
@@ -208,7 +209,7 @@ export async function trackRecipeExecution({
           ...latestExecution,
           status: "cancelled",
           finishedAt: latestExecution.finishedAt ?? Date.now(),
-          error: latestExecution.error ?? "Run cancelled.",
+          error: latestExecution.error ?? translate("recipeStudio.runCancelled"),
         };
         onUpsert(latestExecution);
         wakePollSleep?.();
@@ -378,9 +379,9 @@ export async function trackRecipeExecution({
       if (kind === "preview") {
         onSetPreviewErrors([]);
         onPreviewSuccess?.();
-        toastSuccess(`Preview generated (${rows} rows).`);
+        toastSuccess(translate("recipeStudio.previewGeneratedRows2", { v0: rows }));
       } else {
-        toastSuccess("Full run completed.");
+        toastSuccess(translate("recipeStudio.fullRunCompleted"));
       }
     }
     return { success: true, terminal: true };
@@ -390,12 +391,12 @@ export async function trackRecipeExecution({
     latestExecution = {
       ...latestExecution,
       status: "cancelled",
-      error: latestExecution.error ?? "Run cancelled.",
+      error: latestExecution.error ?? translate("recipeStudio.runCancelled"),
       finishedAt: latestExecution.finishedAt ?? Date.now(),
     };
     onUpsert(latestExecution);
     if (notify) {
-      toastError(`${label} cancelled`, "The execution was cancelled.");
+      toastError(`${label} cancelled`, translate("recipeStudio.theExecutionWasCancelled"));
     }
     return { success: false, terminal: true };
   }
@@ -408,7 +409,7 @@ export async function trackRecipeExecution({
   };
   onUpsert(latestExecution);
   if (notify) {
-    toastError(`${label} failed`, latestExecution.error ?? "Execution failed.");
+    toastError(`${label} failed`, latestExecution.error ?? translate("recipeStudio.executionFailed2"));
   }
   return { success: false, terminal: true };
 }

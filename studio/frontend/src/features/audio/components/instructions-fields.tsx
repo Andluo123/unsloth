@@ -25,31 +25,32 @@ export function InstructionsField({
   audioInstructions: string;
   setAudioInstructions: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <Field
       label={
         instructionsKind === "music"
-          ? "Music description"
+          ? t("audio.musicDescription")
           : instructionsKind === "scene"
-            ? "Scene description"
+            ? t("audio.sceneDescription")
             : instructionsKind === "voice"
-              ? "Voice or style description"
-              : "Style instructions"
+              ? t("audio.voiceOrStyleDescription")
+              : t("audio.styleInstructions")
       }
       hint={
         instructionsKind === "music"
           ? musicNeedsDescription
-            ? "Describe genre, tempo, mood, vocals, and arrangement. This model requires it separately from the lyrics."
-            : "Optional genre, tempo, mood, vocals, and arrangement. Without it, the text above is used as the prompt."
+            ? t("audio.describeGenreTempoMoodVocalsAnd")
+            : t("audio.optionalGenreTempoMoodVocalsAnd")
           : instructionsKind === "scene"
-            ? "Optional Higgs TTS 2 scene guidance such as room acoustics, recording conditions, or background ambience."
+            ? t("audio.optionalHiggsTts2SceneGuidance")
             : instructionsKind === "voice"
               ? cloning
-                ? "Optional. How the cloned voice should deliver the text, such as its mood, pace or tone."
+                ? t("audio.optionalHowTheClonedVoiceShould")
                 : voiceRequired
-                  ? "Required by this model. Describe the voice, accent, age and delivery."
+                  ? t("audio.requiredByThisModelDescribeThe")
                   : "Optional. Used by Qwen3-TTS VoiceDesign, Qwen3-TTS CustomVoice and VoxCPM2; other models ignore it."
-              : "Optional MOSS Local guidance such as speaking style, emotion, pace, or delivery."
+              : t("audio.optionalMossLocalGuidanceSuchAs")
       }
       htmlFor="audio-instructions"
     >
@@ -87,7 +88,7 @@ export function MossLanguageField({
   const t = useT();
   return (
     <Field
-      label="Language"
+      label={t("settings.appearance.language.title")}
       htmlFor="audio-language"
       hint={t("audio.optionalButMossLocalV1")}
     >
@@ -95,7 +96,7 @@ export function MossLanguageField({
         id="audio-language"
         value={audioLanguage}
         onChange={(event) => setAudioLanguage(event.target.value)}
-        placeholder="English"
+        placeholder={t("settings.apiKeys.decisionApi.modelEnglish")}
       />
     </Field>
   );

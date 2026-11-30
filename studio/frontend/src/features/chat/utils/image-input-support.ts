@@ -5,6 +5,7 @@ import type { ChatModelSummary } from "../types/runtime";
 
 import type { MmprojFallbackReason } from "../types/api";
 import { isTextOnlyMmprojFallback } from "./mmproj-fallback.ts";
+import { translate } from "@/i18n";
 
 function textOnlyMmprojUnavailableReason(
   activeModel: ChatModelSummary | undefined,
@@ -13,8 +14,8 @@ function textOnlyMmprojUnavailableReason(
   if (!isTextOnlyMmprojFallback(reason)) {
     return null;
   }
-  const label = activeModel?.name || activeModel?.id || "This vision model";
-  return `${label}'s vision projector failed to start, so Unsloth reloaded it in text-only mode. Free memory or update Unsloth, then reload the model before attaching images.`;
+  const label = activeModel?.name || activeModel?.id || translate("chat.thisTextVisionModel");
+  return translate("chat.sVisionProjectorFailedToStart2", { v0: label });
 }
 
 export function getImageInputUnavailableReason({
@@ -52,16 +53,16 @@ export function getImageInputUnavailableReason({
         activeModel?.name ||
         externalModelLabel ||
         activeModel?.id ||
-        "Current model";
+        translate("chat.currentModel");
       return `${label} cannot accept images.`;
     }
     return null;
   }
   if (!modelLoaded) {
     if (loadError) {
-      return "The last model failed to load. Check the server logs, then load a model before adding images.";
+      return translate("chat.theLastModelFailedToLoad");
     }
-    return "Load a model before adding images.";
+    return translate("chat.loadAModelBeforeAddingImages");
   }
   const fallbackReason = textOnlyMmprojUnavailableReason(
     activeModel,
@@ -80,16 +81,16 @@ export function getImageInputUnavailableReason({
       return null;
     }
   }
-  const label = activeModel?.name || activeModel?.id || "Current model";
+  const label = activeModel?.name || activeModel?.id || translate("chat.currentModel");
   if (visionDisabledByUser) {
-    return `Vision is turned off for ${label}. Turn it back on in the model's Advanced Settings to attach images.`;
+    return translate("chat.visionIsTurnedOffForTurn2", { v0: label });
   }
   const suffix = activeModel?.isGguf
     ? " with a valid mmproj before attaching images."
     : " before attaching images.";
   return (
     fallbackReason ??
-    `${label} cannot accept images. Load a vision-capable model${suffix}`
+    translate("chat.cannotAcceptImagesLoadAVision2", { v0: label, v1: suffix })
   );
 }
 

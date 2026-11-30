@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import type { ModelOption } from "@/features/model-picker/components/model-selector/types";
 import { toast } from "@/lib/toast";
@@ -70,8 +70,8 @@ function CloneInputs({
       <div data-tour="audio-clone-reference">
         <AudioSourceInput
           id="clone-reference"
-          label="Reference"
-          hint="5 to 15 s of one clear voice works best."
+          label={t("audio.reference")}
+          hint={t("audio.n5To15SOf")}
           idealSeconds={[5, 15]}
           value={reference}
           onChange={adoptReference}
@@ -88,10 +88,8 @@ function CloneInputs({
             <FieldLabel
               htmlFor={CLONE_REFERENCE_TEXT_FIELD_ID}
               className="text-ui-13 font-medium text-foreground"
-            >
-              What's said in the clip
-              <FieldTag>
-                {transcriptField === "required" ? "Required" : "Optional"}
+            >{t("audio.whatSSaidInThe")}<FieldTag>
+                {transcriptField === "required" ? t("audio.required") : t("studio.params.optional")}
               </FieldTag>
             </FieldLabel>
             <Button
@@ -105,7 +103,7 @@ function CloneInputs({
               onClick={() => void transcriber.transcribe(reference)}
             >
               <HugeiconsIcon icon={ClosedCaptionIcon} className="size-[1em]" />
-              {transcriber.transcribing ? "Transcribing…" : "Transcribe"}
+              {transcriber.transcribing ? "Transcribing…" : t("settings.apiKeys.audioApi.transcribe")}
             </Button>
           </div>
           <Textarea
@@ -128,15 +126,13 @@ function CloneInputs({
                 variant="link"
                 className="h-auto p-0 text-ui-11p5 font-medium text-foreground"
                 onClick={() => void transcriber.transcribe(reference)}
-              >
-                Try again
-              </Button>
+              >{t("browser.error.retry")}</Button>
             </p>
           ) : (
             <p className="text-ui-12 leading-normal text-muted-foreground">
               {transcriptField === "required"
-                ? "This model matches the voice using the clip's words."
-                : "Helps the model match the voice."}
+                ? t("audio.thisTextModelMatchesTheVoiceUsing")
+                : t("audio.helpsTheModelMatchTheVoice")}
             </p>
           )}
         </div>
@@ -149,9 +145,7 @@ function CloneInputs({
         <FieldLabel
           htmlFor={CLONE_TEXT_FIELD_ID}
           className="text-ui-13 font-medium text-foreground"
-        >
-          Text to speak
-        </FieldLabel>
+        >{t("audio.textToSpeak")}</FieldLabel>
         <Textarea
           data-type-to-activate="prompt"
           id={CLONE_TEXT_FIELD_ID}
@@ -170,7 +164,7 @@ function CloneInputs({
       {clone.languageShown ? (
         <LanguageSelect
           id="clone-language"
-          label="Language"
+          label={t("settings.appearance.language.title")}
           value={clone.language}
           onChange={setLanguage}
           hint={t("audio.theLanguageOfTheText")}
@@ -255,6 +249,7 @@ function SaveReferenceVoice({
   clone: CloneGeneration;
   disabled: boolean;
 }) {
+  const t = useT();
   const [saving, setSaving] = useState(false);
   const save = useAudioVoicesStore((state) => state.save);
   const { reference } = clone;
@@ -273,9 +268,7 @@ function SaveReferenceVoice({
         disabled={!canSave}
         onClick={() => setSaving(true)}
       >
-        <HugeiconsIcon icon={FloppyDiskIcon} className="size-3" />
-        Save voice
-      </Button>
+        <HugeiconsIcon icon={FloppyDiskIcon} className="size-3" />{t("audio.saveVoice")}</Button>
       <SaveVoiceDialog
         open={saving}
         onOpenChange={setSaving}
@@ -297,7 +290,7 @@ function SaveReferenceVoice({
             language: details.language || null,
           });
           toast.success(
-            `Saved ${voice.name}. Pick it under Saved voice next time.`,
+            translate("audio.savedPickItUnderSavedVoice2", { v0: voice.name }),
           );
         }}
       />
@@ -333,8 +326,8 @@ export function CloneOutput({
       emptyTitle={t("audio.clonedSpeechWillAppearHere")}
       emptyText={
         modelReady
-          ? "Add a reference recording, type the text, and press Generate."
-          : "Load a model that can clone a voice, add a reference recording, and press Generate."
+          ? t("audio.addAReferenceRecordingTypeThe")
+          : t("audio.loadAModelThatCanClone2")
       }
     />
   );

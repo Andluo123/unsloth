@@ -12,6 +12,7 @@ import {
 } from "@/features/hub/download-manager/external-jobs";
 import { startVisibilityPoll } from "@/features/hub/download-manager/visibility-poll";
 import { enginePollDelayMs } from "./engine-poll-delay";
+import { translate } from "@/i18n";
 
 export function useEngines(enabled = true, background = false) {
   const [engines, setEngines] = useState<EngineStatus[]>([]);
@@ -63,7 +64,7 @@ export function useEngines(enabled = true, background = false) {
           setError(
             err instanceof Error
               ? err.message
-              : "Could not read inference engines",
+              : translate("modelPicker.couldNotReadInferenceEngines"),
           );
         }
       }

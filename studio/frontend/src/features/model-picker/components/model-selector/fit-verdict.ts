@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { PickerFitStatus } from "./media-picker-fit";
+import { translate } from "@/i18n";
 
 export interface FitVerdict {
   label: string;
@@ -14,46 +15,46 @@ export const ORANGE = "!text-orange-600 dark:!text-orange-300";
 
 /** Over the VRAM Budget but under the card: `_select_gpus` hands it to --fit every time. */
 export const MIGHT_FIT: FitVerdict = {
-  label: "Over budget",
+  label: translate("hub.overBudget"),
   tone: AMBER,
-  hint: "Larger than your VRAM Budget allows, so part of it offloads even on an idle GPU. It is still smaller than the card, so raising the budget can keep it resident.",
+  hint: translate("hub.largerThanYourVramBudgetAllows"),
 };
 /** Past the card; llama-server never refuses a GGUF on size, --fit offloads. */
 export const OFFLOADS: FitVerdict = {
-  label: "Does not fit",
+  label: translate("hub.doesNotFit"),
   tone: ORANGE,
-  hint: "Model may not fit but still works with offloading. Expect slower inference.",
+  hint: translate("hub.modelMayNotFitButStill"),
 };
 /** checkVramFit's 75-100% band, the only source of `tight`: fits on the card with no --fit. */
 export const DEVICE_TIGHT: FitVerdict = {
-  label: "Tight fit",
+  label: translate("picker.unifiedTightFit"),
   tone: AMBER,
-  hint: "Uses nearly all your VRAM, with little headroom for anything else.",
+  hint: translate("modelPicker.usesNearlyAllYourVramWith"),
 };
 /** A torch load has no --fit: the pipeline goes wholly on the device. */
 export const WONT_FIT: FitVerdict = {
-  label: "Does not fit",
+  label: translate("hub.doesNotFit"),
   tone: ORANGE,
   // "memory", not "VRAM": this also covers diffusion refusals on a shared pool.
-  hint: "Estimated memory exceeds this device's usable capacity. Try a smaller model or free memory.",
+  hint: translate("modelPicker.estimatedMemoryExceedsThisDeviceS"),
 };
 
 /** tight/exceeds come only from torch or QLoRA estimates, which never offload. */
 export const VRAM_VERDICT: Record<PickerFitStatus, FitVerdict | null> = {
   fits: null,
   offload: {
-    label: "RAM offloading",
+    label: translate("modelPicker.ramOffloading"),
     tone: AMBER,
-    hint: "Might be slower with RAM offloading.",
+    hint: translate("modelPicker.mightBeSlowerWithRamOffloading"),
   },
   marginal: MIGHT_FIT,
   tight: DEVICE_TIGHT,
   partial: OFFLOADS,
   ram: null,
   streamed: {
-    label: "Fits (lookup tables streamed from disk)",
+    label: translate("hub.fitsLookupTablesStreamedFromDisk"),
     tone: AMBER,
-    hint: "Fits with its lookup tables streamed from disk, llama.cpp's default for them. Prefill and decode can be slower and vary with disk speed.",
+    hint: translate("hub.fitsWithItsLookupTablesStreamed"),
   },
   oom: OFFLOADS,
   exceeds: WONT_FIT,

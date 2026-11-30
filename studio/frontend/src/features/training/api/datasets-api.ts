@@ -8,6 +8,7 @@ import type {
   CheckFormatResponse,
   UploadDatasetResponse,
 } from "../types/datasets";
+import { translate } from "@/i18n";
 
 type CheckDatasetFormatArgs = {
   datasetName: string;
@@ -140,7 +141,7 @@ async function uploadTrainingDatasetForm(
   });
 
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Upload failed"));
+    throw new Error(await readFastApiError(res, translate("studio.dataset.uploadFailed")));
   }
 
   return res.json();
@@ -193,7 +194,7 @@ export async function aiAssistMapping({
   });
 
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "AI assist failed"));
+    throw new Error(await readFastApiError(res, translate("training.aiAssistFailed")));
   }
 
   return res.json();

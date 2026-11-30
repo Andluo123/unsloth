@@ -23,6 +23,7 @@ import {
   audioWorkflowForAudioType,
   audioWorkflowForTask,
 } from "./workflows";
+import { translate } from "@/i18n";
 
 export interface PageModelRow {
   id: string;
@@ -82,7 +83,7 @@ export const PAGE_ORDER: Partial<Record<AudioWorkflowId, readonly string[]>> = {
 
 // Music keeps its seed order in the picker; only the empty-state picks are named.
 const RECOMMENDED_MUSIC_MODELS = [
-  "ACE-Step1.5-GGUF",
+  translate("audio.aceStep15Gguf"),
   "Stable-Audio-3-Small-Music-GGUF",
 ];
 
@@ -192,7 +193,7 @@ export function pageModels<T extends PageModelRow>(
 const RECOMMENDED_SPEAK_MODELS = [
   "Kokoro-82M-GGUF",
   "Chatterbox-Turbo-GGUF",
-  "VibeVoice-1.5B-GGUF",
+  translate("audio.vibevoice15bGguf"),
 ];
 
 /** Up to three GGUF picks the audio runtime loads, never a Safetensors checkpoint. */

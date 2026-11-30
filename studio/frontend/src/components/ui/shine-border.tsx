@@ -4,6 +4,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useT } from "@/i18n";
 
 interface ShineBorderProps extends React.HTMLAttributes<HTMLDivElement> {
   borderWidth?: number
@@ -19,15 +20,14 @@ export function ShineBorder({
   style,
   ...props
 }: ShineBorderProps) {
+  const t = useT();
   return (
     <div
       style={
         {
           "--border-width": `${borderWidth}px`,
           "--duration": `${duration}s`,
-          backgroundImage: `radial-gradient(transparent,transparent, ${
-            Array.isArray(shineColor) ? shineColor.join(",") : shineColor
-          },transparent,transparent)`,
+          backgroundImage: t("ui.radialGradientTransparentTransparentTransparentTransparent2", { v0: String(Array.isArray(shineColor) ? shineColor.join(",") : shineColor) }),
           backgroundSize: "300% 300%",
           mask: `linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)`,
           WebkitMask: `linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)`,

@@ -14,6 +14,7 @@ import {
 import type { IconSvgElement } from "@hugeicons/react";
 import { TextToSpeechIcon } from "../../lib/hugeicons-derived.ts";
 import { AUDIO_CPP_MUSIC_AUDIO_TYPE } from "./audio-cpp-catalog.ts";
+import { translate } from "@/i18n";
 
 export type AudioWorkflowId =
   | "speak"
@@ -37,8 +38,8 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
 }> = [
   {
     id: "speak",
-    label: "Text to Speech",
-    heading: "Text to Speech",
+    label: translate("audio.textToSpeech"),
+    heading: translate("audio.textToSpeech"),
     icon: TextToSpeechIcon,
     hint: "Turn text into speech with a built-in or designed voice",
     slot: "speak",
@@ -46,55 +47,55 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
   },
   {
     id: "clone",
-    label: "Clone",
-    heading: "Clone a voice",
+    label: translate("settings.apiKeys.audioApi.clone"),
+    heading: translate("audio.cloneAVoice"),
     icon: Copy02Icon,
-    hint: "Speak in the voice from a short recording",
+    hint: translate("audio.speakInTheVoiceFromA"),
     slot: "speak",
     createTrain: true,
   },
   {
     id: "edit",
-    label: "Edit",
-    heading: "Edit speech",
+    label: translate("shell.sections.edit"),
+    heading: translate("audio.editSpeech"),
     icon: Edit03Icon,
-    hint: "Change words in a recording, same voice",
+    hint: translate("audio.changeWordsInARecordingSame"),
     slot: "speak",
     createTrain: false,
   },
   {
     id: "convert",
-    label: "Convert",
-    heading: "Convert voice",
+    label: translate("settings.apiKeys.audioApi.convert"),
+    heading: translate("audio.convertVoice"),
     icon: ArrowReloadHorizontalIcon,
-    hint: "Make a recording sound like another voice",
+    hint: translate("audio.makeARecordingSoundLikeAnother"),
     slot: "speak",
     createTrain: false,
   },
   {
     id: "music",
-    label: "Music",
-    heading: "Create music",
+    label: translate("settings.apiKeys.audioApi.music"),
+    heading: translate("audio.createMusic"),
     icon: MusicThreeIcon,
-    hint: "Songs, instrumentals and sound effects",
+    hint: translate("audio.songsInstrumentalsAndSoundEffects"),
     slot: "speak",
     createTrain: false,
   },
   {
     id: "separate",
-    label: "Separate",
-    heading: "Separate audio",
+    label: translate("settings.apiKeys.audioApi.separate"),
+    heading: translate("audio.separateAudio"),
     icon: SplitIcon,
-    hint: "Split, clean or restore a recording",
+    hint: translate("audio.splitCleanOrRestoreARecording"),
     slot: "speak",
     createTrain: false,
   },
   {
     id: "transcribe",
-    label: "Transcribe",
-    heading: "Transcribe",
+    label: translate("settings.apiKeys.audioApi.transcribe"),
+    heading: translate("settings.apiKeys.audioApi.transcribe"),
     icon: ClosedCaptionIcon,
-    hint: "Turn speech into text",
+    hint: translate("audio.turnSpeechIntoText"),
     slot: "transcribe",
     createTrain: true,
   },

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** A denied folder looks like an empty one, so the row must say which and where to fix it. */
@@ -27,9 +28,9 @@ function permissionHint(userAgent: string): string {
     case "mac":
       return "Grant access in System Settings > Privacy & Security > Files and Folders, then refresh the list.";
     case "windows":
-      return "Check the folder's security permissions, or allow Unsloth in Controlled Folder Access, then refresh the list.";
+      return translate("hub.checkTheFolderSSecurityPermissions");
     default:
-      return "Check the folder's permissions, then refresh the list.";
+      return translate("hub.checkTheFolderSPermissionsThen");
   }
 }
 
@@ -40,28 +41,28 @@ export function scanFolderStatusCopy(
   switch (status) {
     case "permission_denied":
       return {
-        title: "Unsloth is not allowed to read this folder",
+        title: translate("hub.unslothIsNotAllowedToRead"),
         hint: permissionHint(userAgent),
       };
     case "partial":
       return {
-        title: "Some models in this folder could not be read",
+        title: translate("hub.someModelsInThisFolderCould"),
         hint: permissionHint(userAgent),
       };
     case "missing":
       return {
-        title: "This folder is no longer there",
-        hint: "It was moved, renamed, or is on a drive that is not connected.",
+        title: translate("hub.thisTextFolderIsNoLongerThere"),
+        hint: translate("hub.itWasMovedRenamedOrIs"),
       };
     case "unreadable":
       return {
-        title: "This folder could not be read",
-        hint: "The drive may be disconnected or failing. Check it, then refresh the list.",
+        title: translate("hub.thisTextFolderCouldNotBeRead"),
+        hint: translate("hub.theDriveMayBeDisconnectedOr"),
       };
     case "slow":
       return {
-        title: "This folder is taking too long to scan",
-        hint: "It may be on a slow or disconnected network drive. Its models are skipped until a scan finishes in time.",
+        title: translate("hub.thisTextFolderIsTakingTooLong"),
+        hint: translate("hub.itMayBeOnASlow"),
       };
     default:
       return null;

@@ -16,7 +16,7 @@ import {
   Upload01Icon,
 } from "@hugeicons/core-free-icons";
 import { FolderAddIcon } from "@/lib/folder-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Settings01Icon, TestTubeOutlineIcon } from "@/lib/hugeicons-derived";
@@ -176,10 +176,10 @@ const FAMILY_PRESETS: FamilyPreset[] = [
     label: "Qwen-Image (20B)",
     base_repos: ["unsloth/Qwen-Image-2512-unsloth-bnb-4bit", "Qwen/Qwen-Image"],
     defaults: { rank: 16, lr: 0.00005, resolution: 512 },
-    vram_note: "The biggest: needs a large GPU. Start at 512px.",
+    vram_note: translate("images.theBiggestNeedsALargeGpu"),
     params: "20B",
     qlora_vram_gb: 24,
-    note: "The heaviest option. Start at 512px.",
+    note: translate("images.theHeaviestOptionStartAt512px"),
   },
   {
     name: "z-image",
@@ -190,19 +190,19 @@ const FAMILY_PRESETS: FamilyPreset[] = [
       "Tongyi-MAI/Z-Image",
     ],
     defaults: { rank: 16, lr: 0.0001, resolution: 768 },
-    vram_note: "The smallest and fastest. A good first pick.",
+    vram_note: translate("images.theSmallestAndFastestAGood"),
     params: "6B",
     qlora_vram_gb: 12,
-    note: "The smallest and fastest. A good first pick.",
+    note: translate("images.theSmallestAndFastestAGood"),
   },
   {
     name: "sdxl",
     label: "SDXL (U-Net)",
     base_repos: ["stabilityai/stable-diffusion-xl-base-1.0", "stabilityai/sdxl-turbo"],
     defaults: { rank: 16, lr: 0.0001, resolution: 1024 },
-    vram_note: "The classic. Fine at 1024px.",
+    vram_note: translate("images.theClassicFineAt1024px"),
     qlora_vram_gb: 12,
-    note: "The classic. Fine at 1024px.",
+    note: translate("images.theClassicFineAt1024px"),
   },
 ];
 
@@ -278,6 +278,7 @@ function FieldLabel({
 }
 
 function FamilyFacts({ family, baseModel }: { family?: FamilyPreset; baseModel?: string }) {
+  const t = useT();
   if (!family) return null;
   const facts = resolveDiffusionTrainingFacts(family, baseModel);
   const hasChips = Boolean(facts.params || facts.qlora_vram_gb || facts.gated);
@@ -298,21 +299,18 @@ function FamilyFacts({ family, baseModel }: { family?: FamilyPreset; baseModel?:
         ) : null}
         {facts.qlora_vram_gb != null ? (
           <Badge variant="secondary" className="font-normal">
-            QLoRA {facts.qlora_vram_gb}GB+ VRAM
-          </Badge>
+            QLoRA {facts.qlora_vram_gb}{t("images.gbVram")}</Badge>
         ) : null}
         {facts.gated ? (
           <Badge
             variant="secondary"
             className="bg-muted font-normal text-muted-foreground"
-          >
-            Gated
-          </Badge>
+          >{t("hub.gated")}</Badge>
         ) : null}
       </div>
       {(facts.gated || facts.note) && (
         <p className="text-ui-11 leading-snug text-muted-foreground">
-          {facts.gated ? "Needs its license and your HF token." : null}
+          {facts.gated ? t("images.needsItsLicenseAndYourHf") : null}
           {facts.gated && facts.note ? " " : null}
           {facts.note}
         </p>
@@ -665,7 +663,7 @@ export function DiffusionTrainPanel({
           setInstancePrompt(ex.suggested_trigger);
         }
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Import failed");
+        toast.error(e instanceof Error ? e.message : translate("images.importTextFailed"));
       } finally {
         setImportingId(null);
       }
@@ -1021,8 +1019,8 @@ export function DiffusionTrainPanel({
   const takenNameUnlisted =
     takenName !== null && (info?.continuation_dataset_names ?? []).includes(takenName);
   const takenNameMessage = takenNameUnlisted
-    ? `A folder named "${takenName}" already exists but holds no images or clips yet, so it is not in the list. Add to it, or choose another name.`
-    : `A set named "${takenName}" already exists. Pick it in the list above to add to it, or choose another name.`;
+    ? t("images.aFolderNamedAlreadyExistsBut2", { v0: takenName })
+    : t("images.aSetNamedAlreadyExistsPick2", { v0: takenName });
   useEffect(() => {
     if (!uploadMode || continuingUploadName || uploadNameEdited.current) return;
     setUploadName((current) =>
@@ -1086,7 +1084,7 @@ export function DiffusionTrainPanel({
         if (opened) applyRunSelection(opened);
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not load that run");
+      toast.error(e instanceof Error ? e.message : translate("images.couldNotLoadThatRun"));
     }
   }, [families, applyRunSelection]);
 
@@ -1119,18 +1117,18 @@ export function DiffusionTrainPanel({
             : "";
         toast.error(
           (kind === "name"
-            ? `"${first}" and "${second}" have the same file name, and a dataset folder is ` +
-              "flat, so one would overwrite the other."
-            : `"${first}" and "${second}" differ only by extension, so they would share one ` +
-              "caption file.") + `${more} Rename them and upload again.`,
+            ? translate("images.andHaveTheSameFileName2", { v0: first, v1: second }) +
+              translate("images.flatSoOneWouldOverwriteThe")
+            : translate("images.andDifferOnlyByExtensionSo2", { v0: first, v1: second }) +
+              "caption file.") + translate("images.renameThemAndUploadAgain2", { v0: more }),
         );
         return;
       }
       if (files.length === 0) {
         toast.error(
-          `Nothing to upload. Pick images (${DATASET_IMAGE_EXTS.join(", ")}) or ` +
+          translate("images.nothingToUploadPickImagesOr2", { v0: String(DATASET_IMAGE_EXTS.join(", ")) }) +
             `clips (${DATASET_CLIP_EXTS.join(", ")}) and, ` +
-            "optionally, a caption file beside each one.",
+            translate("images.optionallyACaptionFileBesideEach"),
         );
         return;
       }
@@ -1148,7 +1146,7 @@ export function DiffusionTrainPanel({
           maxBytes = (await loadUploadLimitSettings({ force: true })).maxUploadSizeBytes;
         } catch (e) {
           toast.error(
-            "Could not read the upload size limit, so nothing was uploaded: " +
+            translate("images.couldNotReadTheUploadSize") +
               `${e instanceof Error ? e.message : "the limit could not be read"}. Try again.`,
           );
           return;
@@ -1158,8 +1156,8 @@ export function DiffusionTrainPanel({
         const over = oversizedChunk(chunks, maxBytes);
         if (over) {
           toast.error(
-            `"${over}" is over the ${getCachedUploadLimitLabel()} upload limit, so nothing was ` +
-              "uploaded. Raise the limit in Settings, or leave that file out.",
+            translate("images.isOverTheUploadLimitSo2", { v0: over, v1: String(getCachedUploadLimitLabel()) }) +
+              translate("images.uploadedRaiseTheLimitInSettings"),
           );
           return;
         }
@@ -1183,7 +1181,7 @@ export function DiffusionTrainPanel({
               held = await listDiffusionDatasetImages(folder.name);
             } catch (e) {
               toast.error(
-                `Could not read what "${folder.name}" already holds, so nothing was uploaded: ` +
+                translate("images.couldNotReadWhatAlreadyHolds2", { v0: folder.name }) +
                   `${e instanceof Error ? e.message : "the dataset could not be listed"}. Try again.`,
               );
               return;
@@ -1213,7 +1211,7 @@ export function DiffusionTrainPanel({
         }
         if (stopped) {
           toast.error(
-            `Uploaded ${sent} of ${files.length} files into "${res.name}", then stopped: ` +
+            translate("images.uploadedOfFilesIntoThenStopped2", { v0: sent, v1: files.length, v2: res.name }) +
               `${stopped}`,
           );
         } else {
@@ -1225,15 +1223,15 @@ export function DiffusionTrainPanel({
         }
         if (skipped > 0) {
           toast.info(
-            `Skipped ${skipped} file${skipped === 1 ? "" : "s"} that ` +
-              `${skipped === 1 ? "was" : "were"} neither an image, a clip, nor a caption.`,
+            translate("images.skippedFileThat2", { v0: skipped, v1: String(skipped === 1 ? "" : "s") }) +
+              translate("images.neitherAnImageAClipNor2", { v0: String(skipped === 1 ? "was" : "were") }),
           );
         }
         const resultCaptionsOnly = res.image_count === 0 && (res.clip_count ?? 0) === 0;
         if (resultCaptionsOnly) {
           setContinuationDatasetName(res.name);
           toast.info(
-            `"${res.name}" holds captions but no images or clips yet, so it stays out of the ` +
+            translate("images.holdsCaptionsButNoImagesOr2", { v0: res.name }) +
               "dataset picker until you add some.",
           );
         } else {
@@ -1241,7 +1239,7 @@ export function DiffusionTrainPanel({
         }
         if (misKeyed) {
           toast.info(
-            `${misKeyed} keys its captions on subfolder paths, and a dataset folder is flat, ` +
+            translate("images.keysItsCaptionsOnSubfolderPaths2", { v0: misKeyed }) +
               "so those rows will not match. A .txt beside each file always will.",
           );
         }
@@ -1249,7 +1247,7 @@ export function DiffusionTrainPanel({
         setDataset(res.name);
         setGridRefresh((k) => k + 1);
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Upload failed");
+        toast.error(e instanceof Error ? e.message : translate("studio.dataset.uploadFailed"));
       } finally {
         uploadInFlight.current = false;
         setUploading(false);
@@ -1269,7 +1267,7 @@ export function DiffusionTrainPanel({
     async (event: DragEvent) => {
       if (isTauri) return;
       // preventDefault on a text drag would break editing in the caption boxes.
-      if (!event.dataTransfer.types.includes("Files")) return;
+      if (!event.dataTransfer.types.includes(translate("shell.search.tabs.files"))) return;
       event.preventDefault();
       setDropActive(false);
       if (namesLoading) {
@@ -1295,7 +1293,7 @@ export function DiffusionTrainPanel({
         dropped = await filesFromDataTransfer(event.dataTransfer);
       } catch {
         toast.error(
-          "Could not read every file in that folder, so nothing was uploaded. Try the folder " +
+          translate("images.couldNotReadEveryFileIn") +
             "button instead.",
         );
         return;
@@ -1345,8 +1343,8 @@ export function DiffusionTrainPanel({
         selectedDataset.caption_count === 0
           ? "This dataset has no captions - add a trigger prompt so the trainer knows " +
               "what to learn (it becomes the caption for every item)."
-          : `Only ${selectedDataset.caption_count} of ${selectedItemCount} items ` +
-              "have captions - the rest would be silently skipped. Add a trigger prompt " +
+          : translate("images.onlyOfItems2", { v0: selectedDataset.caption_count, v1: selectedItemCount }) +
+              translate("images.haveCaptionsTheRestWouldBe") +
               "(it becomes their caption) or caption every one.",
       );
       return;
@@ -1417,7 +1415,7 @@ export function DiffusionTrainPanel({
       toast.success("Preparing training…");
       void poll();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to start training");
+      toast.error(e instanceof Error ? e.message : translate("studio.training.startFailed"));
     } finally {
       setStarting(false);
     }
@@ -1489,12 +1487,12 @@ export function DiffusionTrainPanel({
         setDismissedJobId(null);
         toast.success(
           detail.checkpoint_step != null
-            ? `Resuming from step ${detail.checkpoint_step}`
-            : "Resuming training",
+            ? translate("images.resumingFromStep2", { v0: detail.checkpoint_step })
+            : translate("images.resumingTraining"),
         );
         void poll();
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to resume training");
+        toast.error(e instanceof Error ? e.message : translate("studio.training.resumeFailed"));
       } finally {
         setResumingJobId(null);
       }
@@ -1516,7 +1514,7 @@ export function DiffusionTrainPanel({
         void poll();
       } catch (e) {
         setStopRequestedLocal(false);
-        toast.error(e instanceof Error ? e.message : "Failed to stop training");
+        toast.error(e instanceof Error ? e.message : translate("studio.training.stopFailed"));
       }
     },
     [poll],
@@ -1532,7 +1530,7 @@ export function DiffusionTrainPanel({
     [isVideoFamily, onDeployVideo],
   );
   const deployLabel = (famName: string) =>
-    isVideoFamily(famName) ? "Deploy to Video" : "Deploy to Create";
+    isVideoFamily(famName) ? t("images.deployToVideo") : t("images.deployToCreate");
 
   const navigate = useNavigate();
   const exportAdapter = useCallback(
@@ -1605,7 +1603,7 @@ export function DiffusionTrainPanel({
           </>
         }
       >
-        {durationUnit === "epochs" ? "Epochs" : "Steps"}
+        {durationUnit === "epochs" ? t("studio.params.drafterEpochs") : t("settings.profile.stats.trainingSteps")}
       </FieldLabel>
       <div className="flex gap-1.5">
         <Input
@@ -1634,8 +1632,8 @@ export function DiffusionTrainPanel({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="steps">Steps</SelectItem>
-            <SelectItem value="epochs">Epochs</SelectItem>
+            <SelectItem value="steps">{t("settings.profile.stats.trainingSteps")}</SelectItem>
+            <SelectItem value="epochs">{t("studio.params.drafterEpochs")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1650,11 +1648,11 @@ export function DiffusionTrainPanel({
   const precisionLabel = (
     m: "nf4" | "bf16" | "int8" | "fp8" | "mxfp8" | "auto",
   ): string => {
-    if (m === "auto") return "Auto";
-    if (m === "nf4") return "NF4 (bitsandbytes, not NVFP4)";
+    if (m === "auto") return translate("settings.sandbox.memoryAuto");
+    if (m === "nf4") return translate("images.nf4BitsandbytesNotNvfp4");
     if (m === "bf16") return "bf16 (fastest)";
     if (m === "int8") return "int8";
-    if (m === "mxfp8") return "mxfp8 (Blackwell)";
+    if (m === "mxfp8") return translate("images.mxfp8Blackwell");
     return "fp8 (experimental)";
   };
 
@@ -1663,40 +1661,40 @@ export function DiffusionTrainPanel({
     <div className="@container flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-x-6 gap-y-5 @min-[324px]:grid-cols-2 @min-[498px]:grid-cols-3">
         {durationField}
-        {numberField("LoRA rank", rank, setRank, 1, {
+        {numberField(t("export.loraRank"), rank, setRank, 1, {
           hint: "How much the adapter can learn. Higher captures more detail and makes a bigger file; 16 suits most styles, 32+ for complex subjects.",
         })}
-        {numberField("Resolution", resolution, setResolution, 512, {
+        {numberField(t("images.resolution"), resolution, setResolution, 512, {
           min: 64,
           step: 64,
-          hint: "The pixel size images train at, in multiples of 64. Higher is sharper and costs noticeably more VRAM.",
+          hint: t("images.thePixelSizeImagesTrainAt"),
         })}
         {!batchIsFixed &&
-          numberField("Batch", batchSize, setBatchSize, 1, {
-            hint: "Images trained on per step. Higher is faster per image and needs more VRAM.",
+          numberField(t("studio.preview.batch"), batchSize, setBatchSize, 1, {
+            hint: t("images.imagesTrainedOnPerStepHigher"),
           })}
-        {numberField("Grad accumulation", gradAccum, setGradAccum, 1, {
+        {numberField(t("images.gradAccumulation"), gradAccum, setGradAccum, 1, {
           hint: batchIsFixed
-            ? "Collects this many clips before each update. This model trains one clip at a time, so this is the only way to raise the effective batch."
+            ? t("images.collectsThisManyClipsBeforeEach")
             : "Collects this many batches before each update, for the effect of a larger batch without the VRAM. Effective batch = Batch x Grad accumulation.",
         })}
-        {numberField("Seed", seed, setSeed, 42, {
+        {numberField(t("managedEngines.seed"), seed, setSeed, 42, {
           min: 0,
-          hint: "Fixes the run's randomness, so the same settings and images reproduce the same LoRA.",
+          hint: t("images.fixesTheRunSRandomnessSo"),
         })}
         {supportsCheckpoints &&
-          numberField("Checkpoint every", saveSteps, setSaveSteps, 0, {
+          numberField(t("images.checkpointEvery"), saveSteps, setSaveSteps, 0, {
             min: 0,
             hint: "Saves a resume point every this many steps, so a crash or a shutdown can be picked up where it left off. 0 turns it off; stopping and saving always leaves one either way.",
           })}
         {supportsSamples &&
-          numberField("Sample every", sampleEvery, setSampleEvery, 0, {
+          numberField(t("images.sampleEvery"), sampleEvery, setSampleEvery, 0, {
             min: 0,
             hint: "Renders preview images with the same prompts and seeds every this many steps, so you can see when the LoRA has learned the subject and when it starts to overfit. 0 turns it off; each round adds a few seconds.",
           })}
         {supportsCheckpoints &&
           saveSteps > 0 &&
-          numberField("Keep checkpoints", saveTotalLimit, setSaveTotalLimit, 2, {
+          numberField(t("images.keepCheckpoints"), saveTotalLimit, setSaveTotalLimit, 2, {
             min: 0,
             markDirty: keepFamilyDefaults,
             hint: "How many of those checkpoints stay on disk; older ones are deleted as new ones are saved. Raise it to compare earlier steps. 0 keeps every one.",
@@ -1707,9 +1705,7 @@ export function DiffusionTrainPanel({
         <div className={fieldClass}>
           <FieldLabel
             hint={`One prompt per line, up to ${MAX_SAMPLE_PROMPTS}; each renders one image. Leave empty to use the trigger prompt or the first caption.`}
-          >
-            Sample prompts
-          </FieldLabel>
+          >{t("images.samplePrompts")}</FieldLabel>
           <Textarea
             value={samplePromptsText}
             placeholder={instancePrompt.trim() || "a photo in mystyle"}
@@ -1721,7 +1717,7 @@ export function DiffusionTrainPanel({
       )}
 
       <div className="grid grid-cols-1 items-start gap-x-6 gap-y-5 @min-[324px]:grid-cols-2 @min-[498px]:grid-cols-3">
-        {numberField("Learning rate", learningRate, setLearningRate, 0.0001, {
+        {numberField(t("studio.params.drafterLearningRate"), learningRate, setLearningRate, 0.0001, {
           min: 0,
           step: 0.00001,
           hint: "How big each update is. Too high burns the style in and adds artifacts; too low barely learns. 0.0001 is a safe start.",
@@ -1741,15 +1737,15 @@ export function DiffusionTrainPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="constant">Constant</SelectItem>
-              <SelectItem value="constant_with_warmup">Constant + warmup</SelectItem>
+              <SelectItem value="constant">{t("images.constant")}</SelectItem>
+              <SelectItem value="constant_with_warmup">{t("images.constantWarmup")}</SelectItem>
               <SelectItem value="cosine">{t("images.cosineDecay")}</SelectItem>
               <SelectItem value="linear">{t("images.linearDecay")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         {lrScheduler !== "constant" &&
-          numberField("Warmup steps", lrWarmupSteps, setLrWarmupSteps, 0, {
+          numberField(t("studio.progress.warmupSteps"), lrWarmupSteps, setLrWarmupSteps, 0, {
             min: 0,
             hint: "Ramps the learning rate up over the first steps instead of starting at full size.",
             markDirty: () => {
@@ -1809,20 +1805,20 @@ export function DiffusionTrainPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="off">Off</SelectItem>
+                <SelectItem value="off">{t("chatBackground.materialSolid")}</SelectItem>
                 <SelectItem value="on">{t("images.onMirrorImages")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         )}
         {supportsCfgDropout &&
-          numberField("Caption dropout", cfgDropout, setCfgDropout, 0, {
+          numberField(t("images.captionDropout"), cfgDropout, setCfgDropout, 0, {
             min: 0,
             markDirty: keepFamilyDefaults,
             step: 0.05,
             hint: "The chance each image trains with an empty prompt instead of its caption. 0.05 to 0.1 can help a LoRA respond to guidance (CFG) without overfitting to the exact caption; 0 turns it off.",
           })}
-        {numberField("LoRA dropout", loraDropout, setLoraDropout, 0, {
+        {numberField(t("images.loraDropout"), loraDropout, setLoraDropout, 0, {
           min: 0,
           markDirty: keepFamilyDefaults,
           step: 0.05,
@@ -1841,15 +1837,15 @@ export function DiffusionTrainPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="default">Default</SelectItem>
-                <SelectItem value="custom">Custom</SelectItem>
+                <SelectItem value="default">{t("browser.agentSettings.default")}</SelectItem>
+                <SelectItem value="custom">{t("settings.profile.greetingCustom")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
         )}
         {supportsFlowShift &&
           flowShiftMode === "custom" &&
-          numberField("Shift value", flowShift, setFlowShift, 3, {
+          numberField(t("images.shiftValue"), flowShift, setFlowShift, 3, {
             min: 0.1,
             step: 0.5,
             markDirty: keepFamilyDefaults,
@@ -1888,21 +1884,19 @@ export function DiffusionTrainPanel({
               <p className="text-ui-11 leading-snug text-muted-foreground">
                 {familyUntrainable
                   ?
-                    "This GPU cannot train this model family."
-                  : "This base is already 4-bit, so only nf4/auto apply."}
+                    t("images.thisTextGpuCannotTrainThisModel")
+                  : t("images.thisTextBaseIsAlready4Bit")}
               </p>
             )}
           </div>
         ) : (
           <div className={fieldClass}>
-            <FieldLabel hint={t("images.theMixedPrecisionModeFor")}>
-              Precision
-            </FieldLabel>
+            <FieldLabel hint={t("images.theMixedPrecisionModeFor")}>{t("managedEngines.precision")}</FieldLabel>
             <Select
               value={precision}
               onValueChange={(v) => setPrecision(v as "bf16" | "fp16" | "no")}
             >
-              <SelectTrigger className={selectClass} aria-label="Precision">
+              <SelectTrigger className={selectClass} aria-label={t("managedEngines.precision")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1915,7 +1909,7 @@ export function DiffusionTrainPanel({
         )}
         {supportsCompile && (
           <div className={fieldClass}>
-            <FieldLabel hint="torch.compile the transformer. The first step is slower while it compiles, every step after is faster.">
+            <FieldLabel hint={t("images.torchCompileTheTransformerTheFirst")}>
               {t("images.compileTransformer")}
             </FieldLabel>
             <Select
@@ -1928,9 +1922,9 @@ export function DiffusionTrainPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="auto">Auto</SelectItem>
+                <SelectItem value="auto">{t("settings.sandbox.memoryAuto")}</SelectItem>
                 <SelectItem value="on">{t("images.onFasterAfterWarmup")}</SelectItem>
-                <SelectItem value="off">Off</SelectItem>
+                <SelectItem value="off">{t("chatBackground.materialSolid")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -1948,7 +1942,7 @@ export function DiffusionTrainPanel({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="off">Off</SelectItem>
+                <SelectItem value="off">{t("chatBackground.materialSolid")}</SelectItem>
                 <SelectItem value="auto">{t("images.autoAsFewAsFit")}</SelectItem>
                 <SelectItem value="count">{t("images.fixedNumberOfBlocks")}</SelectItem>
               </SelectContent>
@@ -1957,10 +1951,10 @@ export function DiffusionTrainPanel({
         )}
         {blockSwapApplies &&
           blockSwapMode === "count" &&
-          numberField("Blocks to swap", blockSwapCount, setBlockSwapCount, 8, {
+          numberField(t("images.blocksToSwap"), blockSwapCount, setBlockSwapCount, 8, {
             min: 1,
             step: 1,
-            hint: "Blocks kept in system RAM. More blocks free more VRAM but each step is slower.",
+            hint: t("images.blocksKeptInSystemRamMore"),
           })}
       </div>
     </div>
@@ -1985,20 +1979,15 @@ export function DiffusionTrainPanel({
                 <HugeiconsIcon
                   icon={TestTubeOutlineIcon}
                   className="size-[calc(18px*var(--ui-space-scale,1))] shrink-0"
-                />
-                Train a LoRA
-              </h2>
-              <p className="text-xs leading-snug text-muted-foreground">
-                Teach a model a new style or subject.{" "}
+                />{t("images.trainALora")}</h2>
+              <p className="text-xs leading-snug text-muted-foreground">{t("images.teachAModelANewStyle")}{" "}
                 <a
                   href={diffusionTrainGuideUrl(familyName, info?.families)}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={t("images.openTheLoraTrainingGuide")}
                   className="text-primary underline"
-                >
-                  Guide
-                </a>
+                >{t("images.guide")}</a>
               </p>
             </div>
             {savedPresets ? (
@@ -2086,7 +2075,7 @@ export function DiffusionTrainPanel({
             onDragOver={(e) => {
               // Tauri consumes OS drags before the webview.
               if (isTauri) return;
-              if (!e.dataTransfer.types.includes("Files")) return;
+              if (!e.dataTransfer.types.includes(translate("shell.search.tabs.files"))) return;
               e.preventDefault();
               setDropActive(true);
             }}
@@ -2132,7 +2121,7 @@ export function DiffusionTrainPanel({
                   ))}
                   {pendingExamples.length > 0 && (
                     <SelectGroup>
-                      <SelectLabel>Examples</SelectLabel>
+                      <SelectLabel>{t("studio.params.drafterMaxExamples")}</SelectLabel>
                       {pendingExamples.map((ex) => (
                         <SelectItem key={ex.id} value={`${EXAMPLE_PREFIX}${ex.id}`}>
                           {shortExampleLabel(ex.label)} - {ex.image_cap} images
@@ -2167,7 +2156,7 @@ export function DiffusionTrainPanel({
                     disabled={uploading}
                   >
                     <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                    {uploading ? "Uploading..." : "Add"}
+                    {uploading ? "Uploading..." : t("browser.capture.add")}
                   </Button>
                   <FolderPickButton disabled={uploading} onPick={() => pickFolder(dataset)} />
                 </>
@@ -2187,8 +2176,7 @@ export function DiffusionTrainPanel({
               }}
             />
             {importingId && (
-              <p className="text-ui-11 text-muted-foreground">
-                Importing {examples.find((e) => e.id === importingId)?.label ?? "example"}...
+              <p className="text-ui-11 text-muted-foreground">{t("images.importing")}{examples.find((e) => e.id === importingId)?.label ?? "example"}...
               </p>
             )}
 
@@ -2235,7 +2223,7 @@ export function DiffusionTrainPanel({
                     disabled={uploading || namesLoading || namesUnavailable || takenName !== null}
                   >
                     <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />
-                    {uploading ? "Uploading..." : "Upload"}
+                    {uploading ? "Uploading..." : t("settings.appearance.custom.importFont.upload")}
                   </Button>
                   <FolderPickButton
                     disabled={uploading || namesLoading || namesUnavailable || takenName !== null}
@@ -2261,9 +2249,7 @@ export function DiffusionTrainPanel({
                           setUploadName(takenName);
                           setContinuationDatasetName(takenName);
                         }}
-                      >
-                        Add to it
-                      </Button>
+                      >{t("images.addToIt")}</Button>
                     )}
                   </div>
                 )}
@@ -2276,13 +2262,11 @@ export function DiffusionTrainPanel({
                       variant="ghost"
                       className="h-6 px-2 text-ui-11"
                       onClick={() => void refreshInfo()}
-                    >
-                      Retry
-                    </Button>
+                    >{t("sandboxSetup.retry")}</Button>
                   </div>
                 )}
                 <p className="text-ui-11 leading-snug text-muted-foreground">
-                  {isTauri ? "Pick files or a folder." : "Pick files or a folder, or drop them here."}{" "}
+                  {isTauri ? t("images.pickFilesOrAFolder") : t("images.pickFilesOrAFolderOr")}{" "}
                   Images, or clips for the video families. A caption file beside one (cat.png and
                   cat.txt, or cat.mp4 and cat.txt) is read as that item's caption.
                 </p>
@@ -2331,15 +2315,12 @@ export function DiffusionTrainPanel({
           </div>
 
           {fullyCaptioned ? (
-            <p className="text-ui-11 leading-snug text-muted-foreground">
-              Every item in {selectedDataset?.name} has a caption, so no trigger prompt
+            <p className="text-ui-11 leading-snug text-muted-foreground">{t("images.everyItemIn")}{selectedDataset?.name} has a caption, so no trigger prompt
               is needed.
             </p>
           ) : (
             <div className={fieldClass}>
-              <FieldLabel hint={t("images.theWordsYouWillUse")}>
-                Trigger prompt
-              </FieldLabel>
+              <FieldLabel hint={t("images.theWordsYouWillUse")}>{t("images.triggerPrompt")}</FieldLabel>
               <Input
                 value={instancePrompt}
                 placeholder={t("images.aPhotoInMystyle")}
@@ -2349,9 +2330,7 @@ export function DiffusionTrainPanel({
             </div>
           )}
           <div className={fieldClass}>
-            <FieldLabel hint={t("images.whatTheFinishedLoraIs")}>
-              Adapter name
-            </FieldLabel>
+            <FieldLabel hint={t("images.whatTheFinishedLoraIs")}>{t("images.adapterName")}</FieldLabel>
             <Input
               value={outputDir}
               placeholder="my-style"
@@ -2376,10 +2355,10 @@ export function DiffusionTrainPanel({
             {starting
               ? "Starting..."
               : running
-                ? runProgress.preparing ? "Preparing training…" : "Training in progress"
+                ? runProgress.preparing ? "Preparing training…" : t("studio.subtitles.trainingInProgress")
                 : familyUntrainable
-                  ? "Not supported on this GPU"
-                  : "Start training"}
+                  ? t("images.notSupportedOnThisGpu")
+                  : t("settings.mcp.toolLabels.startTraining")}
           </Button>
         </div>
       </div>
@@ -2397,13 +2376,11 @@ export function DiffusionTrainPanel({
                   size="sm"
                   variant="outline"
                   onClick={() => setViewRun(null)}
-                >
-                  Back
-                </Button>
+                >{t("browser.back")}</Button>
               </div>
               <div className="grid grid-cols-2 gap-3 @min-[440px]:grid-cols-4">
-                <Stat label="Status" value={viewRun.status} />
-                <Stat label="Steps" value={`${viewRun.step}/${viewRun.total_steps}`} />
+                <Stat label={t("settings.accounts.status")} value={viewRun.status} />
+                <Stat label={t("settings.profile.stats.trainingSteps")} value={`${viewRun.step}/${viewRun.total_steps}`} />
                 <Stat
                   label={t("images.avgLoss")}
                   value={viewRun.avg_loss != null ? viewRun.avg_loss.toFixed(4) : "-"}
@@ -2440,9 +2417,7 @@ export function DiffusionTrainPanel({
                     size="sm"
                     variant="outline"
                     onClick={() => exportAdapter(viewRun.catalog_path as string)}
-                  >
-                    Export
-                  </Button>
+                  >{t("browser.exportBookmarks")}</Button>
                 )}
                 <Button
                   type="button"
@@ -2456,7 +2431,7 @@ export function DiffusionTrainPanel({
                     viewRun.can_resume
                       ? undefined
                       : viewRun.resume_blocked_reason ||
-                        "This run has no checkpoint to continue from."
+                        t("images.thisTextRunHasNoCheckpointTo")
                   }
                 >
                   {resumingJobId === viewRun.job_id
@@ -2480,9 +2455,7 @@ export function DiffusionTrainPanel({
                     <HugeiconsIcon
                       icon={Settings01Icon}
                       className="size-[calc(18px*var(--ui-space-scale,1))] shrink-0"
-                    />
-                    Train settings
-                  </span>
+                    />{t("images.trainSettings")}</span>
                   <p className="text-xs leading-snug text-muted-foreground">{t("images.hyperparametersForThisRun")}</p>
                 </div>
                 <span className="text-xs text-muted-foreground">{t("images.appliedOnStartTraining")}</span>
@@ -2537,7 +2510,7 @@ export function DiffusionTrainPanel({
               {!runProgress.preparing && (
                 <div className="grid grid-cols-2 gap-3 @min-[440px]:grid-cols-4">
                 <Stat
-                  label="Loss"
+                  label={t("studio.history.loss")}
                   value={status?.loss != null ? status.loss.toFixed(4) : "-"}
                 />
                 <Stat
@@ -2545,7 +2518,7 @@ export function DiffusionTrainPanel({
                   value={status?.avg_loss != null ? status.avg_loss.toFixed(4) : "-"}
                 />
                 <Stat
-                  label="Speed"
+                  label={t("settings.voice.readAloud.speedLabel")}
                   value={
                     status?.samples_per_second != null
                       ? `${status.samples_per_second.toFixed(2)} img/s`
@@ -2575,7 +2548,7 @@ export function DiffusionTrainPanel({
                   onClick={() => setStopDialogOpen(true)}
                   disabled={stopRequested}
                 >
-                  {stopRequested ? "Stopping..." : "Stop training"}
+                  {stopRequested ? "Stopping..." : t("images.stopTraining2")}
                 </Button>
               )}
               {!running &&
@@ -2610,15 +2583,15 @@ export function DiffusionTrainPanel({
             {(completed || stoppedWithAdapter) && (
               <div className="flex flex-col gap-2 border-t border-border/60 pt-4">
                 <span className="text-sm font-semibold">
-                  {completed ? "Adapter ready" : "Partial adapter saved"}
+                  {completed ? t("images.adapterReady") : t("images.partialAdapterSaved")}
                 </span>
                 <p className="text-ui-11 text-muted-foreground">
                   {completed
-                    ? "Trained"
+                    ? t("studio.dataset.tokenPreview.trained")
                     : "Stopped early; the adapter as of the last finished step was saved"}
                   {status?.family ? ` (${status.family})` : ""}
                   {status?.catalog_path
-                    ? " and added to the LoRA picker."
+                    ? t("images.andAddedToTheLoraPicker")
                     : ". Load it from the path below."}
                   {status?.lora_path && (
                     <span className="mt-1 block break-all">Saved: {status.lora_path}</span>
@@ -2639,9 +2612,7 @@ export function DiffusionTrainPanel({
                       size="sm"
                       variant="outline"
                       onClick={() => exportAdapter(status.catalog_path as string)}
-                    >
-                      Export
-                    </Button>
+                    >{t("browser.exportBookmarks")}</Button>
                   )}
                   {/* Only a run stopped short can be continued. Disabled until the run record lands, with the
                       backend's reason as the tooltip. */}
@@ -2661,7 +2632,7 @@ export function DiffusionTrainPanel({
                           ? undefined
                           : liveRunSummary?.resume_blocked_reason ||
                             status.resume_blocked_reason ||
-                            "Saving this run's checkpoint..."
+                            t("images.savingThisRunSCheckpoint")
                       }
                     >
                       {resumingJobId === status.job_id
@@ -2676,9 +2647,7 @@ export function DiffusionTrainPanel({
                     size="sm"
                     variant="outline"
                     onClick={() => status && setDismissedJobId(status.job_id)}
-                  >
-                    Train another
-                  </Button>
+                  >{t("images.trainAnother")}</Button>
                 </div>
               </div>
             )}
@@ -2702,9 +2671,7 @@ export function DiffusionTrainPanel({
           <AlertDialogFooter className="flex-wrap items-center">
             <AlertDialogCancel>{t("images.continueTraining")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => void onStop(false)}>{t("images.stopWithoutSaving")}</AlertDialogAction>
-            <AlertDialogAction onClick={() => void onStop(true)}>
-              Stop and save
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => void onStop(true)}>{t("images.stopAndSave")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

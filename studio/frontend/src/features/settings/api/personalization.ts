@@ -5,6 +5,7 @@ import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 import type { ColorThemeId } from "../lib/color-themes";
 import type { AppearanceCustomization } from "../stores/appearance-custom-store";
+import { translate } from "@/i18n";
 
 export type PersonalizationProfile = {
   displayName: string;
@@ -44,7 +45,7 @@ export async function loadPersonalization(): Promise<Personalization> {
   const res = await authFetch("/api/settings/personalization");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load personalization"),
+      await readFastApiError(res, translate("settings.failedToLoadPersonalization")),
     );
   }
   return (await res.json()) as Personalization;
@@ -69,7 +70,7 @@ export async function savePersonalization(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save personalization"),
+      await readFastApiError(res, translate("settings.failedToSavePersonalization")),
     );
   }
 }

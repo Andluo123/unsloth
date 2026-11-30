@@ -9,6 +9,7 @@ import {
 import { nativeDropTargetAt } from "./native-drop-targets";
 import { useNativeIntentStore } from "./store";
 import type { NativeIntent } from "./types";
+import { translate } from "@/i18n";
 
 export type NativeModelDropState =
   | { status: "idle" }
@@ -310,25 +311,25 @@ export function useNativeModelDrop(
               (dropped.kind === "attach" && dropped.video.length > 0);
             if (needsImages && !canAttachImages(currentOptions)) {
               toast.error("Attaching images is unavailable right now", {
-                description: "Retry once this chat is ready for attachments.",
+                description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsDocuments && !canAttachDocs(currentOptions)) {
               toast.error("Attaching files is unavailable right now", {
-                description: "Retry once this chat is ready for attachments.",
+                description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsAudio && !canAttachAudio(currentOptions)) {
               toast.error("Attaching audio is unavailable right now", {
-                description: "Retry once this chat is ready for attachments.",
+                description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsVideo && !canAttachVideo(currentOptions)) {
               toast.error("Attaching video is unavailable right now", {
-                description: "Retry once this chat is ready for attachments.",
+                description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
@@ -390,7 +391,7 @@ export function useNativeModelDrop(
               ) {
                 toast.error("Could not attach dropped files", {
                   description:
-                    registered.error?.message ?? "Some files were skipped.",
+                    registered.error?.message ?? translate("nativeIntents.someFilesWereSkipped"),
                 });
               }
             } catch (error) {

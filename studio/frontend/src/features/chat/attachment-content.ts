@@ -568,9 +568,9 @@ function readDocxXmlTargets(
       XML_ATTRIBUTE_RE,
     )) {
       const value = quoted ?? apostrophed ?? "";
-      if (name === "Type") {
+      if (name === translate("settings.data.library.type")) {
         type = decodeXmlEntities(value);
-      } else if (name === "Target") {
+      } else if (name === translate("fileViewer.target")) {
         target = decodeXmlEntities(value);
       }
     }
@@ -621,7 +621,7 @@ function docxPreviewImages(bytes: Uint8Array): { isImage: (name: string) => bool
       values.set(key!, double ?? single ?? "");
     }
     const type = (values.get("ContentType") ?? "").toLowerCase();
-    if (tag === "Default") defaults.set((values.get(translate("browser.agentSettings.default")) ?? "").toLowerCase(), type);
+    if (tag === translate("browser.agentSettings.default")) defaults.set((values.get(translate("browser.agentSettings.default")) ?? "").toLowerCase(), type);
     else overrides.set((values.get("PartName") ?? "").replace(/^\//, "").toLowerCase(), type);
   }
   const isImage = (name: string) => {
@@ -655,7 +655,7 @@ function unpackDocxEntries(
   let count = 0;
   unzipSync(bytes, {
     filter: () => {
-      if (++count > MAX_DOCX_ENTRIES) throw new Error(`DOCX file is too large: ${filename}`);
+      if (++count > MAX_DOCX_ENTRIES) throw new Error(translate("chat.docxFileIsTooLarge2", { v0: filename }));
       return false;
     },
   });
@@ -673,7 +673,7 @@ function unpackDocxEntries(
       }
       unpacked += entry.originalSize;
       if (unpacked > MAX_DOCX_UNPACKED_BYTES) {
-        throw new Error(`DOCX file is too large: ${filename}`);
+        throw new Error(translate("chat.docxFileIsTooLarge2", { v0: filename }));
       }
       return true;
     },
@@ -689,7 +689,7 @@ function assertDocxPartSizes(filename: string, archive: DocxArchive): string {
   const { entries, names, oversized } = archive;
   const bound = (path: string) => {
     if (oversized.has(path)) {
-      throw new Error(`DOCX XML file is too large: ${filename}:${path}`);
+      throw new Error(translate("chat.docxXmlFileIsTooLarge2", { v0: filename, v1: path }));
     }
   };
   // findPartPath keeps the first target that exists, and every target it discards is one mammoth never opens.
@@ -776,7 +776,7 @@ const WORDPROCESSINGML_NAMESPACES = new Set([
   "http://purl.oclc.org/ooxml/wordprocessingml/main",
 ]);
 const DOCX_NOTE_BREAKS = new Set(["p", "tab", "br", "cr"]);
-const DOCX_NOTE_SKIP = new Set(["del", "moveFrom", "rt", "Fallback"]);
+const DOCX_NOTE_SKIP = new Set(["del", "moveFrom", "rt", translate("fileViewer.fallback")]);
 
 function childElements(node: Node, ns: string, name: string): Element[] {
   return Array.from(node.childNodes).filter(
@@ -1197,14 +1197,14 @@ function listNumber(n: number, format: string | undefined): string {
   }
   const lower = format?.startsWith("lower");
   // Out-of-range counters read as decimals, like CSS (roman stops at 3999); this also bounds the loops below.
-  const limit = format?.endsWith("Roman") ? 3999 : format?.endsWith("Alpha") ? Number.MAX_SAFE_INTEGER : 26 * 256;
+  const limit = format?.endsWith(translate("chat.roman")) ? 3999 : format?.endsWith(translate("studio.params.alpha")) ? Number.MAX_SAFE_INTEGER : 26 * 256;
   if (n < 1 || n > limit || !Number.isInteger(n) || !(lower || format?.startsWith("upper"))) {
     return format === "decimalZero" && n >= 0 && n < 10 ? `0${n}` : String(n);
   }
   let text = "";
-  if (format!.endsWith("Roman")) text = romanNumeral(n);
+  if (format!.endsWith(translate("chat.roman"))) text = romanNumeral(n);
   // CSS lower-alpha is bijective (z, aa, ab); Word's lowerLetter repeats the letter (z, aa, bb).
-  else if (format!.endsWith("Alpha")) for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) text = String.fromCharCode(97 + ((k - 1) % 26)) + text;
+  else if (format!.endsWith(translate("studio.params.alpha"))) for (let k = n; k > 0; k = Math.floor((k - 1) / 26)) text = String.fromCharCode(97 + ((k - 1) % 26)) + text;
   else text = String.fromCharCode(97 + ((n - 1) % 26)).repeat(Math.ceil(n / 26));
   return lower ? text : text.toUpperCase();
 }
@@ -1407,7 +1407,7 @@ function injectDocxListNumbers(select: DocxPartSelect): Record<string, Uint8Arra
   const stack: Element[] = [doc.documentElement];
   while (stack.length) {
     const node = stack.pop()!;
-    if (node.localName === "Choice" && node.namespaceURI === MC) continue;
+    if (node.localName === translate("decisions.typeChoice") && node.namespaceURI === MC) continue;
     if (node.localName === "p" && node.namespaceURI === w) paragraphs.push(node);
     const kids = Array.from(node.childNodes).filter((child): child is Element => child.nodeType === ELEMENT_NODE);
     for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);
@@ -1495,8 +1495,8 @@ function markDocxNoteParts(select: DocxPartSelect): {
     referenced: new Set<string>(),
   });
   const kinds = {
-    footnote: notesOf("Footnotes", String),
-    endnote: notesOf("Endnotes", romanNumeral),
+    footnote: notesOf(translate("chat.footnotes"), String),
+    endnote: notesOf(translate("chat.endnotes"), romanNumeral),
   };
   for (const [kind, notes] of Object.entries(kinds)) {
     const xml = read(
@@ -1652,8 +1652,8 @@ function docxRelationships(rels: Uint8Array | undefined, base: string): DocxRela
     for (const [, name, double, single] of tag.matchAll(XML_ATTRIBUTE_RE)) {
       const value = decodeXmlEntities(double ?? single ?? "");
       if (name === "Id") id = value;
-      else if (name === "Target") target = value;
-      else if (name === "Type") type = value;
+      else if (name === translate("fileViewer.target")) target = value;
+      else if (name === translate("settings.data.library.type")) type = value;
     }
     if (id && target) list.push({ id, type, path: joinDocxPath(base, target) });
   }
@@ -1767,7 +1767,7 @@ export async function getDocxAttachmentError(
   } catch (error) {
     return isDocxSizeError(error)
       ? (error as Error).message
-      : `DOCX file could not be read: ${file.name}`;
+      : translate("chat.docxFileCouldNotBeRead2", { v0: file.name });
   }
   return null;
 }
@@ -1779,7 +1779,7 @@ export function getPdfAttachmentTextError(
 ): string | null {
   return text || pythonToolOpensFile
     ? null
-    : `PDF has no readable text: ${fileName}. Scanned pages can't be read.`;
+    : translate("chat.pdfHasNoReadableTextScanned2", { v0: fileName });
 }
 
 function pdfFormFieldLines(
@@ -1815,7 +1815,7 @@ function pdfFormFieldLines(
           : part;
       })
       .join(", ");
-    const unchecked = fieldType === "Btn" && value === "Off";
+    const unchecked = fieldType === "Btn" && value === translate("chatBackground.materialSolid");
     if (!fieldName || !value.trim() || unchecked || hidden || password) {
       continue;
     }
@@ -2184,7 +2184,7 @@ function strictDecode(
 
 export function extractHtmlAttachmentText(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  for (const el of doc.querySelectorAll("script, style, noscript, template")) {
+  for (const el of doc.querySelectorAll(translate("chat.scriptStyleNoscriptTemplate"))) {
     el.remove();
   }
   const preformatted: string[] = [];

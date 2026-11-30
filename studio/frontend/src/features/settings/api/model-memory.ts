@@ -6,6 +6,7 @@ import { readFastApiError } from "@/lib/format-fastapi-error";
 
 import { SettingsRouteAbsentError } from "./settings-route-absent";
 import { invalidateOpenAIAutoSwitchSettings } from "./openai-auto-switch";
+import { translate } from "@/i18n";
 
 const MODEL_MEMORY_EVENT = "unsloth-model-memory-change";
 
@@ -85,7 +86,7 @@ async function fetchModelMemorySettings(): Promise<ModelMemorySettings> {
   }
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load model memory settings"),
+      await readFastApiError(res, translate("settings.resources.modelMemory.loadError")),
     );
   }
   return fromApi(await res.json());
@@ -134,7 +135,7 @@ export async function updateModelMemorySettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update model memory settings"),
+      await readFastApiError(res, translate("settings.failedToUpdateModelMemorySettings")),
     );
   }
   // Residency vetoes the idle-unload TTL, so the auto-switch cache's idleUnloadActive is stale.

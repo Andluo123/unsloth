@@ -38,6 +38,7 @@ import { REFERENCE_EXPIRED_MESSAGE } from "./audio-source-state";
 import type { AudioGallery } from "./use-audio-gallery";
 import type { AudioModelSlot } from "./use-audio-model-slot";
 import { showRunResult } from "./use-clone-generation";
+import { useT, translate } from "@/i18n";
 
 const MUSIC_PREVIEW_CAPABILITIES: MusicCapabilities = {
   modes: [
@@ -115,6 +116,7 @@ export function useMusicGeneration({
     modelName: string | null;
     musicLoaded: boolean;
   }) {
+  const t = useT();
   const pickedMode = useAudioMusicStore((state) => state.mode);
   const song = useAudioMusicStore((state) => state.song);
   const sfx = useAudioMusicStore((state) => state.sfx);
@@ -157,7 +159,7 @@ export function useMusicGeneration({
   const editProblem =
     rule?.id === "edit"
       ? sourceStatus.phase === "uploading" || sourceStatus.phase === "recording"
-        ? "Waiting for the clip to finish uploading."
+        ? t("audio.waitingForTheClipToFinish")
         : sourceStatus.phase === "error"
           ? sourceStatus.message
           : sourceExpired
@@ -176,7 +178,7 @@ export function useMusicGeneration({
             ? {
                 actions: [
                   {
-                    label: "Add a clip",
+                    label: t("audio.addAClip"),
                     onClick: () => sourceHandle.current?.browse(),
                   },
                 ],
@@ -269,7 +271,7 @@ export function useMusicGeneration({
         reportAudioFailure(error);
         updateGenerationPhase("finishing");
         const message =
-          error instanceof Error ? error.message : "Music generation failed.";
+          error instanceof Error ? error.message : translate("audio.musicGenerationFailed");
         setGenerationError(message);
         toast.error(message);
         await refreshStatus();

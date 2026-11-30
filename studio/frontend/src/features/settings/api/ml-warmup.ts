@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export const ML_WARMUP_FEATURES = [
   "hardware",
@@ -40,7 +41,7 @@ export async function loadMlWarmupSettings(): Promise<MlWarmupSettings> {
   const res = await authFetch("/api/settings/ml-warmup");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load startup warmup settings"),
+      await readFastApiError(res, translate("settings.failedToLoadStartupWarmupSettings")),
     );
   }
   return fromApi(await res.json());
@@ -56,7 +57,7 @@ export async function updateMlWarmupSettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save startup warmup settings"),
+      await readFastApiError(res, translate("settings.failedToSaveStartupWarmupSettings")),
     );
   }
   return fromApi(await res.json());

@@ -106,8 +106,7 @@ export function ExpressionDialog({
               : ""}
           </p>
         )}
-        <p className="text-xs text-muted-foreground">
-          Insert other fields like {"{{ field_name }}"}.
+        <p className="text-xs text-muted-foreground">{t("recipeStudio.insertOtherFieldsLike")}{"{{ field_name }}"}.
         </p>
       </div>
     </div>

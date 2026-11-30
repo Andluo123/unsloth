@@ -32,10 +32,10 @@ export function loadFailureLogFamily(
 
 /** `llama_cpp.py` appends `Full log: <path>`. */
 export function failureLogPath(message: string): string | null {
-  const at = message.lastIndexOf("Full log: ");
+  const at = message.lastIndexOf(translate("settings.fullLog"));
   if (at === -1) return null;
   const path = message
-    .slice(at + "Full log: ".length)
+    .slice(at + translate("settings.fullLog").length)
     .split("\n")[0]
     .trim();
   return path || null;
@@ -60,10 +60,10 @@ export function viewLogsAction(
 
 // Messages the backend logs; client-input refusals carry their own text instead.
 const LOGGED_GENERATION_FAILURES = [
-  "Image generation failed.",
-  "Video generation failed.",
-  "Failed to save the generated image.",
-  "Failed to save the generated video.",
+  translate("settings.imageGenerationFailed"),
+  translate("settings.videoGenerationFailed"),
+  translate("settings.failedToSaveTheGeneratedImage"),
+  translate("settings.failedToSaveTheGeneratedVideo"),
 ];
 
 export function generationFailureLogsAction(message: string) {

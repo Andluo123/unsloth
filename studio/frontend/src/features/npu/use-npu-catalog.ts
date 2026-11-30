@@ -19,6 +19,7 @@ import {
   refreshNpuModels,
   useNpuCatalogStore,
 } from "./npu-catalog-store";
+import { translate } from "@/i18n";
 
 export interface NpuPickerSource {
   status: NpuStatus;
@@ -102,7 +103,7 @@ export function useNpuCatalog(
         memory_window_gb: memoryWindowGb,
       });
       if (warning) {
-        toast.warning(`${model.id} may not load on the NPU`, {
+        toast.warning(translate("npu.mayNotLoadOnTheNpu2", { v0: model.id }), {
           description: warning,
         });
       }

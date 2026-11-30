@@ -12,6 +12,7 @@ import { ExpandArrowsIcon } from "../../lib/expand-icons.ts";
 import { AiImageIcon } from "../../lib/hugeicons-derived.ts";
 import { ImagesIcon } from "../../lib/hugeicons-derived.ts";
 import { PaintbrushIcon } from "../../lib/paintbrush-icon.ts";
+import { translate } from "@/i18n";
 
 export type WorkflowId =
   | "create"
@@ -33,54 +34,54 @@ export const WORKFLOW_TABS: Array<{
 }> = [
   {
     id: "create",
-    label: "Create",
-    heading: "Create images",
+    label: translate("scheduledTasks.form.create"),
+    heading: translate("images.createImages"),
     requires: null,
     // Not the pencil: that is the sidebar's New chat icon.
     icon: AiImageIcon,
-    hint: "Generate a new image from a prompt",
+    hint: translate("images.generateANewImageFromA"),
   },
   {
     id: "edit",
-    label: "Edit",
+    label: translate("shell.sections.edit"),
     icon: Edit03Icon,
     requires: "edit",
-    hint: "Change an image with an instruction",
+    hint: translate("images.changeAnImageWithAnInstruction"),
   },
   {
     id: "transform",
-    label: "Transform",
+    label: translate("images.transform"),
     icon: MagicWand01Icon,
     requires: "img2img",
-    hint: "Redraw an image from your prompt",
+    hint: translate("images.redrawAnImageFromYourPrompt"),
   },
   {
     id: "inpaint",
-    label: "Inpaint",
+    label: translate("audio.inpaint"),
     icon: PaintbrushIcon,
     requires: "inpaint",
-    hint: "Regenerate a painted region",
+    hint: translate("images.regenerateAPaintedRegion"),
   },
   {
     id: "extend",
-    label: "Extend",
+    label: translate("audio.extend"),
     icon: ExpandArrowsIcon,
     requires: "outpaint",
-    hint: "Grow the canvas and fill the edges",
+    hint: translate("images.growTheCanvasAndFillThe"),
   },
   {
     id: "upscale",
-    label: "Upscale",
+    label: translate("images.upscale"),
     icon: ZoomInAreaIcon,
     requires: "upscale",
     hint: "Enlarge and re-detail an image",
   },
   {
     id: "reference",
-    label: "Reference",
+    label: translate("audio.reference"),
     icon: ImagesIcon,
     requires: "reference",
-    hint: "Generate guided by a reference image",
+    hint: translate("images.generateGuidedByAReferenceImage"),
   },
 ];
 
@@ -88,18 +89,18 @@ export const WORKFLOW_TABS: Array<{
 export const CONNECTION_WORKFLOWS: readonly WorkflowId[] = ["create", "edit"];
 
 export const BACKEND_WORKFLOW_RECIPE_LABELS: Record<string, string> = {
-  txt2img: "Create",
-  img2img: "Transform",
-  edit: "Edit",
-  inpaint: "Inpaint",
-  outpaint: "Extend",
-  upscale: "Upscale",
-  reference: "Reference",
+  txt2img: translate("scheduledTasks.form.create"),
+  img2img: translate("images.transform"),
+  edit: translate("shell.sections.edit"),
+  inpaint: translate("audio.inpaint"),
+  outpaint: translate("audio.extend"),
+  upscale: translate("images.upscale"),
+  reference: translate("audio.reference"),
   controlnet: "ControlNet",
 };
 
 export function recipeWorkflowLabel(workflow: string | null | undefined): string {
-  if (!workflow || workflow === "txt2img") return "Create";
+  if (!workflow || workflow === "txt2img") return translate("scheduledTasks.form.create");
   return BACKEND_WORKFLOW_RECIPE_LABELS[workflow] ?? workflow;
 }
 
@@ -109,16 +110,16 @@ export function recipeWorkflowTab(workflow: string | null | undefined): Workflow
 
 export const WORKFLOW_EXAMPLE_PROMPTS: Record<WorkflowId, string> = {
   create:
-    "A cozy wooden cabin on a snowy mountain at dusk, warm light glowing from the windows, pine trees and gently falling snow. Cinematic photo, soft golden light.",
+    translate("images.aCozyWoodenCabinOnA"),
   edit: "Make the sky a bright sunset orange and add a red kite flying above the trees.",
   transform:
-    "Turn this into a watercolor painting with soft pastel colors and loose, visible brush strokes.",
+    translate("images.turnThisIntoAWatercolorPainting"),
   inpaint:
-    "A fluffy orange cat curled up asleep in the painted area, soft window light, realistic fur.",
+    translate("images.aFluffyOrangeCatCurledUp"),
   extend:
-    "Continue the scene outward with more sandy beach, gentle waves and palm trees under a clear blue sky.",
-  upscale: "Sharp, highly detailed photo with crisp textures, clean edges and natural colors.",
+    translate("images.continueTextTheSceneOutwardWithMore"),
+  upscale: translate("images.sharpHighlyDetailedPhotoWithCrisp"),
   reference:
-    "The character from the reference exploring a neon lit city street at night, cinematic lighting.",
+    translate("images.theCharacterFromTheReferenceExploring"),
 };
 

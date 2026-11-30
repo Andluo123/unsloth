@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface OfflineDocsSettings {
   path: string | null;
@@ -38,18 +39,18 @@ async function call(
 }
 
 export const loadOfflineDocsSettings = () =>
-  call("", "Failed to load the offline docs settings");
+  call("", translate("settings.failedToLoadTheOfflineDocs"));
 
 /** Omitted fields stay as they are; `path: null` forgets the folder. */
 export const updateOfflineDocsSettings = (update: {
   path?: string | null;
   autoUpdate?: boolean;
 }) =>
-  call("", "Failed to update the offline docs settings", {
+  call("", translate("settings.failedToUpdateTheOfflineDocs"), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ path: update.path, auto_update: update.autoUpdate }),
   });
 
 export const refreshOfflineDocs = () =>
-  call("/refresh", "Failed to download the Unsloth docs", { method: "POST" });
+  call("/refresh", translate("settings.failedToDownloadTheUnslothDocs"), { method: "POST" });

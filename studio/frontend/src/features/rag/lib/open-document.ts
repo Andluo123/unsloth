@@ -6,6 +6,7 @@ import { openFileInBrowser } from "@/features/browser";
 import { isTauri } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import { getDocumentFileUrl } from "../api/rag-api";
+import { translate } from "@/i18n";
 
 /**
  * Opens an indexed document outside Studio: the OS opener on Desktop (no window.open there), else a
@@ -28,7 +29,7 @@ export function openRagDocumentExternally(
   const tab = window.open("about:blank", "_blank");
   if (!tab) {
     toast.error(`Your browser blocked the new tab for ${filename}`, {
-      description: "Allow popups for Unsloth and try again.",
+      description: translate("rag.allowPopupsForUnslothAndTry"),
     });
     return;
   }
@@ -46,9 +47,9 @@ export function offerRagDocumentOutside(
   documentId: string,
   filename: string,
 ): void {
-  toast.message(`${filename} is too large to preview in Unsloth`, {
+  toast.message(translate("rag.isTooLargeToPreviewIn2", { v0: filename }), {
     action: {
-      label: "Open",
+      label: translate("browser.suggestedMenu.open"),
       onClick: () => openRagDocumentExternally(documentId, filename),
     },
   });

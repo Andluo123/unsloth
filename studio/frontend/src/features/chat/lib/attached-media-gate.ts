@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export function attachedMediaUnavailableReason({
@@ -22,13 +23,13 @@ export function attachedMediaUnavailableReason({
 }): string | null {
   if (!checkpoint || (!audio && !video)) return null;
   if (audio && !activeModel?.hasAudioInput) {
-    return `${modelLabel} cannot accept audio. Load an audio-input model, or remove the audio file.`;
+    return translate("chat.cannotAcceptAudioLoadAnAudio2", { v0: modelLabel });
   }
   if (audio && audioCount > 1 && activeModel?.isMlx) {
-    return `${modelLabel} takes one audio file per message. Remove the extra audio files, or load a GGUF model to send several.`;
+    return translate("chat.takesOneAudioFilePerMessage2", { v0: modelLabel });
   }
   if (video && !activeModel?.hasVideoInput && !externalTakesVideo) {
-    return `${modelLabel} cannot accept video. Load a model that reads video, or remove the video.`;
+    return translate("chat.cannotAcceptVideoLoadAModel2", { v0: modelLabel });
   }
   return null;
 }

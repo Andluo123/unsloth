@@ -86,9 +86,7 @@ const qwen3TimbrePanel: AudioToolPanel<TimbreOnlyValue> = {
       <FieldLabel
         htmlFor="clone-timbre-only"
         className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-      >
-        Timbre only
-        <Switch
+      >{translate("audio.timbreOnly")}<Switch
           id="clone-timbre-only"
           checked={value.timbreOnly}
           disabled={disabled}
@@ -106,7 +104,7 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
     const t = useT();
     return (
     <PanelSection
-      title="Emotion"
+      title={t("audio.emotion")}
       hint={translate("audio.optionalLeaveItEmptyFor")}
     >
       <PillTabs
@@ -120,9 +118,9 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
         compact={true}
         className="[&>button]:px-3"
         tabs={[
-          { value: "text", label: "From text" },
-          { value: "audio", label: "From audio" },
-          { value: "mixer", label: "Mixer" },
+          { value: "text", label: t("audio.fromText") },
+          { value: "audio", label: t("audio.fromAudio") },
+          { value: "mixer", label: t("audio.mixer") },
         ]}
       />
       {value.mode === "text" ? (
@@ -180,7 +178,7 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
         </div>
       )}
       <ParamSlider
-        label="Strength"
+        label={t("audio.strength")}
         value={value.alpha}
         min={0}
         max={1}
@@ -198,11 +196,11 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
   ...chatterboxExpressivenessLogic,
   Component: ({ value, onChange, disabled }) => (
     <PanelSection
-      title="Expressiveness"
+      title={translate("audio.expressiveness")}
       hint={translate("audio.theFirstRunWithA")}
     >
       <ParamSlider
-        label="Intensity"
+        label={translate("audio.intensity")}
         value={value.exaggeration}
         min={0}
         max={2}
@@ -212,7 +210,7 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
         onChange={(exaggeration) => onChange({ ...value, exaggeration })}
       />
       <ParamSlider
-        label="Guidance"
+        label={translate("audio.guidance")}
         value={value.guidance}
         min={0}
         max={5}
@@ -231,17 +229,17 @@ const cosyVoiceModePanel: AudioToolPanel<CosyVoiceModeValue> = {
     const t = useT();
     return (
     <PanelSection
-      title="Mode"
+      title={t("settings.debugging.mode")}
       hint={
         value.mode === "zero_shot"
-          ? "Same language: speaks in the clip's language, using what's said in it."
+          ? t("audio.sameLanguageSpeaksInTheClip")
           : value.mode === "cross_lingual"
             ? "Cross-lingual: speaks another language in the same voice. No transcript needed."
             : "Instruct: the same voice, delivered the way you describe."
       }
     >
       <PillTabs
-        ariaLabel="Mode"
+        ariaLabel={t("settings.debugging.mode")}
         value={value.mode}
         onValueChange={(mode) =>
           onChange({ ...value, mode: mode as CosyVoiceMode })
@@ -251,13 +249,13 @@ const cosyVoiceModePanel: AudioToolPanel<CosyVoiceModeValue> = {
         compact={true}
         className="[&>button]:px-3"
         tabs={[
-          { value: "zero_shot", label: "Same language" },
+          { value: "zero_shot", label: t("audio.sameLanguage") },
           { value: "cross_lingual", label: "Cross-lingual" },
-          { value: "instruct", label: "Instruct" },
+          { value: "instruct", label: t("audio.instruct") },
         ]}
       />
       {value.mode === "instruct" ? (
-        <Field label="Instruction" htmlFor="clone-instruction">
+        <Field label={t("audio.instruction")} htmlFor="clone-instruction">
           <Textarea
             id="clone-instruction"
             value={value.instruction}
@@ -282,7 +280,7 @@ const f5SpeedDialectPanel: AudioToolPanel<SpeedDialectValue> = {
     return (
     <PanelSection title={translate("audio.speedAndDialect")}>
       <ParamSlider
-        label="Speed"
+        label={t("settings.voice.readAloud.speedLabel")}
         value={value.speed}
         min={0.5}
         max={2}
@@ -296,9 +294,7 @@ const f5SpeedDialectPanel: AudioToolPanel<SpeedDialectValue> = {
           <FieldLabel
             htmlFor="clone-dialect"
             className="text-ui-13 font-medium text-foreground"
-          >
-            Dialect
-          </FieldLabel>
+          >{t("audio.dialect")}</FieldLabel>
           <Select
             value={value.dialect}
             onValueChange={(dialect) => onChange({ ...value, dialect })}

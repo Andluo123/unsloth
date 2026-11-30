@@ -13,6 +13,7 @@ import {
 } from "../chat/open-document-accept.ts";
 import { isTextAttachmentName } from "../chat/text-attachment-accept.ts";
 import { MAX_AUDIO_FILES } from "../../lib/audio-utils.ts";
+import { translate } from "@/i18n";
 
 const DOC_EXTS = [".pdf", ".html", ".htm", ".docx", ".xlsx", ".xlsm", ".pptx"];
 
@@ -50,7 +51,7 @@ const VIDEO_EXTS = CHAT_VIDEO_DROP_ACCEPT.split(",").map((ext) =>
 );
 
 /** What the window actually takes, for the rejection toast and the overlay. */
-export const SUPPORTED_DROP_HINT = `Supported files: ${DOC_EXTS.join(",")}, ${OPEN_DOCUMENT_ATTACHMENT_EXTENSIONS}, ${RTF_ATTACHMENT_EXTENSIONS}, source and text files, ${TOOL_ONLY_ATTACHMENT_EXTENSIONS} with Tools on, ${CHAT_IMAGE_DROP_ACCEPT}, up to ${MAX_AUDIO_FILES} of ${CHAT_AUDIO_DROP_ACCEPT}, one of ${CHAT_VIDEO_DROP_ACCEPT}, or a single .gguf model.`;
+export const SUPPORTED_DROP_HINT = translate("nativeIntents.supportedFilesSourceAndTextFiles2", { v0: String(DOC_EXTS.join(",")), v1: OPEN_DOCUMENT_ATTACHMENT_EXTENSIONS, v2: RTF_ATTACHMENT_EXTENSIONS, v3: TOOL_ONLY_ATTACHMENT_EXTENSIONS, v4: CHAT_IMAGE_DROP_ACCEPT, v5: MAX_AUDIO_FILES, v6: CHAT_AUDIO_DROP_ACCEPT, v7: CHAT_VIDEO_DROP_ACCEPT });
 
 export function nativeFileName(path: string): string {
   const segments = path.split(/[\\/]/);

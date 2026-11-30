@@ -10,6 +10,7 @@ import {
 import { COLOR_THEMES, type ColorThemeId } from "../lib/color-themes.ts";
 import { remeasureSkippedContent } from "../lib/interface-scale-runtime.ts";
 import type { ResolvedTheme } from "./theme-store";
+import { translate } from "@/i18n";
 
 // localStorage can throw (private browsing) and zustand's persist write is unguarded, so swallow.
 const guardedLocalStorage: StateStorage = {
@@ -647,8 +648,8 @@ if (typeof window !== "undefined") {
 // Platform default from index.css: Inter, or the system font on macOS.
 const DEFAULT_SANS_STACK = "var(--font-sans-default)";
 const DEFAULT_HEADING_STACK =
-  '"Hellix", "Space Grotesk Variable", var(--font-sans)';
-const DEFAULT_MONO_STACK = "JetBrains Mono, monospace";
+  translate("settings.hellixSpaceGroteskVariableVarFont");
+const DEFAULT_MONO_STACK = translate("settings.jetbrainsMonoMonospace");
 
 function hexLuminance(hex: string): number {
   const channel = (i: number) => {
@@ -932,7 +933,7 @@ export function applyCustomizationToDocument(
   // Chat code defaults to Fira Code, not --font-mono, so it needs a dedicated token.
   setVar(
     "--custom-code-font",
-    c.codeFont ? `"${c.codeFont}", "Fira Code", ui-monospace, monospace` : null,
+    c.codeFont ? translate("settings.firaCodeUiMonospaceMonospace2", { v0: c.codeFont }) : null,
   );
 
   if (c.chatFont) {

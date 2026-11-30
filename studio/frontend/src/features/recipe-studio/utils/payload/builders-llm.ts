@@ -7,6 +7,7 @@ import type {
   LlmToolConfig,
   ToolProfileConfig,
 } from "../../types";
+import { translate } from "@/i18n";
 
 function buildImageContext(
   config: LlmConfig,
@@ -18,7 +19,7 @@ function buildImageContext(
   }
   const columnName = imageContext.column_name.trim();
   if (!columnName) {
-    errors.push(`LLM ${config.name}: image context column is required.`);
+    errors.push(translate("recipeStudio.llmImageContextColumnIsRequired2", { v0: config.name }));
     return undefined;
   }
   return [
@@ -102,7 +103,7 @@ export function buildLlmColumn(
           score.name && score.description && Object.keys(score.options).length > 0,
       );
     if (scores.length === 0) {
-      errors.push(`LLM ${config.name}: scores required for LLM Judge.`);
+      errors.push(translate("recipeStudio.llmScoresRequiredForLlmJudge2", { v0: config.name }));
     }
     return {
       // biome-ignore lint/style/useNamingConvention: api schema
@@ -124,13 +125,13 @@ export function buildLlmMcpProvider(
 ): Record<string, unknown> | null {
   const name = provider.name.trim();
   if (!name) {
-    errors.push("MCP provider: name is required.");
+    errors.push(translate("recipeStudio.mcpProviderNameIsRequired"));
     return null;
   }
   if (provider.provider_type === "stdio") {
     const command = provider.command?.trim() ?? "";
     if (!command) {
-      errors.push(`MCP provider ${name}: command is required for stdio.`);
+      errors.push(translate("recipeStudio.mcpProviderCommandIsRequiredFor2", { v0: name }));
       return null;
     }
     const env: Record<string, string> = {};
@@ -152,7 +153,7 @@ export function buildLlmMcpProvider(
   }
   const endpoint = provider.endpoint?.trim() ?? "";
   if (!endpoint) {
-    errors.push(`MCP provider ${name}: endpoint is required.`);
+    errors.push(translate("recipeStudio.mcpProviderEndpointIsRequired2", { v0: name }));
     return null;
   }
   return {
@@ -180,7 +181,7 @@ export function buildLlmToolConfig(
     .map((value) => value.trim())
     .filter(Boolean);
   if (providers.length === 0) {
-    errors.push(`Tool config ${toolAlias}: at least one provider is required.`);
+    errors.push(translate("recipeStudio.toolConfigAtLeastOneProvider2", { v0: toolAlias }));
     return null;
   }
   const allowTools = (config.allow_tools ?? [])

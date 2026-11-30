@@ -9,6 +9,7 @@ import {
 } from "@/lib/format-fastapi-error";
 import { openStreamResponse } from "@/lib/open-stream-response";
 import { takeSseFrame } from "@/lib/sse-framing";
+import { translate } from "@/i18n";
 
 const DEFAULT_BASE = "/api/data-recipe";
 
@@ -204,7 +205,7 @@ export type McpToolsListResponse = {
 async function parseErrorResponse(response: Response): Promise<string> {
   const text = (await response.text()).trim();
   if (!text) {
-    return "Request failed.";
+    return translate("recipeStudio.requestFailed");
   }
   try {
     const parsed = JSON.parse(text) as {
@@ -410,7 +411,7 @@ export async function streamRecipeJobEvents(options: {
     throw new Error(await parseErrorResponse(response));
   }
   if (!response.body) {
-    throw new Error("Job stream unavailable.");
+    throw new Error(translate("recipeStudio.jobStreamUnavailable"));
   }
 
   options.onOpen?.();
@@ -497,12 +498,12 @@ export async function uploadUnstructuredFile(
       filename: file.name,
       size_bytes: file.size,
       status: "error",
-      error: await readFastApiError(res, "File too large"),
+      error: await readFastApiError(res, translate("studio.dataset.fileTooLarge")),
     };
   }
 
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Upload failed"));
+    throw new Error(await readFastApiError(res, translate("studio.dataset.uploadFailed")));
   }
 
   return res.json();
@@ -517,7 +518,7 @@ export async function removeUnstructuredFile(
     { method: "DELETE" },
   );
   if (!res.ok && res.status !== 404) {
-    throw new Error("Failed to remove file");
+    throw new Error(translate("recipeStudio.failedToRemoveFile"));
   }
 }
 
@@ -527,6 +528,6 @@ export async function removeUnstructuredBlock(blockId: string): Promise<void> {
     { method: "DELETE" },
   );
   if (!res.ok && res.status !== 404) {
-    throw new Error("Failed to remove uploaded files");
+    throw new Error(translate("recipeStudio.failedToRemoveUploadedFiles"));
   }
 }

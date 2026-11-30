@@ -25,6 +25,7 @@ import {
   inventoryRefreshDecision,
   nextRevalidationStamp,
 } from "./inventory-freshness";
+import { translate } from "@/i18n";
 
 export type DeviceInventorySource =
   | "cachedGguf"
@@ -137,19 +138,19 @@ function fetchErrorMessage(
   }
   switch (source) {
     case "cachedGguf":
-      return "Couldn't scan cached GGUF models";
+      return translate("hub.couldnTScanCachedGgufModels");
     case "cachedModels":
-      return "Couldn't scan cached Hugging Face models";
+      return translate("hub.couldnTScanCachedHuggingFace");
     case "cachedDatasets":
-      return "Couldn't scan cached datasets";
+      return translate("hub.couldnTScanCachedDatasets");
     case "localModels":
-      return "Couldn't scan local models";
+      return translate("studio.modelPicker.couldntScan");
     case "unslothModels":
-      return "Couldn't scan trained and exported models";
+      return translate("hub.couldnTScanTrainedAndExported");
     case "localDatasets":
-      return "Couldn't scan local datasets";
+      return translate("studio.datasetPicker.couldntScan");
     default:
-      return "Couldn't scan inventory";
+      return translate("hub.couldnTScanInventory");
   }
 }
 
@@ -207,7 +208,7 @@ async function runSourceFetch<K extends DeviceInventorySource>(
         scanConfirmed: true,
       };
     default:
-      throw new Error("Unsupported inventory source");
+      throw new Error(translate("hub.unsupportedInventorySource"));
   }
 }
 

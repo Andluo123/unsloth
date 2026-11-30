@@ -4,7 +4,7 @@
 // Stays mounted across tab switches (__root.tsx), so `active` gates polling, popovers and the recorder.
 
 import { TestTubeOutlineIcon } from "@/lib/hugeicons-derived";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { SparklesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MediaHeaderActions } from "@/components/media-header-actions";
@@ -194,7 +194,7 @@ const EXPIRED_AT = new Date(0).toISOString();
 function reuseConvertInputs(clip: AudioGalleryClip) {
   const store = useAudioConvertStore.getState();
   const sourceId = clip.source_clip_id ?? clip.source_input_id ?? null;
-  const name = clip.source_name ?? "Recording";
+  const name = clip.source_name ?? translate("audio.recording");
   const kept = sourceId
     ? {
         kind: clip.source_clip_id ? ("clip" as const) : ("input" as const),
@@ -246,7 +246,7 @@ function reuseConvertInputs(clip: AudioGalleryClip) {
   if (target?.kind === "input") {
     // No kept copy to re-upload: check it still exists, else it reads as ready until a 404.
     const seq = reuseSeq;
-    const named = { ...target, name: clip.reference_name ?? "Target voice", durationS: null };
+    const named = { ...target, name: clip.reference_name ?? translate("audio.targetVoice"), durationS: null };
     store.setTarget(null);
     void audioInputAlive(target.id).then((alive) => {
       if (seq !== reuseSeq || useAudioConvertStore.getState().target !== null) return;
@@ -255,7 +255,7 @@ function reuseConvertInputs(clip: AudioGalleryClip) {
   } else if (target) {
     store.setTarget({
       ...target,
-      name: clip.reference_name ?? "Target voice",
+      name: clip.reference_name ?? translate("audio.targetVoice"),
       durationS: null,
     });
   } else if (clip.target_builtin) {
@@ -574,7 +574,7 @@ export function AudioPage({
     (id: string, keepFallback?: boolean) => {
       selectClip(id, keepFallback);
       setFreshClipId(id);
-      setAnnouncement("New clip ready.");
+      setAnnouncement(translate("audio.newTextClipReady"));
     },
     [selectClip],
   );
@@ -886,7 +886,7 @@ export function AudioPage({
           useAudioSeparateStore.getState().setSource({
             kind: "clip",
             id: clip.id,
-            name: clip.prompt || "Generated clip",
+            name: clip.prompt || translate("audio.generatedClip"),
             durationS: clip.duration_s,
           });
         },
@@ -897,7 +897,7 @@ export function AudioPage({
             source: {
               kind: "clip",
               id: clip.id,
-              name: clip.prompt || "Generated clip",
+              name: clip.prompt || translate("audio.generatedClip"),
               durationS: clip.duration_s,
               transcript: clip.prompt || null,
               language: null,
@@ -979,7 +979,7 @@ export function AudioPage({
       }
       handleAudioOptionChange("seed", seed);
       setAdvancedOpen(true);
-      toast.success(`Seed ${seed} set for the next take.`);
+      toast.success(translate("audio.seedSetForTheNextTake2", { v0: seed }));
     },
     [
       ttsWorkflow,
@@ -1133,7 +1133,7 @@ export function AudioPage({
     music: musicGeneration,
   });
   const openLoadedModelHome = {
-    label: `open ${loadedModelHome === "speak" ? "Speak" : audioWorkflowTab(loadedModelHome).label}`,
+    label: `open ${loadedModelHome === "speak" ? t("settings.apiKeys.audioApi.speak") : audioWorkflowTab(loadedModelHome).label}`,
     onClick: () => transitionWorkflow(loadedModelHome),
   };
   const openSelector = useCallback(() => setSelectorOpen(true), []);
@@ -1144,7 +1144,7 @@ export function AudioPage({
   const handleUpdateRuntime = useCallback(async () => {
     const result = await applyRuntimeUpdate();
     if (result.ok) {
-      toast.success("Audio runtime updated. Load the model again.");
+      toast.success(translate("audio.audioRuntimeUpdatedLoadTheModel"));
       setAudioFailure(null);
       await refreshStatus();
     } else {
@@ -1165,7 +1165,7 @@ export function AudioPage({
       selectCpuDevice: () => setAudioDeviceState("cpu"),
     });
   });
-  const chooseModelAction = { label: "Choose a model", onClick: openSelector };
+  const chooseModelAction = { label: t("studio.training.chooseModel"), onClick: openSelector };
   const handlePickRecommended = useCallback(
     (id: string) => void pickRecommendedModel(id),
     [pickRecommendedModel],
@@ -1190,27 +1190,27 @@ export function AudioPage({
     status?.audio_workflows?.includes("separate") === true;
   const generateBlocker: GenerateBlocker | null =
     busy === "loading"
-      ? { reason: "Waiting for the model to finish loading." }
+      ? { reason: t("audio.waitingForTheModelToFinish") }
       : busy !== null
         ? null
         : connection
           ? prompt.trim()
             ? null
-            : { reason: "Type the text to speak." }
+            : { reason: t("audio.typeTheTextToSpeak") }
         : !ttsLoaded
           ? {
               reason:
                 ttsWorkflow === "music"
-                  ? "Load a music model to generate."
+                  ? t("audio.loadAMusicModelToGenerate")
                   : ttsWorkflow === "clone"
-                    ? "Load a model that can clone a voice."
+                    ? t("audio.loadAModelThatCanClone")
                     : ttsWorkflow === "edit"
-                      ? "Load a model that can edit speech."
+                      ? t("audio.loadAModelThatCanEdit")
                       : ttsWorkflow === "convert"
-                        ? "Load a model that can convert a voice."
+                        ? t("audio.loadAModelThatCanConvert")
                       : ttsWorkflow === "separate"
-                        ? "Load a model that can separate audio."
-                      : "Load a speech model to generate.",
+                        ? t("audio.loadAModelThatCanSeparate")
+                      : t("audio.loadASpeechModelToGenerate"),
               actions:
                 ttsWorkflow === "clone"
                   ? [chooseModelAction, ...recommendedCloneActions]
@@ -1226,87 +1226,87 @@ export function AudioPage({
             }
           : !pageModelLoaded && ttsWorkflow === "edit"
             ? {
-                reason: "The loaded model cannot edit speech.",
+                reason: t("audio.theLoadedModelCannotEditSpeech"),
                 actions: [
-                  { label: "Choose a model", onClick: openSelector },
+                  { label: t("studio.training.chooseModel"), onClick: openSelector },
                   ...recommendedEditActions,
                   openLoadedModelHome,
                 ],
               }
           : !pageModelLoaded && ttsWorkflow === "separate"
             ? {
-                reason: "The loaded model cannot separate audio.",
+                reason: t("audio.theLoadedModelCannotSeparateAudio"),
                 actions: [
-                  { label: "Choose a model", onClick: openSelector },
+                  { label: t("studio.training.chooseModel"), onClick: openSelector },
                   ...recommendedSeparateActions,
                 ],
               }
           : !pageModelLoaded && loadedSeparates
             ? {
-                reason: "The loaded model separates audio.",
+                reason: t("audio.theLoadedModelSeparatesAudio"),
                 actions: [
-                  { label: "Choose a different model", onClick: openSelector },
+                  { label: t("audio.chooseADifferentModel"), onClick: openSelector },
                   {
-                    label: "open Separate",
+                    label: t("audio.openSeparate"),
                     onClick: () => transitionWorkflow("separate"),
                   },
                 ],
               }
           : !pageModelLoaded && ttsWorkflow === "clone"
             ? {
-                reason: "The loaded model cannot clone a voice.",
+                reason: t("audio.theLoadedModelCannotCloneA"),
                 actions: [
-                  { label: "Choose a model", onClick: openSelector },
+                  { label: t("studio.training.chooseModel"), onClick: openSelector },
                   ...recommendedCloneActions,
                   openLoadedModelHome,
                 ],
               }
             : !pageModelLoaded && ttsWorkflow === "convert"
               ? {
-                  reason: "The loaded model cannot convert a voice.",
+                  reason: t("audio.theLoadedModelCannotConvertA"),
                   actions: [
-                    { label: "Choose a model", onClick: openSelector },
+                    { label: t("studio.training.chooseModel"), onClick: openSelector },
                     ...recommendedConvertActions,
                   ],
                 }
             : !pageModelLoaded
             ? musicGeneration
               ? {
-                  reason: "The loaded model makes music.",
+                  reason: t("audio.theLoadedModelMakesMusic"),
                   actions: [
-                    { label: "Choose a speech model", onClick: openSelector },
+                    { label: t("audio.chooseASpeechModel"), onClick: openSelector },
                     {
-                      label: "open Music",
+                      label: t("audio.openMusic"),
                       onClick: () => transitionWorkflow("music"),
                     },
                   ],
                 }
               : ttsWorkflow === "speak" && loadedConvertsOnly
                 ? {
-                    reason: "The loaded model converts recordings.",
+                    reason: t("audio.theLoadedModelConvertsRecordings"),
                     actions: [
-                      { label: "Choose a speech model", onClick: openSelector },
+                      { label: t("audio.chooseASpeechModel"), onClick: openSelector },
                       {
-                        label: "open Convert",
+                        label: t("audio.openConvert"),
                         onClick: () => transitionWorkflow("convert"),
                       },
                     ],
                   }
               : ttsWorkflow === "speak"
                 ? {
-                    reason: "The loaded model needs a voice to clone.",
+                    reason: t("audio.theLoadedModelNeedsAVoice"),
                     actions: [
-                      { label: "Choose a speech model", onClick: openSelector },
+                      { label: t("audio.chooseASpeechModel"), onClick: openSelector },
                       {
-                        label: "open Clone",
+                        label: t("audio.openClone"),
                         onClick: () => transitionWorkflow("clone"),
                       },
                     ],
                   }
                 : {
-                    reason: "The loaded model makes speech.",
+                    reason: t("audio.theLoadedModelMakesSpeech"),
                     actions: [
-                      { label: "Choose a music model", onClick: openSelector },
+                      { label: t("audio.chooseAMusicModel"), onClick: openSelector },
                       ...recommendedMusicActions,
                       openLoadedModelHome,
                     ],
@@ -1325,13 +1325,13 @@ export function AudioPage({
               ? {
                   reason:
                     ttsWorkflow === "music"
-                      ? "Write the lyrics to generate."
-                      : "Type the text to speak.",
+                      ? t("audio.writeTheLyricsToGenerate")
+                      : t("audio.typeTheTextToSpeak"),
                 }
               : musicNeedsDescription && !audioInstructions.trim()
                 ? {
                     reason:
-                      "Add a music description. This model needs one beside the lyrics.",
+                      t("audio.addAMusicDescriptionThisModel"),
                   }
                 : toolBlocker
                   ? { reason: toolBlocker }
@@ -1494,8 +1494,8 @@ export function AudioPage({
     ? transcribeOptions.notice
     : transcribeOptions.request.timestamps &&
         transcribeCaps.caps?.aligner?.downloaded
-      ? `Loads ${transcribeModelName} with its timing aligner first.`
-      : [`Loads ${transcribeModelName} first.`, transcribeOptions.notice]
+      ? t("audio.loadsWithItsTimingAlignerFirst2", { v0: transcribeModelName })
+      : [t("audio.loadsFirst2", { v0: transcribeModelName }), transcribeOptions.notice]
           .filter(Boolean)
           .join(" ");
   const transcribeLanguages = transcribeLanguagesFor(
@@ -1512,12 +1512,12 @@ export function AudioPage({
       transcribeSource.id === expiredTranscribeSourceId);
   const addAudioActions = [
     {
-      label: "Add audio",
+      label: t("audio.addAudio"),
       onClick: () => transcribeSourceHandle.current?.focus(),
     },
   ];
   const recommendedSttActions = [
-    { id: `${AUDIO_CPP_REPO}/Qwen3-ASR-0.6B-GGUF`, name: "Qwen3-ASR 0.6B" },
+    { id: `${AUDIO_CPP_REPO}/Qwen3-ASR-0.6B-GGUF`, name: t("audio.qwen3Asr06b") },
     { id: SPEAKERS_MODEL_REPO, name: SPEAKERS_MODEL_NAME },
   ].map((model) => ({
     label: `use ${model.name}`,
@@ -1536,34 +1536,34 @@ export function AudioPage({
   const transcribeBlocker: GenerateBlocker | null = alignerBlocks
     ? { reason: "Downloading the timing aligner…" }
     : busy === "loading"
-      ? { reason: "Waiting for the model to finish loading." }
+      ? { reason: t("audio.waitingForTheModelToFinish") }
       : busy !== null
         ? null
         : !transcribeRepo && !transcribeConnection
           ? {
-              reason: "Pick a speech-to-text model to transcribe.",
+              reason: t("audio.pickASpeechToTextModel"),
               actions: [chooseModelAction, ...recommendedSttActions],
             }
           : !transcribeSource
             ? transcribeSourceStatus.phase === "recording"
-              ? { reason: "Stop recording to transcribe it." }
+              ? { reason: t("audio.stopRecordingToTranscribeIt") }
               : transcribeSourceStatus.phase === "uploading"
-                ? { reason: "Wait for the upload to finish." }
+                ? { reason: t("audio.waitForTheUploadToFinish") }
                 : transcribeSourceStatus.phase === "error"
                   ? {
                       reason: transcribeSourceStatus.message,
                       actions: addAudioActions,
                     }
                   : {
-                      reason: "Add audio to transcribe.",
+                      reason: t("audio.addAudioToTranscribe"),
                       actions: addAudioActions,
                     }
             : transcribeSourceExpired
               ? {
-                  reason: "This upload expired.",
+                  reason: t("audio.thisTextUploadExpired"),
                   actions: [
                     {
-                      label: "Add it again",
+                      label: t("audio.addItAgain"),
                       onClick: () => {
                         useAudioTranscribeStore.setState({ source: null });
                         transcribeSourceHandle.current?.browse();
@@ -1573,7 +1573,7 @@ export function AudioPage({
                 }
               : transcribeSourceStatus.phase === "uploading" ||
                   transcribeSourceStatus.phase === "loading"
-                ? { reason: "Wait for the upload to finish." }
+                ? { reason: t("audio.waitForTheUploadToFinish") }
                 : null;
   const canTranscribe =
     mode === "transcribe" && busy === null && transcribeBlocker === null;
@@ -1620,7 +1620,7 @@ export function AudioPage({
       // A run would be refused while a model loads or another task runs: say so instead of dropping it.
       if (busyRef.current !== null) {
         toast.info("The timing aligner is ready", {
-          description: "Press Transcribe again once the current task finishes.",
+          description: translate("audio.pressTranscribeAgainOnceTheCurrent"),
         });
         return;
       }
@@ -1639,12 +1639,12 @@ export function AudioPage({
     const failed = transcriptError || transcribeSourceExpired;
     setTranscribeAnnouncement(
       transcriptError
-        ? `Transcription failed. ${transcriptError}`
+        ? translate("audio.transcriptionFailed3", { v0: transcriptError })
         : transcribeSourceExpired
-          ? "This upload expired. Add it again."
+          ? translate("audio.thisUploadExpiredAddIt")
           : transcript
-            ? "Transcript ready."
-            : "No speech was heard in that audio.",
+            ? translate("audio.transcriptReady")
+            : translate("audio.noSpeechWasHeardInThat"),
     );
     if (transcript && !failed && activeRef.current)
       document.getElementById("transcribe-result")?.focus();
@@ -1678,7 +1678,7 @@ export function AudioPage({
     if (!active) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (
-        event.key !== "Enter" ||
+        event.key !== translate("components.enter") ||
         !(event.metaKey || event.ctrlKey) ||
         event.isComposing ||
         !(event.target instanceof Node) ||
@@ -1705,7 +1705,7 @@ export function AudioPage({
       pageWorkflow === "edit"
         ? undefined
         : {
-            label: "More models",
+            label: t("settings.general.rag.moreModels"),
             models: pageModels(
               pageWorkflow,
               catalogMoreRows(
@@ -1783,9 +1783,9 @@ export function AudioPage({
   const capabilityLine =
     mode === "speak"
       ? connection
-        ? `Speaks through ${connection.providerName}, a saved connection.`
+        ? t("audio.speaksThroughASavedConnection2", { v0: connection.providerName })
         : showLastPageModel
-        ? `${lastPageModel.split("/").pop()} is not loaded. Pick it above to load it.`
+        ? t("audio.isNotLoadedPickItAbove2", { v0: String(lastPageModel.split("/").pop()) })
         : ttsLoaded
         ? pageModelLoaded
           ? audioCapabilityLine(
@@ -1799,32 +1799,32 @@ export function AudioPage({
               status?.audio_type,
             )
           : ttsWorkflow === "separate"
-            ? "The loaded model cannot separate audio."
+            ? t("audio.theLoadedModelCannotSeparateAudio")
           : loadedSeparates
-            ? "The loaded model separates audio. Open Separate to use it."
+            ? t("audio.theLoadedModelSeparatesAudioOpen")
           : ttsWorkflow === "clone"
-            ? "The loaded model cannot clone a voice."
+            ? t("audio.theLoadedModelCannotCloneA")
             : ttsWorkflow === "edit"
-            ? "The loaded model cannot edit speech."
+            ? t("audio.theLoadedModelCannotEditSpeech")
             : ttsWorkflow === "convert"
-              ? "The loaded model cannot convert a voice."
+              ? t("audio.theLoadedModelCannotConvertA")
             : musicGeneration
-            ? "The loaded model makes music. Pick a speech model."
+            ? t("audio.theLoadedModelMakesMusicPick")
             : ttsWorkflow === "speak" && loadedConvertsOnly
-              ? "The loaded model converts recordings. Pick a speech model."
+              ? t("audio.theLoadedModelConvertsRecordingsPick")
             : ttsWorkflow === "speak"
-              ? "The loaded model needs a voice to clone. Pick a speech model."
-              : "The loaded model is not a music model."
+              ? t("audio.theLoadedModelNeedsAVoice2")
+              : t("audio.theLoadedModelIsNotA")
         : status?.active_model
-          ? "The loaded model is not a TTS audio model."
+          ? t("audio.theLoadedModelIsNotA2")
           : // Nothing loaded: the note under Generate already says so, with the fix beside it.
             null
       : transcribeConnection
-        ? `Transcribes through ${transcribeConnection.providerName}.`
+        ? t("audio.transcribesThrough2", { v0: transcribeConnection.providerName })
         : sttSelected
           ? audioCapabilityLine("stt", sttReady ? "ready" : "loading")
           : transcribeRepo
-            ? `${transcribeModelName} is not loaded. It loads when you transcribe.`
+            ? t("audio.isNotLoadedItLoadsWhen2", { v0: transcribeModelName })
             : null;
 
   // Options belong to the loaded model; when it can't run this page (a music model on Text to speech), they're not shown.
@@ -1862,7 +1862,7 @@ export function AudioPage({
             transcript: details.transcript || null,
             language: details.language || null,
           });
-          toast.success(`Saved ${voice.name}. Pick it under Saved voice next time.`);
+          toast.success(translate("audio.savedPickItUnderSavedVoice2", { v0: voice.name }));
         }}
       />
       {/* Keep the tabs centered over the preview at every width. The model rail holds at its
@@ -1959,7 +1959,7 @@ export function AudioPage({
         <div className="grid h-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]">
           <div data-media-header-centre className="pointer-events-auto col-start-2 justify-self-center pt-[var(--studio-chat-header-padding-top,11px)]">
             <PillTabs
-              ariaLabel="Page mode"
+              ariaLabel={t("audio.pageMode")}
               // Always "create": Train navigates away, so the pill never latches.
               value="create"
               onValueChange={(v) => {
@@ -1982,17 +1982,17 @@ export function AudioPage({
               tabs={[
                 {
                   value: "create",
-                  label: "Create",
+                  label: t("scheduledTasks.form.create"),
                   icon: (
                     <HugeiconsIcon icon={SparklesIcon} className="size-3.5" />
                   ),
                 },
                 {
                   value: "train",
-                  label: "Train",
+                  label: t("shell.navigation.train"),
                   title: workflowTab.createTrain
                     ? "Fine-tune an audio model on the Train page"
-                    : `Training isn't available for ${workflowTab.label} yet`,
+                    : t("audio.trainingIsnTAvailableForYet2", { v0: workflowTab.label }),
                   icon: (
                     <HugeiconsIcon
                       icon={TestTubeOutlineIcon}
@@ -2339,7 +2339,7 @@ export function AudioPage({
                           title:
                             prompt.trim() ||
                             audioInstructions.trim() ||
-                            (ttsWorkflow === "music" ? "New track" : "New clip"),
+                            (ttsWorkflow === "music" ? translate("audio.newTextTrack") : translate("audio.newTextClip")),
                           status: generationPresentation.status,
                           elapsedSeconds,
                           canStop: generationPresentation.canStop,

@@ -20,6 +20,7 @@ import {
   type CustomReasoningConfig,
   normalizeCustomReasoningConfig,
 } from "./custom-reasoning.ts";
+import { translate } from "@/i18n";
 
 export type NewModelCheckInterval = "launch" | "daily" | "weekly" | "off";
 
@@ -423,7 +424,7 @@ export function externalModelTakesVideo(
 
 export const CUSTOM_BACKEND_PROVIDER_TYPE = "openai";
 export const LEGACY_CUSTOM_PROVIDER_TYPE = "custom";
-export const CUSTOM_PROVIDER_DISPLAY_NAME = "Custom";
+export const CUSTOM_PROVIDER_DISPLAY_NAME = translate("settings.profile.greetingCustom");
 const OPENAI_CODEX_PROVIDER_TYPE = "openai_codex";
 export const PROVIDER_MAX_OUTPUT_TOKENS_MIN = 64;
 
@@ -466,7 +467,7 @@ export function supportsProviderMaxOutputTokens(
 
 // One picker entry: the plan picks the registry type, and with it the URL that decides the billing.
 export const OPENCODE_PLANS = [
-  { providerType: "opencode", label: "Console" },
+  { providerType: "opencode", label: translate("browser.file.console") },
   { providerType: "opencode_go", label: "Go" },
 ] as const;
 
@@ -509,19 +510,19 @@ export const CUSTOM_PROVIDER_PRESETS = [
   // Cloud platforms that need an endpoint and typed model IDs, so they use the same form as a custom server.
   {
     providerType: "azure",
-    displayName: "Azure OpenAI",
+    displayName: translate("chat.azureOpenai"),
     baseUrlPlaceholder: "https://YOUR-RESOURCE.openai.azure.com/openai/v1",
     modelIdsPlaceholder: "my-gpt-deployment",
   },
   {
     providerType: "bedrock",
-    displayName: "Amazon Bedrock",
+    displayName: translate("chat.amazonBedrock"),
     baseUrlPlaceholder: "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1",
     modelIdsPlaceholder: "openai.gpt-oss-120b-1:0\ndeepseek.v3.2",
   },
   {
     providerType: "vertex",
-    displayName: "Google Vertex AI",
+    displayName: translate("chat.googleVertexAi"),
     baseUrlPlaceholder: "https://aiplatform.googleapis.com/v1/publishers/google",
     modelIdsPlaceholder: "gemini-4-carbon\ngemini-3.8-flash",
   },
@@ -565,7 +566,7 @@ function vertexUrl(baseUrl: string | null | undefined): URL | null {
   try {
     const url = new URL(baseUrl ?? "");
     const host = url.hostname.toLowerCase();
-    return host === "aiplatform.googleapis.com" || host.endsWith("-aiplatform.googleapis.com")
+    return host === "aiplatform.googleapis.com" || host.endsWith(translate("chat.aiplatformGoogleapisCom"))
       ? url
       : null;
   } catch {

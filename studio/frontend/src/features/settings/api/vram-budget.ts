@@ -5,6 +5,7 @@ import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 
 import { SettingsRouteAbsentError } from "./settings-route-absent";
+import { translate } from "@/i18n";
 
 const VRAM_BUDGET_EVENT = "unsloth-vram-budget-change";
 const VRAM_BUDGET_LOCK_EVENT = "unsloth-vram-budget-lock";
@@ -131,7 +132,7 @@ async function fetchVramBudgetSettings(): Promise<VramBudgetSettings> {
     throw new SettingsRouteAbsentError("/api/settings/vram-budget");
   }
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load VRAM budget"));
+    throw new Error(await readFastApiError(res, translate("settings.failedToLoadVramBudget")));
   }
   return fromApi(await res.json());
 }
@@ -191,7 +192,7 @@ async function putVramBudget(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update VRAM budget"),
+      await readFastApiError(res, translate("settings.failedToUpdateVramBudget")),
     );
   }
   return fromApi(await res.json());

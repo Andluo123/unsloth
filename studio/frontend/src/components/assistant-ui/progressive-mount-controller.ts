@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Pacing and anchor math for the mount window; row mounting is decided in thread-window.ts.
@@ -23,9 +24,9 @@ export function watchProgressiveScroll(
   const onScroll = () => { if (now() < resumeAt && now() - inputAt < MOMENTUM_MS) pause(); };
   const onKey = (event: Event) => {
     const key = event as KeyboardEvent;
-    if (key.defaultPrevented || !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(key.key)) return;
+    if (key.defaultPrevented || !["ArrowUp", "ArrowDown", "PageUp", "PageDown", translate("assistantUi.home"), "End", " "].includes(key.key)) return;
     const target = key.target as HTMLElement | null;
-    if (target?.isContentEditable || target?.closest?.("input, textarea, select")) return;
+    if (target?.isContentEditable || target?.closest?.(translate("assistantUi.inputTextareaSelect"))) return;
     onInput();
   };
   const listeners = { wheel: onInput, touchmove: onInput, keydown: onKey, scroll: onScroll };

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -106,30 +106,30 @@ export type RecipeBlockDragPayload = {
 
 function getSheetTitle(sheetView: SheetView): string {
   if (sheetView === "root") {
-    return "Add a step";
+    return translate("recipeStudio.addAStep");
   }
   if (sheetView === "sampler") {
-    return "Generated fields";
+    return translate("recipeStudio.generatedFields");
   }
   if (sheetView === "seed") {
-    return "Source data";
+    return translate("recipe-studio.sourceData");
   }
   if (sheetView === "expression") {
-    return "Formulas";
+    return translate("recipeStudio.formulas");
   }
   if (sheetView === "validator") {
-    return "Checks";
+    return translate("recipeStudio.checks");
   }
   if (sheetView === "note") {
-    return "Notes";
+    return translate("recipeStudio.notes");
   }
   if (sheetView === "processor") {
-    return "Processor blocks";
+    return translate("recipeStudio.processorBlocks");
   }
   if (sheetView === "model") {
-    return "Models";
+    return translate("shell.search.tabs.models");
   }
-  return "AI generation";
+  return translate("recipeStudio.aiGeneration");
 }
 
 const VIEW_KIND: Record<SheetView, SheetKind | null> = {
@@ -147,8 +147,8 @@ const VIEW_KIND: Record<SheetView, SheetKind | null> = {
 const ROOT_GROUPS: RootGroup[] = [...BLOCK_GROUPS];
 const MODEL_ROOT_GROUP: RootGroup = {
   kind: "model",
-  title: "Models",
-  description: "Connect a provider and pick which model powers your AI steps.",
+  title: translate("shell.search.tabs.models"),
+  description: translate("recipeStudio.connectAProviderAndPickWhich"),
   icon: Settings01Icon,
 };
 const MODEL_SETUP_TYPES = new Set<BlockType>(["model_provider", "model_config"]);
@@ -165,7 +165,7 @@ const SEARCHABLE_KINDS: SheetKind[] = [
   "expression",
   "note",
 ];
-const PROCESSOR_TITLE = "Final dataset shape";
+const PROCESSOR_TITLE = translate("recipeStudio.finalDatasetShape");
 const PROCESSOR_DESCRIPTION = "Rename, reorder, or reshape the final dataset.";
 const SHOW_PROCESSOR_IN_BLOCK_SHEET = false;
 const LLM_SETUP_TYPES = new Set<BlockType>([
@@ -434,8 +434,8 @@ export function BlockSheet({
             size="icon"
             className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
             variant="ghost"
-            aria-label="Add a step"
-            title="Add a step"
+            aria-label={t("recipeStudio.addAStep")}
+            title={t("recipeStudio.addAStep")}
           >
             <HugeiconsIcon
               icon={PlusSignIcon}
@@ -592,7 +592,7 @@ export function BlockSheet({
                         featuredSeedBlock.type,
                       )}
                       trailing={getTrailing()}
-                      badge="Start here"
+                      badge={t("recipeStudio.startHere")}
                       onClick={() =>
                         onBlockClick(
                           featuredSeedBlock.kind,
@@ -615,9 +615,7 @@ export function BlockSheet({
                 sheetView === "llm" &&
                 llmCreateBlocks.length > 0 && (
                   <div className="px-3 pb-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Create
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("scheduledTasks.form.create")}</p>
                     <p className="text-xs text-muted-foreground">{t("recipe-studio.startWithTheKindOfOutput")}</p>
                   </div>
                 )}
@@ -639,9 +637,7 @@ export function BlockSheet({
                 sheetView === "llm" &&
                 llmSetupBlocks.length > 0 && (
                   <div className="px-3 pt-4 pb-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Setup
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("recipeStudio.setup")}</p>
                     <p className="text-xs text-muted-foreground">{t("recipe-studio.addTheseOnlyWhenYouNeed")}</p>
                   </div>
                 )}
@@ -738,8 +734,8 @@ export function BlockSheet({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={onCopy}
-        aria-label={copied ? "Recipe JSON copied" : "Copy recipe JSON"}
-        title={copied ? "Recipe JSON copied" : "Copy recipe JSON"}
+        aria-label={copied ? t("recipeStudio.recipeJsonCopied") : t("recipeStudio.copyRecipeJson")}
+        title={copied ? t("recipeStudio.recipeJsonCopied") : t("recipeStudio.copyRecipeJson")}
       >
         <HugeiconsIcon
           icon={copied ? Tick02Icon : Copy02Icon}

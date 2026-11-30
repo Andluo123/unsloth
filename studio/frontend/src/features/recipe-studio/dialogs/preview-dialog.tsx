@@ -198,6 +198,7 @@ function ValidationResultPanel({
 }: {
   validateResult: ValidationResult;
 }): ReactElement | null {
+  const t = useT();
   if (!validateResult) {
     return null;
   }
@@ -236,12 +237,12 @@ function ValidationResultPanel({
                 : "text-destructive",
             )}
           >
-            {validateResult.valid ? "Ready to run" : "Fix these issues first"}
+            {validateResult.valid ? t("recipeStudio.readyToRun") : t("recipeStudio.fixTheseIssuesFirst")}
           </p>
           <p className="text-xs text-muted-foreground">
             {validateResult.valid
-              ? "Everything checks out. Start the run when you're ready."
-              : "Update the recipe, then check it again."}
+              ? t("recipeStudio.everythingChecksOutStartTheRun")
+              : t("recipeStudio.updateTheRecipeThenCheckIt")}
           </p>
         </div>
       </div>
@@ -294,14 +295,14 @@ function RunDialogBody({
 }: RunDialogBodyProps): ReactElement {
   const t = useT();
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const kindLabel = kind === "preview" ? "Test run" : "Full run";
+  const kindLabel = kind === "preview" ? t("recipeStudio.testRun") : t("recipeStudio.fullRun");
   const normalizedFullRunName = fullRunName.trim();
   const isFullRunNameMissing =
     kind === "full" && normalizedFullRunName.length === 0;
   const rowHint =
     kind === "preview"
-      ? "How many sample rows to generate for a quick check."
-      : "How many rows to generate in total.";
+      ? t("recipeStudio.howManySampleRowsToGenerate")
+      : t("recipeStudio.howManyRowsToGenerateIn");
 
   const [rowsDraft, setRowsDraft] = useState(String(rows));
   const [batchSizeDraft, setBatchSizeDraft] = useState(
@@ -347,18 +348,14 @@ function RunDialogBody({
             className="corner-squircle min-h-10 justify-center whitespace-normal px-3 text-center"
             aria-pressed={kind === "preview"}
             onClick={() => onKindChange("preview")}
-          >
-            Test run
-          </Button>
+          >{t("recipeStudio.testRun")}</Button>
           <Button
             type="button"
             variant={kind === "full" ? "dark" : "outline"}
             className="corner-squircle min-h-10 justify-center whitespace-normal px-3 text-center"
             aria-pressed={kind === "full"}
             onClick={() => onKindChange("full")}
-          >
-            Full run
-          </Button>
+          >{t("recipeStudio.fullRun")}</Button>
         </div>
       </div>
 
@@ -384,7 +381,7 @@ function RunDialogBody({
       )}
 
       <div className="grid gap-1.5">
-        <FieldLabel label="Records" htmlFor="run-rows" hint={rowHint} />
+        <FieldLabel label={t("recipeStudio.records")} htmlFor="run-rows" hint={rowHint} />
         <Input
           id="run-rows"
           type="text"
@@ -418,14 +415,14 @@ function RunDialogBody({
               )}
             />
             {advancedOpen
-              ? "Hide advanced run settings"
-              : "Show advanced run settings"}
+              ? t("recipeStudio.hideAdvancedRunSettings")
+              : t("recipeStudio.showAdvancedRunSettings")}
           </button>
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3 space-y-4">
           {kind === "full" && (
             <AdvancedSettingsSection
-              title="Batching"
+              title={t("recipeStudio.batching")}
               description={t("recipe-studio.useBatchesWhenYouWant")}
             >
               <div className="flex items-start justify-between gap-3 text-sm">
@@ -447,7 +444,7 @@ function RunDialogBody({
             </AdvancedSettingsSection>
           )}
           <AdvancedSettingsSection
-            title="Throughput"
+            title={t("recipeStudio.throughput")}
             description={t("recipe-studio.controlHowMuchWorkRuns")}
           >
             <div className="grid gap-4 md:grid-cols-2">
@@ -649,9 +646,7 @@ function RunDialogBody({
               <Badge
                 variant="outline"
                 className="rounded-full text-ui-10 text-destructive"
-              >
-                Before you run
-              </Badge>
+              >{t("recipeStudio.beforeYouRun")}</Badge>
             </div>
             {errors.map((error) => (
               <p key={error} className="break-words text-xs text-destructive">
@@ -671,9 +666,7 @@ function RunDialogBody({
           onClick={onClose}
           disabled={loading}
           className="corner-squircle"
-        >
-          Cancel
-        </Button>
+        >{t("browser.agentSettings.cancel")}</Button>
         <Button
           type="button"
           variant="outline"
@@ -682,7 +675,7 @@ function RunDialogBody({
           className="corner-squircle"
         >
           <HugeiconsIcon icon={TestTube01Icon} className="size-3.5" />
-          {validateLoading ? "Checking..." : "Check recipe"}
+          {validateLoading ? "Checking..." : t("recipeStudio.checkRecipe")}
         </Button>
         <Button
           variant="dark"

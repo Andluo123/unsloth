@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactElement } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -43,12 +43,12 @@ function formatFetchedValue(execution: RecipeExecutionRecord): string {
 function formatGitHubSourceMessage(execution: RecipeExecutionRecord): string {
   const source = execution.source_progress;
   if (!source) {
-    return "Collecting repository threads before rows are available.";
+    return translate("recipeStudio.collectingRepositoryThreadsBeforeRowsAre");
   }
   if (source.status === "rate_limited") {
-    return source.message ?? "Waiting for GitHub rate limit. Unsloth will resume automatically.";
+    return source.message ?? translate("recipeStudio.waitingForGithubRateLimitUnsloth");
   }
-  return source.message ?? "Collecting repository threads before rows are available.";
+  return source.message ?? translate("recipeStudio.collectingRepositoryThreadsBeforeRowsAre");
 }
 
 function RunningDatasetEmptyState({
@@ -63,8 +63,8 @@ function RunningDatasetEmptyState({
   if (source?.source === "github") {
     const title =
       source.status === "rate_limited"
-        ? "Waiting for GitHub rate limit"
-        : "Crawling GitHub source";
+        ? t("recipeStudio.waitingForGithubRateLimit")
+        : t("recipeStudio.crawlingGithubSource");
     const showProgress = typeof source.percent === "number";
 
     return (
@@ -87,25 +87,23 @@ function RunningDatasetEmptyState({
               </p>
             </div>
           </div>
-          <Button type="button" size="sm" variant="outline" onClick={onOpenOverview}>
-            Open Overview
-          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={onOpenOverview}>{t("recipeStudio.openOverview")}</Button>
         </div>
         {showProgress && <Progress value={source.percent ?? 0} className="mt-3 h-1" />}
         <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
           <p className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Repo</span>
+            <span className="text-muted-foreground">{t("recipeStudio.repo")}</span>
             <span className="truncate font-semibold">{source.repo ?? "--"}</span>
           </p>
           <p className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Resource</span>
+            <span className="text-muted-foreground">{t("recipeStudio.resource")}</span>
             <span className="font-semibold">
               {formatSourceResource(source.resource)}
               {typeof source.page === "number" ? ` page ${source.page}` : ""}
             </span>
           </p>
           <p className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Fetched</span>
+            <span className="text-muted-foreground">{t("recipeStudio.fetched")}</span>
             <span className="font-semibold">{formatFetchedValue(execution)}</span>
           </p>
           <p className="flex items-center justify-between gap-3">
@@ -133,13 +131,11 @@ function RunningDatasetEmptyState({
           <p className="text-sm font-medium text-muted-foreground">{t("recipe-studio.generatingData")}</p>
           <p className="text-xs text-muted-foreground">
             {execution.current_column
-              ? `Current column: ${execution.current_column}`
+              ? t("recipeStudio.currentColumn2", { v0: execution.current_column })
               : "Rows will appear here once the run produces a dataset sample."}
           </p>
         </div>
-        <Button type="button" size="sm" variant="outline" onClick={onOpenOverview}>
-          Open Overview
-        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={onOpenOverview}>{t("recipeStudio.openOverview")}</Button>
       </div>
     </div>
   );
@@ -188,9 +184,7 @@ export function ExecutionDataTab({
           {datasetColumnNames.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" size="sm" variant="outline">
-                  Columns
-                </Button>
+                <Button type="button" size="sm" variant="outline">{t("studio.dataset.columns")}</Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{t("recipe-studio.visibleColumns")}</DropdownMenuLabel>
@@ -218,8 +212,7 @@ export function ExecutionDataTab({
           )}
           {canPageDataset && (
             <>
-              <span>
-                Page {currentDatasetPage}/{totalPages}
+              <span>{t("recipeStudio.page")}{currentDatasetPage}/{totalPages}
               </span>
               <Button
                 type="button"
@@ -229,9 +222,7 @@ export function ExecutionDataTab({
                   isExecutionInProgress(execution.status) || currentDatasetPage <= 1
                 }
                 onClick={onPrevPage}
-              >
-                Prev
-              </Button>
+              >{t("recipeStudio.prev")}</Button>
               <Button
                 type="button"
                 size="sm"
@@ -241,9 +232,7 @@ export function ExecutionDataTab({
                   currentDatasetPage >= totalPages
                 }
                 onClick={onNextPage}
-              >
-                Next
-              </Button>
+              >{t("tour.next")}</Button>
             </>
           )}
         </div>

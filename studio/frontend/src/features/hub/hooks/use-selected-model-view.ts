@@ -15,6 +15,7 @@ import type {
   LocalInventoryRow,
   SelectedModelView,
 } from "../types";
+import { translate } from "@/i18n";
 
 type HfResult = ReturnType<typeof toHfModelResult>;
 
@@ -28,7 +29,7 @@ function detectViewCapabilities(
 }
 
 function localFormatLabel(row: LocalInventoryRow): string {
-  if (row.modelFormat === "gguf") return "local GGUF";
+  if (row.modelFormat === "gguf") return translate("hub.localGguf");
   if (row.modelFormat === "adapter") return "local adapter";
   if (row.modelFormat === "safetensors") return "local safetensors model";
   if (row.modelFormat === "checkpoint") return "local checkpoint";
@@ -141,9 +142,9 @@ export function useSelectedModelView({
         title: selectedDiscoverRow.repo,
         summary: selectedDiscoverRow.summary,
         sourceLabel: isResolvedOnDevice
-          ? "On device"
+          ? translate("settings.general.rag.onDevice")
           : isResolvedPartial
-            ? "Partial on device"
+            ? translate("hub.partialOnDevice")
             : hubName,
         path: onDevicePath,
         isLocal: false,
@@ -201,10 +202,10 @@ export function useSelectedModelView({
 
     if (selectedCachedRow) {
       const cachedSummary = isDatasetMode
-        ? "Cached dataset, ready to use."
+        ? translate("hub.cachedDatasetReadyToUse")
         : selectedCachedRow.isGguf
-          ? "Cached GGUF repository ready for local inference."
-          : "Cached checkpoint repository ready for local inference.";
+          ? translate("hub.cachedGgufRepositoryReadyForLocal")
+          : translate("hub.cachedCheckpointRepositoryReadyForLocal");
       const mergedTags = selectedHfResult?.tags ?? selectedCachedRow.tags;
       const mergedPipelineTag =
         selectedHfResult?.pipelineTag ??
@@ -230,7 +231,7 @@ export function useSelectedModelView({
         summary: selectedHfResult
           ? buildSummary(selectedHfResult)
           : cachedSummary,
-        sourceLabel: "Hub cache",
+        sourceLabel: translate("hub.hubCache"),
         path: selectedCachedRow.cachePath ?? null,
         isLocal: false,
         isGguf: selectedCachedRow.isGguf,
@@ -314,9 +315,9 @@ export function useSelectedModelView({
           summary: selectedHfResult
             ? buildSummary(selectedHfResult)
             : isCompanionPrefetch
-              ? "Holds only the files a GGUF borrowed. Download the full model from the card below."
-              : "Partial download. Finish it from the card below, or delete it to free space.",
-          sourceLabel: "Hub cache",
+              ? translate("hub.holdsOnlyTheFilesAGguf")
+              : translate("hub.partialDownloadFinishItFromThe"),
+          sourceLabel: translate("hub.hubCache"),
           path: selectedLocalRow.path,
           isLocal: false,
           isGguf: selectedLocalRow.isGguf,

@@ -16,7 +16,7 @@ import {
 import { scheduleRunConfigImport } from "./import-config";
 import { type RunConfigImport, runConfigInbox } from "./inbox";
 import { ShareRunConfigDialog } from "./share-dialog";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 export function SharedRunConfigActions({
   target,
@@ -39,6 +39,7 @@ export function SharedRunConfigActions({
   className: string;
   onImport: (imported: RunConfigImport) => void;
 }) {
+  const t = useT();
   const [sharing, setSharing] = useState(false);
   const pending = useSyncExternalStore(
     runConfigInbox.subscribe,
@@ -63,8 +64,8 @@ export function SharedRunConfigActions({
         size="icon-sm"
         variant="outline"
         className={className}
-        aria-label="Share"
-        title="Share"
+        aria-label={t("modelPicker.share")}
+        title={t("modelPicker.share")}
         disabled={!ready || disabled}
         onClick={() => setSharing(true)}
       >
@@ -87,34 +88,34 @@ export function SharedRunConfigActions({
 
 function reviewTitle(changed: boolean, model?: string, ggufVariant?: string) {
   if (changed) {
-    return "Settings changed by link";
+    return translate("modelPicker.settingsChangedByLink");
   }
   if (model) {
-    return "Model selected by link";
+    return translate("modelPicker.modelSelectedByLink");
   }
   return ggufVariant
-    ? "GGUF variant selected by link"
-    : "Link settings already match this editor";
+    ? translate("modelPicker.ggufVariantSelectedByLink")
+    : translate("modelPicker.linkSettingsAlreadyMatchThisEditor");
 }
 
 function downloadNote(model?: string, ggufVariant?: string) {
   if (model) {
-    return "If the model isn’t on this device, loading downloads it from Hugging Face.";
+    return translate("modelPicker.ifTextTheModelIsnTOn");
   }
   return ggufVariant
-    ? "If this variant isn’t on this device, loading downloads it."
+    ? translate("modelPicker.ifTextThisVariantIsnTOn")
     : null;
 }
 
 function savedSettingsNote(remember: boolean, hasSavedSettings: boolean) {
   if (remember) {
     return hasSavedSettings
-      ? "Loading replaces your saved settings for this model. Close without loading to keep them."
-      : "Loading saves these settings for this model.";
+      ? translate("modelPicker.loadingReplacesYourSavedSettingsFor")
+      : translate("modelPicker.loadingSavesTheseSettingsForThis");
   }
   return hasSavedSettings
-    ? "Loading clears your saved settings for this model. Close without loading to keep them."
-    : "To keep these settings for next time, tick “Remember for this model”.";
+    ? translate("modelPicker.loadingClearsYourSavedSettingsFor")
+    : translate("modelPicker.toKeepTheseSettingsForNext");
 }
 
 export function SharedRunConfigReview({

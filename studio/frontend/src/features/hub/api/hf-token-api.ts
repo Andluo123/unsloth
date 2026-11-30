@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth/api";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface SavedHfTokenResponse {
   token: string | null;
@@ -27,11 +28,11 @@ async function parse(response: Response): Promise<SavedHfTokenResponse> {
   if (!response.ok) {
     throw new Error(
       formatApiErrorBody(body) ??
-        `Hugging Face credential request failed (${response.status})`,
+        translate("hub.huggingFaceCredentialRequestFailed2", { v0: response.status }),
     );
   }
   if (!isSavedHfTokenResponse(body)) {
-    throw new Error("Hugging Face credential request returned an invalid response");
+    throw new Error(translate("hub.huggingFaceCredentialRequestReturnedAn"));
   }
   return body;
 }

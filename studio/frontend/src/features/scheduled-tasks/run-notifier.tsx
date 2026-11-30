@@ -102,14 +102,14 @@ function notifySystem(runs: FinishedScheduledTaskRun[]): void {
       : runErrorText(run, translate);
   if (isTauri) {
     void notifyNative({
-      key: `scheduled-task:${runs.map((entry) => entry.id).join(",")}`,
+      key: translate("scheduledTasks.scheduledTask2", { v0: String(runs.map((entry) => entry.id).join(",")) }),
       title,
       body,
       requestPermission: false,
     });
     return;
   }
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (!(translate("chat.notification") in window) || Notification.permission !== "granted") return;
   try {
     const notification = new Notification(title, { body });
     notification.onclick = () => {

@@ -39,10 +39,10 @@ export function StopRunningChatsDialog() {
   // Model-neutral: a cached standard-backend unload also stops the active model's chats.
   const lead =
     effect === "unloadOne"
-      ? `${action || "Unloading this model"} cannot wait for running ${sharer}s, `
+      ? t("chat.cannotWaitForRunningS2", { v0: String(action || "Unloading this model"), v1: sharer })
       : unloads
-        ? `${action || "Unloading the model"} leaves no model loaded, and every open ${sharer} shares it, `
-        : `${action ? `${action} reloads the model, ` : "Reloading the model "}which every open ${sharer} shares, `;
+        ? t("chat.leavesNoModelLoadedAndEvery2", { v0: String(action || "Unloading the model"), v1: sharer })
+        : t("chat.whichEveryOpenShares2", { v0: String(action ? `${action} reloads the model, ` : "Reloading the model "), v1: sharer });
   const shown = titles.slice(0, 5);
   const remaining = Math.max(0, titles.length - shown.length);
 
@@ -56,8 +56,7 @@ export function StopRunningChatsDialog() {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            Stop {count} running {noun}{t("browser.agent.stop")}</AlertDialogTitle>
+          <AlertDialogTitle>{t("browser.agent.stop")}{count} running {noun}{t("browser.agent.stop")}</AlertDialogTitle>
           <AlertDialogDescription>
             {lead}so {count === 1 ? "this" : "these"} {noun} will stop
             {hasNonChat ? "" : " generating"}. Work produced so far is kept.
@@ -80,7 +79,7 @@ export function StopRunningChatsDialog() {
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => resolve(false)}>{t("chat.keepGenerating")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => resolve(true)}>
-            {unloads ? "Stop and unload" : "Stop and reload"}
+            {unloads ? t("chat.stopAndUnload") : t("chat.stopAndReload")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

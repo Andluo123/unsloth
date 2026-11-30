@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { GuidedTour, useGuidedTourController } from "@/features/tour";
 import { apiMonitorTourSteps } from "./tour";
@@ -128,20 +128,20 @@ const DETAIL_FETCH_ATTEMPTS = 3;
 const ALL_MODELS = "__all__";
 
 const STATUS_FILTERS: { value: MonitorStatusFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "running", label: "In flight" },
-  { value: "completed", label: "Completed" },
-  { value: "error", label: "Errors" },
-  { value: "cancelled", label: "Cancelled" },
+  { value: "all", label: translate("shell.search.tabs.all") },
+  { value: "running", label: translate("api-monitor.inFlight") },
+  { value: "completed", label: translate("settings.profile.stats.trainingCompleted") },
+  { value: "error", label: translate("apiMonitor.errors") },
+  { value: "cancelled", label: translate("assistantUi.cancelled") },
 ];
 
 const SERVER_STATUS: Record<
   ApiMonitorResponse["status"],
   { label: string; dot: string }
 > = {
-  generating: { label: "Serving", dot: "bg-blue-500 animate-pulse" },
-  ready: { label: "Ready", dot: "bg-emerald-500" },
-  idle: { label: "No model loaded", dot: "bg-muted-foreground/60" },
+  generating: { label: translate("apiMonitor.serving"), dot: "bg-blue-500 animate-pulse" },
+  ready: { label: translate("studio.preview.ready"), dot: "bg-emerald-500" },
+  idle: { label: translate("settings.resources.liveMonitor.noModelLoaded"), dot: "bg-muted-foreground/60" },
 };
 
 const PANE_HEIGHT =
@@ -324,13 +324,14 @@ function MultiModelHint({
 }: {
   servedCount: number;
 }): ReactElement | null {
+  const t = useT();
   const keepLoaded = useChatRuntimeStore((s) => s.keepModelsLoaded);
   const isOwner = useIsAccountOwner();
   // Store defaults to off: without the read the hint flashes for users who have it on.
   const [known, setKnown] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    loadMultiModelEnabled("Failed to read the multiple models setting").then(
+    loadMultiModelEnabled(translate("apiMonitor.failedToReadTheMultipleModels")).then(
       (enabled) => {
         if (cancelled) return;
         useChatRuntimeStore.getState().setKeepModelsLoaded(enabled);
@@ -347,8 +348,7 @@ function MultiModelHint({
     <>
       {" · "}
       {isOwner ? (
-        <>
-          Enable loading multiple models in{" "}
+        <>{t("apiMonitor.enableLoadingMultipleModelsIn")}{" "}
           <button
             type="button"
             className="font-medium text-foreground underline underline-offset-2 hover:text-primary"
@@ -357,12 +357,10 @@ function MultiModelHint({
                 scrollTarget: "resources-model-memory",
               })
             }
-          >
-            Settings
-          </button>
+          >{t("shell.navigation.settings")}</button>
         </>
       ) : (
-        "One model at a time"
+        t("apiMonitor.oneModelAtATime")
       )}
     </>
   );
@@ -408,6 +406,7 @@ function CopyButton({
   label: string;
   revealOnHover?: boolean;
 }): ReactElement {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   // Cancel on cleanup, or navigating away mid-flash sets state after unmount.
   const timerRef = useRef<number | undefined>(undefined);
@@ -418,7 +417,7 @@ function CopyButton({
     [],
   );
   return (
-    <ToolbarTooltip label={copied ? "Copied" : label}>
+    <ToolbarTooltip label={copied ? t("browser.file.copied") : label}>
       <Button
         type="button"
         variant="ghost"
@@ -491,6 +490,7 @@ function Banner({
   children: ReactNode;
   onDismiss?: () => void;
 }): ReactElement {
+  const t = useT();
   const [ref, singleLine] = useSingleLine<HTMLDivElement>();
   return (
     <div
@@ -506,7 +506,7 @@ function Banner({
         <button
           type="button"
           onClick={onDismiss}
-          aria-label="Dismiss"
+          aria-label={t("settings.resources.gpu.dismissNotice")}
           className="-my-0.5 shrink-0 rounded-full p-0.5 opacity-70 transition-opacity hover:opacity-100"
         >
           <HugeiconsIcon
@@ -568,7 +568,7 @@ const RequestRow = memo(function RequestRow({
     entry.error ||
     entry.reply_preview ||
     entry.prompt_preview ||
-    (entry.status === "running" ? "Waiting for output…" : "No preview");
+    (entry.status === "running" ? "Waiting for output…" : t("apiMonitor.noPreview"));
   if (isLifecycleEntry(entry)) {
     return (
       <div className="flex w-full min-w-0 flex-col gap-0.5 rounded-md px-3 py-2">
@@ -639,7 +639,7 @@ const RequestRow = memo(function RequestRow({
             title={
               entry.prompt_tokens != null || entry.completion_tokens != null
                 ? `Total time: queue wait, prompt processing and generation\nTokens: ${optionalCount(entry.prompt_tokens)} in, ${optionalCount(entry.completion_tokens)} out`
-                : "Total time: queue wait, prompt processing and generation"
+                : t("apiMonitor.totalTimeQueueWaitPromptProcessing")
             }
           >
             <HugeiconsIcon
@@ -689,6 +689,7 @@ function PayloadBlock({
   loading?: boolean;
   tone?: "error";
 }): ReactElement {
+  const t = useT();
   const [showAll, setShowAll] = useState(false);
   const preview = payloadPreview(body);
   const canShowAll =
@@ -712,7 +713,7 @@ function PayloadBlock({
               onClick={() => setShowAll((value) => !value)}
               className="text-ui-10 text-muted-foreground"
             >
-              {showAll ? "Show less" : "Show all"}
+              {showAll ? t("shell.navigation.showLess") : t("browser.downloads.showAll")}
             </Button>
           ) : truncated || preview !== body ? (
             <span className="text-ui-10 text-muted-foreground">
@@ -754,16 +755,16 @@ function PayloadBlock({
 
 function requestStatusLabel(entry: ApiMonitorEntry): string {
   if (entry.status !== "running") return entry.status;
-  if (entry.running_phase === "token_generation") return "Token generation";
-  if (entry.running_phase !== "prompt_processing") return "Running";
+  if (entry.running_phase === "token_generation") return translate("apiMonitor.tokenGeneration");
+  if (entry.running_phase !== "prompt_processing") return translate("studio.history.status.running");
   const progress = entry.prompt_progress;
   if (progress?.percent != null) {
-    return `Prompt processing · ${Math.round(progress.percent)}%`;
+    return translate("apiMonitor.promptProcessing3", { v0: String(Math.round(progress.percent)) });
   }
   if (progress?.processed != null) {
-    return `Prompt processing · ${formatCount(progress.processed)} tokens`;
+    return translate("apiMonitor.promptProcessingTokens2", { v0: String(formatCount(progress.processed)) });
   }
-  return "Prompt processing";
+  return translate("apiMonitor.promptProcessing2");
 }
 
 function MetricGroup({
@@ -811,6 +812,7 @@ function RequestDetail({
   detail?: ApiMonitorEntry;
   loading: boolean;
 }): ReactElement {
+  const t = useT();
   const model = useNpuDisplayNames(false)(entry.model) ?? entry.model;
   useTimeFormat();
   // Prefer the detail only once it is as fresh as the list row, or the panel rewinds.
@@ -857,59 +859,59 @@ function RequestDetail({
       </header>
 
       <MetricGroup
-        title="Timing"
+        title={t("assistantUi.timing")}
         items={[
-          { label: "Started", value: formatTime(entry.started_at) },
-          { label: "Total time", value: entryDuration(entry) },
-          { label: "First token", value: formatDuration(entry.ttft_ms) },
+          { label: t("assistantUi.started"), value: formatTime(entry.started_at) },
+          { label: t("apiMonitor.totalTime"), value: entryDuration(entry) },
+          { label: t("generationStats.timing.firstToken"), value: formatDuration(entry.ttft_ms) },
           // Duration minus this is the queue wait, not slow decoding.
-          { label: "Generating", value: formatDuration(entry.decode_ms) },
+          { label: t("shell.navigation.chatGenerating"), value: formatDuration(entry.decode_ms) },
           {
-            label: "Prompt speed",
+            label: t("generationStats.timing.promptSpeed"),
             value: formatTokPerSec(entry.prompt_tok_per_sec) ?? "–",
           },
           {
-            label: "Generation speed",
+            label: t("api-monitor.generationSpeed"),
             value: formatTokPerSec(entry.tok_per_sec) ?? "–",
           },
         ]}
       />
 
       <MetricGroup
-        title="Tokens"
+        title={t("generationStats.timing.tokens")}
         items={[
           {
-            label: "Input (prompt)",
+            label: t("apiMonitor.inputPrompt"),
             value: optionalCount(entry.prompt_tokens),
           },
           {
-            label: "Output (completion)",
+            label: t("apiMonitor.outputCompletion"),
             value: optionalCount(entry.completion_tokens),
           },
-          { label: "Total", value: optionalCount(entry.total_tokens) },
-          { label: "Context", value: optionalCount(entry.context_length) },
+          { label: t("generationStats.timing.total"), value: optionalCount(entry.total_tokens) },
+          { label: t("context.title"), value: optionalCount(entry.context_length) },
           {
-            label: "Context used",
+            label: t("apiMonitor.contextUsed"),
             value: <ContextUsageBar value={entry.context_usage} />,
           },
-          { label: "Stop reason", value: entry.stop_reason ?? "–" },
+          { label: t("generationStats.timing.stopReason"), value: entry.stop_reason ?? "–" },
         ]}
       />
 
       {entry.error ? (
-        <PayloadBlock title="Error" body={entry.error} tone="error" />
+        <PayloadBlock title={t("common.error")} body={entry.error} tone="error" />
       ) : null}
 
       <PayloadBlock
         key={`${entry.id}:prompt`}
-        title="Prompt"
+        title={t("translate.promptLabel")}
         body={prompt}
         truncated={entry.prompt_truncated && detail?.prompt == null}
         loading={loading}
       />
       <PayloadBlock
         key={`${entry.id}:reply`}
-        title="Reply"
+        title={t("apiMonitor.reply")}
         body={reply}
         truncated={entry.reply_truncated && !detailIsCurrent}
         loading={loading}
@@ -949,8 +951,8 @@ function QuickStart({
         <h3 className="text-ui-15 font-semibold text-foreground">{t("api-monitor.noApiTrafficYet")}</h3>
         <p className="text-sm text-muted-foreground">
           {model
-            ? "Send a request to the base URL to see it here."
-            : "Load a model, then send a request to see it here."}
+            ? t("apiMonitor.sendARequestToTheBase")
+            : t("apiMonitor.loadAModelThenSendA")}
         </p>
       </div>
       <ApiExampleTabNav kind={kind} onChange={setKind} className="justify-center" />
@@ -1124,13 +1126,13 @@ export function ApiMonitorPage(): ReactElement {
       }
       setUnloadError(
         stillResident
-          ? `The API loaded "${stillResident}" while unloading, so it is still using memory. Unload again to release it.`
+          ? translate("apiMonitor.theApiLoadedWhileUnloadingSo2", { v0: stillResident })
           : null,
       );
       refresh();
     } catch (err: unknown) {
       setUnloadError(
-        err instanceof Error ? err.message : "Failed to unload the model",
+        err instanceof Error ? err.message : translate("apiMonitor.failedToUnloadTheModel"),
       );
     } finally {
       setUnloading(false);
@@ -1412,10 +1414,10 @@ export function ApiMonitorPage(): ReactElement {
   );
   const ejectLabel =
     served.length > 1
-      ? `Eject all ${served.length} models and free their memory`
+      ? t("apiMonitor.ejectAllModelsAndFreeTheir2", { v0: served.length })
       : served.length === 1
-        ? `Eject ${servedName(served[0])} and free its memory`
-        : "No model is loaded";
+        ? t("apiMonitor.ejectAndFreeItsMemory2", { v0: String(servedName(served[0])) })
+        : t("apiMonitor.noModelIsLoaded");
   const rowFacts = (model: ServedModel): ReactElement => {
     const { id } = model;
     // Since the latest completed load: an earlier one may have had another window; a failed one changed nothing.
@@ -1455,7 +1457,7 @@ export function ApiMonitorPage(): ReactElement {
       <>
         <dl className={FACT_CELL}>
           {used != null && windowSize ? (
-            <Fact label="Context">
+            <Fact label={translate("context.title")}>
               <ContextUsageChip
                 ringFirst={true}
                 pinOnClick={true}
@@ -1473,7 +1475,7 @@ export function ApiMonitorPage(): ReactElement {
         </dl>
         <dl className={FACT_CELL}>
           {rowStats.tokensPerSecond != null ? (
-            <Fact label="Speed" icon={SpeedMeterIcon}>
+            <Fact label={translate("settings.voice.readAloud.speedLabel")} icon={SpeedMeterIcon}>
               <span className="tabular-nums">
                 {rowStats.tokensPerSecond.toFixed(1)} tok/s
               </span>
@@ -1490,7 +1492,7 @@ export function ApiMonitorPage(): ReactElement {
           ) : null}
         </dl>
         <dl className={FACT_CELL}>
-          <Fact label="Requests" icon={ArrowDataTransferVerticalIcon}>
+          <Fact label={translate("apiMonitor.requests")} icon={ArrowDataTransferVerticalIcon}>
             <span className="tabular-nums">{formatCount(rowStats.total)}</span>
             {rowStats.errors > 0 ? (
               <span className="tabular-nums text-red-600 dark:text-red-400">
@@ -1606,9 +1608,7 @@ export function ApiMonitorPage(): ReactElement {
                 />
               </span>
               <div className="flex min-w-0 flex-col">
-                <span className="text-ui-11 text-muted-foreground">
-                  Base URL
-                </span>
+                <span className="text-ui-11 text-muted-foreground">{t("apiMonitor.baseUrl")}</span>
                 {/* h-5: at the copy button's 28px the chip sat below the text. */}
                 <div className="group/copy flex h-5 min-w-0 items-center gap-1">
                   <span className="truncate font-mono text-ui-13 text-foreground">
@@ -1652,10 +1652,10 @@ export function ApiMonitorPage(): ReactElement {
                     )}
                   />
                   {reload.reloadingKey === "*"
-                    ? "Reloading"
+                    ? t("apiMonitor.reloading")
                     : served.length > 1
-                      ? "Reload all"
-                      : "Reload"}
+                      ? t("apiMonitor.reloadAll")
+                      : t("browser.reload")}
                 </Button>
               </ToolbarTooltip>
               <ToolbarTooltip label={ejectLabel}>
@@ -1677,10 +1677,10 @@ export function ApiMonitorPage(): ReactElement {
                     className={cn("size-4", ejecting && "animate-pulse")}
                   />
                   {ejecting
-                    ? "Ejecting"
+                    ? t("floatingPanels.loadedModels.ejecting")
                     : served.length > 1
-                      ? "Eject all"
-                      : "Eject"}
+                      ? t("assistantUi.ejectAll")
+                      : t("settings.general.rag.unload")}
                 </Button>
               </ToolbarTooltip>
             </div>
@@ -1695,15 +1695,13 @@ export function ApiMonitorPage(): ReactElement {
           </div>
           <div className={cn("border-t px-5 pt-3.5 pb-5", DIVIDER)}>
             {served.length === 0 ? (
-              <p className="text-ui-12 text-muted-foreground">
-                No models loaded
-                <MultiModelHint servedCount={0} />
+              <p className="text-ui-12 text-muted-foreground">{t("floatingPanels.loadedModels.noneLoaded")}<MultiModelHint servedCount={0} />
               </p>
             ) : (
               <div className="@container/served flex flex-col gap-2">
                 <p className="text-ui-12 text-muted-foreground">
                   {served.length === 1
-                    ? "1 model answering requests"
+                    ? t("apiMonitor.n1ModelAnsweringRequests")
                     : `${served.length} models answering requests`}
                   <MultiModelHint servedCount={served.length} />
                 </p>
@@ -1755,17 +1753,17 @@ export function ApiMonitorPage(): ReactElement {
             hint={queued > 0 ? `${formatCount(queued)} queued` : undefined}
           />
           <Stat
-            label="Requests"
+            label={t("apiMonitor.requests")}
             value={formatCount(modelStats.total)}
             hint={loggingDisabled ? "recording off" : "in the recent log"}
           />
           <Stat
-            label="Errors"
+            label={t("apiMonitor.errors")}
             value={formatCount(modelStats.errors)}
             tone={modelStats.errors > 0 ? "error" : "default"}
             hint={
               modelStats.errorRate != null
-                ? `${Math.round(modelStats.errorRate * 100)}% of finished`
+                ? t("apiMonitor.ofFinished2", { v0: String(Math.round(modelStats.errorRate * 100)) })
                 : undefined
             }
           />
@@ -1788,7 +1786,7 @@ export function ApiMonitorPage(): ReactElement {
             hint="while decoding"
           />
           <Stat
-            label="Tokens"
+            label={t("generationStats.timing.tokens")}
             value={formatCount(modelStats.totalTokens)}
             hint={`${formatCount(modelStats.inputTokens)} in · ${formatCount(modelStats.outputTokens)} out`}
           />
@@ -1866,7 +1864,7 @@ export function ApiMonitorPage(): ReactElement {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL_MODELS}>All models</SelectItem>
+                  <SelectItem value={ALL_MODELS}>{t("api-monitor.allModels")}</SelectItem>
                   {loggedModels.map((model) => (
                     <SelectItem key={model} value={model}>
                       {npuName(model) ?? model}
@@ -1882,14 +1880,14 @@ export function ApiMonitorPage(): ReactElement {
                 </span>
               ) : null}
               <ToolbarTooltip
-                label={paused ? "Resume the live feed" : "Pause the live feed"}
+                label={paused ? t("apiMonitor.resumeTheLiveFeed") : t("apiMonitor.pauseTheLiveFeed")}
               >
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   aria-label={
-                    paused ? "Resume the live feed" : "Pause the live feed"
+                    paused ? t("apiMonitor.resumeTheLiveFeed") : t("apiMonitor.pauseTheLiveFeed")
                   }
                   aria-pressed={paused}
                   onClick={() => setPaused(!paused)}
@@ -1910,14 +1908,14 @@ export function ApiMonitorPage(): ReactElement {
                   )}
                 </Button>
               </ToolbarTooltip>
-              <ToolbarTooltip label="Refresh">
+              <ToolbarTooltip label={t("settings.library.storageRefresh")}>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
                   onClick={refresh}
                   disabled={refreshing}
-                  aria-label="Refresh"
+                  aria-label={t("settings.library.storageRefresh")}
                   className="rounded-full"
                 >
                   <HugeiconsIcon
@@ -1984,9 +1982,7 @@ export function ApiMonitorPage(): ReactElement {
                     ))}
                   </div>
                 ) : visible.length === 0 ? (
-                  <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-muted-foreground">
-                    No requests match this filter.
-                    <Button
+                  <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-sm text-muted-foreground">{t("apiMonitor.noRequestsMatchThisFilter")}<Button
                       type="button"
                       variant="outline"
                       size="sm"
@@ -1996,9 +1992,7 @@ export function ApiMonitorPage(): ReactElement {
                         setModelFilter(ALL_MODELS);
                       }}
                       className="rounded-full"
-                    >
-                      Clear filters
-                    </Button>
+                    >{t("library.toolbar.clearFilters")}</Button>
                   </div>
                 ) : (
                   visible.map((entry) => (

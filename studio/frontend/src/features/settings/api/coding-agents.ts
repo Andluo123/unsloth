@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type CodingAgentsInfo = {
   agents: string[];
@@ -25,7 +26,7 @@ async function fetchCodingAgents(): Promise<CodingAgentsInfo> {
   const res = await authFetch("/api/settings/coding-agents");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load installed coding agents"),
+      await readFastApiError(res, translate("settings.failedToLoadInstalledCodingAgents")),
     );
   }
   return fromApi(await res.json());

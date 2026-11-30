@@ -12,15 +12,16 @@ import type {
 } from "../api/keyless-api-access";
 import { psSingle, shSingle } from "./agent-command.ts";
 import { keylessBaseEligible } from "./keyless-example-eligibility.ts";
+import { translate } from "@/i18n";
 
 const KEY_PLACEHOLDER = "sk-unsloth-YOUR_KEY";
 const KEYLESS_KEY_PLACEHOLDER = "not-needed";
-const STATE = "I was charged twice. Please fix this ASAP.";
-const INSTRUCTIONS = "What is this ticket about?";
+const STATE = translate("settings.iWasChargedTwicePleaseFix");
+const INSTRUCTIONS = translate("settings.whatIsThisTicketAbout");
 const CRITERIA = {
-  billing: "Charges, refunds or invoices",
-  technical: "Bugs or errors in the product",
-  other: "Anything else",
+  billing: translate("settings.chargesRefundsOrInvoices"),
+  technical: translate("settings.bugsOrErrorsInTheProduct"),
+  other: translate("settings.anythingElse"),
 };
 
 export function decisionApiKey(

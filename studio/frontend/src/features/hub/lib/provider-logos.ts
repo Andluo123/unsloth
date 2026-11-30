@@ -73,7 +73,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "microsoft",
-		name: "Microsoft",
+		name: translate("hub.microsoft"),
 		logoPath: "/hub/profile/logo/microsoft.svg",
 		treatment: "original",
 		background: "white",
@@ -100,7 +100,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "moonshotai",
-		name: "Moonshot AI",
+		name: translate("hub.moonshotAi"),
 		logoPath: "/hub/profile/logo/moonshot.jpg",
 		treatment: "original",
 		background: "transparent",
@@ -129,7 +129,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "minimax",
-		name: "MiniMax AI",
+		name: translate("hub.minimaxAi"),
 		logoPath: "/hub/profile/logo/minimax-color.png",
 		treatment: "original",
 		background: "white",
@@ -138,7 +138,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "liquidai",
-		name: "Liquid AI",
+		name: translate("hub.liquidAi"),
 		logoPath: "/provider-logos/liquid.svg",
 		treatment: "mono-black",
 		background: "white",
@@ -148,7 +148,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "thinkingmachines",
-		name: "Thinking Machines Lab",
+		name: translate("hub.thinkingMachinesLab"),
 		logoPath: "/hub/profile/logo/thinkingmachines.png",
 		treatment: "original",
 		background: "white",
@@ -159,7 +159,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "black-forest-labs",
-		name: "Black Forest Labs",
+		name: translate("hub.blackForestLabs"),
 		logoPath: "/hub/profile/logo/black-forest-labs.png",
 		treatment: "original",
 		background: "white",
@@ -191,7 +191,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "ornith-ai",
-		name: "Ornith",
+		name: translate("hub.ornith"),
 		logoPath: "/hub/profile/logo/ornith.png",
 		treatment: "original",
 		background: "transparent",
@@ -202,7 +202,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "recursivesi",
-		name: "Recursive Superintelligence",
+		name: translate("hub.recursiveSuperintelligence"),
 		logoPath: "/hub/profile/logo/recursivesi.png",
 		treatment: "mono-theme",
 		background: "transparent",
@@ -212,7 +212,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "huggingface",
-		name: "Hugging Face",
+		name: translate("picker.huggingFace"),
 		logoPath: "/hub/profile/logo/hf.svg",
 		treatment: "original",
 		background: "white",
@@ -231,7 +231,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "cohere",
-		name: "Cohere Labs",
+		name: translate("hub.cohereLabs"),
 		logoPath: "/hub/profile/logo/cohere.png",
 		treatment: "original",
 		background: "white",
@@ -249,7 +249,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 
 	{
 		id: "google",
-		name: "Google",
+		name: translate("browser.google"),
 		logoPath: "/hub/profile/logo/google.png",
 		treatment: "original",
 		background: "white",
@@ -277,7 +277,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 	// After NVIDIA so `Mistral-NeMo-` wins.
 	{
 		id: "mistralai",
-		name: "Mistral AI",
+		name: translate("hub.mistralAi"),
 		logoPath: "/hub/profile/logo/mistral.svg",
 		treatment: "original",
 		background: "white",
@@ -287,7 +287,7 @@ export const PROVIDER_LOGOS: readonly ProviderLogo[] = [
 	// Last among Llama-prefix providers so NVIDIA's Nemotron/Minitron match first.
 	{
 		id: "meta-llama",
-		name: "Meta",
+		name: translate("hub.meta"),
 		logoPath: "/hub/profile/logo/meta.svg",
 		treatment: "original",
 		background: "white",

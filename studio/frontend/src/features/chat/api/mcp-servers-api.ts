@@ -381,7 +381,7 @@ export function readMcpUiResource(
   const query = new URLSearchParams({ uri });
   if (scope.threadId) query.set("thread_id", scope.threadId);
   if (scope.sessionId) query.set("session_id", scope.sessionId);
-  return mcpRequest(translate("chat.uiResource", { v0: serverId, v1: query }));
+  return mcpRequest(`/${serverId}/ui-resource?${query}`);
 }
 
 /** `serverId` comes from the tool part that drew the frame, never the widget. A 409 rejects with

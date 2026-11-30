@@ -4,6 +4,7 @@ import type {
   NativePathLeaseResponse,
   NativePathOperation,
 } from "./types";
+import { translate } from "@/i18n";
 
 async function invokeNative<T>(
   command: string,
@@ -11,7 +12,7 @@ async function invokeNative<T>(
 ): Promise<T> {
   if (!isTauri) {
     throw new Error(
-      "Native desktop features are only available in the Tauri app.",
+      translate("nativeIntents.nativeDesktopFeaturesAreOnlyAvailable"),
     );
   }
   const { invoke } = await import("@tauri-apps/api/core");

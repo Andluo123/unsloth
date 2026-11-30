@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { InferenceParams } from "../types/runtime";
+import { translate } from "@/i18n";
 
 const API_FIELDS = {
   temperature: "temperature",
@@ -72,10 +73,10 @@ export function samplingSaveStatus(
 ): string | null {
   if (remember) {
     return saved && sameSampling(saved, current)
-      ? "Saved for this model"
-      : "Unsaved changes";
+      ? translate("chat.savedForThisModel")
+      : translate("chat.unsavedChanges");
   }
-  return saved ? "Saved settings will be forgotten" : null;
+  return saved ? translate("chat.savedSettingsWillBeForgotten") : null;
 }
 
 export function recommendedSampling(

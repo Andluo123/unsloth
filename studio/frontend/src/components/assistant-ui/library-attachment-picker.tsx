@@ -169,7 +169,7 @@ export function LibraryAttachmentPicker({ onClose }: { onClose: () => void }) {
             {loading || pending ? (
               <Spinner
                 className="mx-auto my-4 size-5"
-                label={pending ? "Attaching file" : "Loading Library"}
+                label={pending ? t("assistantUi.attachingFile") : t("assistantUi.loadingLibrary")}
               />
             ) : null}
             {!loading && !pending ? (

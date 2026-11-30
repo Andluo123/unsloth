@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Collapsible,
@@ -72,14 +72,14 @@ import { FieldLabel } from "../shared/field-label";
 
 const SAMPLING_OPTIONS: Array<{ value: SeedSamplingStrategy; label: string }> =
   [
-    { value: "ordered", label: "Ordered" },
-    { value: "shuffle", label: "Shuffle" },
+    { value: "ordered", label: translate("recipeStudio.ordered") },
+    { value: "shuffle", label: translate("recipeStudio.shuffle") },
   ];
 
 const SELECTION_OPTIONS: Array<{ value: SeedSelectionType; label: string }> = [
-  { value: "none", label: "None" },
-  { value: "index_range", label: "Index range" },
-  { value: "partition_block", label: "Partition block" },
+  { value: "none", label: translate("chatBackground.none") },
+  { value: "index_range", label: translate("recipeStudio.indexRange") },
+  { value: "partition_block", label: translate("recipeStudio.partitionBlock") },
 ];
 
 const LOCAL_ACCEPT = ".csv,.json,.jsonl,.parquet";
@@ -132,10 +132,10 @@ function splitGithubRepoInput(value: string): string[] {
 function getGithubRepoError(repo: string): string | null {
   const parts = repo.split("/");
   if (parts.length !== 2 || parts.some((part) => !part.trim())) {
-    return "Use owner/name.";
+    return translate("recipeStudio.useOwnerName");
   }
   if (parts.some((part) => !GITHUB_REPO_PART_RE.test(part))) {
-    return "Use only GitHub repo characters.";
+    return translate("recipeStudio.useOnlyGithubRepoCharacters");
   }
   return null;
 }
@@ -229,10 +229,10 @@ export function GithubRepoSeedForm({
   }
 
   function handleRepoKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (["Enter", ",", " "].includes(event.key)) {
+    if ([translate("components.enter"), ",", " "].includes(event.key)) {
       event.preventDefault();
       addRepos(repoDraft);
-    } else if (event.key === "Backspace" && !repoDraft && repos.length > 0) {
+    } else if (event.key === translate("audio.backspace") && !repoDraft && repos.length > 0) {
       event.preventDefault();
       removeRepo(repos.length - 1);
     }
@@ -299,8 +299,7 @@ export function GithubRepoSeedForm({
             aria-describedby={`${repoHelpId}${hasRepoErrors ? ` ${repoErrorId}` : ""}`}
           />
         </div>
-        <p id={repoHelpId} className="text-xs text-muted-foreground">
-          Stored as one <code>owner/name</code> repo per line in the recipe.
+        <p id={repoHelpId} className="text-xs text-muted-foreground">{t("recipeStudio.storedAsOne")}<code>owner/name</code> repo per line in the recipe.
         </p>
         {hasRepoErrors && (
           <ul id={repoErrorId} className="space-y-0.5 text-xs text-red-600">
@@ -339,8 +338,8 @@ export function GithubRepoSeedForm({
         />
         <p id={tokenHelpId} className="text-xs text-muted-foreground">
           {usingEnvToken
-            ? "Unsloth detected a server env token, so saved/shared recipes can leave this blank."
-            : "Blank is safest for saved/shared recipes because Unsloth will read the server environment at run time."}
+            ? t("recipeStudio.unslothDetectedAServerEnvToken")
+            : t("recipeStudio.blankIsSafestForSavedShared")}
         </p>
         {hasToken && (
           <p className="rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-300">{t("recipe-studio.personalAccessTokensAreSensitivePrefer")}</p>
@@ -348,9 +347,7 @@ export function GithubRepoSeedForm({
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-xs font-semibold uppercase text-muted-foreground">
-          Fetch scope
-        </legend>
+        <legend className="text-xs font-semibold uppercase text-muted-foreground">{t("recipeStudio.fetchScope")}</legend>
         <div className="grid gap-1.5">
           <FieldLabel
             label={t("recipe-studio.itemsPerRepo")}
@@ -368,8 +365,7 @@ export function GithubRepoSeedForm({
             placeholder="100"
             aria-describedby={limitHelpId}
           />
-          <p id={limitHelpId} className="text-xs text-muted-foreground">
-            Estimate before comments: up to {estimatedItems.toLocaleString()}{" "}
+          <p id={limitHelpId} className="text-xs text-muted-foreground">{t("recipeStudio.estimateBeforeCommentsUpTo")}{estimatedItems.toLocaleString()}{" "}
             rows ({repos.length || 0} repos × {itemTypes.length} item types ×{" "}
             {boundedLimit} limit). Commit crawling uses each repo's default
             branch.
@@ -377,9 +373,7 @@ export function GithubRepoSeedForm({
         </div>
 
         <div className="grid gap-1.5">
-          <span className="text-xs font-semibold uppercase text-muted-foreground">
-            Item types
-          </span>
+          <span className="text-xs font-semibold uppercase text-muted-foreground">{t("recipeStudio.itemTypes")}</span>
           <div className="flex flex-wrap gap-3 text-xs">
             {(["issues", "pulls", "commits"] as const).map((kind) => {
               const checked = itemTypes.includes(kind);
@@ -492,29 +486,29 @@ function getPreviewEmptyStateCopy(mode: SeedConfig["seed_source_type"]): {
 } {
   if (mode === "local") {
     return {
-      title: "No preview yet",
+      title: translate("recipeStudio.noPreviewYet"),
       description:
-        "Upload a CSV, JSON, or JSONL file and click Load to see a sample.",
+        translate("recipeStudio.uploadACsvJsonOrJsonl"),
     };
   }
   if (mode === "unstructured") {
     return {
-      title: "No preview yet",
+      title: translate("recipeStudio.noPreviewYet"),
       description:
         "Upload your documents and the preview will appear once processing is done.",
     };
   }
   if (mode === "github_repo") {
     return {
-      title: "GitHub data loads during Check or Run",
+      title: translate("recipeStudio.githubDataLoadsDuringCheckOr"),
       description:
         "Configure repos, item types, and limits above. GitHub crawling can take minutes on large repos; watch logs for page and rate-limit updates.",
     };
   }
   return {
-    title: "No preview yet",
+    title: translate("recipeStudio.noPreviewYet"),
     description:
-      "Select a Hugging Face dataset and click Load to see a sample.",
+      translate("recipeStudio.selectAHuggingFaceDatasetAnd"),
   };
 }
 
@@ -561,7 +555,7 @@ async function fileToBase64Payload(file: File): Promise<string> {
       const parts = value.split(",");
       resolve(parts.length > 1 ? parts[1] : value);
     };
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error(translate("studio.training.failedToReadFile")));
     reader.readAsDataURL(file);
   });
 }
@@ -585,7 +579,7 @@ export function SeedDialog({
       if (config.unstructured_file_ids?.length) {
         return config.unstructured_file_ids.map((id, i) => ({
           id,
-          name: config.unstructured_file_names?.[i] ?? "Unknown",
+          name: config.unstructured_file_names?.[i] ?? translate("settings.sandbox.prepUnknown"),
           size: config.unstructured_file_sizes?.[i] ?? 0,
           status: "ok" as const,
         }));
@@ -644,7 +638,7 @@ export function SeedDialog({
         setUnstructuredFiles(
           config.unstructured_file_ids.map((id, i) => ({
             id,
-            name: config.unstructured_file_names?.[i] ?? "Unknown",
+            name: config.unstructured_file_names?.[i] ?? translate("settings.sandbox.prepUnknown"),
             size: config.unstructured_file_sizes?.[i] ?? 0,
             status: "ok" as const,
           })),
@@ -669,7 +663,7 @@ export function SeedDialog({
     setUnstructuredFiles(
       config.unstructured_file_ids.map((id, i) => ({
         id,
-        name: config.unstructured_file_names?.[i] ?? "Unknown",
+        name: config.unstructured_file_names?.[i] ?? translate("settings.sandbox.prepUnknown"),
         size: config.unstructured_file_sizes?.[i] ?? 0,
         status: "ok" as const,
       })),
@@ -746,7 +740,7 @@ export function SeedDialog({
         if (mode === "hf") {
           const datasetName = config.hf_repo_id.trim();
           if (!datasetName) {
-            throw new Error("Dataset repo is required.");
+            throw new Error(translate("recipeStudio.datasetRepoIsRequired"));
           }
           const response = await inspectSeedDataset({
             dataset_name: datasetName,
@@ -781,11 +775,11 @@ export function SeedDialog({
 
         if (mode === "local") {
           if (!localFile) {
-            throw new Error("Select a local CSV/JSON/JSONL file first.");
+            throw new Error(translate("recipeStudio.selectALocalCsvJsonJsonl"));
           }
           if (localFile.size > LOCAL_SEED_UPLOAD_MAX_BYTES) {
             throw new Error(
-              `File too large (max ${LOCAL_SEED_UPLOAD_MAX_LABEL}).`,
+              translate("recipeStudio.fileTooLargeMax2", { v0: LOCAL_SEED_UPLOAD_MAX_LABEL }),
             );
           }
           const payload = await fileToBase64Payload(localFile);
@@ -828,7 +822,7 @@ export function SeedDialog({
             .map((f) => f.name);
 
           if (fileIds.length === 0) {
-            setInspectError("No files uploaded");
+            setInspectError(translate("recipeStudio.noFilesUploaded"));
             return false;
           }
 
@@ -864,7 +858,7 @@ export function SeedDialog({
       } catch (error) {
         if (!opts?.silent) {
           setInspectError(
-            getErrorMessage(error, "Failed to load seed metadata."),
+            getErrorMessage(error, translate("recipeStudio.failedToLoadSeedMetadata")),
           );
         }
         setPreviewRows([]);
@@ -944,8 +938,8 @@ export function SeedDialog({
   return (
     <Tabs defaultValue="config" className="w-full min-w-0">
       <TabsList className="w-full">
-        <TabsTrigger value="config">Config</TabsTrigger>
-        <TabsTrigger value="preview">Preview</TabsTrigger>
+        <TabsTrigger value="config">{t("recipeStudio.config")}</TabsTrigger>
+        <TabsTrigger value="preview">{t("browser.file.preview")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="config" className="min-w-0 pt-3">
@@ -954,7 +948,7 @@ export function SeedDialog({
             <>
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="Dataset"
+                  label={t("studio.wizard.datasetTitle")}
                   htmlFor={datasetId}
                   hint={t("recipe-studio.huggingFaceDatasetRepoId")}
                 />
@@ -984,7 +978,7 @@ export function SeedDialog({
                     onClick={() => void loadSeedMetadata()}
                     disabled={isInspecting || !config.hf_repo_id.trim()}
                   >
-                    {isInspecting ? "Loading..." : "Load"}
+                    {isInspecting ? "Loading..." : t("picker.linkedModelLoad")}
                   </Button>
                 </div>
               </div>
@@ -1039,11 +1033,10 @@ export function SeedDialog({
                   onClick={() => void loadSeedMetadata()}
                   disabled={isInspecting || !localFile}
                 >
-                  {isInspecting ? "Loading..." : "Load"}
+                  {isInspecting ? "Loading..." : t("picker.linkedModelLoad")}
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Max {LOCAL_SEED_UPLOAD_MAX_LABEL} per file.
+              <p className="text-xs text-muted-foreground">{t("assistantUi.max")}{LOCAL_SEED_UPLOAD_MAX_LABEL} per file.
               </p>
               {(localFile?.name || config.local_file_name?.trim()) && (
                 <p className="text-xs text-muted-foreground">
@@ -1232,7 +1225,7 @@ export function SeedDialog({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Start"
+                      label={t("audio.start")}
                       hint={t("recipe-studio.inclusiveStartRowIndexFor")}
                     />
                     <Input
@@ -1264,7 +1257,7 @@ export function SeedDialog({
               {config.selection_type === "partition_block" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5">
-                    <FieldLabel label="Index" hint={t("recipe-studio.partitionIndexToLoad")} />
+                    <FieldLabel label={t("recipeStudio.index")} hint={t("recipe-studio.partitionIndexToLoad")} />
                     <Input
                       className="nodrag"
                       inputMode="numeric"
@@ -1276,7 +1269,7 @@ export function SeedDialog({
                   </div>
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Partitions"
+                      label={t("recipeStudio.partitions")}
                       hint={t("recipe-studio.totalNumberOfPartitions")}
                     />
                     <Input
@@ -1314,9 +1307,9 @@ export function SeedDialog({
           ) : (
             <div className="space-y-2">
               <div className="text-xs text-muted-foreground">
-                Loaded columns: {previewColumns.join(", ") || "None"}
+                Loaded columns: {previewColumns.join(", ") || t("chatBackground.none")}
                 {mode === "unstructured" && config.seed_total_rows
-                  ? ` - ${config.seed_total_rows} chunks in total, ${previewRows.length} shown`
+                  ? t("recipeStudio.chunksInTotalShown2", { v0: config.seed_total_rows, v1: previewRows.length })
                   : null}
               </div>
               <div className="max-h-[calc(360px*var(--ui-space-scale,1))] overflow-y-auto overflow-x-hidden scroll-rounded rounded-xl corner-squircle border border-border/60">
@@ -1370,7 +1363,7 @@ export function SeedDialog({
                                 );
                               }
                               if (imagePreview?.kind === "too_large") {
-                                return "Image too large to preview";
+                                return translate("recipe-studio.imageTooLargeToPreview");
                               }
                               const value = stringifyCell(row[col]);
                               const rowHasExpandableCell =

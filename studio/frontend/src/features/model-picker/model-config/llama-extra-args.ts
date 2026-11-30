@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Not a shell: quotes and backslashes exist only so a template or grammar can hold spaces. */
@@ -467,92 +468,92 @@ export type ExtraArgsDiagnostic = {
 
 /** Hard-coded since the backend always denies these, even before the async catalogue loads. */
 const MANAGED_CONTROL_FLAGS: Record<string, string> = {
-  "--parallel": "Parallel Slots",
-  "--n-parallel": "Parallel Slots",
-  "-np": "Parallel Slots",
+  "--parallel": translate("model-picker.parallelSlots"),
+  "--n-parallel": translate("model-picker.parallelSlots"),
+  "-np": translate("model-picker.parallelSlots"),
 };
 
 /** The backend appends these last and reconciles sizing ones, so this explains which value wins. */
 const CONTROL_OWNED_FLAGS: Record<string, string> = {
-  "--ctx-size": "Context",
-  "-c": "Context",
-  "--batch-size": "Batch Size",
-  "-b": "Batch Size",
+  "--ctx-size": translate("context.title"),
+  "-c": translate("context.title"),
+  "--batch-size": translate("studio.params.batchSize"),
+  "-b": translate("studio.params.batchSize"),
   "--ubatch-size": "Micro-batch Size",
   "-ub": "Micro-batch Size",
-  "--cache-type-k": "KV Cache Dtype",
-  "-ctk": "KV Cache Dtype",
-  "--cache-type-v": "KV Cache Dtype",
-  "-ctv": "KV Cache Dtype",
-  "--gpu-layers": "GPU Layers",
-  "--n-gpu-layers": "GPU Layers",
-  "-ngl": "GPU Layers",
-  "--n-cpu-moe": "MoE Layers on CPU",
-  "-ncmoe": "MoE Layers on CPU",
-  "--split-mode": "Tensor Parallelism",
-  "-sm": "Tensor Parallelism",
-  "--spec-type": "Speculative Decoding",
-  "--spec-draft-n-max": "Draft Tokens",
-  "--chat-template": "Chat Template",
-  "--chat-template-file": "Chat Template",
+  "--cache-type-k": translate("model-picker.kvCacheDtype"),
+  "-ctk": translate("model-picker.kvCacheDtype"),
+  "--cache-type-v": translate("model-picker.kvCacheDtype"),
+  "-ctv": translate("model-picker.kvCacheDtype"),
+  "--gpu-layers": translate("model-picker.gpuLayers"),
+  "--n-gpu-layers": translate("model-picker.gpuLayers"),
+  "-ngl": translate("model-picker.gpuLayers"),
+  "--n-cpu-moe": translate("model-picker.moeLayersOnCpu"),
+  "-ncmoe": translate("model-picker.moeLayersOnCpu"),
+  "--split-mode": translate("model-picker.tensorParallelism"),
+  "-sm": translate("model-picker.tensorParallelism"),
+  "--spec-type": translate("model-picker.speculativeDecoding"),
+  "--spec-draft-n-max": translate("model-picker.draftTokens"),
+  "--chat-template": translate("model-picker.chatTemplate"),
+  "--chat-template-file": translate("model-picker.chatTemplate"),
   "--load-mode": "Mmap/Mlock",
   "-lm": "Mmap/Mlock",
   // Both halves and both spellings, since builds differ.
-  "--spec-draft-type-k": "Spec Decoding KV Cache Dtype",
-  "-ctkd": "Spec Decoding KV Cache Dtype",
-  "--cache-type-k-draft": "Spec Decoding KV Cache Dtype",
-  "--spec-draft-type-v": "Spec Decoding KV Cache Dtype",
-  "-ctvd": "Spec Decoding KV Cache Dtype",
-  "--cache-type-v-draft": "Spec Decoding KV Cache Dtype",
-  "--ctx-checkpoints": "Checkpoints",
-  "-ctxcp": "Checkpoints",
+  "--spec-draft-type-k": translate("model-picker.specDecodingKvCacheDtype"),
+  "-ctkd": translate("model-picker.specDecodingKvCacheDtype"),
+  "--cache-type-k-draft": translate("model-picker.specDecodingKvCacheDtype"),
+  "--spec-draft-type-v": translate("model-picker.specDecodingKvCacheDtype"),
+  "-ctvd": translate("model-picker.specDecodingKvCacheDtype"),
+  "--cache-type-v-draft": translate("model-picker.specDecodingKvCacheDtype"),
+  "--ctx-checkpoints": translate("modelPicker.checkpoints"),
+  "-ctxcp": translate("modelPicker.checkpoints"),
   // Older upstream spelling.
-  "--swa-checkpoints": "Checkpoints",
-  "--cache-ram": "Cache RAM",
-  "-cram": "Cache RAM",
+  "--swa-checkpoints": translate("modelPicker.checkpoints"),
+  "--cache-ram": translate("model-picker.cacheRam"),
+  "-cram": translate("model-picker.cacheRam"),
 };
 
 /** `_strip_device_extra_args` deletes these whenever gpu_ids is set. */
 const GPU_SELECTION_STRIPPED_FLAGS: Record<string, string> = {
-  "--device": "GPU selection",
-  "-dev": "GPU selection",
-  "--main-gpu": "GPU selection",
-  "-mg": "GPU selection",
+  "--device": translate("modelPicker.gpuSelection"),
+  "-dev": translate("modelPicker.gpuSelection"),
+  "--main-gpu": translate("modelPicker.gpuSelection"),
+  "-mg": translate("modelPicker.gpuSelection"),
 };
 
 /** strip_shadowing_flags(strip_offload=True) drops these in manual mode; -ngl is promoted instead. */
 const MANUAL_OFFLOAD_STRIPPED_FLAGS: Record<string, string> = {
-  "--n-cpu-moe": "MoE Layers on CPU",
-  "-ncmoe": "MoE Layers on CPU",
-  "--cpu-moe": "MoE Layers on CPU",
-  "-cmoe": "MoE Layers on CPU",
-  "--fit": "GPU Memory",
-  "-fit": "GPU Memory",
+  "--n-cpu-moe": translate("model-picker.moeLayersOnCpu"),
+  "-ncmoe": translate("model-picker.moeLayersOnCpu"),
+  "--cpu-moe": translate("model-picker.moeLayersOnCpu"),
+  "-cmoe": translate("model-picker.moeLayersOnCpu"),
+  "--fit": translate("model-picker.gpuMemory"),
+  "-fit": translate("model-picker.gpuMemory"),
 };
 
 /** apply_model_memory_policy strips these: keep-resident owns the load mode. */
 const KEEP_RESIDENT_STRIPPED_FLAGS: Record<string, string> = {
-  "--mlock": "Keep model in GPU memory",
-  "-mlock": "Keep model in GPU memory",
-  "--load-mode": "Keep model in GPU memory",
-  "-lm": "Keep model in GPU memory",
-  "--no-mmap": "Keep model in GPU memory",
-  "-no-mmap": "Keep model in GPU memory",
-  "--mmap": "Keep model in GPU memory",
-  "--direct-io": "Keep model in GPU memory",
-  "-dio": "Keep model in GPU memory",
-  "--no-direct-io": "Keep model in GPU memory",
-  "-ndio": "Keep model in GPU memory",
+  "--mlock": translate("settings.resources.modelMemory.keepResident"),
+  "-mlock": translate("settings.resources.modelMemory.keepResident"),
+  "--load-mode": translate("settings.resources.modelMemory.keepResident"),
+  "-lm": translate("settings.resources.modelMemory.keepResident"),
+  "--no-mmap": translate("settings.resources.modelMemory.keepResident"),
+  "-no-mmap": translate("settings.resources.modelMemory.keepResident"),
+  "--mmap": translate("settings.resources.modelMemory.keepResident"),
+  "--direct-io": translate("settings.resources.modelMemory.keepResident"),
+  "-dio": translate("settings.resources.modelMemory.keepResident"),
+  "--no-direct-io": translate("settings.resources.modelMemory.keepResident"),
+  "-ndio": translate("settings.resources.modelMemory.keepResident"),
 };
 
 /** mmap and dio hold no full host copy, so they stay. */
 const NO_RAM_RESERVE_STRIPPED_FLAGS: Record<string, string> = {
-  "--mlock": "Don't reserve system RAM",
-  "-mlock": "Don't reserve system RAM",
-  "--no-mmap": "Don't reserve system RAM",
-  "-no-mmap": "Don't reserve system RAM",
-  "--no-direct-io": "Don't reserve system RAM",
-  "-ndio": "Don't reserve system RAM",
+  "--mlock": translate("modelPicker.donTReserveSystemRam"),
+  "-mlock": translate("modelPicker.donTReserveSystemRam"),
+  "--no-mmap": translate("modelPicker.donTReserveSystemRam"),
+  "-no-mmap": translate("modelPicker.donTReserveSystemRam"),
+  "--no-direct-io": translate("modelPicker.donTReserveSystemRam"),
+  "-ndio": translate("modelPicker.donTReserveSystemRam"),
 };
 
 /** Mirrors parse_ctx_override / parse_gpu_layers_override minimums. */
@@ -659,7 +660,7 @@ function ratioValueProblem(
   const trimmed = parts.map((part) => part.trim());
   // Readability follows Python's grammar, never Number().
   if (trimmed.some((part) => !PY_FLOAT.test(part) && !NON_FINITE.test(part))) {
-    return `${flag} takes a comma- or slash-separated list of numbers, and "${value}" is not one.`;
+    return translate("modelPicker.takesACommaOrSlashSeparated2", { v0: flag, v1: value });
   }
   const numbers = trimmed.map((part) => Number(part.replace(/_/g, "")));
   if (numbers.some((entry) => !Number.isFinite(entry) || entry < 0)) {
@@ -673,14 +674,14 @@ function ratioValueProblem(
     toFloat32(reserialized ? asEmitted(entry) : entry),
   );
   if (shares.some((share) => !Number.isFinite(share))) {
-    return `${flag} entries must fit in a 32-bit float (at most ${FLOAT32_MAX.toExponential(4)}).`;
+    return translate("modelPicker.entriesMustFitInA322", { v0: flag, v1: String(FLOAT32_MAX.toExponential(4)) });
   }
   if (
     shares.some(
       (share, at) => numbers[at] !== 0 && share < FLOAT32_MIN_NORMAL,
     )
   ) {
-    return `${flag} entries must be 0 or at least ${FLOAT32_MIN_NORMAL.toExponential(4)}.`;
+    return translate("modelPicker.entriesMustBe0OrAt2", { v0: flag, v1: String(FLOAT32_MIN_NORMAL.toExponential(4)) });
   }
   // Float32 step-by-step prefix sum, as llama.cpp does; a float64 reduction disagrees near the top.
   let running = 0;
@@ -762,13 +763,13 @@ export function diagnoseExtraArgs(
   if (unterminatedQuote) {
     out.push({
       level: "error",
-      message: `Unclosed ${unterminatedQuote === '"' ? "double" : "single"} quote.`,
+      message: translate("modelPicker.unclosedQuote2", { v0: String(unterminatedQuote === '"' ? "double" : "single") }),
     });
   }
   if (tokens.length > EXTRA_ARGS_MAX_TOKENS) {
     out.push({
       level: "error",
-      message: `Too many arguments: ${tokens.length}, limit ${EXTRA_ARGS_MAX_TOKENS}.`,
+      message: translate("modelPicker.tooManyArgumentsLimit2", { v0: tokens.length, v1: EXTRA_ARGS_MAX_TOKENS }),
     });
   }
   // A grammar or schema can fit the token cap yet exceed the byte cap (smaller on Windows).
@@ -777,7 +778,7 @@ export function diagnoseExtraArgs(
   if (bytes > maxBytes) {
     out.push({
       level: "error",
-      message: `Arguments are too large: ${bytes} bytes, limit ${maxBytes}.`,
+      message: translate("modelPicker.argumentsTextAreTooLargeBytesLimit2", { v0: bytes, v1: maxBytes }),
     });
   }
   // Windows quoting doubles backslash runs, so bytes alone do not say whether it fits.
@@ -786,7 +787,7 @@ export function diagnoseExtraArgs(
     if (quoted > catalog.windowsCommandBudget) {
       out.push({
         level: "error",
-        message: `Arguments are too long for a Windows command line: ${quoted} characters after quoting, limit ${catalog.windowsCommandBudget}.`,
+        message: translate("modelPicker.argumentsTextAreTooLongForA2", { v0: quoted, v1: catalog.windowsCommandBudget }),
       });
     }
   }
@@ -794,13 +795,13 @@ export function diagnoseExtraArgs(
   if (tokens.some((token) => CONTROL_CHARACTERS.test(token))) {
     out.push({
       level: "error",
-      message: "Arguments cannot contain control characters.",
+      message: translate("modelPicker.argumentsTextCannotContainControlCharacters"),
     });
   } else if (tokens.some((token) => isUnusableInArgv(token))) {
     // Unpaired surrogate (truncated paste): Popen raises encoding argv. Emoji pairs are fine.
     out.push({
       level: "error",
-      message: "Arguments contain an incomplete character.",
+      message: translate("modelPicker.argumentsTextContainAnIncompleteCharacter"),
     });
   }
 
@@ -829,7 +830,7 @@ export function diagnoseExtraArgs(
       if (pendingValues <= 0) {
         out.push({
           level: "error",
-          message: `"${token}" belongs to no flag. Every value has to follow its flag.`,
+          message: translate("modelPicker.belongsToNoFlagEveryValue2", { v0: token }),
         });
         break;
       }
@@ -901,7 +902,7 @@ export function diagnoseExtraArgs(
       } else if (!numeric || isGpuLayersKeyword(flag, value)) {
         message = null;
       } else if (!INTEGER.test(value.trim())) {
-        message = `${flag} takes a number, and "${value}" is not one.`;
+        message = translate("modelPicker.takesANumberAndIsNot2", { v0: flag, v1: value });
       } else if (minimum !== undefined && Number(value.trim()) < minimum) {
         message =
           minimum === 0
@@ -916,7 +917,7 @@ export function diagnoseExtraArgs(
         message =
           floor > 2
             ? `${flag} takes ${floor} or more here: llama-server aborts on a batch below the ${floor} parallel slot(s) it serves.`
-            : `${flag} takes 2 or more: llama-server aborts on a batch of 1.`;
+            : translate("modelPicker.takes2OrMoreLlamaServer2", { v0: flag });
       }
       if (message !== null && !reportedValues.has(message)) {
         reportedValues.add(message);
@@ -935,7 +936,7 @@ export function diagnoseExtraArgs(
       // Padding is part of the looked-up token, so a quoted "--top-k " fails as an invalid argument.
       out.push({
         level: "error",
-        message: `Remove the spaces around "${token}". llama-server reads them as part of the flag.`,
+        message: translate("modelPicker.removeTheSpacesAroundLlamaServer2", { v0: token }),
       });
     } else if (token.includes("=") && !isManaged) {
       // llama.cpp rejects "--flag=value" as an invalid argument (e.g. "--top-k=20").
@@ -951,7 +952,7 @@ export function diagnoseExtraArgs(
         level: "error",
         message: control
           ? `${flag} is set by ${control} above and cannot be passed here.`
-          : `${flag} is managed by Unsloth and cannot be passed here.`,
+          : translate("modelPicker.isManagedByUnslothAndCannot2", { v0: flag }),
       });
       continue;
     }
@@ -993,12 +994,12 @@ export function diagnoseExtraArgs(
   if (stripped.length > 0) {
     out.push({
       level: "warning",
-      message: `${stripped.join(", ")} will be removed: the GPU selection above owns placement. Set GPU Memory to Default to pass it yourself.`,
+      message: translate("modelPicker.willBeRemovedTheGpuSelection2", { v0: String(stripped.join(", ")) }),
     });
   }
   for (const owner of owedValues) {
     const message = TWO_VALUE_FLAGS.has(owner)
-      ? `${owner} needs two values, a start and an end layer.`
+      ? translate("modelPicker.needsTwoValuesAStartAnd2", { v0: owner })
       : INTEGER_VALUE_FLAGS.has(owner)
         ? `${owner} needs a number after it.`
         : `${owner} needs a value after it.`;
@@ -1018,13 +1019,13 @@ export function diagnoseExtraArgs(
   if (manualStripped.length > 0) {
     out.push({
       level: "warning",
-      message: `${manualStripped.join(", ")} will be removed: GPU Memory is Manual, and its controls own offload. Set GPU Memory to Default to pass it yourself.`,
+      message: translate("modelPicker.willBeRemovedGpuMemoryIs2", { v0: String(manualStripped.join(", ")) }),
     });
   }
   if (shadowed.length > 0) {
     out.push({
       level: "note",
-      message: `Passed after the controls above, so ${shadowed.join(", ")} wins.`,
+      message: translate("modelPicker.passedAfterTheControlsAboveSo2", { v0: String(shadowed.join(", ")) }),
     });
   }
   if (unknown.length > 0) {
@@ -1032,8 +1033,8 @@ export function diagnoseExtraArgs(
       level: "warning",
       message:
         unknown.length === 1
-          ? `${unknown[0]} is not in this llama-server's --help. It will still be passed.`
-          : `${unknown.join(", ")} are not in this llama-server's --help. They will still be passed.`,
+          ? translate("modelPicker.isNotInThisLlamaServer2", { v0: String(unknown[0]) })
+          : translate("modelPicker.areNotInThisLlamaServer2", { v0: String(unknown.join(", ")) }),
     });
   }
   return out;

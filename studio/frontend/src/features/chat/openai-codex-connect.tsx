@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -75,9 +75,9 @@ export function OpenAICodexConnect({
         setFlow((current) => current ? {
           ...current,
           status: "error",
-          message: "Authorization expired. Start a new connection.",
+          message: translate("chat.authorizationExpiredStartANewConnection"),
         } : current);
-        setError("Authorization expired. Start a new connection.");
+        setError(translate("chat.authorizationExpiredStartANewConnection"));
         return;
       }
       void getCodexOAuthFlow(activeProviderId, flow.flow_id)
@@ -85,9 +85,9 @@ export function OpenAICodexConnect({
           if (!mounted.current) return;
           setFlow(next);
           if (next.status === "connected") void onChanged();
-          if (next.status === "error") setError(next.message || "Authorization failed.");
+          if (next.status === "error") setError(next.message || translate("chat.authorizationFailed"));
         })
-        .catch((cause) => mounted.current && setError(cause instanceof Error ? cause.message : "Authorization failed."));
+        .catch((cause) => mounted.current && setError(cause instanceof Error ? cause.message : translate("chat.authorizationFailed")));
     }, delay);
     return () => window.clearInterval(timer);
   }, [flow, activeProviderId, onChanged]);
@@ -100,19 +100,19 @@ export function OpenAICodexConnect({
     try {
       const resolvedProviderId = activeProviderId ?? await ensureProvider?.();
       if (!resolvedProviderId) {
-        throw new Error("Could not create the ChatGPT connection.");
+        throw new Error(translate("chat.couldNotCreateTheChatgptConnection"));
       }
       setActiveProviderId(resolvedProviderId);
       const next = await startCodexOAuth(resolvedProviderId, method);
       setFlow(next);
       const url = next.authorization_url || next.verification_url;
       if (url) {
-        if (!isTrustedCodexAuthUrl(url)) throw new Error("The authorization URL was not trusted.");
+        if (!isTrustedCodexAuthUrl(url)) throw new Error(translate("chat.theAuthorizationUrlWasNotTrusted"));
         // Sign-in needs provider cookies, which the browser panel does not keep.
         openExternalLink(url);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Authorization failed.");
+      setError(cause instanceof Error ? cause.message : translate("chat.authorizationFailed"));
     } finally {
       setBusy(false);
     }
@@ -130,7 +130,7 @@ export function OpenAICodexConnect({
       setCallbackUrl("");
       await onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Authorization failed.");
+      setError(cause instanceof Error ? cause.message : translate("chat.authorizationFailed"));
     } finally {
       setBusy(false);
     }
@@ -141,9 +141,9 @@ export function OpenAICodexConnect({
     setError("");
     try {
       await cancelCodexOAuthFlow(activeProviderId, flow.flow_id);
-      setFlow({ ...flow, status: "cancelled", message: "Authorization cancelled." });
+      setFlow({ ...flow, status: "cancelled", message: translate("chat.authorizationCancelled") });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Cancellation failed.");
+      setError(cause instanceof Error ? cause.message : translate("chat.cancellationFailed"));
     } finally {
       setBusy(false);
     }
@@ -162,7 +162,7 @@ export function OpenAICodexConnect({
       setLocallyDisconnected(true);
       await onChanged();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Disconnect failed.");
+      setError(cause instanceof Error ? cause.message : translate("chat.disconnectFailed"));
     } finally {
       setBusy(false);
     }
@@ -172,17 +172,17 @@ export function OpenAICodexConnect({
     !locallyDisconnected &&
     (authStatus === "connected" || flow?.status === "connected");
 
-  const visibleError = error || (flow?.status === "error" ? flow.message || "Authorization failed." : "");
+  const visibleError = error || (flow?.status === "error" ? flow.message || t("chat.authorizationFailed") : "");
   return (
     <section className="space-y-3 rounded-xl border border-border/70 bg-background/45 p-4">
       <div>
         <p className="text-sm font-medium">{t("chat.chatgptSubscription")}</p>
         <p className="text-xs text-muted-foreground">
           {connected
-            ? "Connected securely on this Unsloth installation."
+            ? t("chat.connectedSecurelyOnThisUnslothInstallation")
             : authStatus === "reauthorization_required"
-              ? "Your saved authorization is no longer valid. Reconnect to continue."
-              : "Authorize in your system browser. Tokens never enter browser storage."}
+              ? t("chat.yourSavedAuthorizationIsNoLonger")
+              : t("chat.authorizeInYourSystemBrowserTokens")}
         </p>
       </div>
       {flow?.method === "device" && flow.status === "pending" ? (
@@ -200,17 +200,16 @@ export function OpenAICodexConnect({
             {t("components.copyCode")}
           </Button>
 
-          <p className="text-xs text-muted-foreground">
-            Expires {new Date(flow.expires_at * 1000).toLocaleTimeString(undefined, withTimeFormat())}.
+          <p className="text-xs text-muted-foreground">{t("settings.apiKeys.columnExpires")}{new Date(flow.expires_at * 1000).toLocaleTimeString(undefined, withTimeFormat())}.
           </p>
         </div>
       ) : null}
       {flow?.method === "browser" && flow.status === "pending" ? (
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground">If the browser cannot return automatically, paste the complete localhost callback URL.</p>
+          <p className="text-xs text-muted-foreground">{t("chat.ifTextTheBrowserCannotReturnAutomatically")}</p>
           <div className="flex gap-2">
             <Input data-reload-snapshot-sensitive value={callbackUrl} onChange={(event) => setCallbackUrl(event.target.value)} placeholder="http://localhost:1455/auth/callback?..." />
-            <Button type="button" variant="outline" disabled={busy || !callbackUrl.trim()} onClick={() => void complete()}>Complete</Button>
+            <Button type="button" variant="outline" disabled={busy || !callbackUrl.trim()} onClick={() => void complete()}>{t("chat.complete")}</Button>
           </div>
         </div>
       ) : null}
@@ -223,11 +222,11 @@ export function OpenAICodexConnect({
         {!connected ? (
           <>
             <Button variant="dark" type="button" size="sm" disabled={busy} onClick={() => void start("browser")}>
-              {authStatus === "reauthorization_required" ? "Reconnect in browser" : "Connect in browser"}
+              {authStatus === "reauthorization_required" ? t("chat.reconnectInBrowser") : t("chat.connectInBrowser")}
             </Button>
             <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void start("device")}>{t("chat.useDeviceCode")}</Button>
             {flow?.status === "pending" ? (
-              <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void cancel()}>Cancel</Button>
+              <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void cancel()}>{t("browser.agentSettings.cancel")}</Button>
             ) : null}
           </>
         ) : (

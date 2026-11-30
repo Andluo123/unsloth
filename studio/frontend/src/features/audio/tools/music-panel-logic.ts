@@ -57,7 +57,7 @@ export const aceStepMusicalLogic: MusicPanelLogic<AceStepMusicalValue> = {
   id: "ace-step-musical",
   families: ["ace_step"],
   workflows: ["music"],
-  title: "Musical controls",
+  title: translate("audio.musicalControls"),
   claims: [
     translate("audio.musicalControls"),
     "keyscale",
@@ -98,11 +98,11 @@ export const aceStepMusicalLogic: MusicPanelLogic<AceStepMusicalValue> = {
 export type YueCot = "off" | "melody" | "full";
 
 export const YUE_COT_LABELS: Record<YueCot, { label: string; hint: string }> = {
-  off: { label: "Off", hint: "Fastest. Writes the audio directly." },
-  melody: { label: "Melody", hint: "Plans the melody first." },
+  off: { label: translate("chatBackground.materialSolid"), hint: translate("audio.fastestWritesTheAudioDirectly") },
+  melody: { label: translate("audio.melody"), hint: translate("audio.plansTheMelodyFirst") },
   full: {
-    label: "Full",
-    hint: "Plans melody and arrangement first. Slowest, most structured.",
+    label: translate("audio.full"),
+    hint: translate("audio.plansMelodyAndArrangementFirstSlowest"),
   },
 };
 
@@ -114,7 +114,7 @@ export const yueCompositionLogic: MusicPanelLogic<YueCompositionValue> = {
   id: "yue2-composition",
   families: ["yue2"],
   workflows: ["music"],
-  title: "Composition",
+  title: translate("audio.composition"),
   claims: ["cot"],
   initial: (specs) => {
     const fallback = specDefault(specs, "cot");
@@ -130,7 +130,7 @@ export const yueCompositionLogic: MusicPanelLogic<YueCompositionValue> = {
 
 export const STABLE_AUDIO_SAMPLERS = [
   { value: "pingpong", label: "Ping-pong" },
-  { value: "euler", label: "Euler" },
+  { value: "euler", label: translate("audio.euler") },
 ] as const;
 
 export interface StableAudioSamplerValue {
@@ -143,7 +143,7 @@ export const stableAudioSamplerLogic: MusicPanelLogic<StableAudioSamplerValue> =
     id: "stable-audio-sampler",
     families: ["stable_audio"],
     workflows: ["music"],
-    title: "Sampler",
+    title: translate("audio.sampler"),
     claims: ["sampler", "num_inference_steps"],
     initial: () => ({ sampler: "", steps: null }),
     toRequest: (value) => {

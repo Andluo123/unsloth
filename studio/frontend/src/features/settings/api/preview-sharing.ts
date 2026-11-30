@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type PreviewSharingSettings = {
   enabled: boolean;
@@ -26,7 +27,7 @@ export async function loadPreviewSharing(): Promise<PreviewSharingSettings> {
   const res = await authFetch("/api/settings/preview-sharing");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load preview sharing settings"),
+      await readFastApiError(res, translate("settings.failedToLoadPreviewSharingSettings")),
     );
   }
   return fromApi(await res.json());
@@ -42,7 +43,7 @@ export async function updatePreviewSharing(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update preview sharing settings"),
+      await readFastApiError(res, translate("settings.failedToUpdatePreviewSharingSettings")),
     );
   }
   return fromApi(await res.json());
@@ -55,7 +56,7 @@ export async function rotatePreviewLinks(): Promise<void> {
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to revoke preview links"),
+      await readFastApiError(res, translate("settings.failedToRevokePreviewLinks")),
     );
   }
 }

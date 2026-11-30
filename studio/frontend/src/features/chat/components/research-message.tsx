@@ -120,8 +120,8 @@ export function ResearchMessage(): ReactElement | null {
           </span>
           <span>
             {failed
-              ? `Deep research failed · ${sourceCount} sources`
-              : `Deep research completed · ${sourceCount} sources`}
+              ? t("chat.deepResearchFailedSources2", { v0: sourceCount })
+              : t("chat.deepResearchCompletedSources2", { v0: sourceCount })}
           </span>
           <span className="text-primary">{t("chat.viewActivity")}</span>
         </button>
@@ -171,11 +171,11 @@ export function ResearchMessage(): ReactElement | null {
         <div className="min-w-0 flex-1">
           <p className="font-heading text-sm font-medium">
             {failed
-              ? "Research could not be completed"
+              ? t("chat.researchCouldNotBeCompleted")
               : cancelled
-                ? "Research stopped"
+                ? t("chat.researchStopped")
                 : needsApproval
-                  ? "Your research plan is ready"
+                  ? t("chat.yourResearchPlanIsReady")
                   : researchStatusLabel(run.status)}
           </p>
           <p className="mt-1 text-ui-12p5 leading-relaxed text-muted-foreground">
@@ -184,9 +184,9 @@ export function ResearchMessage(): ReactElement | null {
               : failed
                 ? run.error
                 : needsApproval
-                  ? "Review the approach before the agent starts gathering evidence."
+                  ? t("chat.reviewTheApproachBeforeTheAgent")
                   : cancelled
-                    ? "The activity gathered so far is still available."
+                    ? t("chat.theActivityGatheredSoFarIs")
                     : liveDetail}
           </p>
           <Button
@@ -195,7 +195,7 @@ export function ResearchMessage(): ReactElement | null {
             className="mt-3"
             onClick={() => openResearchRun(run)}
           >
-            {needsApproval ? "Review plan" : "View activity"}
+            {needsApproval ? t("chat.reviewPlan") : t("chat.viewActivity")}
           </Button>
         </div>
       </div>

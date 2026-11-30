@@ -24,6 +24,7 @@ import type {
   TrainingMetricsResponse,
   TrainingStatusResponse,
 } from "../types/runtime";
+import { translate } from "@/i18n";
 
 function isAbortError(error: unknown): boolean {
   return (
@@ -59,7 +60,7 @@ async function runRequestWithTimeout<TResult>(
     abortReason = reason;
     controller.abort();
   };
-  const onParentAbort = () => abort(createAbortError("Request was superseded"));
+  const onParentAbort = () => abort(createAbortError(translate("training.requestWasSuperseded")));
   if (parentSignal?.aborted) {
     onParentAbort();
     throw abortReason;
@@ -97,7 +98,7 @@ class TrainingStartOutcomeUnknownError extends Error {
     super(
       error instanceof Error
         ? error.message
-        : "Training start outcome is unknown.",
+        : translate("training.trainingStartOutcomeIsUnknown"),
     );
     this.name = "TrainingStartOutcomeUnknownError";
   }
@@ -161,7 +162,7 @@ export async function startTraining(
   try {
     result = await runRequestWithTimeout(
       TRAINING_START_TIMEOUT_MS,
-      "Training start request timed out",
+      translate("training.trainingStartRequestTimedOut"),
       async (signal) => {
         const response = await authFetch(
           "/api/train/start",
@@ -205,7 +206,7 @@ export async function getTrainingStartRequestStatus(
 ): Promise<TrainingStartRequestStatusResponse | null> {
   return runRequestWithTimeout(
     TRAINING_STATUS_TIMEOUT_MS,
-    "Training start status request timed out",
+    translate("training.trainingStartStatusRequestTimedOut"),
     async (signal) => {
       const response = await authFetch(
         `/api/train/start-requests/${encodeURIComponent(startRequestId)}`,
@@ -225,7 +226,7 @@ export async function acknowledgeTrainingStartRequest(
 ): Promise<void> {
   return runRequestWithTimeout(
     TRAINING_STATUS_TIMEOUT_MS,
-    "Training start acknowledgement timed out",
+    translate("training.trainingStartAcknowledgementTimedOut"),
     async (signal) => {
       const response = await authFetch(
         `/api/train/start-requests/${encodeURIComponent(startRequestId)}/acknowledge`,
@@ -244,7 +245,7 @@ export async function cancelTrainingStartRequest(
 ): Promise<TrainingStartRequestStatusResponse> {
   return runRequestWithTimeout(
     TRAINING_STATUS_TIMEOUT_MS,
-    "Training start cancellation timed out",
+    translate("training.trainingStartCancellationTimedOut"),
     async (signal) => {
       const response = await authFetch(
         `/api/train/start-requests/${encodeURIComponent(startRequestId)}/cancel`,
@@ -305,7 +306,7 @@ const requestTrainingStatus = createScopedSingleFlightRequest<
 >(async (_scope, _input, signal) =>
   runRequestWithTimeout(
     TRAINING_STATUS_TIMEOUT_MS,
-    "Training status request timed out",
+    translate("training.trainingStatusRequestTimedOut"),
     async (requestSignal) => {
       const response = await authFetch(
         "/api/train/status",
@@ -333,7 +334,7 @@ const requestTrainingMetrics = createScopedSingleFlightRequest<
 >(async (_scope, expectedJobId, signal) =>
   runRequestWithTimeout(
     TRAINING_STATUS_TIMEOUT_MS,
-    "Training metrics request timed out",
+    translate("training.trainingMetricsRequestTimedOut"),
     async (requestSignal) => {
       const jobId = encodeURIComponent(expectedJobId);
       const response = await authFetch(
@@ -400,7 +401,7 @@ export async function streamTrainingProgress(options: {
   }
 
   if (!response.body) {
-    throw new Error("Progress stream unavailable");
+    throw new Error(translate("training.progressStreamUnavailable"));
   }
 
   if (options.signal.aborted) {

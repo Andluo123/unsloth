@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 const EDGE_STEP = 32;
@@ -33,7 +34,7 @@ function loadImage(file: File): Promise<HTMLImageElement> {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Could not load image"));
+      reject(new Error(translate("profile.couldNotLoadImage")));
     };
     img.src = url;
   });
@@ -97,7 +98,7 @@ function drawScaled(
   canvas.width = cw;
   canvas.height = ch;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Canvas not available");
+  if (!ctx) throw new Error(translate("profile.canvasNotAvailable"));
   ctx.drawImage(img, 0, 0, cw, ch);
   return { canvas, ctx, cw, ch };
 }
@@ -109,7 +110,7 @@ export async function resizeImageFileToDataUrl(
   const img = await loadImage(file);
   const w = img.naturalWidth;
   const h = img.naturalHeight;
-  if (!w || !h) throw new Error("Invalid image dimensions");
+  if (!w || !h) throw new Error(translate("chatBackground.invalidImageDimensions"));
 
   const { maxEdge, minEdge } = limits;
   const maxLength = maxDataUrlLength(limits);
@@ -131,7 +132,7 @@ export async function resizeImageFileToDataUrl(
       if (pngDataUrl) return pngDataUrl;
     }
     throw new Error(
-      "Image is still too large after compression. Try a smaller file.",
+      translate("profile.imageIsStillTooLargeAfter"),
     );
   }
 
@@ -144,6 +145,6 @@ export async function resizeImageFileToDataUrl(
   if (jpegDataUrl) return jpegDataUrl;
 
   throw new Error(
-    "Image is still too large after compression. Try a smaller file.",
+    translate("profile.imageIsStillTooLargeAfter"),
   );
 }

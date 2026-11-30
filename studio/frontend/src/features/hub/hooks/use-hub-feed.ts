@@ -13,6 +13,7 @@ import {
   type HfModelResult,
   fetchChannelFirstPage,
 } from "./use-hub-model-search";
+import { translate } from "@/i18n";
 
 export type FeedStatus = "idle" | "loading" | "refreshing" | "ready" | "error";
 
@@ -129,7 +130,7 @@ export function useHubFeed(opts: {
           return;
         }
         if (attempt >= MAX_RETRIES) {
-          settle(hadCache ? "ready" : "error", message ?? "No results");
+          settle(hadCache ? "ready" : "error", message ?? translate("hub.noResults"));
           return;
         }
         if (!onlineRef.current) {
@@ -182,7 +183,7 @@ export function useHubFeed(opts: {
           if (isStale() || isAbortError(err)) return;
           scheduleRetry(
             attempt,
-            err instanceof Error ? err.message : "Failed to load",
+            err instanceof Error ? err.message : translate("hub.failedToLoad"),
           );
         }
       };

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type DictationEntryMode = "live" | "recording-file";
@@ -43,7 +44,7 @@ export function currentDictationEntryMode(): DictationEntryMode {
 
 export function insecureDictationGuidance(mode: DictationEntryMode): string {
   return mode === "recording-file"
-    ? "Press Dictate to choose a recording on this connection, or open this Unsloth server through HTTPS to dictate live."
+    ? translate("chat.pressDictateToChooseARecording")
     : "Open Unsloth at http://127.0.0.1 (localhost) or over HTTPS to dictate.";
 }
 

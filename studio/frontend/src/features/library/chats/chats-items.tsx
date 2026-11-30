@@ -172,8 +172,9 @@ const ChatsActionsContext = createContext<ChatsActions | null>(null);
 export const ChatsActionsProvider = ChatsActionsContext.Provider;
 
 function useChatsActions(): ChatsActions {
+  const t = useT();
   const actions = useContext(ChatsActionsContext);
-  if (!actions) throw new Error("useChatsActions outside ChatsActionsProvider");
+  if (!actions) throw new Error(t("library.usechatsactionsOutsideChatsactionsprovider"));
   return actions;
 }
 

@@ -18,6 +18,7 @@ import {
 } from "./staged-download-queue";
 import { stagedEntryTransferredBytes } from "./staged-download-progress";
 import { useRepoDownload } from "./use-repo-download";
+import { translate } from "@/i18n";
 
 export interface StagedDownloadProgress {
   downloadedBytes: number;
@@ -188,12 +189,12 @@ export function useStagedDownload({
       // A failed start never completes, so clear the queue instead of stalling the head.
       if (outcome === "error") {
         toast.error("Could not start the download", {
-          description: "Check the connection, then select the model again.",
+          description: translate("hub.checkTheConnectionThenSelectThe"),
         });
       } else if (outcome === "conflict") {
         toast.info("Resume this download from Models", {
           description:
-            "An earlier partial download used a different transport. Open the Model hub tab to resume or restart it.",
+            translate("chat.anEarlierPartialDownloadUsedA"),
         });
       } else if (outcome === "busy") {
         toast.info("Download already in progress", {

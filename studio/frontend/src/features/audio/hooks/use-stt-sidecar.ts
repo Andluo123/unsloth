@@ -34,6 +34,7 @@ import {
 } from "../catalog";
 import { isAudioSttEngine } from "../stt-artifacts";
 import type { AudioHostState } from "./audio-host-state";
+import { translate } from "@/i18n";
 
 export function useSttSidecar({
   setBusy,
@@ -304,7 +305,7 @@ export function useSttSidecar({
         }
         if (isCurrent()) {
           setLastSttRepo(repoId);
-          toast.success("Transcription model ready", { id: toastId });
+          toast.success(translate("audio.transcriptionModelReady"), { id: toastId });
           return true;
         }
         return false;
@@ -313,7 +314,7 @@ export function useSttSidecar({
           toast.error(
             error instanceof Error
               ? error.message
-              : "Transcription model failed.",
+              : translate("audio.transcriptionModelFailed"),
             { id: toastId },
           );
         }

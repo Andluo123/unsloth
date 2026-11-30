@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactElement, RefObject, UIEvent } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Database01Icon,
   Database02Icon,
@@ -34,16 +34,16 @@ function formatSourceResource(value: string | null | undefined): string {
 function formatSourceMessage(execution: RecipeExecutionRecord): string {
   const source = execution.source_progress;
   if (!source) {
-    return "No source progress captured.";
+    return translate("recipeStudio.noSourceProgressCaptured");
   }
   if (source.status === "rate_limited") {
     const wait =
       typeof source.retry_after_sec === "number" && source.retry_after_sec > 0
         ? ` Waiting ~${formatMetricValue(source.retry_after_sec)}s.`
         : "";
-    return `Waiting for GitHub rate limit. Unsloth will resume automatically.${wait}`;
+    return translate("recipeStudio.waitingForGithubRateLimitUnsloth4", { v0: wait });
   }
-  return source.message ?? "Crawling GitHub source.";
+  return source.message ?? translate("recipeStudio.crawlingGithubSource2");
 }
 
 type ExecutionOverviewTabProps = {
@@ -97,13 +97,13 @@ export function ExecutionOverviewTab({
               </div>
               <div className="space-y-1.5 text-xs">
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Records</span>
+                  <span className="text-muted-foreground">{t("recipeStudio.records")}</span>
                   <span className="font-semibold">
                     {formatMetricValue(recordsMetric)} / {formatMetricValue(totalMetric)}
                   </span>
                 </p>
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Duration</span>
+                  <span className="text-muted-foreground">{t("recipeStudio.duration")}</span>
                   <span className="font-semibold">{runDuration}</span>
                 </p>
                 <p className="flex items-center justify-between gap-3">
@@ -118,7 +118,7 @@ export function ExecutionOverviewTab({
             </div>
             <div className="h-full rounded-xl border border-border/60 bg-card/55 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">Insights</p>
+                <p className="text-xs text-muted-foreground">{t("recipeStudio.insights")}</p>
                 <HugeiconsIcon
                   icon={Database02Icon}
                   className="size-4 text-muted-foreground"
@@ -188,9 +188,9 @@ export function ExecutionOverviewTab({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Model</TableHead>
-                        <TableHead className="text-right">Input</TableHead>
-                        <TableHead className="text-right">Output</TableHead>
+                        <TableHead>{t("settings.voice.dictation.customModelLabel")}</TableHead>
+                        <TableHead className="text-right">{t("recipeStudio.input")}</TableHead>
+                        <TableHead className="text-right">{t("generationStats.timing.output")}</TableHead>
                       </TableRow>{t("generationStats.timing.output")}</TableHeader>
                     <TableBody>
                       {modelUsageRows.map((usage) => (
@@ -220,26 +220,26 @@ export function ExecutionOverviewTab({
           </div>
           <p className="text-sm font-medium text-foreground">
             {sourceProgress.status === "completed"
-              ? "GitHub source complete"
-              : "Crawling GitHub source"}
+              ? t("recipeStudio.githubSourceComplete")
+              : t("recipeStudio.crawlingGithubSource")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {formatSourceMessage(execution)}
           </p>
           <div className="mt-2 grid gap-1.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
             <p className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">Repo</span>
+              <span className="text-muted-foreground">{t("recipeStudio.repo")}</span>
               <span className="truncate font-semibold">{sourceProgress.repo ?? "--"}</span>
             </p>
             <p className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">Resource</span>
+              <span className="text-muted-foreground">{t("recipeStudio.resource")}</span>
               <span className="font-semibold">
                 {formatSourceResource(sourceProgress.resource)}
                 {typeof sourceProgress.page === "number" ? ` page ${sourceProgress.page}` : ""}
               </span>
             </p>
             <p className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">Fetched</span>
+              <span className="text-muted-foreground">{t("recipeStudio.fetched")}</span>
               <span className="font-semibold">
                 {formatMetricValue(sourceProgress.fetched_items)}
               </span>
@@ -266,8 +266,8 @@ export function ExecutionOverviewTab({
           {terminalLines.length === 0 ? (
             <p className="text-zinc-400">
               {isExecutionInProgress(execution.status)
-                ? "Waiting for logs..."
-                : "No logs captured."}
+                ? t("recipeStudio.waitingForLogs")
+                : t("recipeStudio.noLogsCaptured")}
             </p>
           ) : (
             terminalLines.map((line, index) => (

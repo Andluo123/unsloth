@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { hasDatasetsServer } from "@/lib/hf-endpoint";
+import { translate } from "@/i18n";
 
 export interface HfSplitEntry {
   dataset: string;
@@ -39,7 +40,7 @@ export function normalizeDatasetSplitsError(message: string): string {
     normalized.includes("dataset scripts are no longer supported") ||
     normalized.includes("runs arbitrary python code")
   ) {
-    return "We can’t load subset/split options for this Hub dataset because it relies on a legacy custom script.";
+    return translate("lib.weCanTLoadSubsetSplit");
   }
   if (
     normalized.includes("unauthorized") ||
@@ -51,17 +52,17 @@ export function normalizeDatasetSplitsError(message: string): string {
     normalized.includes("401") ||
     normalized.includes("403")
   ) {
-    return "Unable to load dataset splits. This dataset may be private or gated. Add a Hugging Face token with access and try again.";
+    return translate("lib.unableToLoadDatasetSplitsThis");
   }
   if (normalized.includes("not found") || normalized.includes("404")) {
-    return "Dataset not found. Check the dataset name and try again.";
+    return translate("lib.datasetNotFoundCheckTheDataset");
   }
-  return "Unable to load dataset split options for this dataset.";
+  return translate("lib.unableToLoadDatasetSplitOptions");
 }
 
 function throwIfAborted(signal: AbortSignal): void {
   if (signal.aborted) {
-    throw new DOMException("The operation was aborted", "AbortError");
+    throw new DOMException(translate("lib.theOperationWasAborted"), "AbortError");
   }
 }
 
@@ -100,7 +101,7 @@ export async function loadHfDatasetSplits(
       const message =
         failure instanceof Error
           ? failure.message
-          : "Failed to fetch dataset splits";
+          : translate("lib.failedToFetchDatasetSplits");
       return {
         entries: [],
         error: normalizeDatasetSplitsError(message),
@@ -112,7 +113,7 @@ export async function loadHfDatasetSplits(
   return {
     entries: [],
     error:
-      "Dataset config and split metadata is unavailable. Enter the values manually.",
+      translate("lib.datasetConfigAndSplitMetadataIs"),
     source: "manual",
   };
 }

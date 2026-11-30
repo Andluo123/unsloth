@@ -20,7 +20,7 @@ import {
   useTrainingActions,
   useTrainingConfigStore,
 } from "@/features/training";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type { DatasetSource } from "@/types/training";
 import {
   Alert02Icon,
@@ -218,9 +218,9 @@ export function DatasetPreviewDialog({
     data.detected_format !== "unknown";
   const readyDetail =
     data?.chat_column && data.detected_format === "chatml"
-      ? `Detected ChatML conversation column: ${data.chat_column}`
+      ? t("studio.detectedChatmlConversationColumn2", { v0: data.chat_column })
       : data?.detected_format
-        ? `Detected ${data.detected_format} format. No manual column mapping needed.`
+        ? t("studio.detectedFormatNoManualColumnMapping2", { v0: data.detected_format })
         : null;
 
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -291,13 +291,13 @@ export function DatasetPreviewDialog({
           });
         }
       } else {
-        setAiError(result.warning || "AI could not determine column roles.");
+        setAiError(result.warning || translate("studio.aiCouldNotDetermineColumnRoles"));
       }
     } catch (err) {
       if (controller.signal.aborted) {
         return;
       }
-      setAiError(err instanceof Error ? err.message : "AI assist failed.");
+      setAiError(err instanceof Error ? err.message : translate("studio.aiAssistFailed"));
     } finally {
       if (aiAssistControllerRef.current === controller) {
         aiAssistControllerRef.current = null;
@@ -386,7 +386,7 @@ export function DatasetPreviewDialog({
         setPreviewResult({
           requestKey: previewRequest.requestKey,
           data: null,
-          error: err instanceof Error ? err.message : "Failed to load preview",
+          error: err instanceof Error ? err.message : translate("studio.failedToLoadPreview"),
         });
       });
 
@@ -426,13 +426,13 @@ export function DatasetPreviewDialog({
   const sourceLabel = useMemo(() => {
     if (!datasetName) return "";
     if (datasetSource === "huggingface") {
-      let label = `Hugging Face (${datasetName}`;
+      let label = translate("studio.huggingFace2", { v0: datasetName });
       if (datasetSubset) label += ` / ${datasetSubset}`;
       if (datasetSplit) label += ` / ${datasetSplit}`;
       label += ")";
       return label;
     }
-    return `Local Files (${datasetName})`;
+    return translate("studio.localFiles2", { v0: datasetName });
   }, [datasetName, datasetSource, datasetSubset, datasetSplit]);
 
   const tableColumns = useMemo<ColumnDef<Record<string, unknown>>[]>(() => {
@@ -513,8 +513,7 @@ export function DatasetPreviewDialog({
         id: "__system_generated",
         header: () => (
           <div className="flex flex-col gap-2">
-            <span className="font-heading text-ui-13 font-semibold tracking-tight text-foreground">
-              System{" "}
+            <span className="font-heading text-ui-13 font-semibold tracking-tight text-foreground">{translate("context.system")}{" "}
               <span className="text-muted-foreground font-normal">
                 (generated)
               </span>
@@ -523,9 +522,7 @@ export function DatasetPreviewDialog({
               <Badge
                 variant="outline"
                 className="h-6 w-fit text-ui-10 px-2 py-0 border-dashed text-muted-foreground"
-              >
-                System
-              </Badge>
+              >{translate("context.system")}</Badge>
             )}
           </div>
         ),
@@ -601,11 +598,11 @@ export function DatasetPreviewDialog({
             <>
               {/* Metadata card */}
               <div className="rounded-lg corner-squircle ring-1 ring-border/60 bg-muted/30 px-5 py-4 mb-4 space-y-2">
-                <MetaRow label="Source" value={sourceLabel} />
+                <MetaRow label={t("browser.file.source")} value={sourceLabel} />
                 <MetaRow
-                  label="Format"
+                  label={t("assistantUi.format")}
                   value={
-                    isRawFormat ? "Raw Text" : data.detected_format || "--"
+                    isRawFormat ? t("studio.dataset.rawText") : data.detected_format || "--"
                   }
                 />
                 <MetaRow
@@ -617,7 +614,7 @@ export function DatasetPreviewDialog({
                   }
                 />
                 <MetaRow
-                  label="Columns"
+                  label={t("studio.dataset.columns")}
                   value={
                     <span className="flex items-center gap-1.5 flex-wrap">{t("studio.dataset.columns")}{columns.map((col) => (
                         <Badge
@@ -677,8 +674,7 @@ export function DatasetPreviewDialog({
               </div>
 
               <div className="mt-3">
-                <p className="text-ui-11 text-muted-foreground/60 text-center tabular-nums">
-                  Showing {rows.length}
+                <p className="text-ui-11 text-muted-foreground/60 text-center tabular-nums">{t("studio.showing")}{rows.length}
                   {data.total_rows != null &&
                     ` of ${data.total_rows.toLocaleString()}`}{" "}
                   rows

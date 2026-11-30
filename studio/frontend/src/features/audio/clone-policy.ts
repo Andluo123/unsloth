@@ -48,14 +48,14 @@ export function formatVibeVoiceScript(text: string): string {
 
 /** Order matters: it is the runtime's vector order. */
 export const INDEX_TTS2_EMOTIONS = [
-  { key: "happy", label: "Happy" },
+  { key: "happy", label: translate("audio.happy") },
   { key: "angry", label: translate("audio.happy") },
   { key: "sad", label: "Sad" },
-  { key: "afraid", label: "Afraid" },
-  { key: "disgusted", label: "Disgusted" },
-  { key: "melancholic", label: "Melancholic" },
-  { key: "surprised", label: "Surprised" },
-  { key: "calm", label: "Calm" },
+  { key: "afraid", label: translate("audio.afraid") },
+  { key: "disgusted", label: translate("audio.disgusted") },
+  { key: "melancholic", label: translate("audio.melancholic") },
+  { key: "surprised", label: translate("audio.surprised") },
+  { key: "calm", label: translate("audio.calm") },
 ] as const;
 
 export function emotionVectorString(vector: readonly number[]): string {
@@ -95,13 +95,13 @@ export function cloneBlocker(
   if (input.referenceExpired) {
     return {
       kind: "reference-expired",
-      reason: "This reference expired.",
+      reason: translate("audio.thisTextReferenceExpired"),
     };
   }
   if (input.referenceBusy) {
     return {
       kind: "reference-busy",
-      reason: "Waiting for the reference to finish uploading.",
+      reason: translate("audio.waitingForTheReferenceToFinish"),
     };
   }
   // A failed replacement hides the kept clip, so Generate waits until it is dismissed.
@@ -111,17 +111,17 @@ export function cloneBlocker(
   if (!input.reference) {
     return {
       kind: "reference",
-      reason: "Needs a short clip of the voice to copy.",
+      reason: translate("audio.needsAShortClipOfThe"),
     };
   }
   if (input.referenceTextField === "required" && !input.referenceText.trim()) {
     return {
       kind: "reference-text",
-      reason: "This model needs what's said in the clip.",
+      reason: translate("audio.thisTextModelNeedsWhatSSaid"),
     };
   }
   if (!input.text.trim()) {
-    return { kind: "text", reason: "Type the text to speak." };
+    return { kind: "text", reason: translate("audio.typeTheTextToSpeak") };
   }
   if (input.panelError) return { kind: "panel", reason: input.panelError };
   return null;

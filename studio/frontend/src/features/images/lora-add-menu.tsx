@@ -57,9 +57,7 @@ export function LoraAddMenu({
         className="flex-1"
         onClick={() => onAdd({ id: "", weight: 1 }, true)}
       >
-        <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-        Add LoRA
-      </Button>
+        <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("images.addLora")}</Button>
     );
   }
 
@@ -77,9 +75,7 @@ export function LoraAddMenu({
     <Popover open={open} onOpenChange={openChange}>
       <PopoverTrigger asChild={true}>
         <Button type="button" variant="secondary" size="sm" className="flex-1">
-          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-          Add LoRA
-          <HugeiconsIcon
+          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("images.addLora")}<HugeiconsIcon
             icon={ChevronDownStandardIcon}
             strokeWidth={2}
             className="size-3.5 opacity-60"
@@ -135,9 +131,7 @@ export function LoraAddMenu({
                         {lora.display_name}
                       </span>
                       {added && (
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          Added
-                        </span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{t("chat.added")}</span>
                       )}
                     </CommandItem>
                   ))}
@@ -158,9 +152,7 @@ export function LoraAddMenu({
                     Use <span className="font-mono text-xs">{custom.id}</span>
                   </span>
                   {custom.added && (
-                    <span className="shrink-0 text-xs text-muted-foreground">
-                      Added
-                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{t("chat.added")}</span>
                   )}
                 </CommandItem>
               ) : (

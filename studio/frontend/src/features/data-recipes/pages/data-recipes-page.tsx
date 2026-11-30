@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useAppShellReadySignal } from "@/components/app-readiness";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,9 +70,9 @@ type TemplateCard = {
 
 const TEMPLATE_CARDS: TemplateCard[] = [
   {
-    title: "Instruction from Answer",
+    title: translate("dataRecipes.instructionFromAnswer"),
     description:
-      "Start from seed answer fields and generate matching user instructions for SFT pairs.",
+      translate("dataRecipes.startFromSeedAnswerFieldsAnd"),
     icon: Plant01Icon,
     difficulty: "Easy",
     learningBadges: ["Seed Dataset", "LLM Text", "Prompting"],
@@ -86,9 +86,9 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "instruction-from-answer",
   },
   {
-    title: "PDF Document QA",
+    title: translate("dataRecipes.pdfDocumentQa"),
     description:
-      "Unstructured PDF chunks transformed into grounded question-answer training pairs.",
+      translate("dataRecipes.unstructuredPdfChunksTransformedIntoGrounded"),
     icon: DocumentAttachmentIcon,
     difficulty: "Easy",
     learningBadges: ["Unstructured", "LLM Text"],
@@ -102,9 +102,9 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "pdf-grounded-qa",
   },
   {
-    title: "OCR Document Extraction",
+    title: translate("dataRecipes.ocrDocumentExtraction"),
     description:
-      "Use image context from seed data to generate OCR-style extraction outputs.",
+      translate("dataRecipes.useImageContextFromSeedData"),
     icon: Album02Icon,
     difficulty: "Starter",
     learningBadges: ["Vision", "LLM Text", "Image Context"],
@@ -118,9 +118,9 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "ocr-document-extraction",
   },
   {
-    title: "Text to Python",
+    title: translate("dataRecipes.textToPython"),
     description:
-      "Instruction-to-code pairs for training models that generate clean Python implementations.",
+      translate("dataRecipes.instructionToCodePairsForTraining"),
     icon: CodeIcon,
     difficulty: "Intermediate",
     learningBadges: ["LLM Judge", "LLM Code", "Subcategory", "Category"],
@@ -134,9 +134,9 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "text-to-python",
   },
   {
-    title: "Text to SQL",
+    title: translate("dataRecipes.textToSql"),
     description:
-      "Natural language to SQL pairs, including schema-aware query construction patterns.",
+      translate("dataRecipes.naturalLanguageToSqlPairsIncluding"),
     icon: Database02Icon,
     difficulty: "Intermediate",
     learningBadges: ["LLM Code", "Prompting", "Drop Columns"],
@@ -150,9 +150,9 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "text-to-sql",
   },
   {
-    title: "Structured Outputs + Jinja Expressions",
+    title: translate("dataRecipes.structuredOutputsJinjaExpressions"),
     description:
-      "Support ticket triage dataset with structured JSON outputs and Jinja if/else refs.",
+      translate("dataRecipes.supportTicketTriageDatasetWithStructured"),
     icon: FunctionIcon,
     difficulty: "Advanced",
     learningBadges: ["Structured LLM", "Expression", "Jinja"],
@@ -166,7 +166,7 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "structured-outputs-jinja",
   },
   {
-    title: "GitHub Crawler",
+    title: translate("recipe-studio.githubCrawler"),
     description:
       "Crawl real GitHub issues and PRs and invert each thread into a {User, Assistant} training pair.",
     icon: GithubIcon,
@@ -184,7 +184,7 @@ const TEMPLATE_CARDS: TemplateCard[] = [
   {
     title: "Books & Documents to Text",
     description:
-      "Extract EPUB, MOBI, PDF, Word, Excel, PowerPoint and more into a text dataset for continued pretraining.",
+      translate("dataRecipes.extractEpubMobiPdfWordExcel"),
     icon: BookOpen01Icon,
     difficulty: "Easy",
     learningBadges: ["Unstructured", "Ebooks", "Expression"],
@@ -270,7 +270,7 @@ function LearningRecipeCards({
               <Badge
                 className="absolute right-3 top-3"
                 variant={
-                  template.difficulty === "Advanced" ? "secondary" : "outline"
+                  template.difficulty === translate("settings.general.mlWarmup.advanced") ? "secondary" : "outline"
                 }
               >
                 {template.difficulty}
@@ -315,9 +315,7 @@ function LearningRecipeCards({
                       <Badge
                         variant="secondary"
                         className="h-5 shrink-0 px-1.5 text-ui-10 dark:text-zinc-300"
-                      >
-                        Soon
-                      </Badge>
+                      >{translate("dataRecipes.soon")}</Badge>
                     )}
                   </>
                 )}
@@ -388,12 +386,12 @@ export function DataRecipesPage(): ReactElement {
       return;
     }
     if (!template.learningRecipeId) {
-      toastError("Learning recipe not ready yet.");
+      toastError(translate("dataRecipes.learningRecipeNotReadyYet"));
       return;
     }
     const recipeTemplate = LEARNING_RECIPE_BY_ID.get(template.learningRecipeId);
     if (!recipeTemplate) {
-      toastError("Learning recipe not found.");
+      toastError(translate("dataRecipes.learningRecipeNotFound"));
       return;
     }
 
@@ -413,7 +411,7 @@ export function DataRecipesPage(): ReactElement {
       });
     } catch (error) {
       toastError(
-        "Failed to start learning recipe.",
+        translate("dataRecipes.failedToStartLearningRecipe"),
         error instanceof Error ? error.message : undefined,
       );
     } finally {
@@ -441,17 +439,13 @@ export function DataRecipesPage(): ReactElement {
         <GuidedTour {...tour.tourProps} />
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h1 className="text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">
-              Data Recipes
-            </h1>
+            <h1 className="text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">{t("routes.dataRecipes")}</h1>
             <p className="mt-0.5 text-sm text-muted-foreground">{t("data-recipes.createAndManageLocalRecipeWorkflows")}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild={true}>
               <Button variant="secondary" type="button" data-tour="recipes-new" disabled={isBusy}>
-                <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
-                New Recipe
-                <HugeiconsIcon
+                <HugeiconsIcon icon={PlusSignIcon} className="size-4" />{t("dataRecipes.newTextRecipe")}<HugeiconsIcon
                   icon={ChevronDownStandardIcon}
                   className="size-4"
                 />
@@ -463,9 +457,7 @@ export function DataRecipesPage(): ReactElement {
                   openNewRecipe().catch(() => undefined);
                 }}
               >
-                <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
-                Start Empty
-              </DropdownMenuItem>
+                <HugeiconsIcon icon={PlusSignIcon} className="size-4" />{t("dataRecipes.startEmpty")}</DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={() => {
                   setLearningDialogOpen(true);
@@ -525,8 +517,7 @@ export function DataRecipesPage(): ReactElement {
                           <Badge variant="outline">{t("data-recipes.learningRecipe")}</Badge>
                         ) : null}
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Last updated {formatRelativeTime(recipe.updatedAt)} |
+                      <p className="text-xs text-muted-foreground">{t("shell.organize.lastUpdated")}{formatRelativeTime(recipe.updatedAt)} |
                         Created {formatRelativeTime(recipe.createdAt)}
                       </p>
                     </div>

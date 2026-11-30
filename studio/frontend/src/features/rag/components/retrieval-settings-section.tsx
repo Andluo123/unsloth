@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedControl } from "@/components/segmented-control";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { InfoHint } from "@/components/ui/info-hint";
 import {
   Select,
@@ -21,9 +21,9 @@ import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
 
 const MODE_LABEL: Record<RagMode, string> = {
-  hybrid: "Hybrid",
-  dense: "Semantic only",
-  lexical: "BM25 only",
+  hybrid: translate("rag.hybrid"),
+  dense: translate("rag.semanticOnly"),
+  lexical: translate("rag.bm25Only"),
 };
 
 function SliderRow({
@@ -122,9 +122,7 @@ export function RetrievalSettingsSection() {
 
       <div className="flex flex-col gap-2">
         <div className="flex min-h-8 items-center justify-between">
-          <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-            Passages (top K)
-          </span>
+          <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">{t("rag.passagesTopK")}</span>
           <span className="text-ui-13 tabular-nums text-muted-foreground">
             {ragTopK}
           </span>
@@ -154,9 +152,9 @@ export function RetrievalSettingsSection() {
         <SegmentedControl
           value={ragAutoInject}
           options={[
-            { value: "auto", label: "Auto" },
-            { value: "on", label: "On" },
-            { value: "off", label: "Off" },
+            { value: "auto", label: t("settings.sandbox.memoryAuto") },
+            { value: "on", label: t("settings.appearance.gpuRendering.on") },
+            { value: "off", label: t("chatBackground.materialSolid") },
           ]}
           onValueChange={setRagAutoInject}
           ariaLabel={t("rag.autoRetrieveDocuments")}
@@ -176,9 +174,7 @@ export function RetrievalSettingsSection() {
 
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-            OCR scanned pages
-            <InfoHint>{t("rag.readScannedOrImageOnlyPdf")}</InfoHint>
+          <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">{t("rag.ocrScannedPages")}<InfoHint>{t("rag.readScannedOrImageOnlyPdf")}</InfoHint>
           </span>
           <span className="text-ui-12 leading-[1.3] text-muted-foreground">{t("rag.transcribeImageOnlyPdfPagesWhen")}</span>
         </div>

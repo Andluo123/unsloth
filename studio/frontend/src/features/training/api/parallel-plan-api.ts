@@ -8,6 +8,7 @@ import {
   normalizeParallelPlan,
 } from "../lib/parallel-plan";
 import type { ParallelCapabilities, ParallelPlan } from "../types/parallel";
+import { translate } from "@/i18n";
 
 export const PARALLEL_CAPABILITIES_PATH = "/api/train/parallel/capabilities";
 export const PARALLEL_PLAN_PATH = "/api/train/parallel/plan";
@@ -30,7 +31,7 @@ async function readResult<T>(
   }
   const value = normalize(await response.json());
   return value === null
-    ? { kind: "error", message: `Unreadable response (${response.status})` }
+    ? { kind: "error", message: translate("training.unreadableResponse2", { v0: response.status }) }
     : { kind: "ok", value };
 }
 

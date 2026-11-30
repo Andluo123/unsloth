@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // shared by Settings > Agents and Settings > API; kept data-only for Node.js tests.
@@ -23,19 +24,19 @@ export type AgentDetails = {
 export const SUPPORTED_AGENTS: AgentDetails[] = [
   {
     id: "claude",
-    name: "Claude Code",
+    name: translate("settings.claudeCode"),
     docsUrl: "https://unsloth.ai/docs/basics/claude-code",
     logo: "anthropic",
   },
   {
     id: "codex",
-    name: "OpenAI Codex",
+    name: translate("settings.openaiCodex"),
     docsUrl: "https://unsloth.ai/docs/basics/codex",
     logo: "openai",
   },
   {
     id: "vscode",
-    name: "VS Code",
+    name: translate("settings.vsCode"),
     docsUrl:
       "https://code.visualstudio.com/docs/copilot/customization/language-models",
     // vscode.svg is the stable icon from code.visualstudio.com/brand.
@@ -44,7 +45,7 @@ export const SUPPORTED_AGENTS: AgentDetails[] = [
   },
   {
     id: "dsh",
-    name: "DeepSeek Harness",
+    name: translate("settings.deepseekHarness"),
     docsUrl: "https://github.com/deepseek-ai/deepseek-harness",
     logo: "deepseek",
   },
@@ -58,7 +59,7 @@ export const SUPPORTED_AGENTS: AgentDetails[] = [
   },
   {
     id: "hermes",
-    name: "Hermes Agent",
+    name: translate("settings.hermesAgent"),
     docsUrl: "https://unsloth.ai/docs/integrations/hermes-agent",
     // hermes.png comes from the NousResearch/hermes-agent desktop assets.
     icon: "hermes.png",
@@ -81,7 +82,7 @@ export const SUPPORTED_AGENTS: AgentDetails[] = [
   },
   {
     id: "vibe",
-    name: "Mistral Vibe",
+    name: translate("settings.mistralVibe"),
     docsUrl: UNSLOTH_START_DOCS_URL,
     logo: "mistral",
     compact: true,

@@ -51,7 +51,7 @@ export function useTrainingDownloads(enabled: boolean): void {
       const live = new Set<string>();
       for (const job of Object.values(getState().jobs)) {
         if (!isTrainingDownloadVariant(job.variant)) continue;
-        const id = `training-download:${job.key}`;
+        const id = translate("hub.trainingDownload2", { v0: job.key });
         if (job.state !== "running" && job.state !== "cancelling") continue;
         live.add(id);
         if (dismissed.has(id)) continue;
@@ -75,7 +75,7 @@ export function useTrainingDownloads(enabled: boolean): void {
               progressPercent={known ? job.fraction * 100 : null}
               progressLabel={
                 known
-                  ? `${formatBytes(job.downloadedBytes)} of ${formatBytes(job.expectedBytes)} · current files`
+                  ? translate("hub.ofCurrentFiles2", { v0: String(formatBytes(job.downloadedBytes)), v1: String(formatBytes(job.expectedBytes)) })
                   : null
               }
             />

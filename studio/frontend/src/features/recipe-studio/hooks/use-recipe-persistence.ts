@@ -19,6 +19,7 @@ import {
 import { useRecipeStudioStore } from "../stores/recipe-studio";
 import { importRecipePayload, type RecipeSnapshot } from "../utils/import";
 import type { RecipePayloadResult } from "../utils/payload/types";
+import { useT, translate } from "@/i18n";
 
 type SaveTone = "success" | "error";
 
@@ -236,8 +237,9 @@ export function useRecipePersistence({
   loadRecipe,
   getCurrentPayloadFromStore,
 }: UseRecipePersistenceParams): UseRecipePersistenceResult {
+  const t = useT();
   const [initialRecipeReady, setInitialRecipeReady] = useState(false);
-  const [workflowName, setWorkflowName] = useState("Unnamed");
+  const [workflowName, setWorkflowName] = useState(t("dataRecipes.unnamed"));
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [savedSignature, setSavedSignature] = useState("");
   // Do not retry the exact content that just failed (e.g. a 409 from another window).
@@ -247,7 +249,7 @@ export function useRecipePersistence({
   const [importOpen, setImportOpen] = useState(false);
 
   const normalizedWorkflowName = useMemo(
-    () => normalizeNonEmptyName(workflowName, "Unnamed"),
+    () => normalizeNonEmptyName(workflowName, t("dataRecipes.unnamed")),
     [workflowName],
   );
   const currentPayload = payloadResult.payload;
@@ -264,7 +266,7 @@ export function useRecipePersistence({
 
   useEffect(() => {
     setInitialRecipeReady(false);
-    const nextName = normalizeNonEmptyName(initialRecipeName, "Unnamed");
+    const nextName = normalizeNonEmptyName(initialRecipeName, translate("dataRecipes.unnamed"));
     resetRecipe();
     setWorkflowName(nextName);
     setLastSavedAt(initialSavedAt);
@@ -371,8 +373,8 @@ export function useRecipePersistence({
             savedRef.current.failed = signature;
             setFailedSignature(signature);
             toastError(
-              "Save failed",
-              error instanceof Error ? error.message : "Could not save recipe.",
+              translate("recipeStudio.saveFailed"),
+              error instanceof Error ? error.message : translate("recipeStudio.couldNotSaveRecipe"),
             );
           },
         )
@@ -391,7 +393,7 @@ export function useRecipePersistence({
     if (inFlight.current) {
       return;
     }
-    const nextName = normalizeNonEmptyName(workflowName, "Unnamed");
+    const nextName = normalizeNonEmptyName(workflowName, translate("dataRecipes.unnamed"));
     if (nextName !== workflowName) {
       setWorkflowName(nextName);
     }
@@ -470,14 +472,14 @@ export function useRecipePersistence({
       );
       const ok = await copyToClipboard(JSON.stringify(safePayload, null, 2));
       if (!ok) {
-        throw new Error("Clipboard not available.");
+        throw new Error(translate("recipeStudio.clipboardNotAvailable"));
       }
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
       toastSuccess("👨‍🍳 Recipe copied");
     } catch (error) {
       console.error("Copy failed:", error);
-      toastError("Copy failed", "Could not copy payload.");
+      toastError(translate("recipeStudio.copyFailed"), translate("recipeStudio.couldNotCopyPayload"));
     }
   }, [payloadResult.payload]);
 
@@ -485,10 +487,10 @@ export function useRecipePersistence({
     (value: string): string | null => {
       const result = importRecipePayload(value);
       if (result.errors.length > 0 || !result.snapshot) {
-        return result.errors[0] ?? "Invalid payload.";
+        return result.errors[0] ?? translate("recipeStudio.invalidPayload");
       }
       loadRecipe(result.snapshot);
-      toastSuccess("Recipe imported");
+      toastSuccess(translate("recipeStudio.recipeImported"));
       return null;
     },
     [loadRecipe],

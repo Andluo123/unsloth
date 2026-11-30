@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type { Checkbox } from "@/components/ui/checkbox";
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
@@ -42,7 +42,7 @@ async function readSavedSampling(
   const res = await authFetch(`${DEFAULTS_URL}?${query}`, { signal });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to read saved sampling"),
+      await readFastApiError(res, translate("chat.failedToReadSavedSampling")),
     );
   }
   const body = (await res.json()) as {
@@ -67,7 +67,7 @@ async function writeSavedSampling(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save sampling for this model"),
+      await readFastApiError(res, translate("chat.failedToSaveSamplingForThis")),
     );
   }
 }
@@ -147,7 +147,7 @@ export default function SamplingFooter({
       ) {
         store.getState().setRememberedParamsForModel(modelId, remembered);
       }
-      notify.success("Sampling saved for this model.");
+      notify.success(translate("chat.samplingSavedForThisModel"));
     });
 
   const forget = () =>
@@ -156,7 +156,7 @@ export default function SamplingFooter({
       if (stillOn()) {
         setSaved(null);
       }
-      notify.success("Saved sampling forgotten for this model.");
+      notify.success(translate("chat.savedSamplingForgottenForThisModel"));
     });
 
   const reset = () =>
@@ -168,7 +168,7 @@ export default function SamplingFooter({
         throw new Error(
           await readFastApiError(
             res,
-            "Failed to read the model's recommended sampling",
+            translate("chat.failedToReadTheModelS"),
           ),
         );
       }
@@ -219,7 +219,7 @@ export default function SamplingFooter({
         <p
           id={statusId}
           aria-live="polite"
-          data-state={status === "Unsaved changes" ? "dirty" : undefined}
+          data-state={status === t("chat.unsavedChanges") ? "dirty" : undefined}
           className="pt-1 pl-6 text-ui-11 leading-snug text-muted-foreground empty:pt-0 data-[state=dirty]:text-amber-600 dark:data-[state=dirty]:text-amber-400"
         >
           {status}
@@ -234,7 +234,7 @@ export default function SamplingFooter({
             disabled={!loaded || busy}
             onClick={remember ? save : forget}
           >
-            {remember ? "Save settings" : "Forget settings"}
+            {remember ? t("chat.saveSettings") : t("chat.forgetSettings")}
           </Button>
         )}
         <Button
@@ -244,9 +244,7 @@ export default function SamplingFooter({
           className="text-muted-foreground"
           disabled={busy}
           onClick={reset}
-        >
-          Reset
-        </Button>
+        >{t("chatBackground.adjustReset")}</Button>
       </div>
     </div>
   );

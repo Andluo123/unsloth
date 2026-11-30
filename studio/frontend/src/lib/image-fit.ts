@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // decode_b64_image (studio/backend/core/inference/diffusion.py) refuses a source image above this per side.
@@ -29,8 +30,8 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () =>
-      typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read the image"));
-    reader.onerror = () => reject(reader.error ?? new Error("Could not read the image"));
+      typeof reader.result === "string" ? resolve(reader.result) : reject(new Error(translate("lib.couldNotReadTheImage")));
+    reader.onerror = () => reject(reader.error ?? new Error(translate("lib.couldNotReadTheImage")));
     reader.readAsDataURL(blob);
   });
 }

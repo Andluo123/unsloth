@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 const DOWNLOAD_TRANSPORT_EVENT = "unsloth-download-transport-change";
 
@@ -77,7 +78,7 @@ async function fetchDownloadTransportSettings(): Promise<DownloadTransportSettin
   const res = await authFetch("/api/settings/download-transport");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load download transport settings"),
+      await readFastApiError(res, translate("settings.failedToLoadDownloadTransportSettings")),
     );
   }
   return fromApi(await res.json());
@@ -126,7 +127,7 @@ async function putDownloadTransport(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update download transport"),
+      await readFastApiError(res, translate("settings.failedToUpdateDownloadTransport")),
     );
   }
   // Any GET issued before this write is now stale.

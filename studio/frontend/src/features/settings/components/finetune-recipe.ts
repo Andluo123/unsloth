@@ -8,6 +8,7 @@ import { inspectSeedUpload } from "@/features/recipe-studio/api";
 import { uploadTrainingDataset } from "@/features/training/api/datasets-api";
 import { useTrainingConfigStore } from "@/features/training/stores/training-config-store";
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 /** btoa cannot handle code points above latin-1, so encode UTF-8 bytes. */
 function base64FromString(value: string): string {
@@ -32,7 +33,7 @@ export async function createFineTuneRecipeFromChats(
 
   const dateLabel = new Date().toISOString().slice(0, 10);
   const suffix = format === "openai" ? "" : `-${format}`;
-  const filename = `chat-finetune${suffix}-${dateLabel}.jsonl`;
+  const filename = translate("chat.chatFinetuneJsonl2", { v0: suffix, v1: dateLabel });
   const inspected = await inspectSeedUpload({
     filename,
     // biome-ignore lint/style/useNamingConvention: api schema
@@ -80,7 +81,7 @@ export async function loadFineTuneDatasetInTrainTab(
   const suffix = format === "openai" ? "" : `-${format}`;
   const file = new File(
     [lines.join("\n")],
-    `chat-finetune${suffix}-${dateLabel}.jsonl`,
+    translate("chat.chatFinetuneJsonl2", { v0: suffix, v1: dateLabel }),
     { type: "application/x-ndjson" },
   );
   const uploaded = await uploadTrainingDataset(file);

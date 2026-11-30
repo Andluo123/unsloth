@@ -17,6 +17,7 @@ import {
   isTransportMode,
   pickTransportMode,
 } from "./constants";
+import { translate } from "@/i18n";
 export type { TransportMode } from "./constants";
 
 /** Outranks the install-wide setting, so "Reset all local preferences" must clear it. */
@@ -148,8 +149,8 @@ export function useTransportMode(): [
       );
       toast.error(
         savedLocally
-          ? "Saved for this browser, but not for this install."
-          : "Couldn't save the download transport preference.",
+          ? translate("hub.savedForThisBrowserButNot")
+          : translate("hub.couldnTSaveTheDownloadTransport"),
       );
     });
   }, []);

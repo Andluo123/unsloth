@@ -12,6 +12,7 @@ import type {
   TransformersUpgradeInfo,
   TransformersUpgradePhase,
 } from "../types";
+import { translate } from "@/i18n";
 
 type Resolver = (installed: boolean) => void;
 
@@ -105,10 +106,10 @@ export const useTransformersUpgradeDialogStore =
       const requestResolver = pendingResolver;
       set({ phase: "installing", errorMessage: null });
       if (auto) {
-        toast.loading(`Updating transformers to ${version}`, {
+        toast.loading(translate("transformersUpgrade.updatingTransformersTo3", { v0: version }), {
           id: AUTO_INSTALL_TOAST_ID,
           description:
-            "This model needs a newer transformers. Installing the PyPI release after a package scan.",
+            translate("transformersUpgrade.thisTextModelNeedsANewerTransformers"),
         });
       }
       const current = () => pendingResolver === requestResolver;
@@ -133,13 +134,13 @@ export const useTransformersUpgradeDialogStore =
           errorMessage:
             error instanceof Error && error.message
               ? error.message
-              : "Failed to install transformers.",
+              : translate("transformersUpgrade.failedToInstallTransformers"),
         });
         return;
       }
       if (result.success) {
         if (auto) {
-          toast.success(`Updated transformers to ${version}`, {
+          toast.success(translate("transformersUpgrade.updatedTransformersTo2", { v0: version }), {
             id: AUTO_INSTALL_TOAST_ID,
             description: undefined,
           });
@@ -163,7 +164,7 @@ export const useTransformersUpgradeDialogStore =
             phase: "consent",
             autoInstallNotice:
               result.message ||
-              "Automatic install skipped: the release could not be scanned.",
+              translate("transformersUpgrade.automaticInstallSkippedTheReleaseCould"),
           });
         }
         return;
@@ -172,7 +173,7 @@ export const useTransformersUpgradeDialogStore =
       // can use.
       const latest = get().upgrade;
       fail({
-        errorMessage: result.message || "Failed to install transformers.",
+        errorMessage: result.message || translate("transformersUpgrade.failedToInstallTransformers"),
         serverUnloadedChat:
           get().serverUnloadedChat || Boolean(result.model_unloaded),
         installBlocked: result.scan_status === "flagged",

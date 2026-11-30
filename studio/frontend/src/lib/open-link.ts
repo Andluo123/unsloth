@@ -1,4 +1,5 @@
 import { isTauri } from "@/lib/api-base";
+import { translate } from "@/i18n";
 
 type InAppLinkHandler = (url: string) => boolean;
 
@@ -18,7 +19,7 @@ export function openExternalLink(url: string): void {
       openUrl(url).catch(console.error);
     });
   } else {
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
   }
 }
 

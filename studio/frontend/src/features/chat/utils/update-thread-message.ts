@@ -4,6 +4,7 @@ import type { MessageRecord } from "../types";
 import { exportedItemToRecord } from "./delete-thread-message";
 import { RESEARCH_METADATA_KEYS } from "./research-message-sync";
 import { withMessageRevision } from "./saved-context-usage";
+import { translate } from "@/i18n";
 
 // Mirrors studio_db._SERVER_MANAGED_LINK_KEYS.
 const SERVER_OWNED_METADATA_KEYS: readonly string[] = [
@@ -171,7 +172,7 @@ export async function updateThreadMessage(args: {
 
   const targetMessageEntry = currentExport.messages.find(m => m.message.id === messageId);
   if (!targetMessageEntry) {
-    throw new Error(`Message with ID ${messageId} not found in thread.`);
+    throw new Error(translate("chat.messageWithIdNotFoundIn2", { v0: messageId }));
   }
 
   const { parentId: originalParentId } = targetMessageEntry;

@@ -11,15 +11,15 @@ export const SEARCH_ENGINES: Record<SearchEngineId, { label: string; searchUrl: 
     searchUrl: (query) => `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
   },
   google: {
-    label: "Google",
+    label: translate("browser.google"),
     searchUrl: (query) => translate("browser.google", { v0: String(encodeURIComponent(query)) }),
   },
   bing: {
-    label: "Bing",
+    label: translate("browser.bing"),
     searchUrl: (query) => `https://www.bing.com/search?q=${encodeURIComponent(query)}`,
   },
   brave: {
-    label: "Brave Search",
+    label: translate("browser.braveSearch"),
     searchUrl: (query) => `https://search.brave.com/search?q=${encodeURIComponent(query)}`,
   },
 };

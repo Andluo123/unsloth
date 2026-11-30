@@ -11,6 +11,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useT } from "@/i18n";
 
 export type GeneratedImageOverlayState = {
   image: string;
@@ -67,10 +68,11 @@ export function GeneratedImageOverlayProvider({
 }
 
 export function useGeneratedImageOverlay(): GeneratedImageOverlayContextValue {
+  const t = useT();
   const context = useContext(GeneratedImageOverlayContext);
   if (!context) {
     throw new Error(
-      "useGeneratedImageOverlay must be used within GeneratedImageOverlayProvider.",
+      t("assistantUi.usegeneratedimageoverlayMustBeUsedWithinGeneratedimageoverlayprovider"),
     );
   }
   return context;

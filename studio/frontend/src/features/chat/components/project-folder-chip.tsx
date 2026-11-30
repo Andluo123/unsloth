@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useIsAccountOwner } from "@/features/auth";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -107,7 +107,7 @@ export function ProjectFolderChip({
         onSelect={() => {
           if (!folder.path) return;
           void copyToClipboard(folder.path).then((copied) => {
-            if (copied) toast.success("Folder path copied");
+            if (copied) toast.success(translate("chat.folderPathCopied"));
             else toast.error("Could not copy the folder path");
           });
         }}

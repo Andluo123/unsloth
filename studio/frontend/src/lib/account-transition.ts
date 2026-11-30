@@ -4,6 +4,7 @@
 import { RUNTIME_REPAIR_KEY } from "../hooks/runtime-repair-history.ts";
 import { USER_STOPPED_KEY } from "../hooks/server-stop-intent.ts";
 import { clearNativeBrowsingData } from "./native-browser-clear.ts";
+import { translate } from "@/i18n";
 
 export const BROWSER_ACCOUNT_KEY = "unsloth.browser-account.v1";
 /** Written before a switch publishes new tokens, so peer tabs stop sending until the marker lands. */
@@ -20,7 +21,7 @@ export const APPEARANCE_KEY = "unsloth_appearance_customization";
 
 const CHAT_PREFERENCES_KEY = "unsloth_chat_preferences";
 // Only chat UI preferences survive here, never credentials, drafts or chat content.
-const ACCOUNT_CHAT_PREFERENCES_PREFIX = "unsloth.account-chat-preferences.v1:";
+const ACCOUNT_CHAT_PREFERENCES_PREFIX = translate("lib.unslothAccountChatPreferencesV1");
 
 function chatPreferencesKey(account: MarkedAccount): string {
   const identity = isOwnerAccount(account)
@@ -103,7 +104,7 @@ export function browserAccountMarker(account: BrowserAccount | string): string {
   const identity: BrowserAccount =
     typeof account === "string" ? { username: account } : account;
   const username = normalizeAccountUsername(identity.username);
-  if (!username) throw new Error("Missing account username.");
+  if (!username) throw new Error(translate("lib.missingAccountUsername"));
   return identity.accountId
     ? `${ACCOUNT_ID_MARKER_PREFIX}${identity.accountId}:${username}`
     : username;
@@ -235,11 +236,11 @@ function deleteAccountDatabase(
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
     request.onerror = () =>
-      reject(request.error ?? new Error("Could not clear account data."));
+      reject(request.error ?? new Error(translate("lib.couldNotClearAccountData")));
     request.onblocked = () =>
       reject(
         new Error(
-          "Close other Unsloth tabs and retry signing in to clear the previous account's data.",
+          translate("lib.closeOtherUnslothTabsAndRetry"),
         ),
       );
   });

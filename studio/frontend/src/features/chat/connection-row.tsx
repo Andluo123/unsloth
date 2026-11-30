@@ -206,9 +206,9 @@ export function ConnectionRow({
               checked={enabled}
               disabled={busy}
               onCheckedChange={onEnabledChange}
-              aria-label={`${enabled ? "Turn off" : "Turn on"} ${provider.name}`}
+              aria-label={`${enabled ? t("chat.turnOff") : t("computerUse.settings.confirm")} ${provider.name}`}
               title={
-                enabled ? "Turn this connection off" : "Turn this connection on"
+                enabled ? t("chat.turnThisConnectionOff") : t("chat.turnThisConnectionOn")
               }
             />
           </>

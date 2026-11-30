@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -121,7 +121,7 @@ export function WaveformRangeSelect({
     edge: RangeEdge,
   ) => {
     if (disabled) return;
-    if (event.key === "Delete" || event.key === "Backspace") {
+    if (event.key === translate("common.delete") || event.key === translate("audio.backspace")) {
       event.preventDefault();
       remove(index);
       return;
@@ -234,7 +234,7 @@ export function WaveformRangeSelect({
                     key={edge}
                     role="slider"
                     tabIndex={ready ? 0 : -1}
-                    aria-label={`${edge === "start" ? "Start" : "End"} of range ${index + 1}`}
+                    aria-label={`${edge === "start" ? translate("audio.start") : "End"} of range ${index + 1}`}
                     aria-valuemin={0}
                     aria-valuemax={Math.round(timeline * 10) / 10}
                     aria-valuenow={Math.round(value * 10) / 10}
@@ -305,7 +305,7 @@ export function WaveformRangeSelect({
                   data-range-chip=""
                   disabled={disabled}
                   aria-label={`${rangeLabel(index, range)}${beyond > 0 ? `, ${beyond} seconds past the end` : ""}`}
-                  aria-keyshortcuts="Delete Backspace ArrowLeft ArrowRight"
+                  aria-keyshortcuts={translate("audio.deleteTextBackspaceArrowleftArrowright")}
                   title={t("audio.arrowKeysMoveItShift")}
                   className={cn(
                     "rounded-l-full py-0.5 pl-2.5 pr-1 font-mono text-ui-11p5 tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -350,7 +350,7 @@ export function WaveformRangeSelect({
             }}
           >
             <HugeiconsIcon icon={PlusSignIcon} className="size-3" />
-            {ranges.length === 0 ? "Select a part" : "Add a part"}
+            {ranges.length === 0 ? t("audio.selectAPart") : t("audio.addAPart")}
           </Button>
         ) : null}
       </div>

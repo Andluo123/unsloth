@@ -112,8 +112,7 @@ export function DatasetDownloadSection({
           deleting={deleting}
           onConfirm={() => void runDelete()}
           description={
-            <>
-              This will remove{" "}
+            <>{t("assistantUi.thisTextWillRemove")}{" "}
               <span className="font-medium text-foreground">{repoId}</span> and
               its downloaded files
               {totalBytes && totalBytes > 0
@@ -132,7 +131,7 @@ export function DatasetDownloadSection({
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="inline-flex">
-                  <DotTag tone="warning" label="Partial" />
+                  <DotTag tone="warning" label={t("assistantUi.partial")} />
                 </span>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>

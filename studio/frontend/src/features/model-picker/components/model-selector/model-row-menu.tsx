@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { revealCachedModel } from "@/features/chat";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   DeleteConfirmDialog,
   DeleteImpactSummary,
@@ -162,7 +162,7 @@ export function ModelRowMenu({
       setDeleteOpen(false);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete model",
+        err instanceof Error ? err.message : translate("hub.failedToDeleteModel"),
       );
     } finally {
       setDeleting(false);
@@ -176,7 +176,7 @@ export function ModelRowMenu({
       .then(onUpdateConfirm)
       .catch((err) => {
         toast.error(
-          err instanceof Error ? err.message : "Failed to start update",
+          err instanceof Error ? err.message : translate("assistantUi.failedToStartUpdate"),
         );
       });
     setUpdateOpen(false);
@@ -192,7 +192,7 @@ export function ModelRowMenu({
         : null;
     reveal?.catch((err) => {
       toast.error(
-        err instanceof Error ? err.message : "Failed to open file manager",
+        err instanceof Error ? err.message : translate("hub.failedToOpenFileManager"),
       );
     });
   }, [onReveal, cachePathRepoId, cachePathVariant]);
@@ -205,12 +205,12 @@ export function ModelRowMenu({
       toast.error("Could not reset run settings");
       return;
     }
-    toast.success(`Run settings reset for ${runSettings.displayName}`, {
-      description: "Takes effect the next time it loads.",
+    toast.success(translate("modelPicker.runSettingsResetFor2", { v0: runSettings.displayName }), {
+      description: translate("modelPicker.takesEffectTheNextTimeIt"),
       // Longer than a status toast: this one carries the only way back.
       duration: 10000,
       action: {
-        label: "Undo",
+        label: translate("browser.bookmarks.undo"),
         onClick: () => {
           if (!undo()) toast.error("Could not restore run settings");
         },
@@ -334,7 +334,7 @@ export function ModelRowMenu({
               }}
             >
               <RefreshGlyph className="size-icon" />
-              <span>Update</span>
+              <span>{t("settings.about.engines.update")}</span>
             </DropdownMenuItem>
           )}
           {(del || destructiveItems.length > 0) &&
@@ -358,7 +358,7 @@ export function ModelRowMenu({
                   strokeWidth={1.75}
                   className="size-icon"
                 />
-                <span>Delete</span>
+                <span>{t("common.delete")}</span>
               </DropdownMenuItem>
             </>
           )}

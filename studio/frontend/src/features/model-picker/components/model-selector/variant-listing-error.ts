@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Read by property: DOMException does not inherit from Error in older WebKit.
@@ -12,7 +13,7 @@ function propString(err: unknown, key: "name" | "message"): string {
 export function describeVariantListingError(err: unknown): string {
   const name = propString(err, "name");
   if (name === "TimeoutError" || name === "AbortError") {
-    return "Timed out listing quantizations. Check your connection to Hugging Face, then retry.";
+    return translate("modelPicker.timedOutListingQuantizationsCheckYour");
   }
-  return propString(err, "message") || "Failed to load variants";
+  return propString(err, "message") || translate("hub.failedToLoadVariants");
 }

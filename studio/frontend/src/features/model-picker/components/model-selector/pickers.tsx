@@ -150,7 +150,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Folder02Icon } from "@/lib/folder-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { AiSpeechIcon, Settings01Icon } from "@/lib/hugeicons-derived";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { SortIcon } from "@/lib/sort-icon";
@@ -412,7 +412,7 @@ function moveFocusForKey(
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
     moveFocus(optionKey, "previous");
-  } else if (event.key === "Home") {
+  } else if (event.key === translate("assistantUi.home")) {
     event.preventDefault();
     moveFocus(optionKey, "first");
   } else if (event.key === "End") {
@@ -570,7 +570,7 @@ function npuFooterHint(
   searching: boolean,
   matches: number,
 ): string {
-  if (!catalog.ready) return "Set up the AMD NPU";
+  if (!catalog.ready) return translate("modelPicker.setUpTheAmdNpu");
   if (searching) return matches === 1 ? "1 match" : `${matches} matches`;
   const count = catalog.models?.length;
   return count ? `${count} available` : "";
@@ -591,6 +591,7 @@ export function ListLabel({
   onToggle?: () => void;
   divider?: boolean;
 }) {
+  const t = useT();
   return (
     <div
       className={cn(
@@ -623,7 +624,7 @@ export function ListLabel({
             <button
               type="button"
               onClick={onToggle}
-              aria-label={collapsed ? "Expand section" : "Collapse section"}
+              aria-label={collapsed ? t("modelPicker.expandSection") : t("modelPicker.collapseSection")}
               className="-mr-0.5 shrink-0 rounded p-1 text-muted-foreground/80 transition-colors hover:text-foreground max-md:-my-1.5 max-md:p-2.5"
             >
               {collapsed ? (
@@ -651,7 +652,7 @@ const CAPABILITY_BADGES: {
 }[] = [
   {
     key: "videoGen",
-    title: "Generates video",
+    title: translate("modelPicker.generatesVideo"),
     tone: "text-[oklch(0.5_0.1_55)] dark:text-[oklch(0.78_0.09_60)]",
     Glyph: (props) => (
       <HugeiconsIcon icon={FlimSlateIcon} strokeWidth={1.8} {...props} />
@@ -659,7 +660,7 @@ const CAPABILITY_BADGES: {
   },
   {
     key: "imageGen",
-    title: "Generates images",
+    title: translate("modelPicker.generatesImages"),
     tone: "text-pink-700 dark:text-pink-300",
     Glyph: (props) => (
       <HugeiconsIcon icon={ImageIcon} strokeWidth={1.8} {...props} />
@@ -668,7 +669,7 @@ const CAPABILITY_BADGES: {
   {
     key: "audio",
     // Direction-neutral: `audio` covers ASR as well as synthesis.
-    title: "Audio",
+    title: translate("shell.navigation.audio"),
     tone: "text-[oklch(0.5_0.08_190)] dark:text-[oklch(0.78_0.08_190)]",
     Glyph: (props) => (
       <HugeiconsIcon icon={AiSpeechIcon} strokeWidth={1.8} {...props} />
@@ -756,7 +757,7 @@ function VisionBadge() {
     <Tooltip delayDuration={0}>
       <TooltipTrigger asChild={true}>
         <span
-          aria-label="Vision"
+          aria-label={t("assistantUi.vision")}
           className="flex h-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-md border border-border px-1.5 text-indigo-700 dark:text-indigo-300"
         >
           <HugeiconsIcon icon={ViewIcon} className="size-3" strokeWidth={1.8} />
@@ -822,9 +823,7 @@ function DownloadedBadge() {
           />
         </span>
       </TooltipTrigger>
-      <TooltipContent side="top" className="tooltip-compact">
-        On device
-      </TooltipContent>
+      <TooltipContent side="top" className="tooltip-compact">{t("settings.general.rag.onDevice")}</TooltipContent>
     </Tooltip>
   );
 }
@@ -847,8 +846,8 @@ function PartialBadge({ resumable }: { resumable?: boolean }) {
       </TooltipTrigger>
       <TooltipContent side="top" className="tooltip-compact">
         {resumable
-          ? "Partial download. Select to resume it, or delete it."
-          : "Partial download. Select to continue it, or delete it."}
+          ? t("modelPicker.partialDownloadSelectToResumeIt")
+          : t("modelPicker.partialDownloadSelectToContinueIt")}
       </TooltipContent>
     </Tooltip>
   );
@@ -1163,6 +1162,7 @@ function ConnectedGroupHeading({
   onConfigure?: () => void;
   configureLabel?: string;
 }) {
+  const t = useT();
   return (
     // Matches ListLabel's pt-3 and gap-1.5 so headings align across tabs.
     <div className="group/heading flex items-center justify-between gap-1 px-2.5 pb-1 pt-3">
@@ -1177,7 +1177,7 @@ function ConnectedGroupHeading({
               <button
                 type="button"
                 onClick={onConfigure}
-                aria-label={configureLabel ?? "Connection settings"}
+                aria-label={configureLabel ?? t("components.connectionSettings")}
                 className={cn(
                   HEADING_ACTION_CLASS,
                   "opacity-0 group-hover/heading:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100",
@@ -1191,14 +1191,14 @@ function ConnectedGroupHeading({
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="tooltip-compact">
-              {configureLabel ?? "Connection settings"}
+              {configureLabel ?? t("components.connectionSettings")}
             </TooltipContent>
           </Tooltip>
         ) : null}
         <button
           type="button"
           onClick={onToggle}
-          aria-label={collapsed ? "Expand section" : "Collapse section"}
+          aria-label={collapsed ? t("modelPicker.expandSection") : t("modelPicker.collapseSection")}
           className={HEADING_ACTION_CLASS}
         >
           {collapsed ? (
@@ -1274,6 +1274,7 @@ export function ModelRow({
   memory?: ModelMemorySource;
   className?: string;
 }) {
+  const t = useT();
   const exceeds = isOverBudget(vramStatus);
   // With no GPU every load runs from RAM: `ram` keeps its warning but is not an overage to dim.
   const dimmed = exceeds && !(vramStatus === "ram" && !(gpuGb && gpuGb > 0));
@@ -1469,7 +1470,7 @@ export function ModelRow({
           {aligned && loaded && (
             <DotTag
               tone="success"
-              label="Loaded"
+              label={t("settings.voice.dictation.sttLoaded")}
               className="ml-2 h-[calc(18px*var(--ui-space-scale,1))] shrink-0 gap-1 self-center rounded-md px-1.5"
               dotClassName="size-[calc(5px*var(--ui-space-scale,1))]"
             />
@@ -1525,7 +1526,7 @@ export function ModelRow({
               {loaded && (
                 <DotTag
                   tone="success"
-                  label="Loaded"
+                  label={t("settings.voice.dictation.sttLoaded")}
                   className="h-[calc(18px*var(--ui-space-scale,1))] gap-1 rounded-md px-1.5"
                   dotClassName="size-[calc(5px*var(--ui-space-scale,1))]"
                 />
@@ -1701,7 +1702,7 @@ function ejectMenuItemsFor(
     ? [
         {
           key: "eject",
-          label: "Eject",
+          label: translate("settings.general.rag.unload"),
           icon: (
             <HugeiconsIcon
               icon={RemoveCircleIcon}
@@ -1793,6 +1794,7 @@ const DownloadedModelDeviceRow = memo(function DownloadedModelDeviceRow({
   pinned: boolean;
   ejectable: boolean;
 }) {
+  const t = useT();
   // A partial pick must not claim downloaded, or the load fails on missing shards.
   const isPartial = c.partial === true;
   const gearMeta: ModelSelectorChangeMeta = {
@@ -1815,7 +1817,7 @@ const DownloadedModelDeviceRow = memo(function DownloadedModelDeviceRow({
         <ModelRow
           label={c.repo_id}
           hubUrl={hubRepoUrl(c.repo_id)}
-          meta={`${isMlxId(c.repo_id, cachedRepoHasMlxTag(c)) ? "MLX" : "Safetensors"} · ${compactBytes(
+          meta={`${isMlxId(c.repo_id, cachedRepoHasMlxTag(c)) ? "MLX" : t("assistantUi.safetensors")} · ${compactBytes(
             c.size_bytes,
           )}`}
           selected={isSelected}
@@ -1854,16 +1856,15 @@ const DownloadedModelDeviceRow = memo(function DownloadedModelDeviceRow({
           runSettings={configTarget}
           pin={{
             pinned,
-            pinLabel: "Favorite",
-            unpinLabel: "Remove favorite",
+            pinLabel: t("library.list.favorite"),
+            unpinLabel: t("assistantUi.removeFavorite"),
             onToggle: () => actions.get().togglePinned(c.repo_id),
           }}
           del={{
-            title: "Delete cached model?",
+            title: t("hub.deleteCachedModel"),
             impact: { repoId: c.repo_id },
             description: (
-              <>
-                This will remove{" "}
+              <>{t("assistantUi.thisTextWillRemove")}{" "}
                 <span className="font-medium text-foreground">{c.repo_id}</span>{" "}
                 from disk. You can re-download it later.
               </>
@@ -1993,6 +1994,7 @@ const SoleQuantGgufDeviceRow = memo(function SoleQuantGgufDeviceRow({
   updateDisabled: boolean;
   expander: DeviceRowExpanderProps;
 }) {
+  const t = useT();
   const callbacks = useDeviceExpanderCallbacks(actions, optionKey);
   const audioCardGb = useContext(AudioCppCard);
   const variant = sole.variant;
@@ -2082,7 +2084,7 @@ const SoleQuantGgufDeviceRow = memo(function SoleQuantGgufDeviceRow({
               ...(ejectMenuItemsFor(actions, c.repo_id, ejectable) ?? []),
               {
                 key: "quantizations",
-                label: expanderOpen ? "Hide quantizations" : "Show quantizations",
+                label: expanderOpen ? t("modelPicker.hideQuantizations") : t("modelPicker.showQuantizations"),
                 icon: (
                   <HugeiconsIcon
                     icon={
@@ -2100,12 +2102,12 @@ const SoleQuantGgufDeviceRow = memo(function SoleQuantGgufDeviceRow({
             ]}
             pin={{
               pinned: isPinned,
-              pinLabel: "Favorite",
-              unpinLabel: "Remove favorite",
+              pinLabel: t("library.list.favorite"),
+              unpinLabel: t("assistantUi.removeFavorite"),
               onToggle: () => actions.get().togglePinned(c.repo_id, variant.quant),
             }}
             del={{
-              title: "Delete cached model?",
+              title: t("hub.deleteCachedModel"),
               impact: {
                 repoId: c.repo_id,
                 variant: variant.quant,
@@ -2115,8 +2117,7 @@ const SoleQuantGgufDeviceRow = memo(function SoleQuantGgufDeviceRow({
                   (mediaPageForTask(c.task) ? c.cache_path : null),
               },
               description: (
-                <>
-                  This will remove{" "}
+                <>{t("assistantUi.thisTextWillRemove")}{" "}
                   <span className="font-medium text-foreground">
                     {onDeviceRepoLabel(c.repo_id)} ({variant.quant})
                   </span>{" "}
@@ -2199,6 +2200,7 @@ const DownloadedGgufDeviceRow = memo(function DownloadedGgufDeviceRow({
   updateDisabled: boolean;
   expander: DeviceRowExpanderProps;
 }) {
+  const t = useT();
   const callbacks = useDeviceExpanderCallbacks(actions, optionKey);
   // No clean quant, so nothing in the expander can carry the row's actions.
   const isPartialRepo = c.partial === true;
@@ -2238,12 +2240,11 @@ const DownloadedGgufDeviceRow = memo(function DownloadedGgufDeviceRow({
               ariaLabel={`More options for ${onDeviceRepoLabel(c.repo_id)}`}
               cachePath={{ repoId: c.repo_id }}
               del={{
-                title: "Delete cached model?",
+                title: t("hub.deleteCachedModel"),
                 impact: { repoId: c.repo_id },
                 // Repo-wide delete, which may include a complete copy in another format.
                 description: (
-                  <>
-                    This will remove{" "}
+                  <>{t("assistantUi.thisTextWillRemove")}{" "}
                     <span className="font-medium text-foreground">
                       {onDeviceRepoLabel(c.repo_id)}
                     </span>{" "}
@@ -2340,6 +2341,7 @@ const LocalModelDeviceRow = memo(function LocalModelDeviceRow({
   loadedQuants: readonly string[];
   expander: DeviceRowExpanderProps;
 }) {
+  const t = useT();
   const callbacks = useDeviceExpanderCallbacks(actions, optionKey);
   // Honor the backend model_format hint (suffixless GGUF folders).
   const isGguf = localModelIsGguf(m);
@@ -2351,7 +2353,7 @@ const LocalModelDeviceRow = memo(function LocalModelDeviceRow({
         <div className="min-w-0 flex-1">
           <ModelRow
             label={name}
-            meta={isGguf ? "GGUF" : "Local"}
+            meta={isGguf ? "GGUF" : t("browser.local")}
             tooltipText={localPathTooltip(name, m.path)}
             selected={isSelected}
             loaded={loaded}
@@ -2391,10 +2393,9 @@ const LocalModelDeviceRow = memo(function LocalModelDeviceRow({
             del={
               DELETABLE_LOCAL_SOURCES.has(m.source)
                 ? {
-                    title: "Delete local model?",
+                    title: t("assistantUi.deleteTextLocalModel"),
                     description: (
-                      <>
-                        This will permanently remove{" "}
+                      <>{t("assistantUi.thisTextWillPermanentlyRemove")}{" "}
                         <span className="font-medium text-foreground">{name}</span>{" "}
                         from{" "}
                         <span className="break-all font-mono text-xs">{m.path}</span>.
@@ -2726,13 +2727,13 @@ function GgufVariantExpander({
   const [variantsAreGguf, setVariantsAreGguf] = useState(true);
   const onUpdateVariant = variantsAreGguf ? variantActions?.onUpdate : undefined;
   const updateVariantTitle =
-    variantActions?.updateTitle ?? "Update cached model?";
+    variantActions?.updateTitle ?? t("assistantUi.updateCachedModel");
   const renderUpdateVariantDescription =
     variantActions?.renderUpdateDescription;
   const updateDisabled = variantActions?.updateDisabled ?? false;
   const onDeleteVariant = variantsAreGguf ? variantActions?.onDelete : undefined;
   const deleteVariantTitle =
-    variantActions?.deleteTitle ?? "Delete cached model?";
+    variantActions?.deleteTitle ?? t("hub.deleteCachedModel");
   const renderDeleteVariantDescription =
     variantActions?.renderDeleteDescription;
   const getDeleteVariantSuccessMessage =
@@ -3105,9 +3106,7 @@ function GgufVariantExpander({
           type="button"
           onClick={() => setRefreshKey((key) => key + 1)}
           className="rounded-full border border-destructive/40 px-2 py-0.5 font-medium text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Retry
-        </button>
+        >{t("sandboxSetup.retry")}</button>
       </div>
     );
   }
@@ -3130,18 +3129,14 @@ function GgufVariantExpander({
     >
       {!onDevice && !displayVariantGroups.some((group) => group.title) && (
         <div className="px-2 py-1 flex items-center gap-1.5">
-          <span className="text-ui-10 font-semibold uppercase tracking-wider text-muted-foreground">
-            Quantizations
-          </span>
+          <span className="text-ui-10 font-semibold uppercase tracking-wider text-muted-foreground">{t("export.quantizations")}</span>
           {showVision && (
             <span className="flex items-center gap-0.5 text-ui-9 font-medium text-indigo-700 dark:text-indigo-300">
               <HugeiconsIcon
                 icon={ViewIcon}
                 className="size-3"
                 strokeWidth={1.8}
-              />
-              Vision
-            </span>
+              />{t("assistantUi.vision")}</span>
           )}
         </div>
       )}
@@ -3154,9 +3149,7 @@ function GgufVariantExpander({
                 icon={ViewIcon}
                 className="size-3"
                 strokeWidth={1.8}
-              />
-              Vision
-            </span>
+              />{t("assistantUi.vision")}</span>
           </div>
         )}
       {displayVariants.map((v) => {
@@ -3317,8 +3310,8 @@ function GgufVariantExpander({
                   allowPin && v.downloaded
                     ? {
                         pinned: pinnedKeys.includes(pinKey(repoId, v.quant)),
-                        pinLabel: "Favorite",
-                        unpinLabel: "Remove favorite",
+                        pinLabel: translate("library.list.favorite"),
+                        unpinLabel: translate("assistantUi.removeFavorite"),
                         onToggle: () => togglePinnedQuant(repoId, v.quant),
                       }
                     : undefined
@@ -3330,8 +3323,7 @@ function GgufVariantExpander({
                         description: renderUpdateVariantDescription?.(
                           v.quant,
                         ) ?? (
-                          <>
-                            This will update{" "}
+                          <>{translate("assistantUi.thisTextWillUpdate")}{" "}
                             <span className="font-medium text-foreground">
                               {repoId} ({v.quant})
                             </span>
@@ -3359,8 +3351,7 @@ function GgufVariantExpander({
                         description: renderDeleteVariantDescription?.(
                           v.quant,
                         ) ?? (
-                          <>
-                            This will remove{" "}
+                          <>{translate("assistantUi.thisTextWillRemove")}{" "}
                             <span className="font-medium text-foreground">
                               {repoId} ({v.quant})
                             </span>{" "}
@@ -3574,25 +3565,25 @@ function canDeleteLoraModel(model: LoraModelOption): boolean {
 type RecommendedSortKey = "fresh" | "trendingScore" | "lastModified";
 
 const RECOMMENDED_SORT_OPTIONS: HubOption<RecommendedSortKey>[] = [
-  { value: "fresh", label: "Latest" },
-  { value: "trendingScore", label: "Trending" },
-  { value: "lastModified", label: "Recent" },
+  { value: "fresh", label: translate("settings.debugging.jumpToLatest") },
+  { value: "trendingScore", label: translate("hub.trending") },
+  { value: "lastModified", label: translate("translate.recentTargets") },
 ];
 
 type LocalSortKey = "recent" | "downloaded" | "size" | "name";
 
 const LOCAL_SORT_OPTIONS: HubOption<LocalSortKey>[] = [
-  { value: "recent", label: "Recent" },
-  { value: "size", label: "Size" },
-  { value: "name", label: "Name" },
-  { value: "downloaded", label: "Downloaded" },
+  { value: "recent", label: translate("translate.recentTargets") },
+  { value: "size", label: translate("library.toolbar.sortSize") },
+  { value: "name", label: translate("browser.bookmarks.name") },
+  { value: "downloaded", label: translate("browser.downloads.downloaded") },
 ];
 
 const FORMAT_FILTER_LABELS: Record<FormatFilter, string> = {
-  all: "All",
+  all: translate("shell.search.tabs.all"),
   gguf: "GGUF",
   mlx: "MLX",
-  safetensors: "Safetensors",
+  safetensors: translate("assistantUi.safetensors"),
   npu: "NPU",
 };
 
@@ -3631,17 +3622,17 @@ const FORMAT_FILTER_OPTIONS: HubOption<FormatFilter>[] = (
 type ConnectedSortKey = "provider" | "name";
 
 const CONNECTED_SORT_OPTIONS: HubOption<ConnectedSortKey>[] = [
-  { value: "provider", label: "Connection" },
-  { value: "name", label: "Name" },
+  { value: "provider", label: translate("settings.voice.dictation.connectionLabel") },
+  { value: "name", label: translate("browser.bookmarks.name") },
 ];
 
 // No Audio: connected models never take audio attachments.
 type ConnectedModalityFilter = "all" | "vision" | "imageGen";
 
 const CONNECTED_MODALITY_LABELS: Record<ConnectedModalityFilter, string> = {
-  all: "All",
-  vision: "Vision",
-  imageGen: "Image gen",
+  all: translate("shell.search.tabs.all"),
+  vision: translate("assistantUi.vision"),
+  imageGen: translate("onboarding.device.image"),
 };
 
 const CONNECTED_MODALITY_OPTIONS: HubOption<ConnectedModalityFilter>[] = (
@@ -4307,7 +4298,7 @@ export function HubModelPicker({
         }
         onFoldersChange?.();
       } catch (e) {
-        const message = e instanceof Error ? e.message : "Failed to add folder";
+        const message = e instanceof Error ? e.message : translate("assistantUi.failedToAddFolder");
         setFolderError(message);
         if (fromBrowser) {
           toast.error("Couldn't add folder", { description: message });
@@ -4336,10 +4327,10 @@ export function HubModelPicker({
       try {
         await removeScanFolderFromStore(folder.id);
         onFoldersChange?.();
-        toast.success("Folder removed", {
+        toast.success(translate("assistantUi.folderRemoved"), {
           description: folderDisplayName(folder.path),
           action: {
-            label: "Undo",
+            label: translate("browser.bookmarks.undo"),
             onClick: () => {
               addScanFolderToStore(folder.path, Boolean(folder.recursive))
                 .then(() => onFoldersChange?.())
@@ -4352,7 +4343,7 @@ export function HubModelPicker({
           },
         });
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to remove folder");
+        toast.error(e instanceof Error ? e.message : translate("assistantUi.failedToRemoveFolder"));
       }
     },
     [onFoldersChange],
@@ -4378,10 +4369,10 @@ export function HubModelPicker({
           } else if (outcome === "busy") {
             // A sibling download blocks this update; say so instead of leaving the copy stale.
             toast.info("A download for this model is already in progress", {
-              description: "Try updating again once it finishes.",
+              description: translate("assistantUi.tryTextUpdatingAgainOnceItFinishes"),
             });
           } else if (outcome === "error") {
-            throw new Error("Failed to start update");
+            throw new Error(translate("assistantUi.failedToStartUpdate"));
           }
         });
     },
@@ -4981,7 +4972,7 @@ export function HubModelPicker({
             r.totalParams
               ? formatCompact(r.totalParams)
               : extractParamLabel(r.id),
-            isMlxId(r.id, hasMlxCardTag(r)) ? "MLX" : "Safetensors",
+            isMlxId(r.id, hasMlxCardTag(r)) ? "MLX" : translate("assistantUi.safetensors"),
             r.estimatedSizeBytes ? compactBytes(r.estimatedSizeBytes) : null,
           ]
             .filter(Boolean)
@@ -6604,7 +6595,7 @@ export function HubModelPicker({
     [hubOptionKeys, value],
   );
   const hubModelList = useRovingModelList({
-    label: "Hub models",
+    label: t("modelPicker.hubModels"),
     optionKeys: hubOptionKeys,
     selectedOptionKey: selectedHubOptionKey,
   });
@@ -7173,7 +7164,7 @@ export function HubModelPicker({
                   ? [
                       {
                         key: "eject",
-                        label: "Eject",
+                        label: translate("settings.general.rag.unload"),
                         icon: (
                           <HugeiconsIcon
                             icon={RemoveCircleIcon}
@@ -7192,8 +7183,8 @@ export function HubModelPicker({
                   ? undefined
                   : {
                       pinned: pinnedSet.has(pinKey(pinRepoId, quant ?? undefined)),
-                      pinLabel: "Favorite",
-                      unpinLabel: "Remove favorite",
+                      pinLabel: translate("library.list.favorite"),
+                      unpinLabel: translate("assistantUi.removeFavorite"),
                       onToggle: () => togglePinned(pinRepoId, quant ?? undefined),
                     }
               }
@@ -7300,14 +7291,14 @@ export function HubModelPicker({
             ariaLabel={`More options for ${model.name}`}
             pin={{
               pinned: isPinned,
-              pinLabel: "Favorite",
-              unpinLabel: "Remove favorite",
+              pinLabel: translate("library.list.favorite"),
+              unpinLabel: translate("assistantUi.removeFavorite"),
               onToggle: () => togglePinnedConnected(model.id),
             }}
             items={[
               {
                 key: "info",
-                label: "Model info",
+                label: translate("assistantUi.modelInfo"),
                 icon: (
                   <HugeiconsIcon
                     icon={InformationCircleIcon}
@@ -7328,7 +7319,7 @@ export function HubModelPicker({
               },
               {
                 key: "copy",
-                label: "Copy model ID",
+                label: translate("assistantUi.copyModelId"),
                 icon: (
                   <HugeiconsIcon
                     icon={Copy01Icon}
@@ -7462,12 +7453,12 @@ export function HubModelPicker({
             runSettings={configTarget}
             pin={{
               pinned: true,
-              pinLabel: "Favorite",
-              unpinLabel: "Remove favorite",
+              pinLabel: translate("library.list.favorite"),
+              unpinLabel: translate("assistantUi.removeFavorite"),
               onToggle: () => togglePinned(entry.repoId, entry.quant),
             }}
             del={{
-              title: "Delete cached model?",
+              title: translate("hub.deleteCachedModel"),
               // Shows why a still-needed companion base disables Delete.
               impact: {
                 repoId: entry.repoId,
@@ -7475,8 +7466,7 @@ export function HubModelPicker({
                 cachePath: pinnedCopyPath,
               },
               description: (
-                <>
-                  This will remove{" "}
+                <>{translate("assistantUi.thisTextWillRemove")}{" "}
                   <span className="font-medium text-foreground">
                     {entry.repoId} ({entry.quant})
                   </span>{" "}
@@ -7653,8 +7643,8 @@ export function HubModelPicker({
             hubUrl={isLocalPath ? undefined : hubRepoUrl(model.id)}
             meta={
               isLocalPath
-                ? (model.description ?? "Trained here")
-                : `${model.isGguf === true ? "GGUF" : "Safetensors"}${model.deviceSize ? ` · ${model.deviceSize}` : ""}`
+                ? (model.description ?? translate("modelPicker.trainedHere"))
+                : `${model.isGguf === true ? "GGUF" : translate("assistantUi.safetensors")}${model.deviceSize ? ` · ${model.deviceSize}` : ""}`
             }
             quantChip={model.deviceQuant}
             selected={isSelected}
@@ -7685,11 +7675,10 @@ export function HubModelPicker({
               ariaLabel={`More options for ${onDeviceRepoLabel(model.id)}`}
               cachePath={{ repoId: model.id }}
               del={{
-                title: "Delete cached model?",
+                title: translate("hub.deleteCachedModel"),
                 impact: { repoId: model.id },
                 description: (
-                  <>
-                    This will remove{" "}
+                  <>{translate("assistantUi.thisTextWillRemove")}{" "}
                     <span className="font-medium text-foreground">
                       {onDeviceRepoLabel(model.id)}
                     </span>{" "}
@@ -7832,10 +7821,10 @@ export function HubModelPicker({
       data-glass-float=""
       onClick={() => (ejectsAll ? onEjectAll?.() : onEject())}
       className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-full bg-popover px-3 py-2 text-ui-13 font-medium text-destructive shadow-[0_2px_8px_-2px_rgba(0,0,0,0.16)] transition-colors hover:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--popover))] dark:bg-sidebar-accent dark:shadow-none dark:hover:bg-[color-mix(in_srgb,var(--foreground)_8%,var(--sidebar-accent))]"
-      title={ejectsAll ? "Eject all models" : "Eject model"}
+      title={ejectsAll ? t("assistantUi.ejectAllModels") : t("settings.general.rag.ejectModel")}
     >
       <HugeiconsIcon icon={RemoveCircleIcon} className="size-3.5" />
-      {ejectsAll ? "Eject all" : "Eject model"}
+      {ejectsAll ? t("assistantUi.ejectAll") : t("settings.general.rag.ejectModel")}
     </button>
   ) : null;
 
@@ -7866,10 +7855,10 @@ export function HubModelPicker({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={
                 section === "downloaded"
-                  ? "Search local models"
+                  ? t("modelPicker.searchLocalModels")
                   : communityDiscoveryEnabled
-                    ? "Search models"
-                    : "Search Unsloth models"
+                    ? t("components.searchModels")
+                    : t("modelPicker.searchUnslothModels")
               }
               data-model-picker-search-input={true}
               className="field-soft h-(--picker-control-h) border-0 pl-8 pr-8 text-sm"
@@ -7890,11 +7879,9 @@ export function HubModelPicker({
                   <HugeiconsIcon
                     icon={DashboardCircleIcon}
                     className="size-4"
-                  />
-                  Search Hub
-                </button>
+                  />{t("modelPicker.searchHub")}</button>
               </TooltipTrigger>
-              <TooltipContent>{browseHubHint ?? "Search all models"}</TooltipContent>
+              <TooltipContent>{browseHubHint ?? t("hub.searchAllModels")}</TooltipContent>
             </Tooltip>
           ) : null}
         </div>
@@ -7986,8 +7973,8 @@ export function HubModelPicker({
               connectedMatches.length === 0 ? (
                 <div className="px-2.5 py-2 text-xs leading-relaxed text-muted-foreground">
                   {externalModels.length === 0
-                    ? "No models from your connections. Set up in Settings then Connections."
-                    : "No models match your search."}
+                    ? t("modelPicker.noModelsFromYourConnectionsSet")
+                    : t("modelPicker.noModelsMatchYourSearch")}
                 </div>
               ) : (
                 <>
@@ -7997,7 +7984,7 @@ export function HubModelPicker({
                         icon={
                           <HugeiconsIcon icon={StarIcon} className="size-3.5" />
                         }
-                        label="Favorites"
+                        label={t("library.tabs.favorites")}
                         collapsed={pinnedConnectedCollapsed}
                         onToggle={() =>
                           setPinnedConnectedCollapsed((value) => !value)
@@ -8070,10 +8057,10 @@ export function HubModelPicker({
                 sortedCustomFolderModels.length === 0 ? (
                   <div className="px-2.5 py-2 text-xs text-muted-foreground">
                     {showHfSection
-                      ? "No matching models on device."
+                      ? t("modelPicker.noMatchingModelsOnDevice")
                       : formatFilter === "all"
-                        ? "No downloaded models yet. Search above or pick Recommended."
-                        : `No downloaded ${FORMAT_FILTER_LABELS[formatFilter]} models yet.`}
+                        ? t("modelPicker.noDownloadedModelsYetSearchAbove")
+                        : t("modelPicker.noDownloadedModelsYet2", { v0: String(FORMAT_FILTER_LABELS[formatFilter]) })}
                   </div>
                 ) : null}
 
@@ -8085,9 +8072,7 @@ export function HubModelPicker({
                       }
                       collapsed={pinnedCollapsed}
                       onToggle={() => setPinnedCollapsed((v) => !v)}
-                    >
-                      Favorites
-                    </ListLabel>
+                    >{t("library.tabs.favorites")}</ListLabel>
                     {!pinnedCollapsed &&
                       pinnedRows.map((row) =>
                         renderPinnedDragRow(
@@ -8219,9 +8204,7 @@ export function HubModelPicker({
                       }
                       collapsed={otherModelsCollapsed}
                       onToggle={() => setOtherModelsCollapsed((v) => !v)}
-                    >
-                      Other models
-                    </ListLabel>
+                    >{t("assistantUi.otherModels")}</ListLabel>
                     {!otherModelsCollapsed &&
                       otherCachedGguf.map(renderDownloadedGgufRow)}
                     {!otherModelsCollapsed &&
@@ -8271,7 +8254,7 @@ export function HubModelPicker({
                               ? "Expand fine-tuned models"
                               : "Collapse fine-tuned models"
                           }
-                          title={fineTunedCollapsed ? "Expand" : "Collapse"}
+                          title={fineTunedCollapsed ? t("assistantUi.expand") : t("floatingPanels.loadedModels.collapse")}
                           onClick={() => setFineTunedCollapsed((v) => !v)}
                           className="-mr-0.5 shrink-0 rounded p-1 text-muted-foreground/80 transition-colors hover:text-foreground max-md:-my-1.5 max-md:p-2.5"
                         >
@@ -8317,19 +8300,17 @@ export function HubModelPicker({
                         <HugeiconsIcon
                           icon={Folder02Icon}
                           className="size-3.5"
-                        />
-                        Custom folders
-                      </button>
+                        />{t("assistantUi.customFolders")}</button>
                       <div className="flex items-center gap-0.5">
                         <button
                           type="button"
                           aria-label={
                             showFolderInput
-                              ? "Cancel adding folder"
-                              : "Add scan folder by path"
+                              ? t("modelPicker.cancelAddingFolder")
+                              : t("modelPicker.addScanFolderByPath")
                           }
                           title={
-                            showFolderInput ? "Cancel" : "Add by typing a path"
+                            showFolderInput ? t("browser.agentSettings.cancel") : t("modelPicker.addByTypingAPath")
                           }
                           onClick={() => {
                             setShowFolderInput((open) => {
@@ -8365,10 +8346,10 @@ export function HubModelPicker({
                           type="button"
                           aria-label={
                             customFoldersCollapsed
-                              ? "Expand custom folders"
-                              : "Collapse custom folders"
+                              ? t("modelPicker.expandCustomFolders")
+                              : t("modelPicker.collapseCustomFolders")
                           }
-                          title={customFoldersCollapsed ? "Expand" : "Collapse"}
+                          title={customFoldersCollapsed ? t("assistantUi.expand") : t("floatingPanels.loadedModels.collapse")}
                           onClick={() => setCustomFoldersCollapsed((v) => !v)}
                           className="-mr-0.5 shrink-0 rounded p-1 text-muted-foreground/80 transition-colors hover:text-foreground max-md:-my-1.5 max-md:p-2.5"
                         >
@@ -8468,11 +8449,11 @@ export function HubModelPicker({
                               setFolderError(null);
                             }}
                             onKeyDown={(e) => {
-                              if (e.key === "Enter") {
+                              if (e.key === translate("components.enter")) {
                                 e.preventDefault();
                                 handleAddFolder();
                               }
-                              if (e.key === "Escape") {
+                              if (e.key === translate("components.escape")) {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 setShowFolderInput(false);
@@ -8505,9 +8486,7 @@ export function HubModelPicker({
                             }}
                             disabled={folderLoading || !folderInput.trim()}
                             className="h-6 shrink-0 rounded border border-border px-1.5 text-ui-10 text-muted-foreground transition-colors hover:bg-accent disabled:opacity-40"
-                          >
-                            Add
-                          </button>
+                          >{t("browser.capture.add")}</button>
                         </div>
                         {folderError && (
                           <p className="px-0.5 pt-0.5 text-ui-10 text-destructive">
@@ -8554,9 +8533,7 @@ export function HubModelPicker({
                       divider={true}
                       collapsed={lmStudioCollapsed}
                       onToggle={() => setLmStudioCollapsed((v) => !v)}
-                    >
-                      LM Studio
-                    </ListLabel>
+                    >{t("studio.modelPicker.sourceLmStudio")}</ListLabel>
                     {!lmStudioCollapsed &&
                       sortedLmStudio.map((m) =>
                         renderLocalDeviceRow(
@@ -8574,9 +8551,7 @@ export function HubModelPicker({
                       divider={true}
                       collapsed={localDirCollapsed}
                       onToggle={() => setLocalDirCollapsed((v) => !v)}
-                    >
-                      Local models
-                    </ListLabel>
+                    >{t("assistantUi.localModels")}</ListLabel>
                     {!localDirCollapsed &&
                       sortedLocalDir.map((m) =>
                         // The variant scanner returns nothing for a config-less loose file, so expanding would dead-end.
@@ -8893,8 +8868,8 @@ export function HubModelPicker({
                       ) : (
                         <div className="px-2.5 py-2 text-xs text-muted-foreground">
                           {communityDiscoveryEnabled
-                            ? "No matching models."
-                            : "No matching Unsloth models."}
+                            ? t("modelPicker.noMatchingModels")
+                            : t("modelPicker.noMatchingUnslothModels")}
                         </div>
                       )
                     ) : (
@@ -8928,7 +8903,7 @@ export function HubModelPicker({
                                           taggedMlxIds.has(id.toLowerCase()),
                                         )
                                           ? "MLX"
-                                          : "Safetensors",
+                                          : translate("assistantUi.safetensors"),
                                       ]
                                         .filter(Boolean)
                                         .join(" · ")
@@ -9182,22 +9157,22 @@ function FineTunedRows({
         const tag = isLocal
           ? isLocalGgufDir || isLocalDirectGguf
             ? "GGUF"
-            : "Local"
+            : translate("browser.local")
           : isGguf
             ? "GGUF"
             : isTrainingFull
-              ? "Full"
+              ? translate("audio.full")
               : isExported
                 ? isMerged
-                  ? "Merged"
+                  ? translate("modelPicker.merged")
                   : "LoRA"
                 : "LoRA";
         const meta = isLocal
           ? isLocalGgufDir || isLocalDirectGguf
             ? "GGUF"
-            : "Local"
+            : translate("browser.local")
           : isTrainingFull
-            ? "Full finetune"
+            ? translate("modelPicker.fullFinetune")
             : isExported
               ? `${tag} · Exported`
               : tag;
@@ -9266,8 +9241,8 @@ function FineTunedRows({
                   runSettings={configTarget}
                   pin={{
                     pinned: pinnedKeys.includes(pinKey(adapter.id)),
-                    pinLabel: "Favorite",
-                    unpinLabel: "Remove favorite",
+                    pinLabel: translate("library.list.favorite"),
+                    unpinLabel: translate("assistantUi.removeFavorite"),
                     onToggle: () => togglePinned(adapter.id),
                   }}
                   onReveal={
@@ -9282,10 +9257,9 @@ function FineTunedRows({
                   del={
                     canDelete
                       ? {
-                          title: "Delete fine-tuned model?",
+                          title: translate("assistantUi.deleteTextFineTunedModel"),
                           description: (
-                            <>
-                              This will remove{" "}
+                            <>{translate("assistantUi.thisTextWillRemove")}{" "}
                               <span className="font-medium text-foreground">
                                 {adapter.name}
                               </span>{" "}
@@ -9337,10 +9311,9 @@ function FineTunedRows({
                 budgetKnown={gpu.budgetKnown}
                 sourceOverride={isExportedGguf ? "exported" : undefined}
                 variantActions={{
-                  deleteTitle: "Delete exported GGUF variant?",
+                  deleteTitle: translate("assistantUi.deleteTextExportedGgufVariant"),
                   renderDeleteDescription: (quant) => (
-                    <>
-                      This will remove{" "}
+                    <>{translate("assistantUi.thisTextWillRemove")}{" "}
                       <span className="font-medium text-foreground">
                         {adapter.name} ({quant})
                       </span>{" "}

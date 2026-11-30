@@ -18,6 +18,7 @@ import {
   SPECULATIVE_TYPES,
 } from "../model-config/per-model-config";
 import { validSharedExtraArgs } from "./extra-args";
+import { translate } from "@/i18n";
 
 type Validator = (value: unknown) => boolean;
 
@@ -70,37 +71,37 @@ type Field = { label: string; valid: Validator; error?: string };
 
 export const SHARED_CONFIG_FIELDS: Record<SharedConfigKey, Field> = {
   customContextLength: {
-    label: "Context",
+    label: translate("context.title"),
     valid: nullable((value) =>
       integer(value, CONTEXT_LENGTH_MIN, 2_147_483_647),
     ),
   },
-  kvCacheDtype: { label: "KV cache type", valid: cacheType },
+  kvCacheDtype: { label: translate("settings.general.modelAliases.kvCacheType"), valid: cacheType },
   speculativeType: {
-    label: "Speculative decoding",
+    label: translate("settings.general.modelAliases.speculativeDecoding"),
     valid: nullable((value) => choice(value, SPECULATIVE_TYPES)),
   },
   specDraftNMax: {
-    label: "Draft tokens",
+    label: translate("studio.params.drafterDraftSteps"),
     valid: nullable((value) => integer(value, 1, 16)),
   },
-  specDraftCacheDtype: { label: "Draft KV cache type", valid: cacheType },
+  specDraftCacheDtype: { label: translate("modelPicker.draftKvCacheType"), valid: cacheType },
   nParallel: {
-    label: "Parallel slots",
+    label: translate("modelPicker.parallelSlots"),
     valid: nullable((value) => integer(value, N_PARALLEL_MIN, N_PARALLEL_MAX)),
   },
   reasoningBudget: {
-    label: "Reasoning budget",
+    label: translate("modelPicker.reasoningBudget"),
     valid: (value) => integer(value, -1, 2_147_483_647),
   },
   reasoningBudgetMessage: {
-    label: "Reasoning budget message",
+    label: translate("modelPicker.reasoningBudgetMessage"),
     valid: (value) => value === "",
     error:
-      "Custom reasoning messages cannot be shared through links. Configure them locally instead.",
+      translate("modelPicker.customReasoningMessagesCannotBeShared"),
   },
   nBatch: {
-    label: "Batch size",
+    label: translate("studio.progress.batchSize"),
     valid: nullable((value) => integer(value, N_BATCH_MIN, N_BATCH_MAX)),
   },
   nUbatch: {
@@ -108,23 +109,23 @@ export const SHARED_CONFIG_FIELDS: Record<SharedConfigKey, Field> = {
     valid: nullable((value) => integer(value, N_BATCH_MIN, N_BATCH_MAX)),
   },
   loadMode: {
-    label: "Load mode",
+    label: translate("modelPicker.loadMode"),
     valid: nullable((value) => choice(value, LOAD_MODES)),
   },
   ctxCheckpoints: {
-    label: "Context checkpoints",
+    label: translate("model-picker.contextCheckpoints"),
     valid: nullable((value) =>
       integer(value, CTX_CHECKPOINTS_MIN, CTX_CHECKPOINTS_MAX),
     ),
   },
   cacheRam: {
-    label: "Prompt cache RAM",
+    label: translate("modelPicker.promptCacheRam"),
     valid: nullable((value) => integer(value, CACHE_RAM_MIN, CACHE_RAM_MAX)),
   },
-  tensorParallel: { label: "Tensor parallel", valid: boolean },
-  disableVision: { label: "Disable vision", valid: boolean },
+  tensorParallel: { label: translate("managedEngines.tensor"), valid: boolean },
+  disableVision: { label: translate("modelPicker.disableVision"), valid: boolean },
   engramPrecision: {
-    label: "Engram table",
+    label: translate("modelPicker.engramTable"),
     // A link spells null as "null", which must not read as a precision of that name.
     valid: nullable(
       (value) =>
@@ -134,25 +135,25 @@ export const SHARED_CONFIG_FIELDS: Record<SharedConfigKey, Field> = {
     ),
   },
   llamaExtraArgs: {
-    label: "Extra arguments",
+    label: translate("modelPicker.extraArguments"),
     valid: nullable(validSharedExtraArgs),
     error:
-      "Shared extra arguments require supported inference options and valid values. File, network, tool and template options cannot be shared.",
+      translate("modelPicker.sharedExtraArgumentsRequireSupportedInference"),
   },
   gpuMemoryMode: {
-    label: "GPU memory mode",
+    label: translate("modelPicker.gpuMemoryMode"),
     valid: (value) => value === "auto" || value === "manual",
   },
   gpuLayers: {
-    label: "GPU layers",
+    label: translate("modelPicker.gpuLayers"),
     valid: (value) => integer(value, -1, 2_147_483_647),
   },
   nCpuMoe: {
-    label: "CPU MoE layers",
+    label: translate("modelPicker.cpuMoeLayers"),
     valid: (value) => integer(value, 0, 2_147_483_647),
   },
   selectedGpuIds: {
-    label: "GPU devices",
+    label: translate("settings.resources.gpu.title"),
     valid: nullable(
       (value) =>
         Array.isArray(value) &&
@@ -163,7 +164,7 @@ export const SHARED_CONFIG_FIELDS: Record<SharedConfigKey, Field> = {
     ),
   },
   selectedGpuIndexKind: {
-    label: "GPU device index type",
+    label: translate("modelPicker.gpuDeviceIndexType"),
     valid: nullable(
       (value) =>
         value === "physical" || value === "vulkan" || value === "cuda_device",
@@ -184,11 +185,11 @@ export function formatSharedConfigValue(
   config: Partial<PerModelConfig>,
 ): string {
   if (key === "llamaExtraArgs") {
-    return formatExtraArgs(config.llamaExtraArgs) || "No extra arguments";
+    return formatExtraArgs(config.llamaExtraArgs) || translate("modelPicker.noExtraArguments");
   }
   const value = config[key];
   return value == null
-    ? "Default"
+    ? translate("browser.agentSettings.default")
     : typeof value === "string" && value !== ""
       ? value
       : JSON.stringify(value);

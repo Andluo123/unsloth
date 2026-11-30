@@ -4,6 +4,7 @@
 import { authFetch } from "@/features/auth";
 import { clearDownloadTransportCapabilitiesCache } from "@/features/hub";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 const DOWNLOAD_SPEED_LIMIT_EVENT = "unsloth-download-speed-limit-change";
 
@@ -27,7 +28,7 @@ export async function loadDownloadSpeedLimitSettings(): Promise<DownloadSpeedLim
   const res = await authFetch("/api/settings/download-speed-limit");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load download speed limit"),
+      await readFastApiError(res, translate("settings.failedToLoadDownloadSpeedLimit")),
     );
   }
   return (await res.json()) as DownloadSpeedLimitSettings;
@@ -43,7 +44,7 @@ export async function updateDownloadSpeedLimitSettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update download speed limit"),
+      await readFastApiError(res, translate("settings.failedToUpdateDownloadSpeedLimit")),
     );
   }
   const settings = (await res.json()) as DownloadSpeedLimitSettings;

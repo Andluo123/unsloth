@@ -13,7 +13,7 @@ export function buildProjectsTourSteps({
     {
       id: "new",
       target: "projects-new",
-      title: "Make a project",
+      title: translate("chat.makeAProject"),
       body: (
         <>{translate("chat.aProjectKeepsRelatedChatsTogether")}</>
       ),
@@ -21,7 +21,7 @@ export function buildProjectsTourSteps({
     {
       id: "io",
       target: "projects-io",
-      title: "Import and export",
+      title: translate("browser.importBookmarksSetting"),
       body: (
         <>{translate("chat.exportChatsAsJsonlCsvOr")}</>
       ),
@@ -32,7 +32,7 @@ export function buildProjectsTourSteps({
     steps.push({
       id: "list",
       target: "projects-list",
-      title: "Open a project",
+      title: translate("chat.openAProject"),
       body: (
         <>{translate("chat.clickARowToOpenIt")}</>
       ),

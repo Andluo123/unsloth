@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Cancel01Icon, Search01Icon, Download01Icon } from "@hugeicons/core-free-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -103,7 +103,7 @@ function SegmenterDownloadNotice({
     try {
       await cancelSegmenterDownload();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not cancel the download");
+      toast.error(err instanceof Error ? err.message : translate("settings.voice.dictation.sttCancelDownloadFailed"));
     } finally {
       onChanged();
     }
@@ -118,7 +118,7 @@ function SegmenterDownloadNotice({
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
               {download.bytes_total
-                ? `Downloading ${label}: ${formatBytes(download.bytes_done ?? 0)} of ${formatBytes(download.bytes_total)}`
+                ? t("images.downloadingOf2", { v0: label, v1: String(formatBytes(download.bytes_done ?? 0)), v2: String(formatBytes(download.bytes_total)) })
                 : `Downloading ${label}...`}
             </span>
             <Button
@@ -128,9 +128,7 @@ function SegmenterDownloadNotice({
               className={cn("h-6 gap-1 px-1.5 text-xs", !owner && "hidden")}
               onClick={() => void cancel()}
             >
-              <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
-              Cancel
-            </Button>
+              <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />{t("browser.agentSettings.cancel")}</Button>
           </div>
           <Progress
             className="h-1.5"
@@ -175,7 +173,7 @@ function SegmenterDownloadNotice({
               onClick={() => void start()}
             >
               {busy ? <Spinner className="size-3.5" /> : <HugeiconsIcon icon={Download01Icon} className="size-3.5" />}
-              {size ? `Download (${size})` : "Download"}
+              {size ? `Download (${size})` : t("imageViewer.download")}
             </Button>
           ) : (
             <span className="text-muted-foreground">{t("images.askTheOwnerOfThis")}</span>
@@ -247,7 +245,7 @@ export function MaskFromTextPanel({
       if (controller.signal.aborted) return;
       setOutcome({
         image: source,
-        error: err instanceof Error ? err.message : "Could not make a mask from the text.",
+        error: err instanceof Error ? err.message : translate("images.couldNotMakeAMaskFrom"),
         summary: null,
       });
       // A 409 can mean the weights went missing; re-read so the download notice comes back.
@@ -270,7 +268,7 @@ export function MaskFromTextPanel({
       </div>
       {status && !status.supported ? (
         <p className="text-ui-11 leading-snug text-muted-foreground">
-          {status.reason || "Mask from text is not available on this install."}
+          {status.reason || t("images.maskFromTextIsNotAvailable")}
         </p>
       ) : null}
       {segmenterNeedsDownload(status) && status ? (
@@ -284,7 +282,7 @@ export function MaskFromTextPanel({
           disabled={!ready}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === translate("components.enter")) {
               e.preventDefault();
               void run();
             }
@@ -300,7 +298,7 @@ export function MaskFromTextPanel({
           onClick={() => void run()}
         >
           {running ? <Spinner className="size-3.5" /> : <HugeiconsIcon icon={Search01Icon} className="size-3.5" />}
-          {running ? "Finding" : "Find"}
+          {running ? t("images.finding") : t("images.find")}
         </Button>
       </div>
       <div className="flex items-center gap-2">

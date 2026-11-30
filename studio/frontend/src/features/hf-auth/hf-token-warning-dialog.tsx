@@ -44,23 +44,19 @@ export function HfTokenWarningDialog() {
               <AlertDialogTitle>{t("hf-auth.huggingFaceTokenIsInvalid")}</AlertDialogTitle>
               <AlertDialogDescription>
                 {allowAnonymous
-                  ? "Hugging Face rejected the saved token. Replace it to access private or gated repositories, or continue without it for public and fully downloaded models."
-                  : "Hugging Face rejected the saved token. Replace it before uploading to the Hub."}
+                  ? t("hfAuth.huggingFaceRejectedTheSavedToken")
+                  : t("hfAuth.huggingFaceRejectedTheSavedToken2")}
               </AlertDialogDescription>
             </div>
           </div>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-between">
-          <AlertDialogCancel onClick={() => resolve("cancel")}>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel onClick={() => resolve("cancel")}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             {allowAnonymous ? (
               <Button variant="outline" onClick={() => resolve("anonymous")}>{t("hf-auth.continueWithoutToken")}</Button>
             ) : null}
-            <AlertDialogAction onClick={() => resolve("replace")}>
-              Replace token
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => resolve("replace")}>{t("hfAuth.replaceToken")}</AlertDialogAction>
           </div>
         </AlertDialogFooter>
       </AlertDialogContent>

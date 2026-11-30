@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface PromptEntry {
   id: string;
@@ -23,7 +24,7 @@ export interface PromptListEntry {
 async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok) {
-    throw new Error(formatApiErrorBody(body) ?? `Request failed (${res.status})`);
+    throw new Error(formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: res.status }));
   }
   return body as T;
 }
@@ -45,7 +46,7 @@ export async function savePromptEntry(entry: PromptEntry): Promise<PromptEntry> 
 
 export async function deletePromptEntry(id: string): Promise<void> {
   const res = await authFetch(`/api/prompts/entries/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+  if (!res.ok) throw new Error(translate("chat.deleteTextFailed2", { v0: res.status }));
 }
 
 export async function bulkSavePromptEntries(entries: PromptEntry[]): Promise<number> {
@@ -76,7 +77,7 @@ export async function savePromptList(list: PromptListEntry): Promise<PromptListE
 
 export async function deletePromptList(id: string): Promise<void> {
   const res = await authFetch(`/api/prompts/lists/${id}`, { method: "DELETE" });
-  if (!res.ok) throw new Error(`Delete failed (${res.status})`);
+  if (!res.ok) throw new Error(translate("chat.deleteTextFailed2", { v0: res.status }));
 }
 
 export async function bulkSavePromptLists(lists: PromptListEntry[]): Promise<number> {

@@ -2,11 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ReadMore, type TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export const studioNavStep: TourStep = {
   id: "nav",
   target: "studio-subnav",
-  title: "Three tabs",
+  title: translate("studio.threeTabs"),
   body: (
     <>
       Configure sets up a run. Current Run shows live loss and metrics once it

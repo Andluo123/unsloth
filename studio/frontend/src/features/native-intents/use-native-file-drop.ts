@@ -10,6 +10,7 @@ import { registerNativeAttachmentPath } from "./api";
 import { nativeAttachmentIntentToFile } from "./native-attachment-file";
 import type { NativeIntent } from "./types";
 import { useNativeDropTarget } from "./use-native-drop-target";
+import { useT, translate } from "@/i18n";
 
 const PATH_SEPARATOR_RE = /[\\/]/;
 
@@ -44,14 +45,14 @@ function toastNothingAccepted(
   if (looksLikeFolder) {
     toast.error("Folders can't be dropped here", {
       description:
-        folderHint ?? "Drop the files inside it, or use the picker button.",
+        folderHint ?? translate("nativeIntents.dropTheFilesInsideItOr"),
     });
     return;
   }
   toast.error(
     names.length === 1
-      ? "That file type can't be dropped here"
-      : "Those file types can't be dropped here",
+      ? translate("nativeIntents.thatFileTypeCanTBe")
+      : translate("nativeIntents.thoseFileTypesCanTBe"),
     accept ? { description: `Accepts ${accept}.` } : undefined,
   );
 }
@@ -62,8 +63,8 @@ function toastPartiallySkipped(count: number): void {
   }
   toast.error(
     count === 1
-      ? "Skipped a file this zone doesn't accept"
-      : `Skipped ${count} files this zone doesn't accept`,
+      ? translate("nativeIntents.skippedAFileThisZoneDoesn")
+      : translate("nativeIntents.skippedFilesThisZoneDoesnT2", { v0: count }),
   );
 }
 
@@ -101,8 +102,8 @@ async function registerDroppedPaths(
 function toastReadFailures(count: number, reason: unknown): void {
   toast.error(
     count === 1
-      ? "Couldn't read a dropped file"
-      : `Couldn't read ${count} dropped files`,
+      ? translate("nativeIntents.couldnTReadADroppedFile")
+      : translate("nativeIntents.couldnTReadDroppedFiles2", { v0: count }),
     { description: reason === undefined ? undefined : reasonText(reason) },
   );
 }
@@ -135,6 +136,7 @@ export interface NativeFileDrop {
 export function useNativeFileDrop(
   options: NativeFileDropOptions,
 ): NativeFileDrop {
+  const t = useT();
   const [dragging, setDragging] = useState(false);
   // Ref so a fresh caller closure does not re-register the target.
   const latest = useRef(options);
@@ -158,7 +160,7 @@ export function useNativeFileDrop(
       const current = latest.current;
       if (current.disabled) {
         toast.error(
-          current.disabledReason ?? "This drop zone is busy right now",
+          current.disabledReason ?? translate("nativeIntents.thisTextDropZoneIsBusyRight"),
         );
         return;
       }
@@ -171,7 +173,7 @@ export function useNativeFileDrop(
           paths.map(nativeFileName),
           current.accept,
           current.folders
-            ? "Use Add folder to keep a whole folder indexed and in sync."
+            ? translate("nativeIntents.useAddFolderToKeepA")
             : undefined,
         );
         return;
@@ -210,7 +212,7 @@ export function useNativeFileDrop(
 
   // Files only: preventDefault on a text drag kills editing in wrapped inputs.
   const isFileDrag = (event: React.DragEvent): boolean =>
-    Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    Array.from(event.dataTransfer?.types ?? []).includes(t("shell.search.tabs.files"));
 
   // preventDefault always, or the webview navigates to the dropped file.
   const dragHandlers = {
@@ -245,7 +247,7 @@ export function useNativeFileDrop(
       const current = latest.current;
       if (current.disabled) {
         toast.error(
-          current.disabledReason ?? "This drop zone is busy right now",
+          current.disabledReason ?? translate("nativeIntents.thisTextDropZoneIsBusyRight"),
         );
         return;
       }
@@ -280,7 +282,7 @@ export function useNativeFileDrop(
           if (truncated > 0) {
             toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
               description:
-                "The rest were left out. Drop a smaller folder for them.",
+                translate("nativeIntents.theRestWereLeftOutDrop"),
             });
           }
         },

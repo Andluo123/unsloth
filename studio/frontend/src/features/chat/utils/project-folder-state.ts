@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ProjectRecord } from "../types";
+import { translate } from "@/i18n";
 
 export const MANAGED_FOLDER_LABEL = "Unsloth-managed folder";
 
@@ -47,8 +48,8 @@ export function projectFolderState(project: FolderFields): ProjectFolderState {
     problem: !unavailable
       ? null
       : status === "replaced"
-        ? "A different folder is at this path now. Tools are using the Unsloth-managed folder until you choose the folder again."
-        : "This folder can't be found. Tools are using the Unsloth-managed folder until you choose it again.",
+        ? translate("chat.aDifferentFolderIsAtThis")
+        : translate("chat.thisTextFolderCanTBeFound"),
   };
 }
 

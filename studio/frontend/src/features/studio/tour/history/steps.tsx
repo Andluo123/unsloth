@@ -10,7 +10,7 @@ export const studioHistoryTourSteps: TourStep[] = [
   {
     id: "history",
     target: "studio-history",
-    title: "Past runs",
+    title: translate("studio.pastRuns"),
     body: (
       <>{translate("studio.everyFinishedOrStoppedRunWith")}</>
     ),

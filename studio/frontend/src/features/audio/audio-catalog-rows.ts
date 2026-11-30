@@ -150,20 +150,20 @@ export function catalogModelOption(row: AudioCatalogRow): ModelOption & {
 }
 
 const WORKFLOW_LABELS: Readonly<Record<string, string>> = {
-  speak: "Text to Speech",
-  clone: "Clone",
-  edit: "Edit",
-  convert: "Convert",
-  music: "Music",
-  separate: "Separate",
-  transcribe: "Transcribe",
+  speak: translate("audio.textToSpeech"),
+  clone: translate("settings.apiKeys.audioApi.clone"),
+  edit: translate("shell.sections.edit"),
+  convert: translate("settings.apiKeys.audioApi.convert"),
+  music: translate("settings.apiKeys.audioApi.music"),
+  separate: translate("settings.apiKeys.audioApi.separate"),
+  transcribe: translate("settings.apiKeys.audioApi.transcribe"),
 };
 
 const STATUS_LABELS: Readonly<Record<string, string>> = {
-  community: "Community",
-  testing: "Testing",
+  community: translate("audio.community"),
+  testing: translate("audio.testing"),
   experimental: translate("audio.community"),
-  wip: "Work in progress",
+  wip: translate("audio.workInProgress"),
 };
 
 let languageNames: Intl.DisplayNames | null | undefined;

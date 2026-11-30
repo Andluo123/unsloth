@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 /** Caches are named by key, never path, so nothing the browser sends can widen a purge. */
 export const CACHE_KEYS = [
@@ -174,7 +175,7 @@ export async function loadCacheInventory(
   );
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to measure the caches"),
+      await readFastApiError(response, translate("settings.failedToMeasureTheCaches")),
     );
   }
   return inventoryFromApi(await response.json());
@@ -198,7 +199,7 @@ export async function loadCacheBreakdown(
   const response = await authFetch(`/api/settings/caches/${key}/breakdown`);
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to measure cache folders"),
+      await readFastApiError(response, translate("settings.failedToMeasureCacheFolders")),
     );
   }
   const result = (await response.json()) as {
@@ -236,7 +237,7 @@ export async function purgeCaches(
   });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to clear the caches"),
+      await readFastApiError(response, translate("settings.failedToClearTheCaches")),
     );
   }
   return purgeOutcomeFromApi(await response.json());

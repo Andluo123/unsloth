@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Same sandboxed frame and strict CSP as an HTML page: every script is inline (no eval, blob: or modules).
@@ -144,8 +145,8 @@ ${inline(componentScript(code, file))}
 // Diagnostics as ErrorEvents, so the console, banner and Fix with model treat them like runtime errors.
 export function buildCompileErrorHtml(diagnostics: readonly CompileDiagnostic[], title: string): string {
   const messages = diagnostics.map(({ message, line, column }) => {
-    const where = line > 0 ? (column > 0 ? `line ${line}, column ${column}` : `line ${line}`) : "";
-    return where ? `Compile error at ${where}: ${message}` : `Compile error: ${message}`;
+    const where = line > 0 ? (column > 0 ? translate("chat.lineColumn2", { v0: line, v1: column }) : `line ${line}`) : "";
+    return where ? translate("chat.compileErrorAt2", { v0: where, v1: message }) : translate("chat.compileError2", { v0: message });
   });
   return `${DOCUMENT_HEAD}
 <title>${escapeHtml(title)}</title>

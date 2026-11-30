@@ -53,7 +53,7 @@ import {
   useSidebarOrganizationStore,
   useFileProjectInSection,
 } from "@/features/chat";
-import { type TranslationKey, useLocale, useT } from "@/i18n";
+import { translate, type TranslationKey, useLocale, useT } from "@/i18n";
 import { MessageCircleIcon, StarPointedIcon, TrashIcon } from "@/lib/hugeicons-derived";
 import { isDownloadCancelled } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
@@ -571,8 +571,8 @@ export function ChatsLibrary({
   useEffect(() => {
     if (selection.size === 0) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      if (event.target instanceof HTMLElement && event.target.closest("input, textarea")) return;
+      if (event.key !== translate("components.escape") || event.defaultPrevented) return;
+      if (event.target instanceof HTMLElement && event.target.closest(translate("library.inputTextarea"))) return;
       if (document.querySelector('[role="menu"], [role="dialog"], [role="alertdialog"]')) return;
       setSelection(new Set());
     };

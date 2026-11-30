@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // The rule web fetch applies to <sup> (studio/backend/core/inference/_html_to_md.py), for attachments.
@@ -7,7 +8,7 @@ export const SUPERSCRIPT_BASE_CHARS = 128;
 const PLAIN_SUFFIXES = new Set(["st", "nd", "rd", "th", "tm", "sm", "mc", "md", "(tm)", "(sm)", "(r)", "(c)", "mr", "m.r."]);
 const SECOND_SUFFIXES = new Set(["d", "de", "ds", "des"]);
 const DIGIT_ORDINAL_SUFFIXES = new Set(
-  "e es er ers re res ère ères ème èmes eme emes nd nde bis ter quater quinquies am pm a.m. p.m. ndes nds º ª o a".split(" "),
+  translate("chat.eEsErErsReRes").split(" "),
 );
 const SUPERIOR_ABBREVIATIONS = new Map(
   Object.entries({

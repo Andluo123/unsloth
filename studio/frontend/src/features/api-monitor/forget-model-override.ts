@@ -3,6 +3,7 @@
 
 import { foldOverrideKey } from "@/features/model-picker/api/model-overrides";
 import { splitModelOverrideKey } from "@/features/model-picker/model-config/model-identity";
+import { translate } from "@/i18n";
 
 export type ForgetModelOverrideDeps = {
   listedKeys: readonly string[];
@@ -18,9 +19,9 @@ export type ForgetModelOverrideDeps = {
   onError: (message: string) => void;
 };
 
-export const FORGET_MODEL_OVERRIDE_FAILED = "Failed to forget these settings";
+export const FORGET_MODEL_OVERRIDE_FAILED = translate("apiMonitor.failedToForgetTheseSettings");
 export const FORGET_MODEL_OVERRIDE_LOCAL_FAILED =
-  "Forgot these settings for the API, but this browser kept its own copy";
+  translate("apiMonitor.forgotTheseSettingsForTheApi");
 
 function keysNoLongerHeld(
   listedKeys: readonly string[],

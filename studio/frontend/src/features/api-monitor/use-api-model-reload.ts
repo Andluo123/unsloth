@@ -27,6 +27,7 @@ import {
   residentHasRunSettings,
 } from "./slots-settings-request";
 import { monitorSelection } from "./use-resident-run-target";
+import { translate } from "@/i18n";
 
 type Runtime = ReturnType<typeof useChatModelRuntime>;
 
@@ -170,7 +171,7 @@ export function useApiModelReload({
         refreshLastLoad();
         onSettled();
       } catch (err: unknown) {
-        setError(errorMessage(err, "Failed to reload model"));
+        setError(errorMessage(err, translate("apiMonitor.failedToReloadModel")));
       } finally {
         setReloadingKey(null);
       }
@@ -235,12 +236,12 @@ export function useApiModelReload({
   );
 
   const reloadAllTitle = (served: ReloadableModel[]): string => {
-    if (served.length > 1) return `Reload all ${served.length} models`;
+    if (served.length > 1) return translate("apiMonitor.reloadAllModels2", { v0: served.length });
     if (served.length === 1) return `Reload ${served[0].name}`;
     if (lastLoadLabel === undefined)
-      return "Checking previously loaded model...";
+      return translate("apiMonitor.checkingPreviouslyLoadedModel");
     if (!lastLoadLabel) return RELOAD_MISSING_HISTORY_MESSAGE;
-    return `Reload ${lastLoadLabel} (no model loaded)`;
+    return translate("apiMonitor.reloadNoModelLoaded2", { v0: lastLoadLabel });
   };
 
   return {

@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translate } from "@/i18n";
 
 export interface LlamaUpdateChangeLink {
   label: string;
@@ -125,7 +126,7 @@ export function useLlamaUpdateChangelog({
       authFetch(`/api/llama/update-changelog?${query}`)
         .then(async (response) => {
           if (!response.ok) {
-            throw new Error(`Changelog request failed: ${response.status}`);
+            throw new Error(translate("lib.changelogRequestFailed2", { v0: response.status }));
           }
           const parsed = parseChangelog(await response.json());
           if (
@@ -133,7 +134,7 @@ export function useLlamaUpdateChangelog({
             parsed.installedTag !== installedTag ||
             parsed.latestTag !== latestTag
           ) {
-            throw new Error("Changelog response no longer matches this update");
+            throw new Error(translate("lib.changelogResponseNoLongerMatchesThis"));
           }
           if (requestIdRef.current !== requestId) {
             return;

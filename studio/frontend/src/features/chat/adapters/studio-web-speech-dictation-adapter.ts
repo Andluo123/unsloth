@@ -18,6 +18,7 @@ import {
   markDictationFailed,
   markDictationTranscript,
 } from "./dictation-outcome";
+import { translate } from "@/i18n";
 
 export function activeDictationChatId(): string | undefined {
   return useChatRuntimeStore.getState().activeThreadId ?? undefined;
@@ -71,17 +72,17 @@ export const describeMediaError = (error: unknown): string => {
     // The desktop WebView has no site-permission UI, so Settings is the only way back.
     return isTauri
       ? "Microphone access is blocked. Open Settings > Voice and click Allow microphone."
-      : "Microphone access is blocked. Allow microphone access for this Unsloth page, then try again.";
+      : translate("chat.microphoneAccessIsBlockedAllowMicrophone");
   }
   if (name === "NotFoundError" || name === "OverconstrainedError") {
-    return "No microphone was found for dictation.";
+    return translate("chat.noMicrophoneWasFoundForDictation");
   }
   if (name === "NotReadableError" || name === "AbortError") {
-    return "The microphone is already in use or unavailable.";
+    return translate("chat.theMicrophoneIsAlreadyInUse");
   }
   return error instanceof Error && error.message
     ? error.message
-    : "Dictation could not access the microphone.";
+    : translate("chat.dictationCouldNotAccessTheMicrophone");
 };
 
 export const describeSpeechError = (
@@ -89,18 +90,18 @@ export const describeSpeechError = (
   message?: string,
 ): string => {
   if (error === "not-allowed") {
-    return "Speech recognition was blocked by the browser. Check microphone permissions for this Unsloth page.";
+    return translate("chat.speechRecognitionWasBlockedByThe");
   }
   if (error === "service-not-allowed") {
-    return "Speech recognition is blocked by the browser speech service.";
+    return translate("chat.speechRecognitionIsBlockedByThe");
   }
   if (error === "network") {
-    return "Speech recognition could not reach the browser speech service.";
+    return translate("chat.speechRecognitionCouldNotReachThe");
   }
   if (error === "language-not-supported") {
-    return "Speech recognition does not support the current language.";
+    return translate("chat.speechRecognitionDoesNotSupportThe");
   }
-  return message || `Speech recognition failed: ${error}`;
+  return message || translate("chat.speechRecognitionFailed2", { v0: error });
 };
 
 export class StudioWebSpeechDictationAdapter implements DictationAdapter {
@@ -137,7 +138,7 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
   listen(): DictationAdapter.Session {
     const SpeechRecognitionAPI = getSpeechRecognitionAPI();
     if (!SpeechRecognitionAPI || !navigator.mediaDevices?.getUserMedia) {
-      throw new Error("Speech recognition is not supported in this browser.");
+      throw new Error(translate("chat.speechRecognitionIsNotSupportedIn"));
     }
 
     beginDictationSession();
@@ -361,9 +362,9 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
         toast.error("No internet connection", {
           id: NETWORK_TOAST_ID,
           description:
-            "Browser dictation needs the online speech service. Switch to Local in Voice settings and pick a local STT model to dictate offline.",
+            translate("chat.browserDictationNeedsTheOnlineSpeech"),
           action: {
-            label: "Open Voice settings",
+            label: translate("settings.voice.dictation.sttOpenVoiceSettings"),
             onClick: () =>
               useSettingsDialogStore.getState().openDialog("voice"),
           },
@@ -408,7 +409,7 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
         const audioTrack = stream.getAudioTracks()[0];
         if (!audioTrack || audioTrack.readyState !== "live") {
           throw new DOMException(
-            "No live microphone track is available.",
+            translate("chat.noLiveMicrophoneTrackIsAvailable"),
             "NotFoundError",
           );
         }

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -65,7 +65,7 @@ function ConvertInputs({
       <div data-tour="audio-convert-source">
         <AudioSourceInput
           id="convert-source"
-          label="Recording"
+          label={t("audio.recording")}
           hint={`The speech or singing to convert. Converts the first ${maxMinutes} minutes.`}
           value={source}
           onChange={store.setSource}
@@ -138,8 +138,8 @@ function ConvertInputs({
             compact={true}
             className="[&>button]:px-3"
             tabs={[
-              { value: "speech", label: "Speech" },
-              { value: "singing", label: "Singing" },
+              { value: "speech", label: t("assistantUi.speech") },
+              { value: "singing", label: t("audio.singing") },
             ]}
           />
         </div>
@@ -151,9 +151,7 @@ function ConvertInputs({
             <FieldLabel
               htmlFor="convert-pitch-auto"
               className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-            >
-              Match the target's pitch
-              <Switch
+            >{t("audio.matchTheTargetSPitch")}<Switch
                 id="convert-pitch-auto"
                 checked={convert.pitchAuto}
                 disabled={disabled}
@@ -168,7 +166,7 @@ function ConvertInputs({
           ) : (
             <ParamSlider
               label={
-                pitchSupport.auto && convert.pitchAuto ? "Extra shift" : "Pitch"
+                pitchSupport.auto && convert.pitchAuto ? t("audio.extraShift") : t("settings.voice.readAloud.pitchLabel")
               }
               value={convert.pitch}
               min={-24}
@@ -178,7 +176,7 @@ function ConvertInputs({
               format={(v) => `${v > 0 ? "+" : ""}${v} st`}
               info={
                 pitchSupport.auto && convert.pitchAuto
-                  ? "Semitones added after matching the target's pitch, e.g. +12 to sing an octave up."
+                  ? t("audio.semitonesAddedAfterMatchingTheTarget")
                   : "Semitones. +12 is an octave up; try -12 to +12 when the target voice is much lower or higher."
               }
               onChange={(next) => store.setPitch(Math.round(next))}
@@ -211,11 +209,7 @@ function SourceTextField({
         <FieldLabel
           htmlFor={CONVERT_SOURCE_TEXT_FIELD_ID}
           className="text-ui-13 font-medium text-foreground"
-        >
-          What's said in the recording
-          <FieldTag>
-            Required
-          </FieldTag>
+        >{t("audio.whatSSaidInTheRecording")}<FieldTag>{t("audio.required")}</FieldTag>
         </FieldLabel>
         <Button
           type="button"
@@ -226,7 +220,7 @@ function SourceTextField({
           onClick={() => void transcriber.transcribe(source)}
         >
           <HugeiconsIcon icon={ClosedCaptionIcon} className="size-[1em]" />
-          {transcriber.transcribing ? "Transcribing…" : "Transcribe"}
+          {transcriber.transcribing ? "Transcribing…" : t("settings.apiKeys.audioApi.transcribe")}
         </Button>
       </div>
       <Textarea
@@ -246,9 +240,7 @@ function SourceTextField({
             variant="link"
             className="h-auto p-0 text-ui-11p5 font-medium text-foreground"
             onClick={() => void transcriber.transcribe(source)}
-          >
-            Try again
-          </Button>
+          >{t("browser.error.retry")}</Button>
         </p>
       ) : (
         <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.takingTheTargetSStyleRebuilds")}</p>
@@ -355,7 +347,7 @@ function useSourceSide(clip: AudioGalleryClip | null): {
   }>({});
   useEffect(() => {
     if (!savedUrl && !sourceId) {
-      setSide({ unavailable: "The source is not saved with this clip." });
+      setSide({ unavailable: translate("audio.theSourceIsNotSavedWith") });
       return;
     }
     let url: string | null = null;
@@ -385,7 +377,7 @@ function useSourceSide(clip: AudioGalleryClip | null): {
       .catch(() => {
         if (!cancelled)
           setSide({
-            unavailable: "The source recording is no longer available.",
+            unavailable: translate("audio.theSourceRecordingIsNoLonger"),
           });
       });
     return () => {
@@ -424,9 +416,9 @@ export function ConvertOutput({
         <ABCompare
           key={clip.id}
           ariaLabel={t("audio.compareTheSourceAndThe")}
-          a={{ label: "Source", ...sourceSide }}
+          a={{ label: t("browser.file.source"), ...sourceSide }}
           b={{
-            label: "Converted",
+            label: t("audio.converted"),
             src,
             fileUrl: `/api/inference/audio/gallery/${encodeURIComponent(clip.id)}/file`,
           }}
@@ -445,8 +437,8 @@ export function ConvertOutput({
       emptyTitle={t("audio.convertedRecordingsWillAppearHere")}
       emptyText={
         modelReady
-          ? "Add a recording and the target voice, and press Generate."
-          : "Load a model that can convert a voice, add a recording and a target voice, and press Generate."
+          ? t("audio.addARecordingAndTheTarget")
+          : t("audio.loadAModelThatCanConvert2")
       }
     />
   );

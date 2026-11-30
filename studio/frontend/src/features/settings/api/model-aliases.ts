@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type AliasLoadSettings = {
   max_seq_length?: number;
@@ -41,7 +42,7 @@ export async function loadModelAliases(): Promise<ModelAlias[]> {
   const res = await authFetch("/api/settings/model-aliases");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load model aliases"),
+      await readFastApiError(res, translate("settings.failedToLoadModelAliases")),
     );
   }
   return parseAliases(await res.json());
@@ -58,7 +59,7 @@ export async function saveModelAliases(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save model aliases"),
+      await readFastApiError(res, translate("settings.failedToSaveModelAliases")),
     );
   }
   return parseAliases(await res.json());

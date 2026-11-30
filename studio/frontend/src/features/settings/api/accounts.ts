@@ -5,6 +5,7 @@ import { readFastApiError } from "@/lib/format-fastapi-error";
 import { authFetch } from "@/features/auth";
 import { fetchAuthStatus } from "@/features/auth/login-client";
 import { normalizeAccountUsername } from "@/lib/account-transition";
+import { translate } from "@/i18n";
 
 export interface StudioAccount {
   account_id: string;
@@ -44,7 +45,7 @@ async function accountsRequest(
 ): Promise<Response> {
   const response = await authFetch(`/api/accounts${path}`, init);
   if (!response.ok) {
-    throw new Error(await readFastApiError(response, "Account request failed"));
+    throw new Error(await readFastApiError(response, translate("settings.accountRequestFailed")));
   }
   return response;
 }

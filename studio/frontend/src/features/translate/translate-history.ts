@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TRANSLATE_LANGUAGES } from "./languages.ts";
+import { translate } from "@/i18n";
 
 export type TranslateHistoryEntry = {
   id: string;
@@ -94,7 +95,7 @@ export function searchHistory(
 
 const englishName = (code: string | null): string =>
   code === null
-    ? "Detected language"
+    ? translate("translate.detectedLanguage2")
     : (TRANSLATE_LANGUAGES.find((language) => language.code === code)?.name ??
       code);
 

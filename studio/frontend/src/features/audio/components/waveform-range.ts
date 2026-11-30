@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export interface WaveRange {
@@ -227,5 +228,5 @@ export function formatRange(range: WaveRange): string {
 
 export function rangeLabel(index: number, range: WaveRange): string {
   const say = (seconds: number) => String(Math.round(seconds * 10) / 10);
-  return `Range ${index + 1}, ${say(range.start_s)} to ${say(range.end_s)} seconds`;
+  return translate("audio.rangeToSeconds2", { v0: String(index + 1), v1: String(say(range.start_s)), v2: String(say(range.end_s)) });
 }

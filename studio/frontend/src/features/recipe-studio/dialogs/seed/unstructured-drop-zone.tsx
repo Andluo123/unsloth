@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { consumeNativePathToken, useNativeFileDrop } from "@/features/native-intents";
 import {
   Alert02Icon,
@@ -137,9 +137,9 @@ export function UnstructuredDropZone({
           updatedError = result.error;
         } catch (e) {
           if (e instanceof DOMException && e.name === "AbortError") {
-            updatedError = "Cancelled";
+            updatedError = translate("assistantUi.cancelled");
           } else {
-            updatedError = e instanceof Error ? e.message : "Upload failed";
+            updatedError = e instanceof Error ? e.message : translate("studio.dataset.uploadFailed");
           }
         }
         onFilesChange((prev) =>
@@ -197,7 +197,7 @@ export function UnstructuredDropZone({
             name: entry.name,
             size: entry.size,
             status: "ok",
-            error: "Remove failed — try again",
+            error: translate("recipeStudio.removeFailedTryAgain"),
           });
           return next;
         });
@@ -220,7 +220,7 @@ export function UnstructuredDropZone({
       ),
     accept: ACCEPTED_EXTENSIONS.join(","),
     disabled,
-    disabledReason: "This block is busy. Try the drop again in a moment.",
+    disabledReason: t("recipeStudio.thisTextBlockIsBusyTryThe"),
   });
 
   const handleClick = useCallback(() => {
@@ -257,8 +257,7 @@ export function UnstructuredDropZone({
           className="text-muted-foreground mb-2 size-8"
         />
         <p className="text-muted-foreground text-sm">{t("recipe-studio.dropFilesHereOrClickTo")}</p>
-        <p className="text-muted-foreground/60 mt-1 text-xs">
-          PDF, Word, EPUB, MOBI, Excel, PowerPoint, HTML, TXT, MD and more - up to {UNSTRUCTURED_RECIPE_UPLOAD_MAX_LABEL}{" "}
+        <p className="text-muted-foreground/60 mt-1 text-xs">{t("recipeStudio.pdfWordEpubMobiExcelPowerpoint")}{UNSTRUCTURED_RECIPE_UPLOAD_MAX_LABEL}{" "}
           each, {UNSTRUCTURED_RECIPE_UPLOAD_TOTAL_MAX_LABEL} total
         </p>
       </div>

@@ -7,7 +7,7 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -119,12 +119,12 @@ function paintSurface(wrapper: HTMLElement): void {
     if (color === "transparent" || color === "rgba(0, 0, 0, 0)") {
       continue;
     }
-    layers.push(`linear-gradient(${color}, ${color})`);
+    layers.push(translate("assistantUi.linearGradient2", { v0: color, v1: color }));
     if (isOpaque(color)) {
       break;
     }
   }
-  layers.push("linear-gradient(var(--background), var(--background))");
+  layers.push(translate("assistantUi.linearGradientVarBackgroundVarBackground"));
   wrapper.style.setProperty("--md-table-surface", layers.join(", "));
 }
 

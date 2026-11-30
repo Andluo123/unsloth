@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useMemo, useState } from "react";
@@ -75,7 +75,7 @@ export function AvailableVariables({
               className="cursor-pointer"
               aria-expanded={showUserFields}
               aria-label={
-                showUserFields ? "Hide user fields" : "Show user fields"
+                showUserFields ? translate("recipeStudio.hideUserFields") : translate("recipeStudio.showUserFields")
               }
             >
               <Badge variant="secondary" className={className}>

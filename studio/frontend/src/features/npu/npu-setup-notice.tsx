@@ -61,8 +61,8 @@ function NpuEnableCard({ catalog }: { catalog: NpuCatalog }) {
     status.state === "failed"
       ? t("browser.error.retry")
       : status.runtime_installed
-        ? "Start NPU runtime"
-        : "Enable NPU";
+        ? t("npu.startNpuRuntime")
+        : t("npu.enableNpu");
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
       <p className="font-medium text-foreground">{t("npu.thisPcHasAnAmdRyzen")}</p>
@@ -70,8 +70,8 @@ function NpuEnableCard({ catalog }: { catalog: NpuCatalog }) {
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">
           {status.runtime_installed
-            ? "Finishes setup and checks the NPU driver."
-            : "One-time setup: downloads about 40 to 50 MB and checks the NPU driver."}
+            ? t("npu.finishesSetupAndChecksTheNpu")
+            : t("npu.oneTimeSetupDownloadsAbout40")}
         </span>
         <Button size="sm" onClick={() => void enable()} disabled={enabling}>
           {enabling ? <Spinner className="size-3.5" /> : null}

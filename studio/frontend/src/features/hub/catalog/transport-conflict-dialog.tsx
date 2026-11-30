@@ -32,8 +32,7 @@ export function TransportConflictDialog({
   const previousLabel = conflict?.previous.toUpperCase() ?? "";
   const nextLabel = conflict?.next.toUpperCase() ?? "";
   const description = conflict?.resumable ? (
-    <>
-      You started this download with{" "}
+    <>{t("hub.youStartedThisDownloadWith")}{" "}
       <span className="font-medium text-foreground">{previousLabel}</span>, but
       your current setting is{" "}
       <span className="font-medium text-foreground">{nextLabel}</span>. Resume
@@ -41,8 +40,7 @@ export function TransportConflictDialog({
       with {nextLabel} to begin from scratch.
     </>
   ) : (
-    <>
-      Your previous download used{" "}
+    <>{t("hub.yourPreviousDownloadUsed")}{" "}
       <span className="font-medium text-foreground">{previousLabel}</span>,
       which can't resume its partial files, so the existing partial will be
       discarded and this download will start from the beginning either way.
@@ -51,9 +49,9 @@ export function TransportConflictDialog({
     </>
   );
   const primaryLabel = conflict?.resumable
-    ? `Resume with ${previousLabel}`
-    : `Restart with ${previousLabel}`;
-  const secondaryLabel = `Restart with ${nextLabel}`;
+    ? t("hub.resumeWith2", { v0: previousLabel })
+    : t("hub.restartWith2", { v0: previousLabel });
+  const secondaryLabel = t("hub.restartWith2", { v0: nextLabel });
   return (
     <AlertDialog
       open={conflict !== null}
@@ -86,9 +84,7 @@ export function TransportConflictDialog({
           >
             {secondaryLabel}
           </AlertDialogAction>
-          <AlertDialogCancel className="w-full !bg-transparent hover:!bg-transparent">
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel className="w-full !bg-transparent hover:!bg-transparent">{t("browser.agentSettings.cancel")}</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

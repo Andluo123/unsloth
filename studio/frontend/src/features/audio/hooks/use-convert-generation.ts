@@ -47,6 +47,7 @@ import type { AudioGallery } from "./use-audio-gallery";
 import type { AudioModelSlot } from "./use-audio-model-slot";
 import { showRunResult } from "./use-clone-generation";
 import { useReferenceTranscribe } from "./use-reference-transcribe";
+import { useT, translate } from "@/i18n";
 
 export const CONVERT_SOURCE_TEXT_FIELD_ID = "convert-source-text";
 
@@ -99,6 +100,7 @@ export function useConvertGeneration({
     audioOptionValues: AudioOptionValues;
     sttRepo: string | null;
   }) {
+  const t = useT();
   const source = useAudioConvertStore((state) => state.source);
   const target = useAudioConvertStore((state) => state.target);
   const builtinVoice = useAudioConvertStore((state) => state.builtinVoice);
@@ -287,7 +289,7 @@ export function useConvertGeneration({
     clear: () => void,
   ): GenerateBlocker["actions"] => [
     {
-      label: "Add it again",
+      label: t("audio.addItAgain"),
       onClick: () => {
         clear();
         handle.current?.browse();
@@ -303,10 +305,10 @@ export function useConvertGeneration({
     switch (kind) {
       case "source":
       case "source-error":
-        return focusAction("Add a recording", sourceHandle);
+        return focusAction(translate("audio.addARecording"), sourceHandle);
       case "target":
       case "target-error":
-        return focusAction("Add the target voice", targetHandle);
+        return focusAction(translate("audio.addTheTargetVoice2"), targetHandle);
       case "source-expired":
         return againAction(sourceHandle, () =>
           useAudioConvertStore.getState().setSource(null),
@@ -318,7 +320,7 @@ export function useConvertGeneration({
       case "source-text":
         return [
           {
-            label: "Transcribe it",
+            label: translate("audio.transcribeIt"),
             onClick: () => void transcriber.transcribe(source),
           },
           {
@@ -458,7 +460,7 @@ export function useConvertGeneration({
             ? REFERENCE_EXPIRED_MESSAGE
             : error instanceof Error
               ? error.message
-              : "Voice conversion failed.";
+              : translate("audio.voiceConversionFailed");
         setGenerationError(message);
         if (gone.length === 0) toast.error(message);
         await refreshStatus();

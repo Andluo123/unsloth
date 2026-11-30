@@ -7,6 +7,7 @@ import {
   type RemoteAccessStatus,
   normalizeRemoteAccessStatus,
 } from "./remote-access-state";
+import { translate } from "@/i18n";
 
 export type { RemoteAccessStatus } from "./remote-access-state";
 
@@ -17,7 +18,7 @@ async function requestRemoteAccess(
   const response = await authFetch(`/api/settings/remote-access${path}`, init);
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Remote access request failed"),
+      await readFastApiError(response, translate("settings.remoteAccessRequestFailed")),
     );
   }
   return normalizeRemoteAccessStatus(await response.json());

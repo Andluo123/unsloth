@@ -107,9 +107,7 @@ export function LlmScoresTab({
         />
         {scores.length > 0 && (
           <Button type="button" size="xs" variant="outline" onClick={addScore}>
-            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-            Add scorer
-          </Button>
+            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("recipeStudio.addScorer")}</Button>
         )}
       </div>
       {scores.length === 0 && (
@@ -138,9 +136,7 @@ export function LlmScoresTab({
               size="xs"
               variant="ghost"
               onClick={() => removeScore(index)}
-            >
-              Remove
-            </Button>
+            >{t("chatBackground.remove")}</Button>
           </div>
           <Input
             className="nodrag h-8 text-xs"
@@ -166,7 +162,7 @@ export function LlmScoresTab({
               >
                 <Input
                   className="nodrag h-7 text-xs"
-                  placeholder="Value"
+                  placeholder={t("recipeStudio.value")}
                   value={option.value}
                   onChange={(event) =>
                     updateOption(index, optionIndex, {
@@ -176,7 +172,7 @@ export function LlmScoresTab({
                 />
                 <Input
                   className="nodrag h-7 text-xs"
-                  placeholder="Description"
+                  placeholder={t("skills.descriptionLabel")}
                   value={option.description}
                   onChange={(event) =>
                     updateOption(index, optionIndex, {
@@ -200,9 +196,7 @@ export function LlmScoresTab({
               variant="outline"
               onClick={() => addOption(index)}
             >
-              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-              Add option
-            </Button>
+              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("decisions.addOption")}</Button>
           </div>
         </div>
       ))}

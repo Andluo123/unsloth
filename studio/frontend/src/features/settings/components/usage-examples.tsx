@@ -24,7 +24,7 @@ import {
 } from "@/features/chat";
 import { publicModelId } from "@/features/hub";
 import { isServedByLlamaCpp } from "@/features/model-picker";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type { TranslationKey } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -155,7 +155,7 @@ const JAVASCRIPT_TYPES = new Set<ExampleType>([
   "javascriptAdvanced",
 ]);
 
-const PROMPT = "What is Unsloth?";
+const PROMPT = translate("settings.whatIsUnsloth");
 const TOOLS = ["web_search", "python", "terminal"];
 const ADV = {
   temperature: 0.7,
@@ -209,7 +209,7 @@ function curlBodyPretty(model: string, variant: Variant): string {
     `    "model": ${j(model)},`,
     `    "messages": [{"role": "user", "content": ${j(PROMPT)}}],`,
     ...bodyExtraLines(variant, "    "),
-    `    "stream": true`,
+    translate("settings.streamTrue"),
   ];
   return `{\n${lines.join("\n")}\n  }`;
 }

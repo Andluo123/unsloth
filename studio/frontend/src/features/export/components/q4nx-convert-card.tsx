@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ModelMemoryBar } from "@/components/model-memory-bar";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { SectionBox } from "@/components/section-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -83,12 +83,12 @@ type Source = "hub" | "local";
 const SOURCE_TABS = [
   {
     value: "hub",
-    label: "Hugging Face",
+    label: translate("picker.huggingFace"),
     icon: <HugeiconsIcon icon={Search01Icon} className="size-3.5 shrink-0" />,
   },
   {
     value: "local",
-    label: "On Device",
+    label: translate("picker.onDevice"),
     icon: <HugeiconsIcon icon={Download01Icon} className="size-3.5 shrink-0" />,
   },
 ];
@@ -99,8 +99,8 @@ const HUB_REPO_RE = /^[^/\s]+\/[^/\s]+$/;
 const GGUF_FILE_RE = /\.gguf$/i;
 const LISTING_WORKERS = 4;
 const LOCAL_SOURCE_HINT: Record<string, string> = {
-  hf_cache: "HF cache",
-  custom: "Custom Folders",
+  hf_cache: translate("studio.datasetPicker.hfCacheLabel"),
+  custom: translate("chat.customFolders"),
 };
 const DEFAULT_SAVE_DIRECTORY = "q4nx";
 
@@ -344,7 +344,7 @@ export function Q4nxConvertCard({
         label: row.display_name,
         listingKey: single ? null : q4nxVariantLookup("local", "", row.path).key,
         folder: single ? null : row.path,
-        hint: LOCAL_SOURCE_HINT[row.source] ?? "Local dir",
+        hint: LOCAL_SOURCE_HINT[row.source] ?? translate("export.localDir"),
         sizeBytes: row.size_bytes,
         totalParams: q4nxParamsFromName(row.display_name),
       };
@@ -638,7 +638,7 @@ export function Q4nxConvertCard({
       });
       setResult({
         ok: true,
-        text: `Saved to ${response.details?.output_path ?? saveDirectory}`,
+        text: translate("export.savedTo2", { v0: String(response.details?.output_path ?? saveDirectory) }),
       });
     } catch (error) {
       setResult({
@@ -659,8 +659,8 @@ export function Q4nxConvertCard({
         {packing === "requantized"
           ? "re-quantized"
           : packing === "mismatch"
-            ? "won't convert"
-            : "direct for Qwen3.5"}
+            ? translate("export.wonTConvert")
+            : translate("export.directForQwen35")}
       </span>
     );
   };
@@ -670,8 +670,7 @@ export function Q4nxConvertCard({
     if (!listing) {
       return (
         <div className="flex items-center gap-2 px-2 py-1 text-xs text-muted-foreground">
-          <Spinner className="size-3.5" /> Loading files...
-        </div>
+          <Spinner className="size-3.5" />{translate("export.loadingFiles")}</div>
       );
     }
     const files = filesOf(row);
@@ -684,7 +683,7 @@ export function Q4nxConvertCard({
           )}
         >
           {listing.error
-            ? `Could not list the files: ${listing.error}`
+            ? translate("export.couldNotListTheFiles2", { v0: listing.error })
             : "No single-file GGUF found"}
         </p>
       );
@@ -780,7 +779,7 @@ export function Q4nxConvertCard({
             placeholder={
               source === "hub"
                 ? "Search GGUF models or type owner/name"
-                : "Search local models or type a .gguf path"
+                : t("export.searchLocalModelsOrTypeA")
             }
             data-model-picker-search-input={true}
             className="field-soft h-(--picker-control-h) border-0 pl-8 pr-8 text-sm"
@@ -810,7 +809,7 @@ export function Q4nxConvertCard({
         className="model-list-scroll max-h-[calc(335px*var(--ui-space-scale,1))] overflow-y-auto scroll-py-1.5 pl-0.5"
       >
         <div className="model-list-gutter pb-4">
-          <ListLabel>{source === "hub" ? "Hugging Face" : "On device"}</ListLabel>
+          <ListLabel>{source === "hub" ? t("picker.huggingFace") : t("settings.general.rag.onDevice")}</ListLabel>
           {rows.map((row) => {
             const memory = rowMemory(row);
             const selected = row.id === selectedId;
@@ -823,7 +822,7 @@ export function Q4nxConvertCard({
                     "GGUF",
                     row.hint,
                     memory?.label,
-                    memory?.fits === false ? "May not fit NPU memory" : null,
+                    memory?.fits === false ? translate("export.mayNotFitNpuMemory") : null,
                   ]
                     .filter(Boolean)
                     .join(" · ")}
@@ -882,8 +881,8 @@ export function Q4nxConvertCard({
           ) : rows.length === 0 ? (
             <p className="py-4 text-center text-xs text-muted-foreground">
               {source === "hub"
-                ? "No GGUF models found"
-                : "No local GGUF models found"}
+                ? t("export.noGgufModelsFound")
+                : t("export.noLocalGgufModelsFound")}
             </p>
           ) : null}
         </div>
@@ -972,7 +971,7 @@ export function Q4nxConvertCard({
             {selectedRow?.listingKey ? (
               <Select value={filename} onValueChange={setFilename}>
                 <SelectTrigger className="w-full" aria-label={t("export.sourceQuant")}>
-                  <SelectValue placeholder="Select a file" />
+                  <SelectValue placeholder={t("export.selectAFile")} />
                 </SelectTrigger>
                 <SelectContent>
                   {selectedFiles.map((v) => (
@@ -999,9 +998,7 @@ export function Q4nxConvertCard({
             <NpuMemoryBar memory={selectedMemory} windowGb={windowGb} />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="q4nx-base" className={FIELD_LABEL}>
-              Original model (config and tokenizer)
-            </label>
+            <label htmlFor="q4nx-base" className={FIELD_LABEL}>{t("export.originalModelConfigAndTokenizer")}</label>
             <Input
               id="q4nx-base"
               placeholder="unsloth/Qwen3-0.6B"
@@ -1010,9 +1007,7 @@ export function Q4nxConvertCard({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <label htmlFor="q4nx-save" className={FIELD_LABEL}>
-              Save directory
-            </label>
+            <label htmlFor="q4nx-save" className={FIELD_LABEL}>{t("export.saveDirectory")}</label>
             <Input
               id="q4nx-save"
               value={saveDirectory}
@@ -1032,9 +1027,7 @@ export function Q4nxConvertCard({
               setSettingsOpen(false);
               void handleConvert();
             }}
-          >
-            Convert
-          </Button>
+          >{t("settings.apiKeys.audioApi.convert")}</Button>
           <Button
             type="button"
             variant="outline"
@@ -1047,9 +1040,7 @@ export function Q4nxConvertCard({
               setBaseModel(null);
               setSaveDirectory(DEFAULT_SAVE_DIRECTORY);
             }}
-          >
-            Reset all
-          </Button>
+          >{t("export.resetAll")}</Button>
         </div>
       </div>
     </div>
@@ -1084,7 +1075,7 @@ export function Q4nxConvertCard({
                         name: selectedRow.label,
                         description: selectedQuant
                           ? q4nxQuantName(selectedQuant)
-                          : "Pick a GGUF file",
+                          : t("export.pickAGgufFile"),
                         descriptionSuffix: selectedMemory?.label,
                       }
                     : undefined
@@ -1100,7 +1091,7 @@ export function Q4nxConvertCard({
                 data-tour={Q4NX_CARD_MARK}
                 aria-label={
                   showSettings
-                    ? `Convert settings for ${selectedLabel}`
+                    ? t("export.convertSettingsFor2", { v0: selectedLabel })
                     : undefined
                 }
                 className={cn(
@@ -1142,13 +1133,11 @@ export function Q4nxConvertCard({
           >
             {result?.text ??
               (selectedFile
-                ? `Converts ${selectedFile} with ${effectiveBase.trim() || "no original model"} into ${saveDirectory.trim() || "no save directory"}. No training or GPU needed.`
-                : "Pick a GGUF file. No training or GPU needed.")}
+                ? t("export.convertsWithIntoNoTrainingOr2", { v0: selectedFile, v1: String(effectiveBase.trim() || "no original model"), v2: String(saveDirectory.trim() || "no save directory") })
+                : t("export.pickAGgufFileNoTraining"))}
           </p>
           <Button variant="dark" disabled={!canConvert} onClick={handleConvert}>
-            {running && <Spinner />}
-            Convert
-          </Button>
+            {running && <Spinner />}{t("settings.apiKeys.audioApi.convert")}</Button>
         </div>
       </div>
     </SectionBox>

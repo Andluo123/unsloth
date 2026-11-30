@@ -48,6 +48,7 @@ import type { AudioGallery } from "./use-audio-gallery";
 import { galleryCache } from "./use-audio-gallery";
 import type { AudioModelSlot } from "./use-audio-model-slot";
 import { useReferenceTranscribe } from "./use-reference-transcribe";
+import { useT, translate } from "@/i18n";
 
 export const CLONE_TEXT_FIELD_ID = "clone-text";
 export const CLONE_REFERENCE_TEXT_FIELD_ID = "clone-reference-text";
@@ -58,7 +59,7 @@ export function warnIgnoredOptions(
 ): void {
   const message = ignoredOptionsWarning(
     names ?? [],
-    model ? audioModelLabel(model) : "This model",
+    model ? audioModelLabel(model) : translate("remoteCode.thisModel"),
   );
   if (message) toast.warning(message);
 }
@@ -170,6 +171,7 @@ export function useCloneGeneration({
     /** Audio is the visible tab and Clone its page: auto-transcribe runs only then. */
     onClonePage: boolean;
   }) {
+  const t = useT();
   const reference = useAudioCloneStore((state) => state.reference);
   const referenceText = useAudioCloneStore((state) => state.referenceText);
   const text = useAudioCloneStore((state) => state.text);
@@ -336,7 +338,7 @@ export function useCloneGeneration({
   });
   const focusField = (id: string) => () => document.getElementById(id)?.focus();
   const addReference = {
-    label: "Add reference audio",
+    label: t("audio.addReferenceAudio"),
     onClick: () => referenceHandle.current?.focus(),
   };
   // Model blockers (none loaded, cannot clone) are the host's and come first.
@@ -345,7 +347,7 @@ export function useCloneGeneration({
     "reference-error": [addReference],
     "reference-expired": [
       {
-        label: "Add it again",
+        label: t("audio.addItAgain"),
         onClick: () => {
           useAudioCloneStore.getState().adoptReference(null);
           referenceHandle.current?.browse();
@@ -354,12 +356,12 @@ export function useCloneGeneration({
     ],
     "reference-text": [
       {
-        label: "Transcribe it",
+        label: t("audio.transcribeIt"),
         onClick: () => void transcriber.transcribe(reference),
       },
       { label: "type it", onClick: focusField(CLONE_REFERENCE_TEXT_FIELD_ID) },
     ],
-    text: [{ label: "Write it", onClick: focusField(CLONE_TEXT_FIELD_ID) }],
+    text: [{ label: t("audio.writeIt"), onClick: focusField(CLONE_TEXT_FIELD_ID) }],
   };
   const blocker: GenerateBlocker | null = inputBlocker
     ? {
@@ -454,7 +456,7 @@ export function useCloneGeneration({
           ? REFERENCE_EXPIRED_MESSAGE
           : error instanceof Error
             ? error.message
-            : "Voice cloning failed.";
+            : translate("audio.voiceCloningFailed");
         // Kept under Generate so the reason outlives the toast; expiry is already on the card.
         setGenerationError(message);
         if (!expired) toast.error(message);

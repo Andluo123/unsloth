@@ -15,7 +15,7 @@ export function sourceFolderUnavailableMessage(isDesktop: boolean): string {
 }
 
 export const FOLDER_SYNC_HELP =
-  "Synced files have been read and indexed (or set aside because they can't be), out of every supported file found in the folder. Chats can search a file as soon as it is synced.";
+  translate("rag.syncedFilesHaveBeenReadAnd");
 
 /** Null before the scan counts the folder; processedFiles would stop short of the total. */
 export function folderSyncProgress(job: {
@@ -45,7 +45,7 @@ export function linkedFolderDocumentsSummary(
   }
   const ready = total - indexing;
   return {
-    label: `${ready} ready · ${indexing} indexing`,
+    label: translate("rag.readyIndexing2", { v0: ready, v1: indexing }),
     title: `${name}: ${ready} of the ${files(total)} added from this folder so far ${ready === 1 ? "is" : "are"} ready to search and ${indexing} ${indexing === 1 ? "is" : "are"} still being indexed. The folder sync adds more files as it reaches them; the project's Sources tab shows how far it has got.`,
   };
 }

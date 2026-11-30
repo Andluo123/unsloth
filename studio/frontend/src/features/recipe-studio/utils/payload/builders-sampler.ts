@@ -3,6 +3,7 @@
 
 import type { CategoryConditionalParams, SamplerConfig } from "../../types";
 import { isValidSex, parseAgeRange, parseNumber } from "./parse";
+import { translate } from "@/i18n";
 
 const DATETIME_UNIT_MAP: Record<string, "Y" | "M" | "D" | "h" | "m" | "s"> = {
   year: "Y",
@@ -22,14 +23,14 @@ function buildCategoryConditionalParams(
   for (const [rawCondition, params] of Object.entries(conditional)) {
     const condition = rawCondition.trim();
     if (!condition) {
-      errors.push(`Sampler ${config.name}: conditional rule needs condition text.`);
+      errors.push(translate("recipeStudio.samplerConditionalRuleNeedsConditionText2", { v0: config.name }));
       continue;
     }
     const values = (params.values ?? [])
       .map((value) => value.trim())
       .filter(Boolean);
     if (values.length === 0) {
-      errors.push(`Sampler ${config.name}: conditional '${condition}' needs values.`);
+      errors.push(translate("recipeStudio.samplerConditionalNeedsValues2", { v0: config.name, v1: condition }));
       continue;
     }
     const weights = params.weights ?? [];
@@ -38,7 +39,7 @@ function buildCategoryConditionalParams(
       hasWeights &&
       (weights.length !== values.length || weights.some((weight) => weight === null))
     ) {
-      errors.push(`Sampler ${config.name}: conditional '${condition}' weights invalid.`);
+      errors.push(translate("recipeStudio.samplerConditionalWeightsInvalid2", { v0: config.name, v1: condition }));
       continue;
     }
     output[condition] = {
@@ -64,7 +65,7 @@ function buildSamplerParams(
     const weights = config.weights ?? [];
     const hasWeights = weights.some((weight) => weight !== null);
     if (hasWeights && weights.some((weight) => weight === null)) {
-      errors.push(`Sampler ${config.name}: weights missing values.`);
+      errors.push(translate("recipeStudio.samplerWeightsMissingValues2", { v0: config.name }));
     } else if (hasWeights) {
       params.weights = weights.filter((weight) => weight !== null);
     }
@@ -75,7 +76,7 @@ function buildSamplerParams(
     for (const [key, values] of Object.entries(mapping)) {
       if (!values || values.length === 0) {
         errors.push(
-          `Subcategory ${config.name}: '${key}' needs at least 1 subcategory.`,
+          translate("recipeStudio.subcategoryNeedsAtLeast1Subcategory2", { v0: config.name, v1: key }),
         );
       }
     }
@@ -108,7 +109,7 @@ function buildSamplerParams(
       unit = DATETIME_UNIT_MAP[rawUnit];
     }
     if (rawUnit === "week") {
-      errors.push(`Datetime ${config.name}: unit 'week' not supported.`);
+      errors.push(translate("recipeStudio.datetimeUnitWeekNotSupported2", { v0: config.name }));
       unit = undefined;
     }
     return {
@@ -159,7 +160,7 @@ function buildSamplerParams(
     if (isValidSex(config.person_sex.trim())) {
       params.sex = config.person_sex.trim();
     } else {
-      errors.push(`Person ${config.name}: sex must be Male or Female.`);
+      errors.push(translate("recipeStudio.personSexMustBeMaleOr3", { v0: config.name }));
     }
   }
   if (config.person_city?.trim()) {
@@ -171,7 +172,7 @@ function buildSamplerParams(
       // biome-ignore lint/style/useNamingConvention: api schema
       params.age_range = parsed;
     } else {
-      errors.push(`Person ${config.name}: age range must be like 18-70.`);
+      errors.push(translate("recipeStudio.personAgeRangeMustBeLike3", { v0: config.name }));
     }
   }
   return params;

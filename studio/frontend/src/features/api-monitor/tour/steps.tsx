@@ -8,7 +8,7 @@ export const apiMonitorTourSteps: TourStep[] = [
   {
     id: "endpoint",
     target: "api-endpoint",
-    title: "Your endpoint",
+    title: translate("apiMonitor.yourEndpoint"),
     body: (
       <>{translate("api-monitor.unslothServesAnOpenaiCompatibleApi")}</>
     ),
@@ -16,7 +16,7 @@ export const apiMonitorTourSteps: TourStep[] = [
   {
     id: "toolbar",
     target: "api-toolbar",
-    title: "Model controls",
+    title: translate("apiMonitor.modelControls"),
     body: (
       <>{translate("api-monitor.loadOrSwitchTheModelThe")}</>
     ),
@@ -24,7 +24,7 @@ export const apiMonitorTourSteps: TourStep[] = [
   {
     id: "log",
     target: "api-log",
-    title: "Request log",
+    title: translate("apiMonitor.requestLog"),
     body: (
       <>{translate("api-monitor.pickARequestToSeeIts")}</>
     ),

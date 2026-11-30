@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Import-free so node tests can load it.
@@ -45,10 +46,10 @@ export interface TranscribeSwitches {
 }
 
 const ACCENT_HINT =
-  "Describe how the speaker sounds. The transcript stays in the spoken language, and the hint may not always help.";
+  translate("audio.describeHowTheSpeakerSoundsThe");
 
 const ACCENT_UNSUPPORTED =
-  "This model cannot use an accent hint, so none is sent.";
+  translate("audio.thisTextModelCannotUseAnAccent");
 
 function accentFor(
   supported: boolean,
@@ -78,8 +79,8 @@ function lengthWords(seconds: number): string {
 /** The source card's hint; without a model's limit it keeps the 30 minutes every engine takes. */
 export function transcribeSourceHint(maxSeconds?: number | null): string {
   if (maxSeconds == null)
-    return "Up to 30 minutes. Drop a file, record, or reuse a clip.";
-  return `Up to ${lengthWords(maxSeconds)} with this model. Drop a file, record, or reuse a clip.`;
+    return translate("audio.upTo30MinutesDropA");
+  return translate("audio.upToWithThisModelDrop2", { v0: String(lengthWords(maxSeconds)) });
 }
 
 /** The aligner download a timestamped run needs first, staged like any other quant so it shows in
@@ -169,17 +170,17 @@ export function connectionTranscribeSwitches(
       ? {
           checked: false,
           disabled: true,
-          hint: "This model returns text only. Use whisper-1 for timestamps.",
+          hint: translate("audio.thisTextModelReturnsTextOnlyUse"),
         }
       : {
           checked: prefs.timestamps,
           disabled: false,
-          hint: "Asks the connection for the time of each line. Not every model returns them.",
+          hint: translate("audio.asksTheConnectionForTheTime"),
         },
     speakers: {
       checked: false,
       disabled: true,
-      hint: "A connection returns no speaker labels.",
+      hint: translate("audio.aConnectionReturnsNoSpeakerLabels"),
     },
     accent,
     notice: null,
@@ -201,8 +202,8 @@ export function transcribeSwitches(
     const hint = state.loading
       ? "Checking what this model supports…"
       : state.hasModel
-        ? "Could not check what this model supports. Transcribing still works."
-        : "Pick a speech-to-text model to see what it can add.";
+        ? translate("audio.couldNotCheckWhatThisModel")
+        : translate("audio.pickASpeechToTextModel2");
     const off = { checked: false, disabled: true, hint };
     return {
       timestamps: off,
@@ -225,31 +226,31 @@ export function transcribeSwitches(
           checked: true,
           disabled: true,
           always: true,
-          hint: "This model always adds timestamps.",
+          hint: translate("audio.thisTextModelAlwaysAddsTimestamps"),
         }
       : onRequest
         ? {
             checked: prefs.timestamps,
             disabled: false,
-            hint: `Adds the time of each line, using a separate timing aligner.${size ? ` The first run downloads it (${size}).` : ""}`,
+            hint: translate("audio.addsTheTimeOfEachLine2", { v0: String(size ? ` The first run downloads it (${size}).` : "") }),
           }
         : {
             checked: false,
             disabled: true,
             // No model names: the catalog grows.
-            hint: "This model returns plain text. Timestamps need a model that supports them.",
+            hint: translate("audio.thisTextModelReturnsPlainTextTimestamps"),
             suggestSpeakersModel: true,
           };
   const speakers: TranscribeSwitch = caps.speakers
     ? {
         checked: prefs.speakers,
         disabled: false,
-        hint: "Labels who is speaking. You can rename speakers afterwards.",
+        hint: translate("audio.labelsWhoIsSpeakingYouCan"),
       }
     : {
         checked: false,
         disabled: true,
-        hint: "This model cannot tell speakers apart. Speaker labels need a model that can.",
+        hint: translate("audio.thisTextModelCannotTellSpeakersApart"),
         suggestSpeakersModel: true,
       };
   const { accent, speakerAccent } = accentFor(
@@ -264,13 +265,13 @@ export function transcribeSwitches(
   const aligner = !request.timestamps
     ? null
     : size
-      ? `Downloads the timing aligner (${size}) and reloads the model.`
+      ? translate("audio.downloadsTheTimingAlignerAndReloads2", { v0: size })
       : "Reloads the model with its timing aligner if it is not loaded yet.";
   const notice = !caps.cpu_only
     ? aligner
     : aligner
-      ? `${aligner} Runs on the CPU.`
-      : "This model runs on the CPU.";
+      ? translate("audio.runsOnTheCpu2", { v0: aligner })
+      : translate("audio.thisTextModelRunsOnTheCpu");
   return {
     timestamps,
     speakers,

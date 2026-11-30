@@ -69,9 +69,7 @@ function PackingOption({
               <HugeiconsIcon icon={InformationCircleIcon} className="size-3" />
             </button>
           </TooltipTrigger>
-          <TooltipContent>
-            Packing is not supported on Apple Silicon (MLX).
-          </TooltipContent>
+          <TooltipContent>{t("studio.packingIsNotSupportedOnApple")}</TooltipContent>
         </Tooltip>
       )}
     </div>
@@ -175,9 +173,7 @@ export function TrainingMemoryParams(): ReactElement {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-primary underline"
-              >
-                Read more
-              </a>
+              >{t("studio.params.readMore")}</a>
             </>
           }
         >
@@ -197,7 +193,7 @@ export function TrainingMemoryParams(): ReactElement {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="default">Default</SelectItem>
+              <SelectItem value="default">{t("browser.agentSettings.default")}</SelectItem>
               {store.visionImageSize != null &&
                 !VISION_IMAGE_SIZE_PRESETS.includes(store.visionImageSize) && (
                   <SelectItem value={String(store.visionImageSize)}>

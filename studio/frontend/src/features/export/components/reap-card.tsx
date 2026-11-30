@@ -36,8 +36,7 @@ export function ReapCard({
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5">
           <div className="text-sm font-medium">{t("export.pruneExpertsReap")}</div>
-          <div className="text-xs text-muted-foreground">
-            This model routes each token to {moe.top_k} of {moe.num_experts}{" "}
+          <div className="text-xs text-muted-foreground">{t("export.thisTextModelRoutesEachTokenTo")}{moe.top_k} of {moe.num_experts}{" "}
             experts. REAP scores every expert on calibration chats and removes
             the least used ones, for a smaller model that needs less memory.
           </div>
@@ -73,13 +72,12 @@ export function ReapCard({
                 </Button>
               ))}
             </div>
-            <div className="text-xs text-muted-foreground">
-              Keeps {kept} of {moe.num_experts} experts in every MoE layer.
+            <div className="text-xs text-muted-foreground">{t("export.keeps")}{kept} of {moe.num_experts} experts in every MoE layer.
               Quality drops more the more you remove; 25% is the safer start.
             </div>
           </div>
           <div className="space-y-1.5">
-            <div className="text-sm font-medium">Calibration</div>
+            <div className="text-sm font-medium">{t("export.calibration")}</div>
             <div className="flex flex-wrap gap-2">
               {REAP_SAMPLES.map((o) => (
                 <Button

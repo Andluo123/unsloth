@@ -3,7 +3,7 @@
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
 import { ChevronDownStandardIcon, ChevronUpStandardIcon } from "@/lib/chevron-icons";
-import { useLocale, useT } from "@/i18n";
+import { translate, useLocale, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
@@ -33,7 +33,7 @@ type Site = { title: string; url: string; icon?: string };
 const UNSLOTH_SITES: Site[] = [
   { title: "Unsloth", url: "https://unsloth.ai", icon: "/sticker.png" },
   {
-    title: "Unsloth Docs",
+    title: translate("browser.unslothDocs"),
     url: "https://unsloth.ai/docs",
     icon: "/sticker.png",
   },
@@ -41,18 +41,18 @@ const UNSLOTH_SITES: Site[] = [
 
 const OTHER_SITES: Site[] = [
   {
-    title: "Unsloth on GitHub",
+    title: translate("browser.unslothOnGithub"),
     url: "https://github.com/unslothai/unsloth",
     icon: "https://github.com/fluidicon.png",
   },
-  { title: "Hugging Face", url: "https://huggingface.co/unsloth" },
+  { title: translate("picker.huggingFace"), url: "https://huggingface.co/unsloth" },
 ];
 
 const KNOWN_SITES = [...UNSLOTH_SITES, ...OTHER_SITES];
 
 // The proxied view keeps the docs; the unsloth.ai home page stays blocked.
 const PROXIED_SITES: Site[] = [
-  { title: "Unsloth Docs", url: "https://unsloth.ai/docs", icon: "/sticker.png" },
+  { title: translate("browser.unslothDocs"), url: "https://unsloth.ai/docs", icon: "/sticker.png" },
   ...OTHER_SITES,
 ];
 

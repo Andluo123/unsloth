@@ -300,12 +300,12 @@ export function TtsRailFields({
         onOpenChange={setAdvancedOpen}
         description={
           musicGeneration
-            ? "Generation length and model options. Changes apply to the next audio clip."
+            ? t("audio.generationLengthAndModelOptionsChanges")
             : samplingControls
-              ? "Generation sampling. Changes apply to the next audio clip."
+              ? t("audio.generationSamplingChangesApplyToThe")
               : audioOptionSpecs.length > 0
-                ? "Model options. Changes apply to the next audio clip."
-                : "Where the model loads. Changes apply to the next load."
+                ? t("audio.modelOptionsChangesApplyToThe")
+                : t("audio.whereTheModelLoadsChangesApply")
         }
       >
         {/* Fields keep the rail's own spacing; the shared disclosure packs its children tighter. */}
@@ -333,20 +333,20 @@ export function TtsRailFields({
               fit={true}
               className="h-[calc(30px*var(--ui-space-scale,1))] self-start [&>button]:h-[calc(30px*var(--ui-space-scale,1))] [&>button]:px-6"
               tabs={[
-                { value: "auto", label: "GPU when available" },
+                { value: "auto", label: t("settings.voice.dictation.sttDeviceAuto") },
                 { value: "cpu", label: "CPU RAM" },
               ]}
             />
             {/* Phrased as the next load: another client may have loaded the model on the other device. */}
             <p className="text-ui-12 leading-normal text-muted-foreground">
               {audioDevice === "cpu"
-                ? "New loads go into system RAM instead of the GPU. Slower to generate, and no GPU memory is used."
-                : "New loads use the GPU when there is one, and the CPU otherwise."}
+                ? t("audio.newTextLoadsGoIntoSystemRam")
+                : t("audio.newTextLoadsUseTheGpuWhen")}
             </p>
           </div>
           {!musicGeneration && samplingControls ? (
             <ParamSlider
-              label="Temperature"
+              label={t("settings.resources.liveMonitor.temperature")}
               value={temperature}
               min={0}
               max={mossFrameLimit !== null ? 2 : 1.5}
@@ -365,8 +365,8 @@ export function TtsRailFields({
               valueSize={8}
               info={
                 cudaMusicGeneration
-                  ? `Starts at ${MINIMAX_MUSIC_DEFAULT_SECONDS} seconds. MiniMax Music 3 generates ${MINIMAX_MUSIC_FRAMES_PER_SECOND} frames per second, up to ${musicRange.max} seconds.`
-                  : `Starts at ${MINIMAX_MUSIC_DEFAULT_SECONDS} seconds. This model generates between ${musicRange.min} and ${musicRange.max} seconds.`
+                  ? t("audio.startsAtSecondsMinimaxMusic32", { v0: MINIMAX_MUSIC_DEFAULT_SECONDS, v1: MINIMAX_MUSIC_FRAMES_PER_SECOND, v2: musicRange.max })
+                  : t("audio.startsAtSecondsThisModelGenerates2", { v0: MINIMAX_MUSIC_DEFAULT_SECONDS, v1: musicRange.min, v2: musicRange.max })
               }
             />
           ) : mossFrameLimit !== null ? (
@@ -502,23 +502,21 @@ export function TtsFooter({
           }
           variant={generationPresentation ? "outline" : "primary"}
           aria-describedby={blocker ? "audio-generate-blocker" : undefined}
-          aria-keyshortcuts="Control+Enter Meta+Enter"
+          aria-keyshortcuts={t("audio.controlEnterMetaEnter")}
           title={
             generationPresentation ? undefined : `Generate (${shortcutLabel})`
           }
         >
           {generationPresentation?.canStop ? (
             <>
-              <HugeiconsIcon icon={StopIcon} className="mr-2 size-4" />
-              Stop
-            </>
+              <HugeiconsIcon icon={StopIcon} className="mr-2 size-4" />{t("browser.agent.stop")}</>
           ) : generationPresentation ? (
             <>
               <Spinner className="mr-2 size-4" />
               {generationPresentation.actionLabel}
             </>
           ) : (
-            "Generate"
+            t("settings.mcp.tools.groups.generate")
           )}
         </Button>
       </div>
@@ -736,9 +734,7 @@ export function TtsOutput({
                 icon={DiceFaces03Icon}
                 strokeWidth={1.75}
                 className="size-icon"
-              />
-              Reuse seed
-            </DropdownMenuItem>
+              />{t("audio.reuseSeed")}</DropdownMenuItem>
           ) : null}
           {showCopyText ? (
             <DropdownMenuItem onClick={() => void handleCopyPrompt(clip.prompt)}>
@@ -746,9 +742,7 @@ export function TtsOutput({
                 icon={Copy01Icon}
                 strokeWidth={1.75}
                 className="size-icon"
-              />
-              Copy text
-            </DropdownMenuItem>
+              />{t("audio.copyText")}</DropdownMenuItem>
           ) : null}
           <MusicSendToMenuItems clip={clip} />
         </>
@@ -760,8 +754,8 @@ export function TtsOutput({
         {announcement}
       </output>
       <ClipsCard
-        label={clips.length > 0 ? "Clips" : tab.heading}
-        title="Clips"
+        label={clips.length > 0 ? t("audio.clips") : tab.heading}
+        title={t("audio.clips")}
         bare={clips.length === 0 && !pending && !selectedClip && !fallbackClip}
         count={clips.length}
         countMore={hasMore}
@@ -835,7 +829,7 @@ export function TtsOutput({
             onDownload={handleDownloadFallbackClip}
             status={
               fallbackClip.saved
-                ? "saved, waiting for the gallery"
+                ? t("audio.savedWaitingForTheGallery")
                 : "not saved to the gallery"
             }
           />
@@ -887,7 +881,7 @@ export function TtsOutput({
                   )}
                   <button
                     type="button"
-                    title={rowPreview.playingId === clip.id ? "Pause" : "Play here"}
+                    title={rowPreview.playingId === clip.id ? t("browser.video.pause") : t("audio.playHere")}
                     aria-label={
                       rowPreview.playingId === clip.id
                         ? `Pause ${clip.prompt}`

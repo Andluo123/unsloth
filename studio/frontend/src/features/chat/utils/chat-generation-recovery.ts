@@ -18,6 +18,7 @@ import {
 } from "../external-providers";
 import { createWakeDedupe } from "../../../lib/wake-dedupe";
 import { contextUsageReasoningKey, type ContextUsageReasoningFields } from "./context-usage-reasoning";
+import { translate } from "@/i18n";
 
 export type StoredGenerationStatus = ChatGenerationStatus;
 
@@ -228,7 +229,7 @@ export function recoveredGenerationFinalMetadata(options: {
   const modelId =
     typeof run.requestPayload.model === "string"
       ? run.requestPayload.model
-      : "Unknown model";
+      : translate("chat.unknownModel");
   const startedAt = run.startedAt ?? run.createdAt;
   const finishedAt = run.completedAt ?? Date.now();
   const completionTokens =
@@ -321,7 +322,7 @@ function recoveredProviderDetails(
     return {
       modelLabel: modelId,
       responseModelId: modelId,
-      providerName: "Local model",
+      providerName: translate("settings.general.rag.localModel"),
       providerType: "local",
     };
   }
@@ -334,7 +335,7 @@ function recoveredProviderDetails(
     modelLabel: responseModelId,
     responseModelId,
     providerId,
-    providerName: connection?.name ?? "External provider",
+    providerName: connection?.name ?? translate("chat.externalProvider"),
     providerType:
       connection?.providerType ??
       (typeof payload.provider_type === "string" ? payload.provider_type : "external"),

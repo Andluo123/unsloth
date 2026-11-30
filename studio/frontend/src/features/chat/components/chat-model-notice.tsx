@@ -227,9 +227,7 @@ export function ChatModelNotice({
               strokeWidth={1.75}
               className="size-icon"
               aria-hidden={true}
-            />
-            Switch back
-          </Button>
+            />{t("chat.switchTextBack")}</Button>
         </PopoverPrimitive.Close>
       </PopoverContent>
     </Popover>

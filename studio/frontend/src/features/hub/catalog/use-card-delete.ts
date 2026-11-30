@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useDeleteConfirmAction } from "./use-delete-confirm-action";
+import { useT } from "@/i18n";
 
 type DeleteSuccessMessage = string | (() => string);
 
@@ -18,11 +19,12 @@ export function useCardDelete({
   onSuccess?: () => void;
   onSettled?: () => void;
 }) {
+  const t = useT();
   return useDeleteConfirmAction({
     action,
     successMessage,
     errorToast: (err) => ({
-      title: `Failed to delete ${resourceName}`,
+      title: t("hub.failedToDelete3", { v0: resourceName }),
       description: err instanceof Error ? err.message : undefined,
     }),
     onSuccess,

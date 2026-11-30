@@ -52,6 +52,7 @@ import {
   INVENTORY_FRESHNESS_WINDOW_MS,
   isInventoryStampFresh,
 } from "./inventory-freshness";
+import { translate } from "@/i18n";
 
 export interface HubInventory {
   cachedRows: CachedInventoryRow[];
@@ -128,11 +129,11 @@ function compareCachedRows(
 function localDatasetSourceLabel(source?: string | null): string {
   switch (source) {
     case "recipe":
-      return "Recipe dataset";
+      return translate("hub.recipeDataset");
     case "upload":
-      return "Uploaded dataset";
+      return translate("hub.uploadedDataset");
     default:
-      return "Local dataset";
+      return translate("studio.dataset.localDataset");
   }
 }
 
@@ -578,7 +579,7 @@ export function useHubInventory(
     return localDatasetsSource.rows
       .map((ds: LocalDatasetInfo) => {
         const repoId = ds.id.includes("/") ? ds.id : null;
-        const owner = repoId ? ds.id.split("/")[0] : "Local";
+        const owner = repoId ? ds.id.split("/")[0] : translate("browser.local");
         return {
           kind: "local" as const,
           id: ds.id,

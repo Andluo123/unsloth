@@ -3,6 +3,7 @@
 
 import { psSingle, shSingle } from "./agent-command.ts";
 import type { AudioApiLang, AudioApiOs } from "./audio-api-snippets";
+import { translate } from "@/i18n";
 
 export type MediaApiKind = "images" | "video";
 
@@ -21,7 +22,7 @@ export interface MediaApiSnippetInput {
   os: AudioApiOs;
 }
 
-const IMAGE_PROMPT = "A cozy wooden cabin on a snowy mountain at dusk";
+const IMAGE_PROMPT = translate("settings.aCozyWoodenCabinOnA");
 const VIDEO_PROMPT = "A paper boat drifting down a rain-soaked street";
 const j = (value: string) => JSON.stringify(value);
 

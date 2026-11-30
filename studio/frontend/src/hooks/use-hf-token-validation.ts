@@ -5,6 +5,7 @@ import { validateHfToken } from "@/features/hf-auth";
 import { isCompleteHfTokenShape } from "@/lib/hf-token-shape";
 import { useEffect, useRef, useState } from "react";
 import { useDebouncedValue } from "./use-debounced-value";
+import { translate } from "@/i18n";
 
 export interface HfTokenValidationState {
   isValid: boolean | null;
@@ -62,12 +63,12 @@ export function useHfTokenValidation(token: string): HfTokenValidationState {
           });
         } else if (result.status === "rate_limited") {
           const wait = result.retryAfterSeconds
-            ? ` Try again in about ${Math.ceil(result.retryAfterSeconds / 60)} minute(s).`
-            : " Try again later.";
+            ? translate("lib.tryTextAgainInAboutMinuteS2", { v0: String(Math.ceil(result.retryAfterSeconds / 60)) })
+            : translate("lib.tryTextAgainLater");
           setCompleted({
             token: debouncedToken,
             isValid: null,
-            error: `Token verification is rate limited.${wait}`,
+            error: translate("lib.tokenVerificationIsRateLimited2", { v0: wait }),
             isChecking: false,
           });
         } else {
@@ -75,7 +76,7 @@ export function useHfTokenValidation(token: string): HfTokenValidationState {
             token: debouncedToken,
             isValid: null,
             error:
-              "Could not verify the token. Check your connection and try again.",
+              translate("lib.couldNotVerifyTheTokenCheck"),
             isChecking: false,
           });
         }
@@ -86,7 +87,7 @@ export function useHfTokenValidation(token: string): HfTokenValidationState {
           token: debouncedToken,
           isValid: null,
           error:
-            "Could not verify the token. Check your connection and try again.",
+            translate("lib.couldNotVerifyTheTokenCheck"),
           isChecking: false,
         });
       },

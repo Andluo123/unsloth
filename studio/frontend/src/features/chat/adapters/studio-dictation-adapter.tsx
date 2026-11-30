@@ -33,6 +33,7 @@ import {
   type StudioDictationSession,
   StudioWebSpeechDictationAdapter,
 } from "./studio-web-speech-dictation-adapter";
+import { translate } from "@/i18n";
 
 // one live session lets Escape cancel because assistant-ui only exposes stop, which transcribes.
 let activeSession: StudioDictationSession | null = null;
@@ -138,7 +139,7 @@ export class StudioDictationAdapter implements DictationAdapter {
     const clipTarget = audioClipTarget;
     if (clipTarget && micRecordsForModel(this.chatId)) {
       if (!PcmRecorder.isSupported()) {
-        throw new Error("Voice recording is not supported in this browser.");
+        throw new Error(translate("chat.voiceRecordingIsNotSupportedIn"));
       }
       const { params, models, modelLoading, pendingAudioBase64 } =
         useChatRuntimeStore.getState();
@@ -171,8 +172,8 @@ export class StudioDictationAdapter implements DictationAdapter {
       }
       throw new Error(
         dictationEngine === "custom"
-          ? "Voice recording is not supported in this browser."
-          : "Local model dictation is not supported in this browser.",
+          ? translate("chat.voiceRecordingIsNotSupportedIn")
+          : translate("chat.localModelDictationIsNotSupported"),
       );
     }
     if (StudioWebSpeechDictationAdapter.isSupported()) {
@@ -181,7 +182,7 @@ export class StudioDictationAdapter implements DictationAdapter {
         language: this.language,
       }).listen();
     }
-    throw new Error("Browser dictation is not supported in this browser.");
+    throw new Error(translate("chat.browserDictationIsNotSupportedIn"));
   }
 }
 
@@ -205,7 +206,7 @@ export function notifyStudioDictationUnavailable(
   }
   if (dictationEngine === "custom" && !customSttConfigured()) {
     toast.error("Custom transcription isn't configured.", {
-      description: "Pick a connection and model in Voice settings.",
+      description: translate("chat.pickAConnectionAndModelIn"),
     });
     return;
   }
@@ -238,9 +239,9 @@ async function offerLocalDictation(): Promise<void> {
       (await sttQuantDownloaded(sttModel, ggufVariant))
     ) {
       setDictationEngine("model");
-      toast.success("Switched to local transcription.", {
+      toast.success(translate("chat.switchedToLocalTranscription"), {
         description:
-          "Voice typing isn't available in this browser. Press the mic again to dictate.",
+          translate("chat.voiceTypingIsnTAvailableIn"),
       });
       return;
     }

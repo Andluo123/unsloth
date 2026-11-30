@@ -10,14 +10,15 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactElement, ReactNode } from "react";
 import type { DocumentStatus } from "../types/rag";
 import { runningPercent } from "./source-folder-copy";
+import { useT, translate } from "@/i18n";
 
 export const STAGE_LABELS: Record<string, string> = {
-  parsing: "Reading document",
-  ocr: "Reading scanned pages",
-  captioning: "Reading charts and figures",
-  chunking: "Preparing text",
-  embedding: "Indexing text",
-  storing: "Saving document",
+  parsing: translate("rag.readingDocument"),
+  ocr: translate("rag.readingScannedPages"),
+  captioning: translate("rag.readingChartsAndFigures"),
+  chunking: translate("rag.preparingText"),
+  embedding: translate("rag.indexingText"),
+  storing: translate("rag.savingDocument"),
 };
 
 export function DocumentStatusChip({
@@ -50,6 +51,7 @@ export function DocumentStatusChip({
    * glyph for a folder so the two scopes are told apart at a glance. */
   shared?: boolean;
 }) {
+  const t = useT();
   const processing = status === "pending" || status === "running";
   const openable = status === "completed" && (onOpen || openTrigger);
   const nameButton = openable ? (
@@ -72,7 +74,7 @@ export function DocumentStatusChip({
         (processing && stage && STAGE_LABELS[stage]
           ? `${filename} — ${STAGE_LABELS[stage]}`
           : shared
-            ? `${filename} — shared with every chat in this project`
+            ? t("rag.sharedWithEveryChatInThis2", { v0: filename })
             : filename)
       }
       className={cn(
@@ -100,9 +102,7 @@ export function DocumentStatusChip({
           onClick={onRetry}
           aria-label={`Retry ${filename}`}
           className="shrink-0 text-ui-10 font-medium underline-offset-2 hover:underline"
-        >
-          Retry
-        </button>
+        >{t("sandboxSetup.retry")}</button>
       ) : null}
       {/* spinner while indexing, else close button */}
       {processing ? (

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Mask from text: SAM 3.1 (or SAM 3) returns the union of named objects as a brush-editable mask
@@ -16,7 +17,7 @@ export const MASK_SEGMENT_ROUTES = {
 /** Window event per segmenter status read (detail SegmenterStatus); other panels skip polling. */
 export const SEGMENTER_STATUS_EVENT = "unsloth:segmenter-status";
 
-export const MASK_FROM_TEXT_LABEL = "Mask from text";
+export const MASK_FROM_TEXT_LABEL = translate("images.maskFromText");
 export const MASK_FROM_TEXT_PLACEHOLDER = "sofa, red lamp, pillow:2";
 export const MASK_FROM_TEXT_HINT =
   "Name what to mask, separated by commas. Each name selects its best match; add :N to select up to N, as in pillow:3. The mask lands in the painter, so you can still brush or erase it.";
@@ -146,7 +147,7 @@ export function parseSegmentResult(raw: unknown): SegmentResult {
   const body = obj(raw);
   const mask = str(body.mask);
   if (!mask || !mask.startsWith("data:image/")) {
-    throw new Error("The segmenter returned no mask.");
+    throw new Error(translate("images.theSegmenterReturnedNoMask"));
   }
   const instances: SegmentInstance[] = [];
   for (const item of Array.isArray(body.instances) ? body.instances : []) {
@@ -195,7 +196,7 @@ export function segmenterDownloadNotice(
   const label = status.label || DEFAULT_SEGMENTER_LABEL;
   const detail = [segmenterPrecisionLabel(status.precision), size].filter(Boolean).join(", ");
   return {
-    text: `Mask from text uses ${label}${detail ? ` (${detail})` : ""}, which is not downloaded yet.`,
+    text: translate("images.maskFromTextUsesWhichIs2", { v0: label, v1: String(detail ? ` (${detail})` : "") }),
     needsLicense: status.gated === true,
   };
 }
@@ -257,11 +258,11 @@ export function segmentSummary(result: Pick<SegmentResult, "prompts" | "instance
   const prompts = result.prompts;
   if (prompts.length === 0) {
     return result.instances.length > 0
-      ? `Found ${result.instances.length} object${result.instances.length === 1 ? "" : "s"}.`
-      : "Nothing found.";
+      ? translate("images.foundObject2", { v0: result.instances.length, v1: String(result.instances.length === 1 ? "" : "s") })
+      : translate("images.nothingFound");
   }
   const matched = prompts.filter((p) => p.found > 0);
-  if (matched.length === 0) return `Nothing found for ${prompts.map((p) => p.text).join(", ")}.`;
+  if (matched.length === 0) return translate("images.nothingFoundFor2", { v0: String(prompts.map((p) => p.text).join(", ")) });
   const parts = matched.map((p) => (p.max_detections > 1 ? `${p.text} x${p.found}` : p.text));
   const missing = prompts.filter((p) => p.found === 0).map((p) => p.text);
   const head = `Found ${matched.length} of ${prompts.length}: ${parts.join(", ")}.`;

@@ -75,6 +75,7 @@ import {
   syncToolActivityPreference,
   toolActivityOpen,
 } from "./tool-activity-open-state";
+import { useT } from "@/i18n";
 
 const ANIMATION_DURATION = 200;
 
@@ -221,6 +222,7 @@ function ToolFallbackTrigger({
   /** Keep the label to one line when open, for a label that repeats an argument the content shows in full. */
   singleLine?: boolean;
 }) {
+  const t = useT();
   const wrapWhenOpen = !singleLine;
   const statusType = status?.type ?? "complete";
   const isRunning = isToolCallRunning(status);
@@ -234,7 +236,7 @@ function ToolFallbackTrigger({
       : statusIconMap[statusType];
   const displayName =
     name === COMPUTER_USE_TOOL
-      ? `Computer use${detail ? ` · ${detail}` : ""}`
+      ? t("assistantUi.computerUse2", { v0: String(detail ? ` · ${detail}` : "") })
       : (formatMcpToolName(name, mcpServer, mcpTool) ?? name);
 
   return (

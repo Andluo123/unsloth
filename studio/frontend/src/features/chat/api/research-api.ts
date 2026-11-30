@@ -11,6 +11,7 @@ import type {
   ResearchRun,
   ResearchWebsitePolicy,
 } from "../types/research";
+import { translate } from "@/i18n";
 
 type StreamResearchEvent = Omit<ResearchEvent, "data" | "run"> & {
   data: Omit<ResearchEvent["data"], "run">;
@@ -54,7 +55,7 @@ async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {
     throw new ResearchApiError(
       formatApiErrorBody(body) ??
-        `Research request failed (${response.status})`,
+        translate("chat.researchRequestFailed2", { v0: response.status }),
       response.status,
     );
   }
@@ -172,7 +173,7 @@ export async function* streamResearchEvents(
     await json(response);
   }
   if (!response.body) {
-    throw new Error("Research event stream returned no response body");
+    throw new Error(translate("chat.researchEventStreamReturnedNoResponse"));
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

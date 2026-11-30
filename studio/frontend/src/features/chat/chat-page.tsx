@@ -158,7 +158,7 @@ import {
   TemporaryChatSaveBridge,
 } from "./components/temporary-chat-save";
 import { ChatFilesBridge, ChatFilesMenu } from "./components/chat-files-menu";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import {
   type CSSProperties,
@@ -474,7 +474,7 @@ function BrowserOverlay(): ReactElement {
     };
   }, []);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
+    if (event.key === translate("components.escape")) {
       // Menus, fields and annotating handle their own Escape first.
       const target = event.target as HTMLElement;
       const typing = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
@@ -1235,9 +1235,7 @@ function CompareUnreadable({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-sm text-muted-foreground">{t("chat.couldNotLoadThisComparisonS")}</p>
-      <Button variant="outline" size="sm" onClick={onRetry}>
-        Try again
-      </Button>
+      <Button variant="outline" size="sm" onClick={onRetry}>{t("browser.error.retry")}</Button>
     </div>
   );
 }
@@ -1494,13 +1492,13 @@ const LoraCompareContent = memo(function LoraCompareContent({
   ]);
 
   const sendUnavailableReason = !threadsSettled
-    ? "Loading comparison history."
+    ? t("chat.loadingComparisonHistory")
     : checkpointIsLora === null
-      ? "Checking the loaded model."
+      ? t("chat.checkingTheLoadedModel")
       : !checkpointIsLora ||
           (pairLoraModelId !== undefined &&
             !modelIdsMatch(pairLoraModelId, checkpoint))
-        ? "Load the LoRA saved with this comparison before sending."
+        ? t("chat.loadTheLoraSavedWithThis")
         : undefined;
 
   return (
@@ -1748,6 +1746,7 @@ const GeneralCompareContent = memo(function GeneralCompareContent({
   loadPaneModel: (selection: SelectedModelInput) => Promise<void>;
   cancelPaneModelLoad: () => Promise<boolean>;
 }): ReactElement {
+  const t = useT();
   const handlesRef = useRef<Record<string, CompareHandle>>({});
   const initialPair = resolveComparePaneThreadIds(initialThreads);
   const [model1ThreadId, setModel1ThreadId] = useState(initialPair.first);
@@ -1810,7 +1809,7 @@ const GeneralCompareContent = memo(function GeneralCompareContent({
       registerComparePaneRunPreparer(pairId, async (pane, signal) => {
         const sel = pane === "model1" ? model1 : model2;
         if (!sel.id) {
-          throw new Error("Choose a model for this comparison pane before running it.");
+          throw new Error(translate("chat.chooseAModelForThisComparison"));
         }
         const store = () => useChatRuntimeStore.getState();
         // A shared Send has already loaded this pane's model, so it is active here.
@@ -1926,7 +1925,7 @@ const GeneralCompareContent = memo(function GeneralCompareContent({
             model1ThreadId={model1ThreadId}
             model2ThreadId={model2ThreadId}
             sendUnavailableReason={
-              threadsSettled ? undefined : "Loading comparison history."
+              threadsSettled ? undefined : t("chat.loadingComparisonHistory")
             }
           />
         ) : (
@@ -2037,10 +2036,10 @@ const PROJECT_CHAT_EXPORT_OPTIONS: Array<{
   label: string;
   format: ProjectChatExportFormat;
 }> = [
-  { label: "Training JSONL", format: "raw-jsonl" },
-  { label: "Message JSONL", format: "messages-jsonl" },
+  { label: translate("assistantUi.trainingJsonl"), format: "raw-jsonl" },
+  { label: translate("assistantUi.messageJsonl"), format: "messages-jsonl" },
   { label: "CSV", format: "csv" },
-  { label: "ShareGPT JSONL", format: "sharegpt-jsonl" },
+  { label: translate("assistantUi.sharegptJsonl"), format: "sharegpt-jsonl" },
   {
     label: CONVERSATION_MARKDOWN_LABEL,
     format: CONVERSATION_MARKDOWN_FORMAT,
@@ -2063,7 +2062,7 @@ async function exportProjectConversation(
   if (format === CONVERSATION_HTML_FORMAT) return exportConversationHtml(threadId);
   if (format === CONVERSATION_PDF_FORMAT) return exportConversationPdf(threadId);
   const unhandled: never = format;
-  throw new Error(`Unhandled export format: ${String(unhandled)}`);
+  throw new Error(translate("chat.unhandledExportFormat2", { v0: String(String(unhandled)) }));
 }
 
 async function exportProjectChatItem(
@@ -2097,10 +2096,10 @@ function extractMessageText(content: MessageRecord["content"]): string {
         return part.text;
       }
       if (part.type === "image") {
-        return "Image";
+        return translate("imageViewer.title");
       }
       if (part.type === "audio") {
-        return "Audio";
+        return translate("shell.navigation.audio");
       }
       return "";
     })
@@ -2411,7 +2410,7 @@ function ProjectLanding({
             return [
               item.id,
               {
-                snippet: "Compare chat",
+                snippet: translate("settings.chat.menu.compareChat"),
                 date: formatProjectChatDate(item.createdAt),
               },
             ] as const;
@@ -2536,25 +2535,19 @@ function ProjectLanding({
                 onClick={() => setProjectTab("chats")}
                 data-active={projectTab === "chats"}
                 className="h-10 rounded-full px-5 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                Chats
-              </button>
+              >{t("chatBackground.scopeChats")}</button>
               <button
                 type="button"
                 onClick={() => setProjectTab("sources")}
                 data-active={projectTab === "sources"}
                 className="h-10 rounded-full px-5 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                Sources
-              </button>
+              >{t("chat.sources")}</button>
               <button
                 type="button"
                 onClick={() => setProjectTab("files")}
                 data-active={projectTab === "files"}
                 className="h-10 rounded-full px-5 text-ui-14 font-semibold transition-colors data-[active=true]:bg-muted data-[active=true]:text-foreground data-[active=false]:text-muted-foreground data-[active=false]:hover:bg-nav-surface-hover"
-              >
-                Files
-              </button>
+              >{t("shell.search.tabs.files")}</button>
             </div>
 
             {projectTab === "sources" ? (
@@ -2606,11 +2599,11 @@ function ProjectLanding({
                                 event.keyCode === 229
                               )
                                 return;
-                              if (event.key === "Enter") {
+                              if (event.key === translate("components.enter")) {
                                 event.preventDefault();
                                 skipRenameBlurRef.current = true;
                                 void commitRename(item);
-                              } else if (event.key === "Escape") {
+                              } else if (event.key === translate("components.escape")) {
                                 event.preventDefault();
                                 skipRenameBlurRef.current = true;
                                 setRenamingId(null);
@@ -2687,7 +2680,7 @@ function ProjectLanding({
                             strokeWidth={1.75}
                             className="size-icon"
                           />
-                          <span>Rename</span>
+                          <span>{translate("browser.tabMenu.rename")}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onSelect={() => togglePinnedChat(item.id)}
@@ -2703,8 +2696,8 @@ function ProjectLanding({
                           />
                           <span>
                             {pinnedChatIdSet.has(item.id)
-                              ? "Unpin chat"
-                              : "Pin chat"}
+                              ? translate("projectsPage.unpinChat")
+                              : translate("projectsPage.pinChat")}
                           </span>
                         </DropdownMenuItem>
                         <DropdownMenuSub>
@@ -2714,7 +2707,7 @@ function ProjectLanding({
                               strokeWidth={1.75}
                               className="size-icon"
                             />
-                            <span>Project</span>
+                            <span>{translate("studio.progress.project")}</span>
                           </DropdownMenuSubTrigger>
                           <DropdownMenuSubContent className="unsloth-plus-menu w-52">
                             <DropdownMenuItem
@@ -2723,7 +2716,7 @@ function ProjectLanding({
                                 void handleMoveToProject(item, null)
                               }
                             >
-                              <span>Recents</span>
+                              <span>{translate("browser.recents")}</span>
                             </DropdownMenuItem>
                             {projects.map((p) => (
                               <DropdownMenuItem
@@ -2750,7 +2743,7 @@ function ProjectLanding({
                               strokeWidth={1.75}
                               className="size-icon"
                             />
-                            <span>Export</span>
+                            <span>{translate("browser.exportBookmarks")}</span>
                           </DropdownMenuSubTrigger>
                           <DropdownMenuSubContent className="unsloth-plus-menu w-52">
                             <ExportFormatItems
@@ -2783,7 +2776,7 @@ function ProjectLanding({
                             strokeWidth={1.75}
                             className="size-icon"
                           />
-                          <span>Archive</span>
+                          <span>{translate("settings.data.library.archive")}</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           variant="destructive"
@@ -2794,7 +2787,7 @@ function ProjectLanding({
                             strokeWidth={1.75}
                             className="size-icon"
                           />
-                          <span>Delete</span>
+                          <span>{translate("common.delete")}</span>
                         </DropdownMenuItem>
                       </NonModalDropdownMenu>
                     </div>
@@ -2814,8 +2807,7 @@ function ProjectLanding({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("chat.deleteChat")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              This permanently deletes "{confirmingDelete?.title}". This cannot
+            <AlertDialogDescription>{t("chat.thisTextPermanentlyDeletes")}{confirmingDelete?.title}". This cannot
               be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -2825,7 +2817,7 @@ function ProjectLanding({
             onCheckedChange={setDeleteFilesOnDelete}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -2834,9 +2826,7 @@ function ProjectLanding({
                 setConfirmingDelete(null);
                 if (target) void runDelete(target, deleteFiles);
               }}
-            >
-              Delete
-            </AlertDialogAction>
+            >{t("common.delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -2880,13 +2870,13 @@ function ProjectLanding({
             onCheckedChange={setDeleteFilesOnDelete}
             description={
               currentProject?.rootPath ??
-              "The project workspace folder will be removed from disk."
+              t("library.chats.dialog.deleteProjectFiles")
             }
           />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => void commitProjectDelete()}>
-              {deleteFilesOnDelete ? "Delete all" : "Delete"}
+              {deleteFilesOnDelete ? t("settings.data.deleteAllAction") : t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -2971,7 +2961,7 @@ export function ChatPage({
         if (canceled || thread) return;
         useChatRuntimeStore.getState().setActiveThreadId(null);
         toast.info("Chat not found", {
-          description: "That thread no longer exists, so we opened a new chat.",
+          description: translate("chat.thatThreadNoLongerExistsSo"),
         });
         navigate({
           to: "/chat",
@@ -3210,7 +3200,7 @@ export function ChatPage({
       clearCheckpoint();
       if (turnedOff) {
         toast.info("Connections disabled", {
-          description: "Switched away from the hosted model.",
+          description: translate("chat.switchedAwayFromTheHostedModel"),
         });
       }
     }
@@ -3874,7 +3864,7 @@ export function ChatPage({
           (loadingModel.ggufVariant ?? null) === (selection.ggufVariant ?? null);
         if (isLoadingThisPick) {
           toast.info("This model is already loading", {
-            description: "It's downloading as part of the load in progress.",
+            description: translate("chat.itSDownloadingAsPartOf"),
           });
           // The duplicate click is the only pick this guard refuses.
           return;
@@ -3889,20 +3879,20 @@ export function ChatPage({
             presentation: selection.downloadPresentation,
             // Handed over so one start makes one toast.
             callerToast: {
-              title: "Downloading in the background",
+              title: translate("chat.downloadingInTheBackground"),
               description:
-                "It'll be ready to load once the current model finishes.",
+                translate("chat.itLlBeReadyToLoad"),
             },
           });
           if (outcome === "conflict") {
             toast.info("Resume this download from Models", {
               description:
-                "An earlier partial download used a different transport. Open the Model hub tab to resume or restart it.",
+                translate("chat.anEarlierPartialDownloadUsedA"),
             });
           } else if (outcome === "busy") {
             toast.info("Download already in progress", {
               description:
-                "Another download for this model is still running. Reselect it once that finishes to load it.",
+                translate("chat.anotherDownloadForThisModelIs"),
             });
           }
           return;
@@ -4012,8 +4002,8 @@ export function ChatPage({
         presentation: pending.selection.downloadPresentation,
         // Notice-only: the toast was removed and must not return on an HTTP start or once notices are spent.
         callerToast: {
-          title: "Downloading model",
-          description: "It'll load automatically once the download finishes.",
+          title: translate("studio.progress.phase.downloadingModel"),
+          description: translate("chat.itLlLoadAutomaticallyOnceThe"),
           noticeOnly: true,
           // A raise still in flight would promise an auto-load that onComplete then refuses.
           stillValid: () => chatContextKeyRef.current === pending.contextKey,
@@ -4027,14 +4017,14 @@ export function ChatPage({
         // Keep pendingHubAutoLoad bound so cleanup does not wipe the conflict requestStart recorded.
         toast.info("Resume this download from Models", {
           description:
-            "An earlier partial download used a different transport. Open the Model hub tab to resume or restart it.",
+            translate("chat.anEarlierPartialDownloadUsedA"),
         });
         return;
       }
       if (outcome === "busy") {
         toast.info("Download already in progress", {
           description:
-            "Another download for this model is still running. Reselect it once that finishes to load it.",
+            translate("chat.anotherDownloadForThisModelIs"),
         });
       }
       setPendingHubAutoLoad((current) => (current === pending ? null : current));
@@ -4054,7 +4044,7 @@ export function ChatPage({
   const loadNativeModelIntent = useCallback(
     async (intent: NativeIntent, loadingDescription: string) => {
       const label =
-        intent.path.displayLabel || intent.displayLabel || "Local GGUF model";
+        intent.path.displayLabel || intent.displayLabel || translate("chat.localGgufModel");
       await stageOrLoad({
         id: label,
         nativePathToken: intent.path.token,
@@ -4073,8 +4063,8 @@ export function ChatPage({
       loadNativeModelIntent(
         intent,
         hasActiveModel
-          ? "Replacing with dropped local GGUF model."
-          : "Loading dropped local GGUF model.",
+          ? t("chat.replacingWithDroppedLocalGgufModel")
+          : t("chat.loadingDroppedLocalGgufModel"),
       ),
     [hasActiveModel, loadNativeModelIntent],
   );
@@ -4115,7 +4105,7 @@ export function ChatPage({
     enabled: active,
     dropsUnsupportedReason:
       view.mode === "compare"
-        ? "Dropped files need a single chat. Open one, then drop it there."
+        ? t("chat.droppedFilesNeedASingleChat")
         : undefined,
     attachmentScope,
     attachmentTargetKey: nativeAttachmentTargetKey,
@@ -4370,9 +4360,9 @@ export function ChatPage({
         }
 
         if (showImageCompatibilityWarning) {
-          toast.warning("Selected model may not handle earlier images", {
+          toast.warning(translate("chat.selectedModelMayNotHandleEarlier"), {
             description:
-              "This chat already includes images. Text-only models can ignore them or fail on follow-up replies.",
+              translate("chat.thisTextChatAlreadyIncludesImagesText"),
             duration: 6000,
           });
         }
@@ -4426,7 +4416,7 @@ export function ChatPage({
       // Native path tokens expire on the desktop host; an expired one fails opaquely, so re-select.
       if (nativeToken && nativeExpiry != null && Date.now() >= nativeExpiry) {
         toast.error("This local model file's access has expired.", {
-          description: "Re-select the model file to reload it.",
+          description: translate("chat.reSelectTheModelFileTo"),
         });
         return;
       }
@@ -5101,7 +5091,7 @@ export function ChatPage({
                     threadId={incognito ? null : activeThreadId}
                     fallback={
                       <span className="min-w-0 truncate">
-                        {currentChatTitle ?? "New chat"}
+                        {currentChatTitle ?? t("linkMenu.newChat")}
                       </span>
                     }
                   />
@@ -5115,7 +5105,7 @@ export function ChatPage({
                 onLoad={() =>
                   loadNativeModelIntent(
                     pendingNativeModelIntent,
-                    "Loading selected local GGUF model.",
+                    t("chat.loadingSelectedLocalGgufModel"),
                   )
                 }
               />
@@ -5131,10 +5121,10 @@ export function ChatPage({
                 }
                 title={
                   loadingModel.isDownloaded
-                    ? `Loading ${loadingModel.displayName} from cache.`
+                    ? t("chat.loadingFromCache2", { v0: loadingModel.displayName })
                     : loadingModel.isCachedLora
-                      ? `Loading ${loadingModel.displayName} into memory.`
-                      : `Loading ${loadingModel.displayName}. This may include downloading.`
+                      ? t("chat.loadingIntoMemory2", { v0: loadingModel.displayName })
+                      : t("chat.loadingThisMayIncludeDownloading2", { v0: loadingModel.displayName })
                 }
                 progressPercent={loadProgress?.percent}
                 progressLabel={loadProgress?.label}
@@ -5321,7 +5311,7 @@ export function ChatPage({
                         <ProjectLanding
                           key={baseView.projectId}
                           projectId={baseView.projectId}
-                          projectName={currentProject?.name ?? "Project"}
+                          projectName={currentProject?.name ?? t("studio.progress.project")}
                           items={currentProjectItems}
                           newThreadNonce={projectNewThreadNonce}
                           rotateNewThreadNonce={rotateProjectNewThreadNonce}

@@ -15,11 +15,12 @@ import type {
   CachedInventoryRow,
   LocalInventoryRow,
 } from "./types";
+import { translate } from "@/i18n";
 
 export function localSourceLabel(source: LocalModelInfo["source"]): string {
   switch (source) {
     case "lmstudio":
-      return "LM Studio";
+      return translate("studio.modelPicker.sourceLmStudio");
     case "omlx":
       return "oMLX";
     case "ollama":
@@ -27,21 +28,21 @@ export function localSourceLabel(source: LocalModelInfo["source"]): string {
     case "hermes":
       return "Hermes";
     case "custom":
-      return "Custom folder";
+      return translate("studio.modelPicker.sourceCustomFolder");
     case "unsloth":
       return "Unsloth";
     case "models_dir":
-      return "Models folder";
+      return translate("settings.general.storage.modelsFolder");
     case "hf_cache":
-      return "HF Cache";
+      return translate("hub.hfCache");
     default:
-      return "Local model";
+      return translate("settings.general.rag.localModel");
   }
 }
 
 export function formatLocalUpdated(value?: number | null): string {
   const normalized = normalizeTimestamp(value);
-  if (!normalized) return "Unknown update";
+  if (!normalized) return translate("hub.unknownUpdate");
   const formatter = new Intl.DateTimeFormat("en", {
     month: "short",
     day: "numeric",

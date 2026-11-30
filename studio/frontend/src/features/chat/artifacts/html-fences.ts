@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Shared so the in-place collapse and the post-message auto-render agree on renderable fences.
@@ -34,7 +35,7 @@ export function isRenderableRenderHtmlToolPart(part: unknown): boolean {
   }
   if (
     typeof toolPart.result === "string" &&
-    toolPart.result.startsWith("Rendered HTML canvas")
+    toolPart.result.startsWith(translate("chat.renderedHtmlCanvas"))
   ) {
     return true;
   }

@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 const HELPER_PRECACHE_EVENT = "unsloth-helper-precache-change";
 
@@ -53,7 +54,7 @@ async function fetchHelperPrecacheSettings(): Promise<HelperPrecacheSettings> {
   const res = await authFetch("/api/settings/helper-precache");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load Helper LLM settings"),
+      await readFastApiError(res, translate("settings.failedToLoadHelperLlmSettings")),
     );
   }
   return fromApi(await res.json());
@@ -81,7 +82,7 @@ export async function updateHelperPrecacheSettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update Helper LLM settings"),
+      await readFastApiError(res, translate("settings.failedToUpdateHelperLlmSettings")),
     );
   }
   return cacheHelperPrecache(fromApi(await res.json()));

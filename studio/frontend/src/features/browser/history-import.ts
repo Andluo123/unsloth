@@ -5,6 +5,7 @@
 
 import { isWebUrl } from "./address";
 import { MAX_TITLE_CHARS, MAX_URL_CHARS, useBrowserHistoryStore } from "./history-store";
+import { translate } from "@/i18n";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const EARLIEST_VISIT_MS = Date.UTC(1995, 0, 1);
@@ -28,7 +29,7 @@ export function parseHistoryExport(text: string): { url: string; title: string; 
     throw new HistoryFileError("not a history file");
   }
   const root = data !== null && typeof data === "object" ? (data as Record<string, unknown>) : {};
-  const entries = Array.isArray(root.history) ? root.history : root["Browser History"];
+  const entries = Array.isArray(root.history) ? root.history : root[translate("browser.browserHistory")];
   if (!Array.isArray(entries)) throw new HistoryFileError("not a history file");
   const now = Date.now();
   // Takeout lists a notice string in place of visits when the synced history is encrypted.

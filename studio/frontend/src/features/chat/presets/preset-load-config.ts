@@ -41,6 +41,7 @@ import {
 } from "../stores/chat-runtime-store";
 import { usePlatformStore } from "@/config/env";
 import { capturedContextLength } from "./preset-policy";
+import { translate } from "@/i18n";
 
 export type PresetLoadConfig = Pick<
   PerModelConfig,
@@ -369,7 +370,7 @@ export function formatPresetLoadConfigSummary(
     parts.push(`KV ${config.kvCacheDtype}`);
   }
   if (config.mlxKvQuant) {
-    parts.push(`MLX KV ${mlxKvQuantLabel(config.mlxKvQuant)}`);
+    parts.push(translate("chat.mlxKv2", { v0: String(mlxKvQuantLabel(config.mlxKvQuant)) }));
   }
   if (config.speculativeType && config.speculativeType !== "auto") {
     parts.push(`Spec ${config.speculativeType}`);
@@ -382,7 +383,7 @@ export function formatPresetLoadConfigSummary(
   }
   // A marker, not the text, or a message-only preset summarises to null.
   if (config.reasoningBudgetMessage) {
-    parts.push("Budget msg");
+    parts.push(translate("chat.budgetMsg"));
   }
   if (config.nBatch != null) {
     parts.push(`Batch ${config.nBatch}`);
@@ -394,16 +395,16 @@ export function formatPresetLoadConfigSummary(
     parts.push(`Load ${config.loadMode}`);
   }
   if (config.specDraftCacheDtype) {
-    parts.push(`Draft KV ${config.specDraftCacheDtype}`);
+    parts.push(translate("chat.draftKv2", { v0: config.specDraftCacheDtype }));
   }
   if (config.ctxCheckpoints != null) {
     parts.push(`${config.ctxCheckpoints} checkpoints`);
   }
   if (config.cacheRam != null) {
-    parts.push(`Cache RAM ${config.cacheRam}`);
+    parts.push(translate("chat.cacheRam2", { v0: config.cacheRam }));
   }
   if (config.gpuMemoryMode === "manual") {
-    parts.push("GPU manual");
+    parts.push(translate("chat.gpuManual"));
   }
   if (config.gpuLayers != null && config.gpuLayers >= 0) {
     parts.push(`${config.gpuLayers} layers`);
@@ -412,7 +413,7 @@ export function formatPresetLoadConfigSummary(
     parts.push("TP");
   }
   if (config.disableVision) {
-    parts.push("No vision");
+    parts.push(translate("chat.noVision"));
   }
   return parts.length > 0 ? parts.join(" · ") : null;
 }

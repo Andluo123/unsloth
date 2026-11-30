@@ -33,6 +33,7 @@ import type {
 } from "../types/api";
 import { extractDeltaText } from "./parse-assistant-content";
 import { attachmentsSample } from "./pasted-text";
+import { translate } from "@/i18n";
 
 /** Matches the rename input's maxLength: UTF-16 units, ellipsis included. */
 export const FALLBACK_TITLE_MAX = 120;
@@ -68,7 +69,7 @@ function cutToUnits(text: string, maxUnits: number): string {
 
 export function fallbackTitleFromUserText(userText: string): string {
   const cleaned = firstLineOf(userText);
-  if (!cleaned) return "New Chat";
+  if (!cleaned) return translate("chat.newChat2");
   if (cleaned.length <= FALLBACK_TITLE_MAX) return cleaned;
   return cutToUnits(cleaned, FALLBACK_TITLE_MAX - 1).trimEnd() + "…";
 }
@@ -373,7 +374,7 @@ function titleMaxTokens(connection: ResolvedExternalConnection): number {
 }
 
 const TITLE_SYSTEM_PROMPT =
-  "Write 1 concise chat title summarizing the conversation topic, not the user's exact wording. Use the assistant reply as context when provided. Rules: 2-6 words, no quotes, no punctuation, do not echo input. Write the title in the same language as the conversation. Output title only.";
+  translate("chat.write1ConciseChatTitleSummarizing");
 
 const TITLE_REFRESH_SYSTEM_PROMPT =
   "Write 1 concise chat title for what this conversation is about now. The excerpt holds its latest messages, oldest first; weight the newest most. Rules: 2-6 words, no quotes, no punctuation, do not echo input. Write the title in the same language as the conversation. Output title only.";

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -30,10 +30,10 @@ function activeExposureWarning(
   exposure: KeylessApiAccessSettings["exposure"],
 ): string {
   if (exposure === "public_url") {
-    return " A public URL or tunnel is active, so keyless access is disabled on localhost until it is stopped.";
+    return translate("settings.aPublicUrlOrTunnelIs");
   }
   if (exposure === "colab") {
-    return " This Colab runtime cannot receive keyless access.";
+    return translate("settings.thisTextColabRuntimeCannotReceiveKeyless");
   }
   return "";
 }
@@ -47,22 +47,22 @@ const CONFIRM_COPY: Record<
   }
 > = {
   inference: {
-    title: "Allow chat without a key?",
+    title: translate("settings.allowChatWithoutAKey"),
     body: (exposure) =>
       `Inference will work without a key on localhost and an active private LAN listener. Public URLs and Colab always require authentication; training, files and settings still require it.${activeExposureWarning(exposure)}`,
-    action: "Allow chat",
+    action: translate("settings.allowChat"),
   },
   full: {
-    title: "Allow full localhost access without a key?",
+    title: translate("settings.allowFullLocalhostAccessWithoutA"),
     body: (exposure) =>
-      `Localhost callers will be able to chat, start training runs, and read, change and delete files and settings. Full keyless access is never honored over LAN, a public bind or URL, a tunnel, or Colab.${activeExposureWarning(exposure)}`,
-    action: "Allow everything",
+      translate("settings.localhostCallersWillBeAbleTo2", { v0: String(activeExposureWarning(exposure)) }),
+    action: translate("settings.allowEverything"),
   },
   tools: {
-    title: "Let keyless callers run tools?",
+    title: translate("settings.letTextKeylessCallersRunTools"),
     body: (exposure) =>
-      `Eligible keyless callers will also be able to run Python, terminal and web-search tools through the model. This is a separate grant from API access.${activeExposureWarning(exposure)}`,
-    action: "Allow tools",
+      translate("settings.eligibleKeylessCallersWillAlsoBe2", { v0: String(activeExposureWarning(exposure)) }),
+    action: translate("settings.allowTools"),
   },
 };
 
@@ -110,7 +110,7 @@ export function KeylessApiAccessSection({
           setError(
             cause instanceof Error
               ? cause.message
-              : "Couldn't load keyless API access.",
+              : translate("settings.couldnTLoadKeylessApiAccess"),
           );
         }
       });
@@ -130,7 +130,7 @@ export function KeylessApiAccessSection({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn't update keyless API access.",
+          : translate("settings.couldnTUpdateKeylessApiAccess"),
       );
     } finally {
       setSaving(false);
@@ -273,9 +273,7 @@ export function KeylessApiAccessSection({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPending(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setPending(null)}>{t("browser.agentSettings.cancel")}</Button>
             <Button
               variant={
                 pending === "full" || pending === "tools"

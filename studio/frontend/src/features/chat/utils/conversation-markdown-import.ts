@@ -6,16 +6,17 @@ import {
   CONVERSATION_MARKDOWN_FRAME_PREFIX,
   type ConversationMarkdownMessage,
 } from "./conversation-markdown.ts";
+import { translate } from "@/i18n";
 
 type MarkdownNode = ReturnType<typeof fromMarkdown>["children"][number];
 
 const LABEL_TO_ROLE = new Map([
-  ["Assistant", "assistant"],
-  ["System", "system"],
-  ["User", "user"],
-  ["Developer", "developer"],
-  ["Message", ""],
-  ["Tool", "tool"],
+  [translate("chat.assistant"), "assistant"],
+  [translate("context.system"), "system"],
+  [translate("chat.user"), "user"],
+  [translate("chat.developer"), "developer"],
+  [translate("chat.message"), ""],
+  [translate("chat.tool"), "tool"],
 ]);
 
 const FRAME_END = " -->\n\n";
@@ -34,7 +35,7 @@ function parseFramedDocument(
     const frameStart = offset + (title?.[0].length ?? 0);
     if (!text.startsWith(CONVERSATION_MARKDOWN_FRAME_PREFIX, frameStart)) {
       if (offset === 0) return;
-      throw new Error("Missing Unsloth Markdown conversation framing.");
+      throw new Error(translate("chat.missingUnslothMarkdownConversationFraming"));
     }
     const metadataStart =
       frameStart + CONVERSATION_MARKDOWN_FRAME_PREFIX.length;
@@ -43,7 +44,7 @@ function parseFramedDocument(
     try {
       lengths = JSON.parse(text.slice(metadataStart, metadataEnd));
     } catch {
-      throw new Error("Invalid Unsloth Markdown conversation framing.");
+      throw new Error(translate("chat.invalidUnslothMarkdownConversationFraming"));
     }
     if (
       metadataEnd < 0 ||
@@ -51,7 +52,7 @@ function parseFramedDocument(
       lengths.length === 0 ||
       !lengths.every((length) => Number.isSafeInteger(length) && length > 0)
     ) {
-      throw new Error("Invalid Unsloth Markdown message lengths.");
+      throw new Error(translate("chat.invalidUnslothMarkdownMessageLengths"));
     }
     offset = metadataEnd + FRAME_END.length;
     const messages: ConversationMarkdownMessage[] = [];
@@ -59,7 +60,7 @@ function parseFramedDocument(
       const section = text.slice(offset, offset + length);
       const heading = ROLE_LINE.exec(section);
       if (section.length !== length || !heading) {
-        throw new Error("Incomplete Unsloth Markdown message.");
+        throw new Error(translate("chat.incompleteUnslothMarkdownMessage"));
       }
       const label = heading[1];
       messages.push({
@@ -71,18 +72,18 @@ function parseFramedDocument(
       offset += length;
       const separator = index === lengths.length - 1 ? "\n" : "\n\n";
       if (!text.startsWith(separator, offset)) {
-        throw new Error("Invalid Unsloth Markdown message boundary.");
+        throw new Error(translate("chat.invalidUnslothMarkdownMessageBoundary"));
       }
       offset += separator.length;
     }
     conversations.push({ title: title?.[1] ?? fallbackTitle, messages });
     if (!text.slice(offset).trim()) break;
     if (!text.startsWith(CHAT_SEPARATOR, offset)) {
-      throw new Error("Invalid Unsloth Markdown conversation boundary.");
+      throw new Error(translate("chat.invalidUnslothMarkdownConversationBoundary"));
     }
     offset += CHAT_SEPARATOR.length;
     if (offset === text.length) {
-      throw new Error("Missing Unsloth Markdown conversation framing.");
+      throw new Error(translate("chat.missingUnslothMarkdownConversationFraming"));
     }
   }
   return conversations;

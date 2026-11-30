@@ -151,13 +151,13 @@ const LATIN: Record<string, [ReadonlySet<string>, string, RegExp?]> = {
   ],
   pl: [
     words(
-      translate("translate.iWZNaSiNie"),
+      "i w z na się nie to jest że do co jak ale tak jestem mnie czy jego są od po przez lub dla oraz jako dzień dobry dziękuję",
     ),
     "łąęśźżń",
   ],
   cs: [
     words(
-      translate("translate.aJeSeNaVTo"),
+      "a je se na v to že s z do jsem není co jak ale tak jsou jsme mám kde si chci by být pro od po jako nebo také děkuji ahoj",
     ),
     "řěůčšžý",
   ],

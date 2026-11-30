@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Badges decide from both requested and engaged values, so a declined explicit request is visible. */
@@ -29,7 +30,7 @@ export interface ResolvedBadgeInfo {
 }
 
 // Toast title for an explicit precision the backend refuses (409 or load-progress error).
-export const PRECISION_REFUSAL_TITLE = "Requested precision is not available";
+export const PRECISION_REFUSAL_TITLE = translate("lib.requestedPrecisionIsNotAvailable");
 
 /** Mirrors the backend constant. */
 export const DENSE_QUANT_KINDS = ["gguf", "pipeline"] as const;
@@ -51,21 +52,21 @@ function isOff(value: string | boolean | null | undefined): boolean {
   return text === "" || text === "none" || text === "off" || text === "0";
 }
 
-const ENGINE_LABELS: Record<string, string> = { sd_cpp: "Native", diffusers: "Diffusers", mlx: "MLX" };
+const ENGINE_LABELS: Record<string, string> = { sd_cpp: translate("lib.native"), diffusers: translate("modelPicker.diffusers"), mlx: "MLX" };
 
 /** The engaged value of a resolved Advanced control, formatted for its badge. */
 export function formatResolvedValue(key: string, value: string | boolean | null | undefined): string {
-  if (key === "cpu_offload") return value ? "On" : "Off";
+  if (key === "cpu_offload") return value ? translate("settings.appearance.gpuRendering.on") : translate("chatBackground.materialSolid");
   if (key === "engine" && typeof value === "string") {
     return ENGINE_LABELS[value] ?? value.toUpperCase();
   }
-  if (value === null || value === undefined || value === "") return "Off";
-  if (typeof value === "boolean") return value ? "On" : "Off";
+  if (value === null || value === undefined || value === "") return translate("chatBackground.materialSolid");
+  if (typeof value === "boolean") return value ? translate("settings.appearance.gpuRendering.on") : translate("chatBackground.materialSolid");
   if (value === "_native_cudnn" || value.toLowerCase() === "cudnn") return "cuDNN";
   if (value === "sage_hub") return "SAGE";
   if (value === "unsloth_int8") return "INT8";
   // Deferred speed auto: the dense pipe compiles on the 3rd image.
-  if (value === "deferred") return "On from 3rd image";
+  if (value === "deferred") return translate("lib.onFrom3rdImage");
   return value.toUpperCase();
 }
 
@@ -224,24 +225,24 @@ function denseDtypeLabel(dtype: string | null | undefined): string {
 
 /** sd.cpp has no runtime TE quant, so a null there means "as stored", not BF16. */
 export function denseTextEncoderBuildLabel(status: { dtype?: string | null }): string {
-  return status.dtype === "gguf" ? "As in checkpoint" : denseDtypeLabel(status.dtype);
+  return status.dtype === "gguf" ? translate("lib.asInCheckpoint") : denseDtypeLabel(status.dtype);
 }
 
 const DENOISER_PLACEMENTS: Record<string, { label: string; detail: string }> = {
   resident: {
-    label: "Transformer on GPU",
+    label: translate("lib.transformerOnGpu"),
     detail:
-      "The transformer stays on the GPU, so every denoise step runs at resident speed. Only components used once per prompt, such as the text encoders, stream from CPU.",
+      translate("lib.theTransformerStaysOnTheGpu"),
   },
   partial: {
-    label: "Transformer partly streamed",
+    label: translate("lib.transformerPartlyStreamed"),
     detail:
-      "Part of the transformer stays on the GPU and the rest streams from CPU on every denoise step (slower than resident).",
+      translate("lib.partOfTheTransformerStaysOn"),
   },
   streamed: {
-    label: "Transformer streamed",
+    label: translate("lib.transformerStreamed"),
     detail:
-      "Every transformer block streams from CPU on every denoise step (slower than resident).",
+      translate("lib.everyTransformerBlockStreamsFromCpu"),
   },
 };
 

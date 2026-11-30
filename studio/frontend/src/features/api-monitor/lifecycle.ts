@@ -4,6 +4,7 @@
 // Own module: importing from the page would pull it into the eager bundle via __root.tsx.
 
 import type { ApiMonitorEntry } from "@/features/chat/types/api";
+import { translate } from "@/i18n";
 
 export function isLifecycleEntry(entry: ApiMonitorEntry): boolean {
   return entry.kind === "lifecycle";
@@ -11,28 +12,28 @@ export function isLifecycleEntry(entry: ApiMonitorEntry): boolean {
 
 export function lifecycleLabel(entry: ApiMonitorEntry): string {
   if (entry.event === "unload") {
-    return entry.reason === "idle" ? "Model unloaded (idle)" : "Model unloaded";
+    return entry.reason === "idle" ? translate("apiMonitor.modelUnloadedIdle") : translate("apiMonitor.modelUnloaded");
   }
   if (entry.event === "download") {
     if (entry.status === "running") {
       const pct = entry.progress;
       return typeof pct === "number"
-        ? `Downloading model (${Math.round(pct)}%)`
-        : "Downloading model";
+        ? translate("apiMonitor.downloadingModel2", { v0: String(Math.round(pct)) })
+        : translate("studio.progress.phase.downloadingModel");
     }
     if (entry.status === "completed") {
-      return "Model downloaded";
+      return translate("apiMonitor.modelDownloaded");
     }
     // A cancel is deliberate, so calling it a failure misreads the user's action.
     return entry.status === "cancelled"
-      ? "Model download cancelled"
-      : "Model download failed";
+      ? translate("apiMonitor.modelDownloadCancelled")
+      : translate("apiMonitor.modelDownloadFailed");
   }
   if (entry.status === "running") {
-    return "Loading model";
+    return translate("studio.progress.phase.loadingModel");
   }
   if (entry.status === "completed") {
-    return "Model loaded";
+    return translate("apiMonitor.modelLoaded");
   }
-  return "Model load failed";
+  return translate("apiMonitor.modelLoadFailed");
 }

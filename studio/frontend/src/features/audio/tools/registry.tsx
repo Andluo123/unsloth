@@ -24,6 +24,7 @@ import type {
   AudioModelContext,
   AudioToolPanel,
 } from "./types";
+import { translate } from "@/i18n";
 
 export interface InstructionsValue {
   instructions: string;
@@ -100,11 +101,11 @@ function instructionsPanel(
 const INSTRUCTION_PANELS: readonly AudioToolPanel<InstructionsValue>[] =
   [
     // Qwen3-TTS VoiceDesign and CustomVoice and VoxCPM2 read it; other GGUF speech models ignore it.
-    instructionsPanel("voice-design", "voice", "Voice design", ["speak"]),
-    instructionsPanel("higgs-scene", "scene", "Scene", ["speak"]),
-    instructionsPanel("moss-style", "style", "Style", ["speak"]),
+    instructionsPanel("voice-design", "voice", translate("audio.voiceDesign"), ["speak"]),
+    instructionsPanel("higgs-scene", "scene", translate("audio.scene"), ["speak"]),
+    instructionsPanel("moss-style", "style", translate("chatBackground.materialStyle"), ["speak"]),
     // MiniMax Music 3 and YuE2 require it; other music models fall back to the lyrics.
-    instructionsPanel("music-description", "music", "Description", ["music"]),
+    instructionsPanel("music-description", "music", translate("skills.descriptionLabel"), ["music"]),
   ];
 
 const INSTRUCTION_PANEL_IDS: ReadonlySet<string> = new Set(

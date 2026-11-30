@@ -7,7 +7,7 @@
 "use client";
 
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   downloadUrl,
   isDownloadCancelled,
@@ -80,7 +80,7 @@ export const copyImagePart = async (
     !navigator.clipboard ||
     typeof ClipboardItem === "undefined"
   ) {
-    throw new Error("Clipboard API is not available in this environment.");
+    throw new Error(translate("assistantUi.clipboardApiIsNotAvailableIn"));
   }
   const blob = await urlToBlob(part.image);
   const mime = mimeFromImage(part.image) || blob.type || "image/png";
@@ -261,7 +261,7 @@ function ImageZoom({ src, alt = "Image preview", children }: ImageZoomProps) {
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === translate("components.escape")) {
         setIsOpen(false);
       }
     };
@@ -425,7 +425,7 @@ function ImageActions({ part, onRegenerate, className }: ImageActionsProps) {
 const ImageImpl: ImageMessagePartComponent = (props) => {
   const t = useT();
   const { image, filename, status } = props;
-  const alt = filename || "Image content";
+  const alt = filename || t("assistantUi.imageContent");
 
   if (status?.type === "running") {
     return (
@@ -464,7 +464,7 @@ const Image = memo(ImageImpl) as unknown as ImageMessagePartComponent & {
   ContentFilterError: typeof ImageContentFilterError;
 };
 
-Image.displayName = "Image";
+Image.displayName = translate("imageViewer.title");
 Image.Root = ImageRoot;
 Image.Preview = ImagePreview;
 Image.Filename = ImageFilename;

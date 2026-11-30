@@ -21,6 +21,7 @@ import {
   perModelConfigSnapshot,
 } from "../model-config/per-model-config";
 import { forgetPerModelConfigsForOverrideKeys } from "../model-config/saved-run-settings";
+import { translate } from "@/i18n";
 
 const OVERRIDES_URL = "/api/settings/openai-auto-switch/overrides";
 
@@ -208,7 +209,7 @@ export async function fetchModelOverrides(): Promise<ApiModelOverrides> {
   const res = await authFetch(OVERRIDES_URL);
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load saved model settings"),
+      await readFastApiError(res, translate("modelPicker.failedToLoadSavedModelSettings")),
     );
   }
   const body = (await res.json()) as { overrides?: ApiModelOverrides };
@@ -242,7 +243,7 @@ export async function fetchLoadModelOverride(
   const res = await authFetch(`${OVERRIDES_URL}?${query.toString()}`);
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load saved model settings"),
+      await readFastApiError(res, translate("modelPicker.failedToLoadSavedModelSettings")),
     );
   }
   const body = (await res.json()) as {
@@ -628,7 +629,7 @@ async function sendModelOverride(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save model settings for the API"),
+      await readFastApiError(res, translate("modelPicker.failedToSaveModelSettingsFor")),
     );
   }
   const body = (await res.json()) as {

@@ -6,13 +6,14 @@ import { formatApiErrorBody } from "@/lib/format-fastapi-error";
 import { hubTokenHeader } from "../lib/hub-token-header";
 import { abortError, withAbort } from "../lib/abort-signals";
 import type { TransportMode } from "./constants";
+import { translate } from "@/i18n";
 
 function parseErrorText(status: number, body: unknown): string {
   const formatted = formatApiErrorBody(body);
   if (status === 405) {
-    return `${formatted || "Method Not Allowed"} - the Unsloth backend did not accept this API method. Restart Unsloth so the frontend and backend are on the same build.`;
+    return translate("hub.theUnslothBackendDidNotAccept2", { v0: String(formatted || "Method Not Allowed") });
   }
-  return formatted ?? `Request failed (${status})`;
+  return formatted ?? translate("chat.requestFailed2", { v0: status });
 }
 
 async function parseJsonOrThrow<T>(response: Response): Promise<T> {

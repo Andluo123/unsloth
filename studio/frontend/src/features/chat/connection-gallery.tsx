@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
@@ -108,16 +108,16 @@ export function buildConnectionGallery(
   const folded = (item: ConnectionGalleryItem) =>
     EVEN_MORE_PROVIDER_TYPES.has(item.providerType);
   const groups: ConnectionGalleryGroup[] = [
-    { id: "popular", label: "Popular", items: popular.filter(matches) },
-    { id: "local", label: "Local", items: local.filter(matches) },
+    { id: "popular", label: translate("chat.popular"), items: popular.filter(matches) },
+    { id: "local", label: translate("browser.local"), items: local.filter(matches) },
     {
       id: "more",
-      label: "More providers",
+      label: translate("chat.moreProviders"),
       items: hosted.filter((item) => !folded(item) && matches(item)),
     },
     {
       id: "even-more",
-      label: "Even more",
+      label: translate("chat.evenMore"),
       items: hosted.filter((item) => folded(item) && matches(item)),
     },
   ];
@@ -144,7 +144,7 @@ export function ConnectionGallery({
   );
   return (
     <SettingsSection
-      title="Add a connection"
+      title={t("chat.addAConnection")}
       action={
         <div className="relative w-80 max-sm:w-44">
           <HugeiconsIcon
@@ -165,8 +165,8 @@ export function ConnectionGallery({
       {groups.length === 0 ? (
         <p className="py-3 text-xs text-muted-foreground">
           {loading
-            ? "Loading providers"
-            : "No provider matches. Custom works with any OpenAI-compatible endpoint."}
+            ? t("chat.loadingProviders")
+            : t("chat.noProviderMatchesCustomWorksWith")}
         </p>
       ) : (
         <div className="-mx-3 flex flex-col gap-4 pt-3">
@@ -241,7 +241,7 @@ export function ConnectionGallery({
                               icon={connected ? Tick02Icon : PlusSignIcon}
                               className="size-3.5"
                             />
-                            {connected ? "Added" : null}
+                            {connected ? translate("chat.added") : null}
                           </span>
                         </button>
                       );

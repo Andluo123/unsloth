@@ -83,7 +83,7 @@ export function ViewportControls({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={onToggleMaximize}
-        aria-label={maximized ? t("browser.fullView.exit") : "Expand to full view"}
+        aria-label={maximized ? t("browser.fullView.exit") : t("recipeStudio.expandToFullView")}
       >
         {maximized ? (
           <HugeiconsIcon icon={ContractArrowsIcon} className="size-4" />
@@ -98,7 +98,7 @@ export function ViewportControls({
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         disabled={lockDisabled}
         onClick={onToggleInteractive}
-        aria-label={interactive ? "Lock interaction" : "Unlock interaction"}
+        aria-label={interactive ? t("recipeStudio.lockInteraction") : t("recipeStudio.unlockInteraction")}
       >
         {interactive ? (
           <HugeiconsIcon icon={SquareUnlock02Icon} className="size-4" />

@@ -20,6 +20,7 @@ import {
   partitionSupported,
 } from "./source-drop-policy";
 import { type RagUploadItem, uploadItemFromIntent } from "./use-rag-documents";
+import { useT, translate } from "@/i18n";
 
 export interface SourceDropOptions {
   onItems: (items: RagUploadItem[]) => void;
@@ -40,13 +41,14 @@ export interface SourceDrop {
 }
 
 function isFileDrag(event: ReactDragEvent): boolean {
-  return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  return Array.from(event.dataTransfer?.types ?? []).includes(translate("shell.search.tabs.files"));
 }
 
 export function useSourceDrop({
   onItems,
   disabledReason,
 }: SourceDropOptions): SourceDrop {
+  const t = useT();
   const disabled = disabledReason !== undefined;
   // A native drop registers before upload() flips `uploading`, so it needs its own flag.
   const registering = useRef(false);
@@ -58,8 +60,8 @@ export function useSourceDrop({
     if (names.length === 0) return;
     toast.info(
       names.length === 1
-        ? `Can't add ${names[0]}`
-        : `Can't add ${names.length} files`,
+        ? translate("rag.canTAdd2", { v0: String(names[0]) })
+        : translate("rag.canTAddFiles2", { v0: names.length }),
       { description: SUPPORTED_SOURCES_HINT },
     );
   }, []);
@@ -87,8 +89,8 @@ export function useSourceDrop({
       if (failed > 0) {
         toast.error(
           failed === 1
-            ? "Couldn't add a dropped file"
-            : `Couldn't add ${failed} dropped files`,
+            ? translate("rag.couldnTAddADroppedFile")
+            : translate("rag.couldnTAddDroppedFiles2", { v0: failed }),
         );
       }
       if (items.length > 0) onItems(items);
@@ -100,7 +102,7 @@ export function useSourceDrop({
     () =>
       disabledReason ??
       (registering.current
-        ? "Still adding the last drop. Try again in a moment."
+        ? t("rag.stillAddingTheLastDropTry")
         : undefined),
     [disabledReason],
   );
@@ -164,7 +166,7 @@ export function useSourceDrop({
           if (truncated > 0) {
             toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
               description:
-                "The rest were left out. Drop a smaller folder for them.",
+                translate("nativeIntents.theRestWereLeftOutDrop"),
             });
           }
           if (supported.length > 0) {

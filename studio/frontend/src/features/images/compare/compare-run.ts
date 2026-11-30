@@ -16,6 +16,7 @@ import {
   type CompareContext,
   type CompareGridPlan,
 } from "./compare-axes.ts";
+import { translate } from "@/i18n";
 
 export interface CompareRun {
   readonly cellCount: number;
@@ -137,8 +138,8 @@ function controlNetUnit(value: unknown): string | undefined {
   const cn = value as ControlNetSpecInput | undefined;
   if (!cn?.id) return undefined;
   const parts = [`Module: ${cn.control_type}`, `Model: ${cn.id}`, `Weight: ${cn.strength}`];
-  if (cn.guidance_start !== undefined) parts.push(`Guidance Start: ${cn.guidance_start}`);
-  if (cn.guidance_end !== undefined) parts.push(`Guidance End: ${cn.guidance_end}`);
+  if (cn.guidance_start !== undefined) parts.push(translate("images.guidanceStart2", { v0: cn.guidance_start }));
+  if (cn.guidance_end !== undefined) parts.push(translate("images.guidanceEnd2", { v0: cn.guidance_end }));
   return parts.join(", ");
 }
 
@@ -149,11 +150,11 @@ function hiresFields(hires: HiresRequest | undefined): Array<[string, string | n
   if (!hires) return [];
   const upscaler = hires.upscaler ? (HIRES_UPSCALER_LABELS[hires.upscaler] ?? hires.upscaler.replace(/^local:/, "")) : undefined;
   return [
-    ["Denoising strength", hires.denoise],
-    ["Hires upscale", hires.scale],
-    ["Hires steps", hires.steps ? hires.steps : undefined],
-    ["Hires upscaler", upscaler],
-    ["Hires CFG Scale", hires.guidance ?? undefined],
+    [translate("images.denoisingStrength"), hires.denoise],
+    [translate("images.hiresUpscale"), hires.scale],
+    [translate("images.hiresSteps"), hires.steps ? hires.steps : undefined],
+    [translate("images.hiresUpscaler"), upscaler],
+    [translate("images.hiresCfgScale"), hires.guidance ?? undefined],
   ];
 }
 
@@ -187,7 +188,7 @@ export function gridRecipeFields(
     // The backend's own infotext names (core/inference/image_gallery.py).
     ["Clip skip", shared("clip_skip")],
     ["CFG rescale", shared("cfg_rescale")],
-    ["Emphasis", sharedValue(sent, varied, "prompt_weighting")?.value === false ? "None" : undefined],
+    ["Emphasis", sharedValue(sent, varied, "prompt_weighting")?.value === false ? translate("chatBackground.none") : undefined],
     // The fitted size the cells ran at, not the form's (Generate may shrink it to the model's pixel limit).
     ["Size", sent.length ? (width && height ? `${width}x${height}` : undefined) : `${form.width}x${form.height}`],
     ["Model", form.model],

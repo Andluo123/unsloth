@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useSettingsDialogStore } from "@/features/settings";
 import { useStripReorder } from "@/hooks/use-strip-reorder";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -320,7 +320,7 @@ export function useAudioGallery({
         await refreshGallery(id);
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Could not delete the clip.",
+          error instanceof Error ? error.message : translate("audio.couldNotDeleteTheClip"),
         );
       }
     },
@@ -334,7 +334,7 @@ export function useAudioGallery({
         for (const id of ids) dropClip(id);
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Could not delete the stems.",
+          error instanceof Error ? error.message : translate("audio.couldNotDeleteTheStems"),
         );
       }
       // Either way, so a run the server only partly removed shows what is left.
@@ -349,7 +349,7 @@ export function useAudioGallery({
         await setAudioClipFlags(id, { archived: true });
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Could not archive the clip.",
+          error instanceof Error ? error.message : translate("audio.couldNotArchiveTheClip"),
         );
         return;
       }
@@ -402,7 +402,7 @@ export function useAudioGallery({
       if (!pinned && galleryCache.hasMore) orderWrites.current.deferred = true;
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not pin the clip.",
+        error instanceof Error ? error.message : translate("audio.couldNotPinTheClip"),
       );
       if (pinAttempt.current.get(id) === attempt) {
         galleryCache.clips = pinned
@@ -454,7 +454,7 @@ export function useAudioGallery({
         setClips(galleryCache.clips);
       } catch (error) {
         toast.error(
-          error instanceof Error ? error.message : "Could not move the clip.",
+          error instanceof Error ? error.message : translate("audio.couldNotMoveTheClip"),
         );
         if (pinAttempt.current.get(id) === attempt) pinAttempt.current.delete(id);
         orderWrites.current.deferred = true;
@@ -516,7 +516,7 @@ export function useAudioGallery({
       await refreshGallery();
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not clear the gallery.",
+        error instanceof Error ? error.message : translate("audio.couldNotClearTheGallery"),
       );
     }
   }, [refreshGallery]);
@@ -551,7 +551,7 @@ export function useAudioGallery({
 
   const handleCopyPrompt = useCallback(async (text: string) => {
     if (await copyToClipboard(text)) {
-      toast.success("Text copied");
+      toast.success(translate("audio.textCopied"));
     } else {
       toast.error("Could not copy the text.");
     }

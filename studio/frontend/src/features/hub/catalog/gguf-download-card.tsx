@@ -24,7 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { usePlatformStore } from "@/config/env";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { getCachedModelPath, revealCachedModel } from "@/features/chat";
 import {
   formatFootprintBytes,
@@ -127,40 +127,40 @@ interface FitBadgeMeta {
 
 const FIT_BADGE: Record<GgufFitClass, FitBadgeMeta> = {
   fits: {
-    label: "Full GPU offload",
-    tooltip: "Full offload likely possible on your system.",
+    label: translate("hub.fullGpuOffload"),
+    tooltip: translate("hub.fullOffloadLikelyPossibleOnYour"),
     iconClassName: "text-emerald-600 dark:text-emerald-400",
   },
   marginal: {
-    label: "Over budget",
+    label: translate("hub.overBudget"),
     // Unconditional: on an idle card this tier always loads with --fit. Matches the chat picker.
     tooltip:
-      "Larger than your VRAM Budget allows, so part of it offloads even on an idle GPU. It is still smaller than the card, so raising the budget can keep it resident.",
+      translate("hub.largerThanYourVramBudgetAllows"),
     iconClassName: "text-amber-600 dark:text-amber-400",
   },
   partial: {
-    label: "Partial offload",
+    label: translate("hub.partialOffload"),
     tooltip:
-      "Model may not fit but still works with offloading. Expect slower inference.",
+      translate("hub.modelMayNotFitButStill"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   ram: {
-    label: "RAM fallback",
+    label: translate("hub.ramFallback"),
     tooltip:
-      "No GPU VRAM detected. This GGUF may run with system RAM and CPU offload. Inference will be slower.",
+      translate("hub.noGpuVramDetectedThisGguf"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   streamed: {
-    label: "Fits (lookup tables streamed from disk)",
+    label: translate("hub.fitsLookupTablesStreamedFromDisk"),
     tooltip:
-      "Fits with its lookup tables streamed from disk, llama.cpp's default for them. Prefill and decode can be slower and vary with disk speed.",
+      translate("hub.fitsWithItsLookupTablesStreamed"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   oom: {
-    label: "Does not fit",
+    label: translate("hub.doesNotFit"),
     // Not "won't fit": llama-server never refuses on size, it uses --fit. Matches the chat picker.
     tooltip:
-      "Model may not fit but still works with offloading. Expect slower inference.",
+      translate("hub.modelMayNotFitButStill"),
     iconClassName: "text-rose-600 dark:text-rose-400",
   },
 };
@@ -290,6 +290,7 @@ function GgufVariantSizeLabel({
   footprint: GgufVariantFootprint | null;
   downloaded?: boolean;
 }) {
+  const t = useT();
   if (!footprint) return <span className="cap-centered">{label}</span>;
   const companion = formatFootprintBytes(footprint.companionBytes);
   return (
@@ -323,8 +324,8 @@ function GgufVariantSizeLabel({
         </span>
         <span className="ml-1 text-muted-foreground">
           {downloaded
-            ? "· assets download on Run, once, shared across compatible variants"
-            : "· assets download on Run"}
+            ? t("hub.assetsDownloadOnRunOnceShared")
+            : t("hub.assetsDownloadOnRun")}
         </span>
       </TooltipContent>
     </Tooltip>
@@ -338,20 +339,20 @@ function CompanionsPendingTag({
   companionBytes: number;
   compact?: boolean;
 }) {
+  const t = useT();
   return (
     <Tooltip>
       <TooltipTrigger asChild={true}>
         <span className="inline-flex">
           <DotTag
             tone="warning"
-            label="Partial"
+            label={t("assistantUi.partial")}
             className={compact ? "max-sm:border-0 max-sm:px-0" : undefined}
             labelClassName={compact ? "max-sm:sr-only" : undefined}
           />
         </span>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        Model on device. {formatFootprintBytes(companionBytes)} of required
+      <TooltipContent side="top" sideOffset={4}>{t("hub.modelOnDevice")}{formatFootprintBytes(companionBytes)} of required
         assets download on Run.
       </TooltipContent>
     </Tooltip>
@@ -413,25 +414,25 @@ export function QuantOptionsMenu({
   const pinned = pinnedKeys.includes(pinKey(repoId, quant));
   const deviceType = usePlatformStore((s) => s.deviceType);
   const revealLabel =
-    deviceType === "mac" ? "Reveal in Finder" : "Reveal in Folder";
+    deviceType === "mac" ? t("linkMenu.revealFinder") : t("hub.revealInFolder");
   const handleCopyPath = useCallback(async () => {
     try {
       const { path } = await getCachedModelPath(repoId, quant);
       if (await copyToClipboard(path)) {
-        toast.success("Copied path");
+        toast.success(translate("hub.copiedPath"));
       } else {
         toast.error("Failed to copy");
       }
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to resolve model path",
+        err instanceof Error ? err.message : translate("hub.failedToResolveModelPath"),
       );
     }
   }, [repoId, quant]);
   const handleCopyId = useCallback(async () => {
     const id = quant ? `${repoId}:${quant}` : repoId;
     if (await copyToClipboard(id)) {
-      toast.success("Copied identifier");
+      toast.success(translate("hub.copiedIdentifier"));
     } else {
       toast.error("Failed to copy");
     }
@@ -476,7 +477,7 @@ export function QuantOptionsMenu({
               strokeWidth={1.75}
               className="size-icon"
             />
-            <span>{pinned ? "Unpin" : "Pin"}</span>
+            <span>{pinned ? t("settings.data.library.unpin") : "Pin"}</span>
           </DropdownMenuItem>
         )}
         {downloaded && (
@@ -487,7 +488,7 @@ export function QuantOptionsMenu({
                 toast.error(
                   err instanceof Error
                     ? err.message
-                    : "Failed to open file manager",
+                    : translate("hub.failedToOpenFileManager"),
                 );
               });
             }}
@@ -543,7 +544,7 @@ export function QuantOptionsMenu({
                 strokeWidth={1.75}
                 className="size-icon"
               />
-              <span>Delete</span>
+              <span>{t("common.delete")}</span>
             </DropdownMenuItem>
           </>
         )}
@@ -580,7 +581,7 @@ const GgufVariantMenuRow = memo(function GgufVariantMenuRow({
   const handleKeyDown = useCallback<KeyboardEventHandler<HTMLDivElement>>(
     (e) => {
       if (e.target !== e.currentTarget) return;
-      if (e.key === "Enter" || e.key === " ") {
+      if (e.key === translate("components.enter") || e.key === " ") {
         e.preventDefault();
         selectVariant();
       }
@@ -634,14 +635,14 @@ const GgufVariantMenuRow = memo(function GgufVariantMenuRow({
               <span className="inline-flex">
                 <DotTag
                   tone={liveActive ? "downloading" : "warning"}
-                  label={liveActive ? "Downloading" : "Partial"}
+                  label={liveActive ? t("browser.downloads.inProgressLabel") : t("assistantUi.partial")}
                 />
               </span>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
               {liveActive
-                ? "Download is running. Select it to view progress."
-                : "Partial download. Select it, then use the button on the card to finish it."}
+                ? t("hub.downloadIsRunningSelectItTo")
+                : t("hub.partialDownloadSelectItThenUse")}
             </TooltipContent>
           </Tooltip>
         )}
@@ -1027,7 +1028,7 @@ export function GgufDownloadCard({
     successMessage: () =>
       `Deleted ${repoId} ${deleteTargetLabel ?? deleteTarget}`,
     errorToast: (err) => ({
-      title: err instanceof Error ? err.message : "Failed to delete",
+      title: err instanceof Error ? err.message : t("hub.failedToDelete"),
     }),
     onSuccess: () => {
       onChange?.();
@@ -1118,7 +1119,7 @@ export function GgufDownloadCard({
           tone="muted"
           partial={true}
           message={t("hub.partialDownloadPresentCouldnT")}
-          actionLabel="Reload"
+          actionLabel={t("browser.reload")}
           onAction={() => void refresh()}
         />
       );
@@ -1127,7 +1128,7 @@ export function GgufDownloadCard({
       <GgufDownloadStatusCard
         job={job}
         tone="danger"
-        message={error ?? "No GGUF quantizations found in this repository."}
+        message={error ?? t("hub.noGgufQuantizationsFoundInThis")}
       />
     );
   }
@@ -1150,8 +1151,7 @@ export function GgufDownloadCard({
               blocked={(deleteImpact?.blocked_by.length ?? 0) > 0}
               onConfirm={() => void runDelete()}
               description={
-                <>
-                  This will remove{" "}
+                <>{t("assistantUi.thisTextWillRemove")}{" "}
                   <span className="font-medium text-foreground">
                     {repoId} ({deleteTargetLabel})
                   </span>{" "}
@@ -1231,15 +1231,15 @@ export function GgufDownloadCard({
                       <span className="inline-flex">
                         <DotTag
                           tone={selectedLiveActive ? "downloading" : "warning"}
-                          label={selectedLiveActive ? "Downloading" : "Partial"}
+                          label={selectedLiveActive ? t("browser.downloads.inProgressLabel") : t("assistantUi.partial")}
                         />
                       </span>
                     </TooltipTrigger>
                     <TooltipContent side="top" sideOffset={4}>
                       {selectedScopedLive
-                        ? "Download is running. Progress is in the downloads panel."
+                        ? t("hub.downloadIsRunningProgressIsIn")
                         : selectedLiveActive
-                          ? "Download is running. Use the button on the right to stop it."
+                          ? t("hub.downloadIsRunningUseTheButton")
                           : downloadAction.partialHint}
                     </TooltipContent>
                   </Tooltip>
@@ -1338,9 +1338,7 @@ export function GgufDownloadCard({
             <HugeiconsIcon
               icon={Refresh01Icon}
               strokeWidth={1.75}
-            />
-            Update
-          </button>
+            />{t("settings.about.engines.update")}</button>
         )}
 
         {showDownloadAction && (
@@ -1357,7 +1355,7 @@ export function GgufDownloadCard({
               void assets.request(downloadAction.onClick);
             }}
             aria-label={
-              selectedScopedLive ? "Downloading" : downloadAction.ariaLabel
+              selectedScopedLive ? t("browser.downloads.inProgressLabel") : downloadAction.ariaLabel
             }
             className={cn(
               "hub-action-btn w-24",

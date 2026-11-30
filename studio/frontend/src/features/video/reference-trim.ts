@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export const H3_REFERENCE_MIN_SECONDS = 2;
@@ -35,15 +36,15 @@ export function referenceVideoTrimError(
     sourceDuration !== undefined &&
     sourceDuration + DURATION_EPSILON < H3_REFERENCE_MIN_SECONDS
   ) {
-    return `${label} is shorter than the 2 second minimum`;
+    return translate("video.isShorterThanThe2Second2", { v0: label });
   }
   if ((start === null) !== (end === null)) {
-    return `Set both start and end times for ${label}`;
+    return translate("video.setBothStartAndEndTimes2", { v0: label });
   }
   if (start === null || end === null) {
     return sourceDuration !== undefined &&
       sourceDuration > H3_REFERENCE_MAX_SECONDS
-      ? `Select a 2 to 15 second section for ${label}`
+      ? translate("video.selectA2To15Second2", { v0: label })
       : null;
   }
   const duration = end - start;
@@ -56,7 +57,7 @@ export function referenceVideoTrimError(
     duration - DURATION_EPSILON > H3_REFERENCE_MAX_SECONDS ||
     (sourceDuration !== undefined && end > sourceDuration + DURATION_EPSILON)
   ) {
-    return `Choose 2 to 15 seconds within ${label}`;
+    return translate("video.choose2To15SecondsWithin2", { v0: label });
   }
   return null;
 }
@@ -83,7 +84,7 @@ export function referenceVideoTrimFeedback(
       end === H3_REFERENCE_MAX_SECONDS
     ) {
       return {
-        message: `${source}First ${H3_REFERENCE_MAX_SECONDS.toFixed(1)}s selected automatically. Adjust the times to use another section.`,
+        message: translate("video.firstSSelectedAutomaticallyAdjustThe2", { v0: source, v1: String(H3_REFERENCE_MAX_SECONDS.toFixed(1)) }),
         invalid: false,
       };
     }
@@ -96,8 +97,8 @@ export function referenceVideoTrimFeedback(
   }
   return {
     message: source
-      ? `${source}Trim is optional.`
-      : "Trim is optional for clips up to 15 seconds.",
+      ? translate("video.trimIsOptional2", { v0: source })
+      : translate("video.trimIsOptionalForClipsUp"),
     invalid: false,
   };
 }

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Telescope02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -77,6 +77,7 @@ function DomainList({
   values: string[];
   onChange: (values: string[]) => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
 
@@ -84,11 +85,11 @@ function DomainList({
     if (!draft.trim()) return;
     const domain = normalizeDomain(draft);
     if (!domain) {
-      setError("Enter a domain without a port, such as arxiv.org.");
+      setError(translate("chat.enterADomainWithoutAPort"));
       return;
     }
     if (values.length >= 100 && !values.includes(domain)) {
-      setError("You can add up to 100 domains to each list.");
+      setError(translate("chat.youCanAddUpTo100"));
       return;
     }
     if (!values.includes(domain)) onChange([...values, domain]);
@@ -97,10 +98,10 @@ function DomainList({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" || event.key === ",") {
+    if (event.key === translate("components.enter") || event.key === ",") {
       event.preventDefault();
       addDraft();
-    } else if (event.key === "Backspace" && !draft && values.length) {
+    } else if (event.key === translate("audio.backspace") && !draft && values.length) {
       onChange(values.slice(0, -1));
     }
   };
@@ -146,7 +147,7 @@ function DomainList({
           }}
           onBlur={addDraft}
           onKeyDown={handleKeyDown}
-          placeholder={values.length ? "Add another domain" : "example.com"}
+          placeholder={values.length ? t("chat.addAnotherDomain") : "example.com"}
           aria-label={label}
           aria-invalid={Boolean(error)}
           className="h-7 min-w-32 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-muted-foreground md:text-sm"
@@ -260,9 +261,7 @@ function McpSourceList({
                 item.serverId !== value.serverId || item.tool !== value.tool,
               ))
             }
-          >
-            Remove
-          </button>
+          >{t("chatBackground.remove")}</button>
         </div>
       ))}
     </div>
@@ -403,16 +402,14 @@ function DeepResearchWebsiteAccessContent({
               <div className="text-sm font-medium">{t("chat.timePerModelRequest")}</div>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {unlimited
-                  ? "No limit on a single model request. Slow models can continue while they keep producing output."
-                  : "Maximum time for each model request, so a run of many requests can take longer. Output stall safeguards stay active."}
+                  ? t("chat.noLimitOnASingleModel")
+                  : t("chat.maximumTimeForEachModelRequest")}
               </p>
             </div>
             <label
               htmlFor="research-no-time-limit"
               className="mt-[var(--ui-title-cap-inset)] flex shrink-0 cursor-pointer items-center gap-2 text-sm text-muted-foreground"
-            >
-              No limit
-              <Switch
+            >{t("settings.general.downloads.speedLimitNoLimit")}<Switch
                 id="research-no-time-limit"
                 checked={unlimited}
                 onCheckedChange={(checked) => {
@@ -456,9 +453,7 @@ function DeepResearchWebsiteAccessContent({
         <McpSourceList values={mcpDraft} onChange={setMcpDraft} />
       </div>
       <DialogFooter>
-        <Button variant="ghost" onClick={onClose}>
-          Cancel
-        </Button>
+        <Button variant="ghost" onClick={onClose}>{t("browser.agentSettings.cancel")}</Button>
         <Button
           onClick={() => {
             setPolicy(draft);
@@ -476,9 +471,7 @@ function DeepResearchWebsiteAccessContent({
             }
             onClose();
           }}
-        >
-          Save limits
-        </Button>
+        >{t("chat.saveLimits")}</Button>
       </DialogFooter>
     </DialogContent>
   );

@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { ModelInspector } from "./model-inspector";
+import { useT } from "@/i18n";
 
 type InspectorProps = ComponentProps<typeof ModelInspector>;
 
@@ -36,6 +37,7 @@ export function HubDetailShell({
   compact?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const measure = compact
@@ -89,9 +91,7 @@ export function HubDetailShell({
                 icon={ChevronLeftStandardIcon}
                 strokeWidth={1.75}
                 className="size-3.5"
-              />
-              Back to Hub
-            </button>
+              />{t("hub.backToHub")}</button>
           </div>
         </div>
         <div className={cn(measure, "pb-20", compact && "lg:pt-4")}>

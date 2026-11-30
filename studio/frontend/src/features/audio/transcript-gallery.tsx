@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { audioWorkflowTab } from "./workflows";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -110,7 +110,7 @@ async function downloadRecord(
       full = await getTranscript(record.id);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not load transcript.",
+        error instanceof Error ? error.message : translate("audio.couldNotLoadTranscript"),
       );
       return;
     }
@@ -128,7 +128,7 @@ function recordBadge(record: TranscriptRecord): string | null {
   const speakers = record.speakers?.length ?? 0;
   if (speakers > 0)
     return speakers === 1 ? "1 speaker" : `${speakers} speakers`;
-  return (record.segment_count ?? 0) > 0 ? "Timestamps" : null;
+  return (record.segment_count ?? 0) > 0 ? translate("audio.timestamps") : null;
 }
 
 export type TranscriptSendHandlers = (transcript: {
@@ -201,7 +201,7 @@ export function TranscriptGallery({
         setRecords([]);
         setCursor(null);
         toast.error(
-          error instanceof Error ? error.message : "Could not load transcripts.",
+          error instanceof Error ? error.message : translate("audio.couldNotLoadTranscripts"),
         );
       })
       .finally(() => {
@@ -241,7 +241,7 @@ export function TranscriptGallery({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not load more transcripts.",
+          : translate("audio.couldNotLoadMoreTranscripts"),
       );
     } finally {
       if (ticket === generation.current) {
@@ -263,7 +263,7 @@ export function TranscriptGallery({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not update transcript history.",
+          : translate("audio.couldNotUpdateTranscriptHistory"),
       );
     }
   };
@@ -274,7 +274,7 @@ export function TranscriptGallery({
             variant="ghost"
             size="icon"
             className={triggerClassName}
-            title="More"
+            title={t("browser.more")}
             aria-label={t("audio.transcriptActions")}
           >
             <HugeiconsIcon icon={MoreVerticalIcon} className="size-3.5" />
@@ -296,14 +296,12 @@ export function TranscriptGallery({
             onClick={() =>
               void copyToClipboard(record.text).then((ok) =>
                 ok
-                  ? toast.success("Transcript copied")
+                  ? toast.success(t("audio.transcriptCopied"))
                   : toast.error("Could not copy transcript."),
               )
             }
           >
-            <HugeiconsIcon icon={Copy01Icon} />
-            Copy
-          </DropdownMenuItem>
+            <HugeiconsIcon icon={Copy01Icon} />{t("chatMenu.copy")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() =>
@@ -314,7 +312,7 @@ export function TranscriptGallery({
             }
           >
             <HugeiconsIcon icon={ArchiveIcon} />
-            {record.archived ? "Unarchive" : "Archive"}
+            {record.archived ? t("settings.data.library.unarchive") : t("settings.data.library.archive")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -322,9 +320,7 @@ export function TranscriptGallery({
               void mutate(() => deleteTranscript(record.id), [record.id])
             }
           >
-            <HugeiconsIcon icon={TrashIcon} />
-            Delete
-          </DropdownMenuItem>
+            <HugeiconsIcon icon={TrashIcon} />{t("common.delete")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
   );
@@ -337,7 +333,7 @@ export function TranscriptGallery({
     // `contents`: the card is the layout box; this wrapper only holds it and the confirm dialog.
     <div className="contents">
       <ClipsCard
-        label="Transcripts"
+        label={t("audio.transcripts")}
         title={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -345,7 +341,7 @@ export function TranscriptGallery({
                 type="button"
                 className="-mx-1.5 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 transition-colors hover:bg-wash-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                {archived ? "Archived transcripts" : "Transcripts"}
+                {archived ? t("audio.archivedTranscripts") : t("audio.transcripts")}
                 <HugeiconsIcon
                   icon={ChevronDownStandardIcon}
                   className="size-3.5 text-muted-foreground"
@@ -353,9 +349,7 @@ export function TranscriptGallery({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => setArchived(false)}>
-                Transcripts
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(false)}>{t("audio.transcripts")}</DropdownMenuItem>
               <DropdownMenuItem onClick={() => setArchived(true)}>{t("audio.archivedTranscripts")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -373,9 +367,7 @@ export function TranscriptGallery({
                 "h-auto px-0 py-0 font-normal hover:bg-transparent dark:hover:bg-transparent",
               )}
             >
-              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />
-              Delete all
-            </Button>
+              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />{t("settings.data.deleteAllAction")}</Button>
           ) : null
         }
       >
@@ -444,7 +436,7 @@ export function TranscriptGallery({
             disabled={loading}
             onClick={() => void loadMore()}
           >
-            {loading ? "Loading…" : "Load more"}
+            {loading ? "Loading…" : t("picker.loadMore")}
           </Button>
         )}
       </div>
@@ -457,13 +449,11 @@ export function TranscriptGallery({
             <AlertDialogDescription>{t("audio.thisPermanentlyDeletesAllTranscriptsOn")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => void mutate(() => deleteTranscript(), null)}
-            >
-              Delete all
-            </AlertDialogAction>
+            >{t("settings.data.deleteAllAction")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

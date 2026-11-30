@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // No imports: executor.ts loads this without the file viewers.
@@ -16,7 +17,7 @@ export function numberedLines(text: string, start: number): { text: string; note
   const lines = text.split(/\r?\n/);
   if (lines.length > 1 && lines[lines.length - 1] === "") lines.pop();
   const total = lines.length;
-  if (start > total) return { text: "", note: `The file has ${total} line${total === 1 ? "" : "s"}.` };
+  if (start > total) return { text: "", note: translate("browser.theFileHasLine2", { v0: total, v1: String(total === 1 ? "" : "s") }) };
   const out: string[] = [];
   let used = 0;
   let end = start - 1;

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -61,17 +61,17 @@ type PortMode = "automatic" | "custom";
 type AddressMode = "automatic" | "chosen";
 
 const STATE_LABEL: Record<LanAccessStatus["state"], string> = {
-  off: "Off",
-  online: "Online",
-  error: "Error",
+  off: translate("chatBackground.materialSolid"),
+  online: translate("settings.online"),
+  error: translate("common.error"),
 };
 
 const OWNER_LABEL: Record<
   Exclude<LanAccessStatus["managedBy"], null>,
   string
 > = {
-  launch: "Launch managed",
-  settings: "Settings managed",
+  launch: translate("settings.launchManaged"),
+  settings: translate("settings.settingsManaged"),
 };
 
 function stateDotClass(state?: LanAccessStatus["state"]): string {
@@ -92,7 +92,7 @@ function AccessStatus({ status }: { status: LanAccessStatus | null }) {
       <span
         className={cn("size-2 rounded-full", stateDotClass(status?.state))}
       />
-      {status ? STATE_LABEL[status.state] : "Unavailable"}
+      {status ? STATE_LABEL[status.state] : t("settings.about.desktopAppVersionUnavailable")}
       {owner ? ` · ${owner}` : ""}{t("settings.about.desktopAppVersionUnavailable")}</output>
   );
 }
@@ -102,6 +102,7 @@ function KeylessScopeBadge({
 }: {
   scope?: LanAccessStatus["keylessScope"];
 }) {
+  const t = useT();
   const on = scope === "inference" || scope === "full";
   return (
     <span
@@ -118,10 +119,10 @@ function KeylessScopeBadge({
         )}
       />
       {scope === "inference"
-        ? "Inference"
+        ? t("settings.apiKeys.accessInferenceBadge")
         : scope === "full"
-          ? "Local full"
-          : "Off"}
+          ? t("settings.localFull")
+          : t("chatBackground.materialSolid")}
     </span>
   );
 }
@@ -191,13 +192,13 @@ function LanUrlPanel({ status }: { status: LanAccessStatus | null }) {
     // "full" stays localhost-only, so only "inference" reaches LAN callers.
     status.keylessScope === "inference" && status.keylessLanEligible;
   const keylessNote = keylessInference
-    ? "Anyone on this network can use the inference API without a key. "
+    ? t("settings.anyoneOnThisNetworkCanUse")
     : "";
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 p-4">
       <div className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium text-foreground">
-          {single ? "Network address" : "Network addresses"}
+          {single ? t("settings.networkAddress") : t("settings.networkAddresses")}
         </span>
         {single ? <LanUrlQrButton url={status.urls[0]} /> : null}
       </div>
@@ -224,7 +225,7 @@ function LanUrlPanel({ status }: { status: LanAccessStatus | null }) {
           {keylessNote}
           {status.servesWebUi
             ? "Anyone on this network who has the password or an API key can sign in and run code on this machine."
-            : "This launch serves the API only, so devices on the network can call the API but not open the web UI."}
+            : t("settings.thisTextLaunchServesTheApiOnly")}
         </span>
       )}
       <span className="text-xs text-muted-foreground leading-snug">
@@ -346,10 +347,10 @@ export function LanAccessSection() {
       }
     } catch {
       if (operation === "port") {
-        setPortError("Could not save the LAN port.");
+        setPortError(translate("settings.couldNotSaveTheLanPort"));
       }
       if (operation === "addresses") {
-        setAddressError("Could not save the LAN addresses.");
+        setAddressError(translate("settings.couldNotSaveTheLanAddresses"));
       }
       // polling resumes below and reconciles the visible state
     } finally {
@@ -424,8 +425,8 @@ export function LanAccessSection() {
       : busy === "stop"
         ? "Stopping…"
         : stopAction
-          ? "Stop"
-          : "Start";
+          ? t("browser.agent.stop")
+          : t("audio.start");
 
   return (
     <section
@@ -472,7 +473,7 @@ export function LanAccessSection() {
       <div className="border-t border-border/60 px-4 py-1">
         {status?.portConfigurationSupported ? (
           <SettingsRow
-            label="Port"
+            label={t("chat.port")}
             description={t("settings.automaticTries8888Then8889")}
             // Always mounted, even when empty: a live region has to exist before its
             // text changes for the change to be announced.
@@ -485,7 +486,7 @@ export function LanAccessSection() {
               >
                 {portErrorVisible
                   ? portInvalid
-                    ? "Enter a port from 1 to 65535."
+                    ? t("settings.enterAPortFrom1To")
                     : portError
                   : null}
               </span>
@@ -507,8 +508,8 @@ export function LanAccessSection() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="automatic">Automatic</SelectItem>
-                  <SelectItem value="custom">Custom</SelectItem>
+                  <SelectItem value="automatic">{t("computerUse.settings.coordinatesAuto")}</SelectItem>
+                  <SelectItem value="custom">{t("settings.profile.greetingCustom")}</SelectItem>
                 </SelectContent>
               </Select>
               {portMode === "custom" ? (
@@ -538,15 +539,13 @@ export function LanAccessSection() {
                   portInvalid ||
                   !portDirty
                 }
-              >
-                Save
-              </Button>{t("browser.downloadPrompt.save")}</div>
+              >{t("browser.downloadPrompt.save")}</Button>{t("browser.downloadPrompt.save")}</div>
           </SettingsRow>
         ) : null}
         {status?.addressConfigurationSupported ? (
           <>
             <SettingsRow
-              label="Addresses"
+              label={t("settings.lanAddressesToUse")}
               description={t("settings.automaticUsesEveryAddressThis")}
               below={
                 <span
@@ -557,7 +556,7 @@ export function LanAccessSection() {
                 >
                   {addressErrorVisible
                     ? addressesEmpty
-                      ? "Tick at least one address, or use Automatic."
+                      ? t("settings.tickAtLeastOneAddressOr")
                       : addressError
                     : null}
                 </span>
@@ -583,8 +582,8 @@ export function LanAccessSection() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="automatic">Automatic</SelectItem>
-                    <SelectItem value="chosen">Choose</SelectItem>
+                    <SelectItem value="automatic">{t("computerUse.settings.coordinatesAuto")}</SelectItem>
+                    <SelectItem value="chosen">{t("settings.general.rag.offlineDocs.choose")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button
@@ -594,9 +593,7 @@ export function LanAccessSection() {
                   disabled={
                     addressesReadOnly || addressesEmpty || !addressesDirty
                   }
-                >
-                  Save
-                </Button>
+                >{t("browser.downloadPrompt.save")}</Button>
               </div>
             </SettingsRow>
             {addressMode === "chosen" ? (

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -87,6 +87,7 @@ function SwitchRow({
   /** The rail says this hint once for all its options; keep it for screen readers only. */
   hintShared?: boolean;
 }) {
+  const t = useT();
   const id = `transcribe-${name}`;
   return (
     <div className="grid gap-2">
@@ -99,9 +100,7 @@ function SwitchRow({
           <span
             id={id}
             className="text-ui-11p5 font-normal text-muted-foreground"
-          >
-            Always on
-          </span>
+          >{t("assistantUi.alwaysOn")}</span>
         ) : (
           <Switch
             id={id}
@@ -171,7 +170,7 @@ export function TranscribeRail({
       <div data-tour="audio-record">
         <AudioSourceInput
           id="transcribe-source"
-          label="Audio"
+          label={t("shell.navigation.audio")}
           hint={switches.sourceHint}
           value={source}
           onChange={(next) => useAudioTranscribeStore.setState({ source: next })}
@@ -187,7 +186,7 @@ export function TranscribeRail({
 
       {languages.length > 1 ? (
         <Field
-          label="Language"
+          label={t("settings.appearance.language.title")}
           htmlFor="transcribe-language"
           hint={t("audio.pickingTheSpokenLanguageHelps")}
         >
@@ -246,7 +245,7 @@ export function TranscribeRail({
           <SwitchRow
             key={name}
             name={name}
-            label={name === "timestamps" ? "Timestamps" : "Speakers"}
+            label={name === "timestamps" ? t("audio.timestamps") : t("audio.speakers")}
             value={switches[name]}
             disabled={disabled}
             hintShared={sharedHint !== null}
@@ -271,10 +270,10 @@ export function TranscribeRail({
 }
 
 const FORMAT_LABELS: Record<TranscriptExportFormat, string> = {
-  txt: "Text (.txt)",
-  srt: "Subtitles (.srt)",
-  vtt: "Web subtitles (.vtt)",
-  json: "JSON with timings (.json)",
+  txt: translate("audio.textTxt"),
+  srt: translate("audio.subtitlesSrt"),
+  vtt: translate("audio.webSubtitlesVtt"),
+  json: translate("audio.jsonWithTimingsJson"),
 };
 
 export function TranscribeOutput({
@@ -359,7 +358,7 @@ export function TranscribeOutput({
       <section
         id="transcribe-result"
         tabIndex={-1}
-        aria-label="Transcript"
+        aria-label={t("audio.transcript")}
         aria-busy={busy === "loading" ? true : undefined}
         className={cn(
           CLIPS_TOP_ROW,
@@ -388,7 +387,7 @@ export function TranscribeOutput({
                   </span>
                 </>
               ) : null}
-              {!transcriptRecord && !transcriptExported ? " · Not saved" : ""}
+              {!transcriptRecord && !transcriptExported ? t("audio.notSaved") : ""}
             </>
           }
           actions={
@@ -398,7 +397,7 @@ export function TranscribeOutput({
                 size="icon"
                 className={iconAction}
                 aria-label={t("audio.copyTranscript")}
-                title="Copy"
+                title={t("chatMenu.copy")}
                 onClick={handleCopyTranscript}
               >
                 <HugeiconsIcon icon={Copy01Icon} className="size-4" />
@@ -410,7 +409,7 @@ export function TranscribeOutput({
                     size="icon"
                     className={iconAction}
                     aria-label={t("audio.downloadTranscript")}
-                    title="Download"
+                    title={t("imageViewer.download")}
                   >
                     <HugeiconsIcon icon={Download01Icon} className="size-4" />
                   </Button>
@@ -448,8 +447,7 @@ export function TranscribeOutput({
       </section>
     ) : transcriptError ? (
       <div className={cn(CLIPS_TOP_ROW, "gap-1 ps-4")} role="alert">
-        <p className="text-ui-13 font-medium text-destructive">
-          Could not transcribe {transcribedName ?? "that audio"}.
+        <p className="text-ui-13 font-medium text-destructive">{t("audio.couldNotTranscribe")}{transcribedName ?? "that audio"}.
         </p>
         <p className="text-ui-13 text-muted-foreground">{transcriptError}</p>
       </div>
@@ -561,18 +559,18 @@ export function TranscribeFooter({
                 ? "transcribe-notice"
                 : undefined
           }
-          aria-keyshortcuts="Control+Enter Meta+Enter"
+          aria-keyshortcuts={t("audio.controlEnterMetaEnter")}
           title={running ? undefined : `Transcribe (${shortcutLabel})`}
         >
           {running ? (
             <>
               <HugeiconsIcon icon={StopIcon} className="mr-2 size-4" />
-              {stopping ? "Stopping…" : "Stop"}
+              {stopping ? "Stopping…" : t("browser.agent.stop")}
             </>
           ) : busy === "loading" ? (
             "Loading model…"
           ) : (
-            "Transcribe"
+            t("settings.apiKeys.audioApi.transcribe")
           )}
         </Button>
       </div>

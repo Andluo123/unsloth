@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // The frame is an opaque origin, so the parent fetches (once per session) and inlines the files.
@@ -31,11 +32,11 @@ export function createRuntimeLoader(manifest: PreviewRuntimeManifest, fetchBytes
 
   const fetchFile = async (name: string): Promise<string> => {
     const file = manifest.files[name];
-    if (!file) throw new Error(`Unknown preview library "${name}"`);
+    if (!file) throw new Error(translate("chat.unknownPreviewLibrary2", { v0: name }));
     const bytes = await fetchBytes(file.url);
     // A stale or wrong path can come back as the app's index.html; never inline that as a script.
     if (bytes.byteLength !== file.bytes || bytes[0] === 0x3c) {
-      throw new Error(`Preview library "${name}" didn't load correctly`);
+      throw new Error(translate("chat.previewLibraryDidnTLoadCorrectly2", { v0: name }));
     }
     return new TextDecoder().decode(bytes);
   };
@@ -53,7 +54,7 @@ export function createRuntimeLoader(manifest: PreviewRuntimeManifest, fetchBytes
 
   const unknownImports = (deps: readonly string[]): string[] => {
     const available = Object.keys(manifest.modules).sort().join(", ");
-    return resolve(deps).unknown.map((dep) => `${JSON.stringify(dep)} isn't available in previews. Available: ${available}`);
+    return resolve(deps).unknown.map((dep) => translate("chat.isnTAvailableInPreviewsAvailable2", { v0: String(JSON.stringify(dep)), v1: available }));
   };
 
   return {

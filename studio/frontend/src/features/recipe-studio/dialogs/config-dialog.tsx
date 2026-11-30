@@ -60,7 +60,7 @@ export function ConfigDialog({
           description={
             blockDefinition
               ? blockDefinition.description
-              : "Choose a step to edit."
+              : t("recipeStudio.chooseAStepToEdit")
           }
         />
         {!config && (
@@ -108,9 +108,7 @@ export function ConfigDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-          >
-            Done
-          </Button>
+          >{t("common.done")}</Button>
         </DialogFooter>
       </RecipeDialogContent>
     </Dialog>

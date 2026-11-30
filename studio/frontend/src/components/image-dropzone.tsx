@@ -30,6 +30,7 @@ import { GALLERY_ITEM_DRAG_TYPE } from "@/hooks/use-strip-reorder";
 import { MAX_UPLOAD_IMAGE_SIDE, fitImageDataUrl } from "@/lib/image-fit";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
+import { useT, translate } from "@/i18n";
 
 type GalleryImageSource = (id: string) => Promise<Blob | null>;
 let gallerySource: GalleryImageSource | null = null;
@@ -71,6 +72,7 @@ export function ImageDropzone({
   maxSide?: number | null;
   cropSubject?: string;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [dragging, setDragging] = useState(false);
   // Only the newest selection may update the shared field.
@@ -148,13 +150,13 @@ export function ImageDropzone({
       if (!path) return;
       if (kind === "in-app") {
         toast.error("Can't drop this image here", {
-          description: "Click to pick the image file instead.",
+          description: translate("components.clickToPickTheImageFile"),
         });
         return;
       }
       if (kind === "unsupported") {
         toast.error("This image type can't be dropped here", {
-          description: "Drop a JPEG, PNG, WebP or GIF, or click to choose other formats.",
+          description: translate("components.dropAJpegPngWebpOr"),
         });
         return;
       }
@@ -210,7 +212,7 @@ export function ImageDropzone({
         <img
           src={value}
           draggable={false}
-          alt="Source"
+          alt={t("browser.file.source")}
           className="max-h-44 w-full object-contain bg-muted/30"
           style={{
             backgroundImage:
@@ -233,7 +235,7 @@ export function ImageDropzone({
                   <HugeiconsIcon icon={ImageCropIcon} className="size-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Crop</TooltipContent>
+              <TooltipContent>{t("components.crop")}</TooltipContent>
             </Tooltip>
             {cropDialog}
           </>
@@ -255,7 +257,7 @@ export function ImageDropzone({
               <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Remove</TooltipContent>
+          <TooltipContent>{t("chatBackground.remove")}</TooltipContent>
         </Tooltip>
       </div>
     );

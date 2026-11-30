@@ -6,6 +6,7 @@
 import type { AudioOptionSpec } from "../audio-options";
 import type { ConvertStyle } from "../audio-run-request";
 import type { AudioModelContext, AudioToolPanel } from "./types";
+import { translate } from "@/i18n";
 
 type AudioToolPanelLogic<V> = Omit<AudioToolPanel<V>, "Component">;
 
@@ -34,8 +35,8 @@ export const SEED_VC_ENGINES: readonly {
   label: string;
 }[] = [
   { value: "v2_vc", label: "V2" },
-  { value: "v1_whisper_bigvgan_vc", label: "V1 Whisper" },
-  { value: "v1_xlsr_hift_vc", label: "V1 XLSR" },
+  { value: "v1_whisper_bigvgan_vc", label: translate("audio.v1Whisper") },
+  { value: "v1_xlsr_hift_vc", label: translate("audio.v1Xlsr") },
 ];
 
 export const SEED_VC_SINGING_ROUTE = "v1_svc";

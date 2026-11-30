@@ -4,6 +4,7 @@
 // One toast per Hub pick, from planning through download to loading.
 
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 export type PickToastPhase = "preparing" | "queued" | "downloading" | "waiting" | "ready";
 
@@ -69,7 +70,7 @@ export function createPickToast({ describe, classNames }: PickToastOptions): Pic
     show: (modelName) => {
       if (live) toast.dismiss(live.id);
       seq += 1;
-      live = { id: `diffusion-pick:${seq}`, phase: "preparing", progress: null, modelName };
+      live = { id: translate("lib.diffusionPick2", { v0: seq }), phase: "preparing", progress: null, modelName };
       render();
       return live.id;
     },

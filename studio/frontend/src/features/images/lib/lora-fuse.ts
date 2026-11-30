@@ -2,12 +2,13 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { resolvedSelectValue, type ResolvedControl } from "../../../lib/resolved-precision.ts";
+import { translate } from "@/i18n";
 
 /** Per-load "Merge LoRA for speed" choice; auto follows UNSLOTH_DIFFUSION_LORA_FUSE, else off. */
 export const LORA_FUSE_CHOICES = ["auto", "on", "off"] as const;
 export type LoraFuseChoice = (typeof LORA_FUSE_CHOICES)[number];
 
-export const LORA_FUSE_CONTROL_LABEL = "Merge LoRA for speed";
+export const LORA_FUSE_CONTROL_LABEL = translate("images.mergeLoraForSpeed");
 
 export const LORA_FUSE_OPTIONS: [LoraFuseChoice, string][] = [
   ["auto", "Auto"],
@@ -32,41 +33,41 @@ export function loraFuseSelection(
 // Folding rounds the merged weights once to the denoiser's dtype, so the output is close to, not bit for bit, the
 // unfused one.
 const FUSED_DIFFERS =
-  "Fused and unfused output can differ slightly, since the merged weights are rounded once to the model's precision.";
+  translate("images.fusedAndUnfusedOutputCanDiffer");
 
 const LORA_FUSE_LABELS: Record<string, { label: string; detail: string }> = {
   fused: {
-    label: "Fused",
-    detail: `The LoRA set is folded into the denoiser weights, so renders skip the adapter math. ${FUSED_DIFFERS}`,
+    label: translate("images.fused"),
+    detail: translate("images.theLoraSetIsFoldedInto2", { v0: FUSED_DIFFERS }),
   },
   // Video: every LoRA merges into the bf16 denoiser at load.
   baked: {
-    label: "Fused at load",
-    detail: `The LoRA set was merged into the bf16 denoiser weights at load, before any quantization or compile, so renders skip the adapter math. ${FUSED_DIFFERS}`,
+    label: translate("images.fusedAtLoad"),
+    detail: translate("images.theLoraSetWasMergedInto2", { v0: FUSED_DIFFERS }),
   },
   pending: {
-    label: "Not fused yet",
+    label: translate("images.notFusedYet"),
     detail: "A new LoRA set runs unfused once; the next render with the same set can fold it.",
   },
   disabled: {
-    label: "Not fused (fusion off)",
+    label: translate("images.notFusedFusionOff"),
     detail: "LoRA fusion is off on this load. Set Merge LoRA for speed to On and reload, or set UNSLOTH_DIFFUSION_LORA_FUSE=1 on this install.",
   },
   bit_exact: {
     label: "Not fused (bit-exact)",
-    detail: "Speed mode Off keeps the unfused forward bit for bit, so the LoRA set is not folded.",
+    detail: translate("images.speedModeOffKeepsTheUnfused"),
   },
   offload: {
-    label: "Not fused (offload)",
-    detail: "The denoiser weights move between CPU and GPU every render, so the LoRA set cannot be folded.",
+    label: translate("images.notFusedOffload"),
+    detail: translate("images.theDenoiserWeightsMoveBetweenCpu"),
   },
   quantized: {
-    label: "Not fused (quantized)",
+    label: translate("images.notFusedQuantized"),
     detail: "A quantized transformer keeps the adapters it baked in at load.",
   },
   unsupported: {
-    label: "Not fused",
-    detail: "These adapters or weights cannot be folded exactly (for example DoRA, GGUF or manual-cast layers).",
+    label: translate("images.notFused"),
+    detail: translate("images.theseAdaptersOrWeightsCannotBe"),
   },
 };
 

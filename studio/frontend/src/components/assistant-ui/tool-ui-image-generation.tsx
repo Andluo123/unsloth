@@ -4,7 +4,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { FIND_SKIP_ATTRIBUTE } from "@/features/find-in-page";
 import { cn } from "@/lib/utils";
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
@@ -137,11 +137,11 @@ const imageFilenameFromPrompt = (prompt: string, mime: string): string => {
 
 const formatGeneratedImageLabel = (prompt: string): string => {
   if (!prompt) {
-    return "Generated image";
+    return translate("components.generatedImage");
   }
   return prompt.length > 80
     ? `Generated image: ${prompt.slice(0, 80)}…`
-    : `Generated image: ${prompt}`;
+    : translate("assistantUi.generatedImage2", { v0: prompt });
 };
 
 // Takes text: `size?.match` guards nullish only, so `"size": 1024` reached `.match` on a number.
@@ -204,6 +204,7 @@ function SandboxMediaFigure({
   title: string;
   caption: string;
 }) {
+  const t = useT();
   const { ref, state } = useSandboxImage<HTMLDivElement>(url, kind === "video" ? videoMimeForName(filename) : undefined);
   const loaded = state.status === "loaded" ? state.url : null;
   const handleDownload = () => {
@@ -227,7 +228,7 @@ function SandboxMediaFigure({
       >
         {state.status === "failed" ? (
           <p className="text-xs leading-5 text-muted-foreground">
-            {kind === "image" ? "Image not available" : "Video not available"}
+            {kind === "image" ? t("components.imageNotAvailable") : t("components.videoNotAvailable")}
           </p>
         ) : !loaded ? (
           <div
@@ -336,7 +337,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
     ? `data:${mime};base64,${imageResult.image_b64}`
     : null;
   const resultPrompt = toolArgText(imageResult?.prompt).trim();
-  const imageTitle = resultPrompt || prompt.trim() || "Generated image";
+  const imageTitle = resultPrompt || prompt.trim() || t("components.generatedImage");
   const captionPrompt = resultPrompt || prompt.trim();
   const promptLikelyNeedsExpansion = captionPrompt.length > 220;
   const imageMetadata = [size, quality, mime].filter(Boolean).join(" · ");
@@ -523,9 +524,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                   className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
                   onClick={handleEditClick}
                 >
-                  <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
-                  Edit
-                </Button>
+                  <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />{t("shell.sections.edit")}</Button>
                 <Button
                   type="button"
                   variant="dark"
@@ -560,7 +559,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                     }
                     aria-expanded={promptExpanded}
                   >
-                    {promptExpanded ? "Show less" : "Show more"}
+                    {promptExpanded ? t("shell.navigation.showLess") : t("browser.pages.showMore")}
                   </button>
                 ) : null}
               </figcaption>
@@ -585,6 +584,7 @@ const VideoGenerationToolUIImpl: ToolCallMessagePartComponent = ({
   result,
   status,
 }) => {
+  const t = useT();
   const prompt = toolArgText((args as { prompt?: unknown })?.prompt).trim();
   const isRunning = isToolCallRunning(status);
   const localResult = sandboxMediaResult(result);
@@ -605,8 +605,8 @@ const VideoGenerationToolUIImpl: ToolCallMessagePartComponent = ({
   const completedLabel = errorText
     ? notGeneratedLabel("Video", errorText)
     : prompt
-      ? `Generated video: ${prompt.length > 80 ? `${prompt.slice(0, 80)}…` : prompt}`
-      : "Generated video";
+      ? t("assistantUi.generatedVideo3", { v0: String(prompt.length > 80 ? `${prompt.slice(0, 80)}…` : prompt) })
+      : t("assistantUi.generatedVideo2");
 
   return (
     <ToolFallbackRoot open={open} onOpenChange={setOpen}>
@@ -624,7 +624,7 @@ const VideoGenerationToolUIImpl: ToolCallMessagePartComponent = ({
             kind="video"
             url={sandboxFilePath(localResult.sessionId, videoFile.name)}
             filename={baseName(videoFile.name)}
-            title={prompt || "Generated video"}
+            title={prompt || t("assistantUi.generatedVideo2")}
             caption={prompt}
           />
         ) : null}

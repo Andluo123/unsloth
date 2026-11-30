@@ -897,7 +897,7 @@ export function ChatSkillsDialog({
 }
 
 function sectionSuffix(source: SkillRecord["source"]): "Agents" | "Claude" | "Bundled" {
-  return source === "agents" ? translate("settings.tabs.agents") : source === "claude" ? "Claude" : translate("skills.sourceBundled");
+  return source === "agents" ? "Agents" : source === "claude" ? "Claude" : "Bundled";
 }
 
 function detailsOf(

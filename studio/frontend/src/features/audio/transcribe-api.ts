@@ -16,6 +16,7 @@ import {
   type TranscriptResult,
   readTranscriptStream,
 } from "./transcript-stream";
+import { translate } from "@/i18n";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 
@@ -71,7 +72,7 @@ export async function transcribeSourceWithProgress(
   // The status matters: a 404 means the upload expired, and the card says so.
   if (!response.ok)
     throw new AudioApiError(await readFastApiError(response), response.status);
-  if (!response.body) throw new Error("The transcription response was empty.");
+  if (!response.body) throw new Error(translate("audio.theTranscriptionResponseWasEmpty"));
   return readTranscriptStream(response.body, onProgress);
 }
 

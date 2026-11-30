@@ -7,7 +7,7 @@ import {
   type ModelMemorySource,
   useModelMemory,
 } from "@/hooks/use-model-memory";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   type ModelMemoryPressure,
   type ModelMemorySegments,
@@ -44,7 +44,7 @@ export function ModelMemoryBarFor({
 /** Non-zero segments get a minimum width; the percentages behind them stay exact. */
 const MIN_SEGMENT_PX = 3;
 
-const SPEC_COLOR = "color-mix(in oklab, var(--primary) 62%, black)";
+const SPEC_COLOR = translate("components.colorMixInOklabVarPrimary");
 
 const SEGMENT_COLORS: Record<
   ModelMemoryPressure,
@@ -62,8 +62,8 @@ const SEGMENT_COLORS: Record<
   },
   critical: {
     weights: "var(--destructive)",
-    kv: "color-mix(in oklab, var(--destructive) 78%, black)",
-    spec: "color-mix(in oklab, var(--destructive) 55%, black)",
+    kv: translate("components.colorMixInOklabVarDestructive"),
+    spec: translate("components.colorMixInOklabVarDestructive2"),
   },
 };
 

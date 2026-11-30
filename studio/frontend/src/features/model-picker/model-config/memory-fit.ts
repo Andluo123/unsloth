@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Free of `@/` imports (relative, explicit extensions) so tests load it under
@@ -363,10 +364,10 @@ function contextShrinksAdvisory(estimate: MemoryFitEstimate): MemoryAdvisory {
   const priced =
     nCtx != null && Number.isFinite(nCtx) && nCtx > 0
       ? `the full ${nCtx.toLocaleString()}-token context`
-      : "the model's full context";
+      : translate("modelPicker.theModelSFullContext");
   return {
     tone: "muted",
-    text: `Estimated at ${priced}. Auto context will shrink it to fit.`,
+    text: translate("modelPicker.estimatedAtAutoContextWillShrink2", { v0: priced }),
   };
 }
 
@@ -378,38 +379,38 @@ export function resolveMemoryAdvisory(
   if (!estimate.kvEstimable) {
     return {
       tone: "warn",
-      text: "KV cache size is unknown: missing attention dimensions. Actual usage will be higher.",
+      text: translate("modelPicker.kvCacheSizeIsUnknownMissing"),
     };
   }
   if (estimate.drafterKvUnsized) {
     return {
       tone: "warn",
-      text: "A remote draft model or vision component is partly unmeasured. Actual usage will be higher.",
+      text: translate("modelPicker.aRemoteDraftModelOrVision"),
     };
   }
   if (estimate.adaptersUnsized) {
     return {
       tone: "warn",
-      text: "An adapter or control vector is unmeasured. Actual usage will be higher.",
+      text: translate("modelPicker.anAdapterOrControlVectorIs"),
     };
   }
   if (estimate.moeOffloadUnmodelled && !verdicts.cpuOnly) {
     return {
       tone: "muted",
-      text: "Expert layers on the CPU are not reflected here. GPU usage may be lower.",
+      text: translate("modelPicker.expertLayersOnTheCpuAre"),
     };
   }
   if (verdicts.cpuOnly) {
     if (verdicts.totalFit === "exceeds") {
       return {
         tone: "warn",
-        text: "Exceeds system RAM. Try a shorter context or smaller model.",
+        text: translate("modelPicker.exceedsSystemRamTryAShorter"),
       };
     }
     if (verdicts.hostPressured) {
       return {
         tone: "muted",
-        text: "Fits system RAM, but little is free right now. Free memory, or try a shorter context or smaller model.",
+        text: translate("modelPicker.fitsSystemRamButLittleIs"),
       };
     }
     return null;
@@ -426,8 +427,8 @@ export function resolveMemoryAdvisory(
       return {
         tone: "muted",
         text: hasContextFloor(estimate)
-          ? "Fits this machine, but little memory is free right now, so Auto may pick a shorter context. Free memory first."
-          : "Fits this machine, but little memory is free right now. Free memory or try Auto context.",
+          ? translate("modelPicker.fitsThisMachineButLittleMemory")
+          : translate("modelPicker.fitsThisMachineButLittleMemory2"),
       };
     }
     // Free-memory pressure first: the loader fits against available memory.
@@ -443,7 +444,7 @@ export function resolveMemoryAdvisory(
   ) {
     return {
       tone: "warn",
-      text: "Exceeds combined GPU and system memory. Try a shorter context or smaller model.",
+      text: translate("modelPicker.exceedsCombinedGpuAndSystemMemory"),
     };
   }
   if (
@@ -452,13 +453,13 @@ export function resolveMemoryAdvisory(
   ) {
     return {
       tone: "warn",
-      text: "GPU and system memory are both under pressure. Try a shorter context or smaller model.",
+      text: translate("modelPicker.gpuAndSystemMemoryAreBoth"),
     };
   }
   if (verdicts.hostShareFit === "exceeds") {
     return {
       tone: "warn",
-      text: "CPU placement exceeds system RAM. Try fewer CPU layers or a smaller model.",
+      text: translate("modelPicker.cpuPlacementExceedsSystemRamTry"),
     };
   }
   if (verdicts.gpuFit === "exceeds") {
@@ -466,8 +467,8 @@ export function resolveMemoryAdvisory(
       return {
         tone: "warn",
         text: estimate.floorCanOffload
-          ? "Exceeds GPU memory even at the shortest context the loader tries, so some layers will run on the CPU and generation will be slower."
-          : "Exceeds GPU memory even at the shortest context the loader tries, and these settings keep layers from moving to the CPU, so loading may fail.",
+          ? translate("modelPicker.exceedsGpuMemoryEvenAtThe")
+          : translate("modelPicker.exceedsGpuMemoryEvenAtThe2"),
       };
     }
     return {
@@ -478,17 +479,17 @@ export function resolveMemoryAdvisory(
   if (verdicts.hostPressured) {
     return {
       tone: "muted",
-      text: "Fits system RAM, but little is free right now. Free memory, or try a shorter context or smaller model.",
+      text: translate("modelPicker.fitsSystemRamButLittleIs"),
     };
   }
   if ((verdicts.rawGpuFit === "fits" || verdicts.rawGpuFit === "tight") && verdicts.gpuPressured) {
     return {
       tone: "muted",
       text: hasContextFloor(estimate)
-        ? `${estimate.perGpu?.length ? "Little" : "Fits this GPU, but little"} VRAM is free right now, so Auto may pick a shorter context${estimate.floorCanOffload ? " or run some layers on the CPU" : ""}. Free memory first.`
+        ? translate("modelPicker.vramIsFreeRightNowSo2", { v0: String(estimate.perGpu?.length ? "Little" : "Fits this GPU, but little"), v1: String(estimate.floorCanOffload ? " or run some layers on the CPU" : "") })
         : estimate.perGpu?.length
-          ? "Little VRAM is free across the selected GPUs. Free memory or try a shorter context."
-          : "Fits this GPU, but little VRAM is free right now. Free memory or try Auto context.",
+          ? translate("modelPicker.littleVramIsFreeAcrossThe")
+          : translate("modelPicker.fitsThisGpuButLittleVram"),
     };
   }
   if (verdicts.contextShrinks) {
@@ -570,7 +571,7 @@ export function resolveKvNote(estimate: {
     Number.isFinite(estimate.nParallel) && estimate.nParallel > 1
       ? `${estimate.nParallel} slots`
       : null,
-    estimate.kvOnGpu ? null : "host RAM",
+    estimate.kvOnGpu ? null : translate("modelPicker.hostRam"),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -582,10 +583,10 @@ export function resolveDraftCacheNote(
   drafterRuntimeBytes: number,
 ): string | undefined {
   if (!(drafterRuntimeGpuBytes > 0)) {
-    return "host RAM";
+    return translate("modelPicker.hostRam");
   }
   if (drafterRuntimeGpuBytes < drafterRuntimeBytes) {
-    return `${formatMemoryGb(drafterRuntimeGpuBytes)} on GPU`;
+    return translate("modelPicker.onGpu2", { v0: String(formatMemoryGb(drafterRuntimeGpuBytes)) });
   }
   return undefined;
 }

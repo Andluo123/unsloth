@@ -6,6 +6,7 @@ import {
   mcpServerFromProvenance,
   mcpToolFromProvenance,
 } from "./mcp-tool-name.ts";
+import { translate } from "@/i18n";
 
 export type ConversationMarkdownMessage = {
   readonly role: string;
@@ -13,15 +14,15 @@ export type ConversationMarkdownMessage = {
 };
 
 export const CONVERSATION_MARKDOWN_FORMAT = "markdown";
-export const CONVERSATION_MARKDOWN_LABEL = "Markdown";
+export const CONVERSATION_MARKDOWN_LABEL = translate("chat.markdown");
 export const CONVERSATION_MARKDOWN_EXTENSION = "md";
 export const CONVERSATION_MARKDOWN_MIME_TYPE = "text/markdown";
 export const CONVERSATION_MARKDOWN_FRAME_PREFIX = "<!-- unsloth-chat-v1:";
 
 const ROLE_LABELS: Readonly<Record<string, string>> = {
-  assistant: "Assistant",
-  system: "System",
-  user: "User",
+  assistant: translate("chat.assistant"),
+  system: translate("context.system"),
+  user: translate("chat.user"),
 };
 
 export function roleLabel(role: string): string {
@@ -33,7 +34,7 @@ export function roleLabel(role: string): string {
   const label = role.replace(/[\s]+/g, " ").replace(/[<>&\\[\]`*_#]/g, "").trim();
   return label.length > 0
     ? `${label[0]?.toUpperCase()}${label.slice(1)}`
-    : "Message";
+    : translate("chat.message");
 }
 
 export type ConversationMarkdownBlock =
@@ -510,7 +511,7 @@ export function renderConversationBlocks(
     .map((block) => {
       if (format === "pdf") {
         if (block.kind === "thinking") return "";
-        if (block.kind === "tool-call") return `(Calling tool ${inlineCode(block.name)})`;
+        if (block.kind === "tool-call") return translate("chat.callingTool2", { v0: String(inlineCode(block.name)) });
       }
       return renderBlock(block);
     })

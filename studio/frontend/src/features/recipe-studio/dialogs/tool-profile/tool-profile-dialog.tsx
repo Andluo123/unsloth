@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -108,10 +108,10 @@ function McpServerCard({
     provider.env && provider.env.length > 0
       ? provider.env
       : [{ key: "", value: "" }];
-  const summaryTitle = provider.name.trim() || `Tool server ${index + 1}`;
+  const summaryTitle = provider.name.trim() || t("recipeStudio.toolServer2", { v0: String(index + 1) });
   const transportLabel =
     provider.provider_type === "stdio"
-      ? "Local command"
+      ? t("recipe-studio.localCommand")
       : provider.provider_type === "sse"
         ? "SSE"
         : "HTTP";
@@ -205,7 +205,7 @@ function McpServerCard({
           {provider.provider_type === "stdio" ? (
             <div className="space-y-4">
               <div className="grid gap-1.5">
-                <FieldLabel label="Command" hint={t("recipe-studio.commandUsedToStartThe")} />
+                <FieldLabel label={t("recipeStudio.command")} hint={t("recipe-studio.commandUsedToStartThe")} />
                 <Input
                   className="nodrag"
                   value={provider.command ?? ""}
@@ -218,16 +218,14 @@ function McpServerCard({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <FieldLabel label="Arguments" hint={t("recipe-studio.optionalCommandArguments")} />
+                  <FieldLabel label={t("assistantUi.argumentsText")} hint={t("recipe-studio.optionalCommandArguments")} />
                   <Button
                     type="button"
                     size="xs"
                     variant="outline"
                     onClick={() => onAddProviderArg(index)}
                   >
-                    <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                    Add arg
-                  </Button>
+                    <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("recipeStudio.addArg")}</Button>
                 </div>
                 {args.map((arg, argIndex) => (
                   <div key={`${provider.id}-arg-${argIndex}`} className="flex gap-2">
@@ -260,9 +258,7 @@ function McpServerCard({
                     variant="outline"
                     onClick={() => onAddProviderEnv(index)}
                   >
-                    <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                    Add env
-                  </Button>
+                    <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("recipeStudio.addEnv")}</Button>
                 </div>
                 {envVars.map((item, envIndex) => (
                   <div
@@ -305,7 +301,7 @@ function McpServerCard({
           ) : (
             <div className="space-y-4">
               <div className="grid gap-1.5">
-                <FieldLabel label="Endpoint" hint={t("recipe-studio.urlForTheToolServer")} />
+                <FieldLabel label={t("modelPicker.endpoint")} hint={t("recipe-studio.urlForTheToolServer")} />
                 <Input
                   className="nodrag"
                   value={provider.endpoint ?? ""}
@@ -546,8 +542,8 @@ export function ToolProfileDialog({
     const readyProviders = providers.filter(isProviderReadyForToolFetch);
     if (readyProviders.length === 0) {
       toastError(
-        "No tool servers are ready",
-        "Add a server name plus a command or endpoint first.",
+        translate("recipeStudio.noToolServersAreReady"),
+        translate("recipeStudio.addAServerNamePlusA"),
       );
       return;
     }
@@ -579,14 +575,14 @@ export function ToolProfileDialog({
         Object.fromEntries(
           response.providers
             .filter((provider) => provider.name.trim() && provider.error)
-            .map((provider) => [provider.name.trim(), provider.error ?? "Failed to load tools."]),
+            .map((provider) => [provider.name.trim(), provider.error ?? translate("recipeStudio.failedToLoadTools")]),
         ),
       );
       setDuplicateTools(response.duplicate_tools ?? {});
     } catch (error) {
       toastError(
-        "Couldn't load tools",
-        error instanceof Error ? error.message : "We couldn't load the tools for these servers.",
+        translate("recipeStudio.couldnTLoadTools"),
+        error instanceof Error ? error.message : translate("recipeStudio.weCouldnTLoadTheTools"),
       );
     } finally {
       setLoadingTools(false);
@@ -621,8 +617,8 @@ export function ToolProfileDialog({
       className="w-full"
     >
       <TabsList className="w-full">
-        <TabsTrigger value="servers">1. Add servers</TabsTrigger>
-        <TabsTrigger value="profile">2. Choose tools</TabsTrigger>
+        <TabsTrigger value="servers">{t("recipeStudio.n1AddServers")}</TabsTrigger>
+        <TabsTrigger value="profile">{t("recipeStudio.n2ChooseTools")}</TabsTrigger>
       </TabsList>
 
       <TabsContent value="profile" className="space-y-4 pt-3">
@@ -670,7 +666,7 @@ export function ToolProfileDialog({
                     void loadTools();
                   }}
                 >
-                  {loadingTools ? "Loading..." : "Load tools"}
+                  {loadingTools ? "Loading..." : t("recipeStudio.loadTools")}
                 </Button>
               </div>
 
@@ -763,7 +759,7 @@ export function ToolProfileDialog({
                   </div>
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Timeout (seconds)"
+                      label={t("recipeStudio.timeoutSeconds")}
                       hint={t("recipe-studio.howLongToWaitWhen")}
                     />
                     <Input
@@ -795,9 +791,7 @@ export function ToolProfileDialog({
             hint={t("recipe-studio.theseServersBelongToThis")}
           />
           <Button type="button" size="xs" variant="outline" onClick={addProvider}>
-            <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-            Add server
-          </Button>
+            <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("chat.addServer")}</Button>
         </div>
 
         {!hasProviders ? (

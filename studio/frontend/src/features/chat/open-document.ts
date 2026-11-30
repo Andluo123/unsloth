@@ -3,6 +3,7 @@
 
 import { strFromU8, unzipSync } from "fflate";
 import { OPEN_DOCUMENT_SPREADSHEET_MIME } from "./open-document-accept";
+import { translate } from "@/i18n";
 const OFFICE_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
 const TABLE_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:table:1.0";
 const TEXT_NAMESPACE = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
@@ -86,14 +87,14 @@ async function readOpenDocumentContentXml(file: File): Promise<string> {
     if (isOpenDocumentSizeError(error)) {
       throw error;
     }
-    throw new Error(`Failed to read OpenDocument archive: ${file.name}`, {
+    throw new Error(translate("chat.failedToReadOpendocumentArchive2", { v0: file.name }), {
       cause: error,
     });
   }
 
   const content = files["content.xml"];
   if (!content) {
-    throw new Error(`OpenDocument file is missing content.xml: ${file.name}`);
+    throw new Error(translate("chat.opendocumentFileIsMissingContentXml2", { v0: file.name }));
   }
 
   assertOpenDocumentXmlSize(file.name, "content.xml", content.length);
@@ -102,7 +103,7 @@ async function readOpenDocumentContentXml(file: File): Promise<string> {
 
 function assertOpenDocumentArchiveSize(file: File): void {
   if (file.size > MAX_OPEN_DOCUMENT_ARCHIVE_BYTES) {
-    throw new Error(`OpenDocument archive is too large: ${file.name}`);
+    throw new Error(translate("chat.opendocumentArchiveIsTooLarge2", { v0: file.name }));
   }
 }
 
@@ -113,7 +114,7 @@ function assertOpenDocumentXmlSize(
 ): void {
   if (bytes > MAX_OPEN_DOCUMENT_XML_BYTES) {
     throw new Error(
-      `OpenDocument XML file is too large: ${filename}:${entryName}`,
+      translate("chat.opendocumentXmlFileIsTooLarge2", { v0: filename, v1: entryName }),
     );
   }
 }
@@ -129,7 +130,7 @@ function isOpenDocumentSizeError(error: unknown): boolean {
 function parseOpenDocumentXml(xml: string, filename: string): XMLDocument {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   if (doc.getElementsByTagName("parsererror").length > 0) {
-    throw new Error(`Failed to parse OpenDocument content.xml: ${filename}`);
+    throw new Error(translate("chat.failedToParseOpendocumentContentXml2", { v0: filename }));
   }
   return doc;
 }

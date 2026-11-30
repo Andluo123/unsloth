@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // A1111 inpaint mask options (modules/processing.py:1563-1569); the defaults send nothing.
@@ -75,5 +76,5 @@ export function inpaintOptionsNotApplied(
     typeof settings.inpaint_padding === "number"
       ? settings.inpaint_padding
       : INPAINT_PADDING_DEFAULT;
-  return [`inpaint area only masked (padding ${padding})`];
+  return [translate("images.inpaintAreaOnlyMaskedPadding2", { v0: padding })];
 }

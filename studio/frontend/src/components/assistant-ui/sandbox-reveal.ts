@@ -5,6 +5,7 @@ import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 
 import { sandboxRoutePrefix } from "./sandbox-files";
+import { translate } from "@/i18n";
 
 export function sandboxRevealPath(sessionId: string): string {
   const { prefix, query } = sandboxRoutePrefix(sessionId);
@@ -16,7 +17,7 @@ export async function sandboxHasFiles(sessionId: string): Promise<boolean> {
   const { prefix, query } = sandboxRoutePrefix(sessionId);
   const response = await authFetch(`${prefix}${query}`);
   if (!response.ok) {
-    throw new Error(`Could not read the chat's folder (${response.status})`);
+    throw new Error(translate("assistantUi.couldNotReadTheChatS2", { v0: response.status }));
   }
   const body: unknown = await response.json();
   const files = (body as { files?: unknown } | null)?.files;

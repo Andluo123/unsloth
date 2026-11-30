@@ -3,6 +3,7 @@
 
 import { toast } from "@/lib/toast";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translate } from "@/i18n";
 
 /** Queues items added during an upload and runs them when it ends; items queued for one `key`
  *  (destination) are dropped with a toast if the surface moves to another. */
@@ -25,9 +26,9 @@ export function useUploadQueue<T>(
       if (key !== latestKey.current) {
         toast.info(
           items.length === 1
-            ? "A dropped file was not added"
+            ? translate("rag.aDroppedFileWasNotAdded")
             : `${items.length} dropped files were not added`,
-          { description: "You moved away before they finished reading." },
+          { description: translate("rag.youMovedAwayBeforeTheyFinished") },
         );
         return;
       }
@@ -38,8 +39,8 @@ export function useUploadQueue<T>(
       queue.current = { key, items: [...queue.current.items, ...items] };
       setQueued(queue.current.items.length);
       toast.info(
-        items.length === 1 ? "Queued 1 file" : `Queued ${items.length} files`,
-        { description: "They upload when the current upload finishes." },
+        items.length === 1 ? translate("rag.queued1File") : translate("rag.queuedFiles2", { v0: items.length }),
+        { description: translate("rag.theyUploadWhenTheCurrentUpload") },
       );
     },
     [busy, key],
@@ -53,9 +54,9 @@ export function useUploadQueue<T>(
       setQueued(0);
       toast.info(
         pending.items.length === 1
-          ? "A queued file was not added"
+          ? translate("rag.aQueuedFileWasNotAdded")
           : `${pending.items.length} queued files were not added`,
-        { description: "You moved away before the earlier upload finished." },
+        { description: translate("rag.youMovedAwayBeforeTheEarlier") },
       );
       return;
     }

@@ -191,9 +191,7 @@ export function ConnectedModelSettingsDialog({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <Label htmlFor="connected-model-max-tokens">
-              Max output tokens
-              <span className="ml-1 font-normal text-muted-foreground">
+            <Label htmlFor="connected-model-max-tokens">{t("modelPicker.maxOutputTokens")}<span className="ml-1 font-normal text-muted-foreground">
                 ({minCap.toLocaleString()} to {maxCap.toLocaleString()})
               </span>
             </Label>
@@ -230,10 +228,8 @@ export function ConnectedModelSettingsDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={save}>Save</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("browser.agentSettings.cancel")}</Button>
+          <Button onClick={save}>{t("browser.downloadPrompt.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

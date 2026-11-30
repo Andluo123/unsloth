@@ -88,7 +88,7 @@ async function composeGrid(
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const measure = (text: string, size: number) => {
-    ctx.font = `${size}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.font = translate("images.pxUiSansSerifSystemUi2", { v0: size });
     return ctx.measureText(text).width;
   };
   const layout = gridLayout(
@@ -222,7 +222,7 @@ export default function ComparePanel(props: ComparePanelProps) {
         if (made.length) setOpen(true);
         if (done < plan.cellCount) toast.info(`Grid made from ${done} of ${plan.cellCount} cells`);
       } catch (err) {
-        toast.error(err instanceof Error ? `Could not build the grid: ${err.message}` : "Could not build the grid");
+        toast.error(err instanceof Error ? translate("images.couldNotBuildTheGrid3", { v0: err.message }) : translate("images.couldNotBuildTheGrid2"));
       }
     } finally {
       active.current = false;
@@ -235,7 +235,7 @@ export default function ComparePanel(props: ComparePanelProps) {
     void downloadBlobStreaming(g.blob, `compare-grid-${stamp}${grids.length > 1 ? `-${i + 1}` : ""}.png`).catch((err) => {
       // Cancelling the save dialog is not a failure; a native open / write / finalize error is.
       if (!isDownloadCancelled(err)) {
-        toast.error(err instanceof Error ? `Could not save the grid: ${err.message}` : "Could not save the grid");
+        toast.error(err instanceof Error ? translate("images.couldNotSaveTheGrid3", { v0: err.message }) : translate("images.couldNotSaveTheGrid2"));
       }
     });
   };
@@ -257,9 +257,7 @@ export default function ComparePanel(props: ComparePanelProps) {
         <InfoHint>{HINT}</InfoHint>
         <div className="ml-auto flex items-center gap-2">
           {grids.length > 0 && !running && (
-            <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setOpen(true)}>
-              Last grid
-            </Button>
+            <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setOpen(true)}>{t("images.lastGrid")}</Button>
           )}
           <Switch id="images-compare-toggle" checked={enabled} onCheckedChange={setEnabled} aria-label={t("images.compareGrid")} />
         </div>
@@ -299,22 +297,16 @@ export default function ComparePanel(props: ComparePanelProps) {
                     className="h-8 shrink-0 px-2 text-xs"
                     title={`Fill every ${def.label.toLowerCase()}`}
                     onClick={() => setAxis(i, { text: joinAxisList(def.choices!.map((c) => c.label)) })}
-                  >
-                    All
-                  </Button>
+                  >{translate("shell.search.tabs.all")}</Button>
                 )}{translate("shell.search.tabs.all")}</div>
             );
           })}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
             <label className="flex items-center gap-1.5">
-              <Switch size="sm" checked={legend} onCheckedChange={setLegend} />
-              Draw legend
-            </label>
+              <Switch size="sm" checked={legend} onCheckedChange={setLegend} />{t("images.drawLegend")}</label>
             <label className="flex items-center gap-1.5" title={t("images.everyCellDrawsItsOwn")}>
               <Switch size="sm" checked={keepRandom} onCheckedChange={setKeepRandom} />{t("images.keep1ForSeeds")}</label>
-            <label className="flex items-center gap-1.5">
-              Margin
-              <Input
+            <label className="flex items-center gap-1.5">{t("images.margin")}<Input
                 type="number"
                 min={0}
                 max={200}
@@ -341,7 +333,7 @@ export default function ComparePanel(props: ComparePanelProps) {
                   : preview.error}
             </p>
             <Button variant="dark" type="button" size="sm" disabled={busy || running !== null || !preview.ok} onClick={() => void run()}>
-              {preview.ok ? `Generate grid (${count})` : "Generate grid"}
+              {preview.ok ? t("images.generateGrid3", { v0: count }) : t("images.generateGrid2")}
             </Button>
           </div>
         </div>
@@ -355,15 +347,13 @@ export default function ComparePanel(props: ComparePanelProps) {
           <div className="max-h-[70dvh] space-y-4 overflow-auto">
             {grids.map((g, i) => (
               <figure key={g.url} className="space-y-2">
-                <img src={g.url} alt={g.title || "Compare grid"} className="mx-auto max-w-full rounded-lg" />
+                <img src={g.url} alt={g.title || t("images.compareGrid")} className="mx-auto max-w-full rounded-lg" />
                 <figcaption className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span>
                     {g.title ? `${g.title}, ` : ""}
                     {g.width} x {g.height}
                   </span>
-                  <Button type="button" size="sm" variant="secondary" onClick={() => download(g, i)}>
-                    Download PNG
-                  </Button>
+                  <Button type="button" size="sm" variant="secondary" onClick={() => download(g, i)}>{t("images.downloadPng")}</Button>
                 </figcaption>
               </figure>
             ))}

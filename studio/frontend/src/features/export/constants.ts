@@ -3,6 +3,7 @@
 
 import type { TrainingMethod } from "@/types/training";
 import { formatBytes } from "../hub/lib/format.ts";
+import { translate } from "@/i18n";
 
 export type ExportMethod = "merged" | "lora" | "gguf";
 
@@ -15,24 +16,24 @@ export const EXPORT_METHODS: {
 }[] = [
   {
     value: "merged",
-    title: "Merged Model",
-    description: "Full 16-bit model ready for inference.",
+    title: translate("export.mergedModel"),
+    description: translate("export.full16BitModelReadyFor"),
     tooltip:
-      "Merges adapter weights into the base model. Best for direct deployment with vLLM or TGI.",
+      translate("export.mergesAdapterWeightsIntoTheBase"),
   },
   {
     value: "lora",
-    title: "LoRA Only",
-    description: "Lightweight adapter files. Needs base model.",
+    title: translate("export.loraOnly"),
+    description: translate("export.lightweightAdapterFilesNeedsBaseModel"),
     tooltip:
-      "Exports only the trained adapter. Pair with the base model at inference time to save storage.",
+      translate("export.exportsOnlyTheTrainedAdapterPair"),
   },
   {
     value: "gguf",
-    title: "GGUF / Llama.cpp",
-    description: "Quantized formats for local AI runners.",
+    title: translate("export.ggufLlamaCpp"),
+    description: translate("export.quantizedFormatsForLocalAiRunners"),
     tooltip:
-      "Converts to GGUF for llama.cpp, Ollama, and other local runners. Pick a quantization level below.",
+      translate("export.convertsToGgufForLlamaCpp"),
   },
 ];
 
@@ -89,7 +90,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "16-bit",
     common: true,
     needsNvidia: false,
-    hint: "Full precision, runs anywhere.",
+    hint: translate("export.fullPrecisionRunsAnywhere"),
     formatType: "16-bit (FP16)",
   },
   {
@@ -100,14 +101,14 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "FP8",
     common: true,
     needsNvidia: true,
-    hint: "Dynamic per-token FP8 (W8A8) for vLLM. Data-free.",
+    hint: translate("export.dynamicPerTokenFp8W8a8For"),
   },
   {
     value: "torchao_fp8",
-    label: "FP8 (portable)",
+    label: translate("export.fp8Portable"),
     bits: 8,
     backend: "torchao",
-    group: "Portable",
+    group: translate("export.portable"),
     common: true,
     needsNvidia: false,
     hint: "Device-agnostic FP8 (torchao). Produces on any hardware; loads in vLLM.",
@@ -120,28 +121,28 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "INT",
     common: true,
     needsNvidia: true,
-    hint: "8-bit weights and 8-bit activations for vLLM. Data-free.",
+    hint: translate("export.n8BitWeightsAnd8"),
   },
   {
     value: "torchao_int8",
-    label: "INT8 (portable)",
+    label: translate("export.int8Portable"),
     bits: 8,
     backend: "torchao",
-    group: "Portable",
+    group: translate("export.portable"),
     common: true,
     needsNvidia: false,
     hint: "Device-agnostic INT8 (torchao). Produces on any hardware; loads in vLLM.",
   },
   {
     value: "fp8_static",
-    label: "FP8 Static",
+    label: translate("export.fp8Static"),
     bits: 8,
     backend: "compressed",
     group: "FP8",
     common: false,
     needsNvidia: true,
     needsCalibration: true,
-    hint: "Static per-tensor FP8. Calibrates on data.",
+    hint: translate("export.staticTextPerTensorFp8CalibratesOn"),
   },
   {
     value: "w8a16",
@@ -151,7 +152,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "INT",
     common: false,
     needsNvidia: true,
-    hint: "8-bit weight-only. Data-free.",
+    hint: translate("export.n8BitWeightOnlyData"),
   },
   {
     value: "mxfp8",
@@ -161,7 +162,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "MXFP",
     common: false,
     needsNvidia: true,
-    hint: "Microscaling FP8. Needs a newer compressed-tensors stack.",
+    hint: translate("export.microscalingFp8NeedsANewerCompressed"),
   },
   {
     value: "w4a16",
@@ -171,7 +172,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "INT",
     common: true,
     needsNvidia: true,
-    hint: "4-bit weight-only (GPTQ-style) for vLLM. Data-free.",
+    hint: translate("export.n4BitWeightOnlyGptq"),
   },
   {
     value: "mxfp4",
@@ -181,7 +182,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     group: "MXFP",
     common: true,
     needsNvidia: true,
-    hint: "Microscaling FP4 (W4A4) for vLLM. Data-free.",
+    hint: translate("export.microscalingFp4W4a4ForVllmData"),
   },
   {
     value: "nvfp4",
@@ -192,7 +193,7 @@ export const MERGED_FORMATS: MergedFormatOption[] = [
     common: true,
     needsNvidia: true,
     needsCalibration: true,
-    hint: "NVIDIA FP4 (W4A4) for vLLM. Calibrates on data.",
+    hint: translate("export.nvidiaFp4W4a4ForVllmCalibrates"),
   },
 ];
 
@@ -304,15 +305,15 @@ export const METHOD_LABELS: Record<TrainingMethod, string> = {
   qlora: "QLoRA",
   lora: "LoRA",
   full: "Full Fine-tune",
-  cpt: "Continued Pretraining",
+  cpt: translate("export.continuedPretraining"),
 };
 
 export const GUIDE_STEPS = [
-  "Select a training checkpoint to export from",
-  "Choose an export method based on your use case",
-  "Pick quantization levels if using GGUF",
-  "Click Export and choose your destination",
-  "Test your model and compare outputs in Chat",
+  translate("export.selectATrainingCheckpointToExport"),
+  translate("export.chooseAnExportMethodBasedOn"),
+  translate("export.pickQuantizationLevelsIfUsingGguf"),
+  translate("export.clickExportAndChooseYourDestination"),
+  translate("export.testYourModelAndCompareOutputs"),
 ];
 
 
@@ -333,30 +334,30 @@ export function adapterCompatibilityTip(
 ): string {
   if (format === "mlx") {
     const base =
-      "MLX (default): the native format for mlx-lm and Apple-silicon " +
-      "workflows — the format training checkpoints are saved in.";
+      translate("export.mlxDefaultTheNativeFormatFor") +
+      translate("export.workflowsTheFormatTrainingCheckpointsAre");
     return features?.non_uniform
       ? base +
           " Adapters with per-module ranks/alphas exported as MLX require " +
           "Unsloth to load them; stock mlx-lm supports uniform adapters " +
-          "only — choose PEFT for maximum compatibility."
+          translate("export.onlyChoosePeftForMaximumCompatibility")
       : base;
   }
   const base = "PEFT: the standard Hugging Face adapter format — ";
   if (features == null) {
-    return base + "loads in transformers and PEFT.";
+    return base + translate("export.loadsInTransformersAndPeft");
   }
   if (features.dora || features.full_state) {
     return base + "loads in transformers/PEFT; not supported by vLLM.";
   }
   if (features.moe_target_parameters) {
-    return base + "vLLM support varies and is not guaranteed.";
+    return base + translate("export.vllmSupportVariesAndIsNot");
   }
   if (features.non_uniform) {
     return (
       base +
-      "loads in transformers and PEFT. vLLM applies a single global " +
-      "rank/alpha — per-module patterned adapters are not supported by vLLM."
+      translate("export.loadsInTransformersAndPeftVllm") +
+      translate("export.rankAlphaPerModulePatternedAdapters")
     );
   }
   const verifiedPlain =
@@ -365,12 +366,12 @@ export function adapterCompatibilityTip(
     features.moe_target_parameters === false &&
     features.non_uniform === false;
   if (!verifiedPlain) {
-    return base + "loads in transformers and PEFT.";
+    return base + translate("export.loadsInTransformersAndPeft");
   }
   return (
     base +
-    "loads in transformers, vLLM, and Unsloth on GPU machines, and " +
-    "is required for GGUF adapter export."
+    translate("export.loadsInTransformersVllmAndUnsloth") +
+    translate("export.isRequiredForGgufAdapterExport")
   );
 }
 

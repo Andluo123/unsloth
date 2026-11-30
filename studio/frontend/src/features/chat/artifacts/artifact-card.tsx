@@ -18,7 +18,7 @@ import {
   useShownHtmlView,
 } from "@/features/browser";
 import { authFetch } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -96,7 +96,7 @@ async function openInDefaultBrowser(page: string | (() => Promise<string>)): Pro
     else openExternalLink(url);
   } catch (error) {
     tab?.close();
-    toast.error(error instanceof PageOpenError ? error.message : "Couldn't open the page in your browser.");
+    toast.error(error instanceof PageOpenError ? error.message : translate("chat.couldnTOpenThePageIn"));
   }
 }
 
@@ -107,12 +107,12 @@ function reactPage(code: string, lang: ReactFenceLang, title: string): () => Pro
     noteNodeAvailability(prepared);
     if (prepared.status === "ready") return prepared.html;
     if (prepared.status === "compile-error") {
-      throw new PageOpenError("This component didn't compile. Open it in the Unsloth Browser to see why.");
+      throw new PageOpenError(translate("chat.thisTextComponentDidnTCompileOpen"));
     }
     if (needsNode(prepared.reason)) {
-      throw new PageOpenError("React previews need Node.js. Install it, then re-run Unsloth setup.");
+      throw new PageOpenError(translate("chat.reactPreviewsNeedNodeJsInstall"));
     }
-    throw new PageOpenError("Couldn't prepare this preview.");
+    throw new PageOpenError(translate("chat.couldnTPrepareThisPreview"));
   };
 }
 
@@ -120,13 +120,13 @@ function reactPage(code: string, lang: ReactFenceLang, title: string): () => Pro
 function displayFallbackTitle(title: string): string {
   const generic = /^HTML preview(?: (\d+))?$/.exec(title);
   if (!generic) return title;
-  return generic[1] ? `Untitled page ${generic[1]}` : "Untitled page";
+  return generic[1] ? translate("chat.untitledPage3", { v0: String(generic[1]) }) : translate("chat.untitledPage2");
 }
 
 function displayReactFallbackTitle(title: string): string {
   const generic = /^React preview(?: (\d+))?$/.exec(title);
   if (!generic) return title;
-  return generic[1] ? `Untitled component ${generic[1]}` : "Untitled component";
+  return generic[1] ? translate("chat.untitledComponent3", { v0: String(generic[1]) }) : translate("chat.untitledComponent2");
 }
 
 export function ArtifactCard({
@@ -235,12 +235,12 @@ export function ArtifactCard({
       isReact ? "text/plain;charset=utf-8" : "text/html;charset=utf-8",
     ).catch((error) => {
       if (!isDownloadCancelled(error)) {
-        toast.error(isReact ? "Couldn't save the code." : "Couldn't save the HTML.");
+        toast.error(isReact ? translate("chat.couldnTSaveTheCode") : translate("chat.couldnTSaveTheHtml"));
       }
     });
   const copy = () =>
     void copyToClipboard(artifact.code).then(
-      (ok) => ok && toast.success(isReact ? "Code copied" : "HTML copied"),
+      (ok) => ok && toast.success(isReact ? t("chat.codeCopied") : t("chat.htmlCopied")),
     );
   const openDefault = () =>
     void openInDefaultBrowser(isReact ? reactPage(artifact.code, lang, pageTitle) : artifact.code);
@@ -287,9 +287,9 @@ export function ArtifactCard({
             {isStreaming ? (
               <span className="shimmer motion-reduce:animate-none">Generating…</span>
             ) : isReact ? (
-              reactUnavailable ? "React preview · Needs Node.js" : "React preview"
+              reactUnavailable ? t("chat.reactPreviewNeedsNodeJs") : t("assistantUi.reactPreview")
             ) : (
-              "HTML preview"
+              t("components.htmlPreview")
             )}
           </span>
         </span>
@@ -334,17 +334,15 @@ export function ArtifactCard({
                 <MenuGlyph icon={LinkSquare02Icon} />{t("chat.defaultBrowser")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => open("source")}>
                 {/* </> draws small, so one size up. */}
-                <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />
-                Code view
-              </DropdownMenuItem>
+                <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />{t("chat.codeView")}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={copy}>
                 <MenuGlyph icon={Copy01Icon} />
-                {isReact ? "Copy code" : "Copy HTML"}
+                {isReact ? t("components.copyCode") : t("chat.copyHtml")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={download}>
                 <MenuGlyph icon={Download01Icon} />
-                {isReact ? "Download code" : "Download HTML"}
+                {isReact ? t("chat.downloadCode") : t("chat.downloadHtml")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

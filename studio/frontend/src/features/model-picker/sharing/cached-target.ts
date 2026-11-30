@@ -21,6 +21,7 @@ import {
   isStandaloneGgufPath,
 } from "../model-config/model-identity";
 import type { resolveRunConfigTarget } from "./target";
+import { translate } from "@/i18n";
 
 type RunConfigTarget = NonNullable<ReturnType<typeof resolveRunConfigTarget>>;
 type ResolutionOptions = {
@@ -39,11 +40,11 @@ type CachedVariantsResponse = Pick<
 export class RunConfigResolutionError extends Error {}
 
 const notGgufMessage =
-  "This model has no GGUF files. Shared run settings apply only to GGUF models.";
+  translate("modelPicker.thisTextModelHasNoGgufFiles");
 
 function readVariantsResponse(value: unknown): CachedVariantsResponse {
   if (!value || typeof value !== "object") {
-    throw new Error("Invalid GGUF variants response.");
+    throw new Error(translate("modelPicker.invalidGgufVariantsResponse"));
   }
   const response = value as Partial<CachedVariantsResponse>;
   if (
@@ -70,7 +71,7 @@ function readVariantsResponse(value: unknown): CachedVariantsResponse {
     (response.dependencies_resolved !== undefined &&
       typeof response.dependencies_resolved !== "boolean")
   ) {
-    throw new Error("Invalid GGUF variants response.");
+    throw new Error(translate("modelPicker.invalidGgufVariantsResponse"));
   }
   return {
     variants: response.variants,
@@ -92,7 +93,7 @@ function listCachedVariants(
       signal,
     });
     if (!response.ok) {
-      throw new Error("Could not check cached GGUF variants.");
+      throw new Error(translate("modelPicker.couldNotCheckCachedGgufVariants"));
     }
     return readVariantsResponse(await response.json());
   });
@@ -144,7 +145,7 @@ function resolveLocalTarget(
   const variant = findCachedVariant(target, listing);
   if (!variant) {
     throw new RunConfigResolutionError(
-      "The selected folder does not contain a complete copy of the requested GGUF variant.",
+      translate("modelPicker.theSelectedFolderDoesNotContain"),
     );
   }
   return withVariant(target, variant, { isGguf: true, isDownloaded: true });
@@ -293,7 +294,7 @@ async function resolveHubVariantTarget(
       return target;
     }
     throw new RunConfigResolutionError(
-      "The shared GGUF variant is unavailable for this model. Ask the sender for an updated link.",
+      translate("modelPicker.theSharedGgufVariantIsUnavailable"),
     );
   }
   return withVariant(target, variant, {

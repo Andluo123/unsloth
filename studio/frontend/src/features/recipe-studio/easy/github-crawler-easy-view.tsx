@@ -107,15 +107,12 @@ export function GithubCrawlerEasyView({
   if (!seedConfig) {
     return (
       <div className="flex h-full items-center justify-center px-6">
-        <p className="text-sm text-muted-foreground">
-          This recipe has no seed node. Switch to{" "}
+        <p className="text-sm text-muted-foreground">{t("recipeStudio.thisTextRecipeHasNoSeedNode")}{" "}
           <button
             type="button"
             className="underline hover:text-foreground"
             onClick={onSwitchToAdvanced}
-          >
-            Advanced
-          </button>{" "}
+          >{t("settings.general.mlWarmup.advanced")}</button>{" "}
           to configure it.
         </p>
       </div>
@@ -133,8 +130,7 @@ export function GithubCrawlerEasyView({
         </div>
         <div className="flex-1 min-w-0">
           <h2 className="text-base font-semibold">{t("recipe-studio.githubCrawler")}</h2>
-          <p className="text-xs text-muted-foreground">
-            Crawl real GitHub issues and PRs and turn each thread into a{" "}
+          <p className="text-xs text-muted-foreground">{t("recipeStudio.crawlRealGithubIssuesAndPrs")}{" "}
             <code>{"{User, Assistant}"}</code> training pair. Defaults use the
             server's <code>GH_TOKEN</code> env var and the bundled local model.
           </p>
@@ -184,11 +180,11 @@ export function GithubCrawlerEasyView({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Model"
+              label={t("settings.voice.dictation.customModelLabel")}
               hint={
                 isModelLinkedToLocal
-                  ? "Choose the local model this recipe should load."
-                  : "OpenAI-compatible model id."
+                  ? t("recipeStudio.chooseTheLocalModelThisRecipe")
+                  : t("recipeStudio.openaiCompatibleModelId")
               }
             />
             {isModelLinkedToLocal ? (
@@ -227,12 +223,10 @@ export function GithubCrawlerEasyView({
           type="button"
           className="text-xs text-muted-foreground underline hover:text-foreground"
           onClick={onSwitchToAdvanced}
-        >
-          Advanced (drag and drop canvas)
-        </button>
+        >{t("recipeStudio.advancedDragAndDropCanvas")}</button>
         <Button variant="dark" type="button" size="lg" onClick={onRun} disabled={runLoading}>
           <PlayIcon className="size-4" />
-          {runLoading ? "Running..." : "Run"}
+          {runLoading ? "Running..." : t("settings.data.fineTuneRunAction")}
         </Button>
       </div>
     </div>

@@ -29,6 +29,7 @@ import type {
   MediaGenerationPresetSettings,
   MediaGenerationPresetState,
 } from "./types";
+import { translate } from "@/i18n";
 
 function refusalMessage(error: unknown, fallback: string) {
   return error instanceof PresetWriteRefused ? error.message : fallback;
@@ -363,7 +364,7 @@ export function useMediaGenerationPresets<Params extends object>({
       } catch (error) {
         // A refused write took nothing over, so release its claim.
         if (formClaim.current === claim) formClaim.current = previousClaim;
-        toast.error(refusalMessage(error, `Could not save ${kind} preset`));
+        toast.error(refusalMessage(error, translate("generationPresets.couldNotSavePreset2", { v0: kind })));
         return null;
       }
       setCustomPresets((current) => [
@@ -410,7 +411,7 @@ export function useMediaGenerationPresets<Params extends object>({
       await deleteMediaGenerationPreset(kind, deletedName);
     } catch (error) {
       if (formClaim.current === claim) formClaim.current = previousClaim;
-      toast.error(refusalMessage(error, `Could not delete ${kind} preset`));
+      toast.error(refusalMessage(error, translate("generationPresets.couldNotDeletePreset2", { v0: kind })));
       return false;
     }
     setCustomPresets((current) =>

@@ -56,7 +56,7 @@ import {
 } from "@/features/settings";
 import { FIND_SKIP_ATTRIBUTE, requestFind } from "@/features/find-in-page";
 import { registerZoomScope } from "@/features/interface-zoom";
-import { useLocale, useT } from "@/i18n";
+import { translate, useLocale, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
 import { asPng, copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
@@ -468,8 +468,8 @@ function TabRenameInput({ tab, title }: { tab: BrowserTab; title: string }) {
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (event.key === "Enter") finish(event.currentTarget.value);
-        else if (event.key === "Escape") finish(null);
+        if (event.key === translate("components.enter")) finish(event.currentTarget.value);
+        else if (event.key === translate("components.escape")) finish(null);
       }}
       // The tab drags and activates on these; the field is for typing and selecting.
       onPointerDown={(event) => event.stopPropagation()}
@@ -697,7 +697,7 @@ function TabStrip({
                   if (event.button === 1) closeTab(tab.id);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ")
+                  if (event.key === translate("components.enter") || event.key === " ")
                     activateTab(tab.id);
                 }}
                 className={cn(
@@ -851,7 +851,7 @@ function AddressBar({
             }}
             onBlur={() => setEditing(false)}
             onKeyDown={(event) => {
-              if (event.key === "Escape") {
+              if (event.key === translate("components.escape")) {
                 setValue(address);
                 event.currentTarget.blur();
               }
@@ -1708,7 +1708,7 @@ function BrowserFileToolbar({
   const openInBrowser = () => {
     if (!blob || !tabType) return;
     const url = URL.createObjectURL(new Blob([blob], { type: tabType }));
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
   const consoleLabel = t("browser.file.console");
@@ -2269,7 +2269,7 @@ function OpenSplit({ entry, blob }: { entry: FileEntry; blob: Blob | undefined }
   const openInBrowser = () => {
     if (!blob || !tabType) return;
     const url = URL.createObjectURL(new Blob([blob], { type: tabType }));
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
   const defaultApp = apps?.find((app) => app.default) ?? null;

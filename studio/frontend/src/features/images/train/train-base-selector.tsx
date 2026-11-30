@@ -36,7 +36,7 @@ export function TrainBaseSelector({
 }) {
   const t = useT();
   const family = families.find((f) => f.name === familyName);
-  const label = base ? base.split("/").pop() || base : "Select base model";
+  const label = base ? base.split("/").pop() || base : t("images.selectBaseModel");
 
   return (
     <DropdownMenu>

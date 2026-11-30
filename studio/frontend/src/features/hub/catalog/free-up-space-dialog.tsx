@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -99,7 +99,7 @@ export function FreeUpSpaceDialog({
     }
     if (removed > 0) {
       toast.success(
-        `Removed ${removed} unused asset${removed === 1 ? "" : "s"}, freeing ${formatBytes(freed)}`,
+        translate("hub.removedUnusedAssetFreeing2", { v0: removed, v1: String(removed === 1 ? "" : "s"), v2: String(formatBytes(freed)) }),
       );
       onChange?.();
     }
@@ -158,9 +158,7 @@ export function FreeUpSpaceDialog({
             variant="ghost"
             disabled={deleting}
             onClick={() => onOpenChange(false)}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
           <Button
             variant="destructive"
             disabled={deleting || selectedCompanions.length === 0}

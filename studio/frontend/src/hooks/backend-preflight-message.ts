@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /// Mirrors WORKING_DIRECTORY_UNAVAILABLE in studio/src-tauri/src/preflight/managed.rs.
@@ -32,11 +33,11 @@ function llamaRuntimeFolder(): string {
 }
 
 export function runtimeRepairFailureMessage(error: string): string {
-  return `Unsloth could not repair its llama.cpp runtime. Antivirus may be blocking the download or removing files as they are installed. Allow the runtime folder, usually ${llamaRuntimeFolder()}, in your antivirus, or check your connection, then retry. Repair error: ${error}`;
+  return translate("lib.unslothCouldNotRepairItsLlama2", { v0: String(llamaRuntimeFolder()), v1: error });
 }
 
 export function runtimeRepairRecurrenceMessage(): string {
-  return `Unsloth's llama.cpp runtime is missing files again soon after a repair. Antivirus may be removing them. Allow the runtime folder, usually ${llamaRuntimeFolder()}, in your antivirus, then press Retry to reinstall it.`;
+  return translate("lib.unslothSLlamaCppRuntimeIs2", { v0: String(llamaRuntimeFolder()) });
 }
 
 export function preflightStaleMessage(
@@ -51,10 +52,10 @@ export function preflightStaleMessage(
       typeof navigator !== "undefined" && /Win/i.test(navigator.platform ?? "")
         ? " This usually means a network or roaming profile is not available yet."
         : "";
-    return `Unsloth cannot reach your user folder, so it has nowhere to run from.${cause} Reconnect and try again.`;
+    return translate("lib.unslothCannotReachYourUserFolder2", { v0: cause });
   }
   if (kind === PATH_SETTING_UNRESOLVABLE) {
-    const which = setting ? `${setting} points` : "One of Unsloth's folder settings points";
+    const which = setting ? `${setting} points` : translate("lib.oneOfUnslothSFolderSettings");
     return `${which} somewhere that cannot be resolved, so Unsloth has nowhere safe to run from. Set it to a full path, such as D:\\unsloth-cache, and try again.`;
   }
   // The install is current but files are gone (usually quarantine), so "too old" would mislead.

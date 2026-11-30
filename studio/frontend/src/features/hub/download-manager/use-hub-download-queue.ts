@@ -14,6 +14,7 @@ import {
   useStagedDownload,
   type StagedDownloadEntry,
 } from "./use-staged-download";
+import { translate } from "@/i18n";
 export type Plan = {
   id: number;
   origin?: { repoId: string; filename?: string };
@@ -53,8 +54,8 @@ export function useHubDownloadQueue() {
     publishQueue: false,
     onReady: () => {
       finish();
-      toast.success("Download complete", {
-        description: "Select the model when you are ready to load it.",
+      toast.success(translate("browser.downloads.complete"), {
+        description: translate("hub.selectTheModelWhenYouAre"),
       });
     },
     onCancelled: finish,

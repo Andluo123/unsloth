@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Plain module so the node suite can import it.
@@ -217,8 +218,8 @@ function deriveUsageFace({
       return {
         face: `${approx} tokens`,
         compactFace: approx,
-        label: `Estimated context usage: ${approx} tokens`,
-        totalRowName: "Estimated tokens",
+        label: translate("chat.estimatedContextUsageTokens2", { v0: approx }),
+        totalRowName: translate("chat.estimatedTokens"),
         totalRowValue: approxFull,
         percent: null,
         hasUsageDetails: false,
@@ -228,8 +229,8 @@ function deriveUsageFace({
     return {
       face: `${approx} / ${formatTokenCount(limit)}`,
       compactFace: null,
-      label: `Estimated context usage: ${approx} of ${formatTokenCount(limit)} tokens`,
-      totalRowName: "Estimated total",
+      label: translate("chat.estimatedContextUsageOfTokens2", { v0: approx, v1: String(formatTokenCount(limit)) }),
+      totalRowName: translate("chat.estimatedTotal"),
       totalRowValue: `${approxFull} / ${formatTokenCountFull(limit)}`,
       percent: Math.min((usedTokens / limit) * 100, 100),
       hasUsageDetails: false,
@@ -248,8 +249,8 @@ function deriveUsageFace({
     return {
       face: `${formatTokenCount(usedTokens)} tokens`,
       compactFace: formatTokenCount(usedTokens),
-      label: `Token usage: ${formatTokenCount(usedTokens)} tokens`,
-      totalRowName: "Total tokens",
+      label: translate("chat.tokenUsageTokens2", { v0: String(formatTokenCount(usedTokens)) }),
+      totalRowName: translate("settings.profile.stats.totalTokens"),
       totalRowValue: formatTokenCountFull(usedTokens),
       percent: null,
       hasUsageDetails,
@@ -261,8 +262,8 @@ function deriveUsageFace({
     return {
       face: `— / ${formatTokenCount(limit)}`,
       compactFace: null,
-      label: `Context window: ${formatTokenCount(limit)} tokens, usage not counted yet`,
-      totalRowName: "Context window",
+      label: translate("chat.contextWindowTokensUsageNotCounted2", { v0: String(formatTokenCount(limit)) }),
+      totalRowName: translate("model-picker.contextWindow"),
       totalRowValue: formatTokenCountFull(limit),
       percent: null,
       hasUsageDetails,
@@ -274,8 +275,8 @@ function deriveUsageFace({
   return {
     face: `${formatTokenCount(usedTokens)} / ${formatTokenCount(limit)}`,
     compactFace: null,
-    label: `Context usage: ${formatTokenCount(usedTokens)} of ${formatTokenCount(limit)} tokens`,
-    totalRowName: "Total",
+    label: translate("chat.contextUsageOfTokens2", { v0: String(formatTokenCount(usedTokens)), v1: String(formatTokenCount(limit)) }),
+    totalRowName: translate("generationStats.timing.total"),
     totalRowValue: `${formatTokenCountFull(usedTokens)} / ${formatTokenCountFull(limit)}`,
     percent,
     hasUsageDetails,

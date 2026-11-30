@@ -8,6 +8,7 @@ import type {
   MediaGenerationPresetSettings,
   MediaGenerationPresetState,
 } from "./types";
+import { translate } from "@/i18n";
 
 export class PresetWriteRefused extends Error {}
 
@@ -20,7 +21,7 @@ async function parseResponse<Result>(response: Response) {
       throw new PresetWriteRefused(detail);
     }
     throw new Error(
-      detail ? JSON.stringify(detail) : `Request failed (${response.status})`,
+      detail ? JSON.stringify(detail) : translate("chat.requestFailed2", { v0: response.status }),
     );
   }
   return body as Result;

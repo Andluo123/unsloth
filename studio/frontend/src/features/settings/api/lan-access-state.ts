@@ -303,12 +303,12 @@ export function lanAccessStopDisconnectsOrigin(
 function launchManagedMessage(status: LanAccessStatus): string {
   if (status.wildcardBind) {
     const option = status.bindHost ? ` (--host ${status.bindHost})` : "";
-    return `This launch binds every network interface${option}, so Unsloth is on the network already.`;
+    return translate("settings.thisTextLaunchBindsEveryNetworkInterface2", { v0: option });
   }
   if (!status.bindHost) {
-    return "This launch already puts Unsloth on the network.";
+    return translate("settings.thisTextLaunchAlreadyPutsUnslothOn");
   }
-  return `This launch binds ${status.bindHost} (--host ${status.bindHost}), so Unsloth is on the network already.`;
+  return translate("settings.thisTextLaunchBindsHostSoUnsloth2", { v0: status.bindHost, v1: status.bindHost });
 }
 
 export function lanAccessBlockMessage(
@@ -317,17 +317,17 @@ export function lanAccessBlockMessage(
 ): string | null {
   switch (status?.blockReason) {
     case "server_starting":
-      return "Unsloth is still starting.";
+      return translate("settings.unslothIsStillStarting");
     case "admin_password_change_required":
       return isDesktop
         ? "Set a remote password before putting this server on the network."
-        : "Change the administrator password before putting this server on the network. In the desktop app, run unsloth studio reset-password.";
+        : translate("settings.changeTheAdministratorPasswordBeforePutting");
     case "launch_managed":
       return launchManagedMessage(status);
     case "secure_launch":
-      return "This launch used --secure, which serves only through the Cloudflare link and keeps the raw port closed. Relaunch without --secure to use LAN access.";
+      return translate("settings.thisTextLaunchUsedSecureWhichServes");
     case "colab":
-      return "LAN access is managed by the Colab runtime, which has no local network to join.";
+      return translate("settings.lanAccessIsManagedByThe");
     default:
       return null;
   }
@@ -339,21 +339,21 @@ export function lanAccessErrorMessage(
 ): string | null {
   switch (error) {
     case "no_lan_address":
-      return "No network address found. Connect this machine to Wi-Fi or a wired network, then try again.";
+      return translate("settings.noNetworkAddressFoundConnectThis");
     case "bind_failed":
       return configuredPort === null
-        ? "Could not open any automatic LAN port from 8888 to 8908."
-        : `Port ${configuredPort} is unavailable. Stop the app using it or choose another custom port.`;
+        ? translate("settings.couldNotOpenAnyAutomaticLan")
+        : translate("settings.portIsUnavailableStopTheApp2", { v0: configuredPort });
     case "selected_address_unavailable":
-      return "None of the chosen addresses is on this machine right now. Connect that network, or choose another address.";
+      return translate("settings.noneOfTheChosenAddressesIs");
     case "listener_start_failed":
-      return "The network listener did not start. Check the logs for details.";
+      return translate("settings.theNetworkListenerDidNotStart");
     case "stop_timed_out":
-      return "LAN access could not confirm the port closed. Check the logs, then try again.";
+      return translate("settings.lanAccessCouldNotConfirmThe");
     case null:
     case undefined:
       return null;
     default:
-      return "LAN access failed to start.";
+      return translate("settings.lanAccessFailedToStart");
   }
 }

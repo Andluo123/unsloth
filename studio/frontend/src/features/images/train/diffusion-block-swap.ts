@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { offloadHardwareSupported } from "../../training/api/mappers.ts";
+import { translate } from "@/i18n";
 
 export type DiffusionBlockSwapMode = "off" | "auto" | "count";
 
@@ -39,7 +40,7 @@ export function diffusionBlockSwapSummary(
   swap: { swapped_blocks?: number; total_blocks?: number; pinned_gib?: number } | null | undefined,
 ): string | null {
   if (!swap || swap.swapped_blocks == null || swap.total_blocks == null) return null;
-  if (swap.swapped_blocks <= 0) return `none needed (0 of ${swap.total_blocks} blocks)`;
-  const pinned = swap.pinned_gib != null ? ` (${swap.pinned_gib.toFixed(1)} GiB pinned)` : "";
-  return `${swap.swapped_blocks} of ${swap.total_blocks} blocks from host RAM${pinned}`;
+  if (swap.swapped_blocks <= 0) return translate("images.noneNeeded0OfBlocks2", { v0: swap.total_blocks });
+  const pinned = swap.pinned_gib != null ? translate("images.gibPinned2", { v0: String(swap.pinned_gib.toFixed(1)) }) : "";
+  return translate("images.ofBlocksFromHostRam2", { v0: swap.swapped_blocks, v1: swap.total_blocks, v2: pinned });
 }

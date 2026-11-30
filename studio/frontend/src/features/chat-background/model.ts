@@ -230,7 +230,7 @@ export function sanitizeAdjustments(
 			: "chats",
 		effect: EFFECTS.includes(input.effect as BackgroundEffect)
 			? input.effect!
-			: translate("chatBackground.none"),
+			: "None",
 		visibility: bounded(input.visibility, 100, 70),
 		conversation: bounded(input.conversation, 100, 0),
 		blur: bounded(input.blur, 20, 0),

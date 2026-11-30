@@ -17,6 +17,7 @@ import {
 import type { InferenceStatusResponse } from "@/features/chat/types/api";
 import type { DiffusionStatus } from "@/features/images/api";
 import type { VideoStatus } from "@/features/video/api";
+import { translate } from "@/i18n";
 
 /** What the row is, for the icon and label. */
 export type LoadedModelKind =
@@ -104,42 +105,42 @@ export function loadedModelTarget(
     // An Audio page already on a workflow this model runs stays there: switching it would
     // also stop a generation running on that workflow.
     if (currentAudioWorkflow && workflows.includes(currentAudioWorkflow)) {
-      return { open: "route", to: "/audio", label: "Audio" };
+      return { open: "route", to: "/audio", label: translate("shell.navigation.audio") };
     }
     return {
       open: "route",
       to: "/audio",
       search: { workflow: workflows[0] },
-      label: "Audio",
+      label: translate("shell.navigation.audio"),
     };
   }
   switch (source) {
     case "image":
-      return { open: "route", to: "/images", label: "Images" };
+      return { open: "route", to: "/images", label: translate("shell.navigation.images") };
     case "video":
-      return { open: "route", to: "/video", label: "Video" };
+      return { open: "route", to: "/video", label: translate("shell.navigation.video") };
     case "stt":
-      return { open: "settings", tab: "voice", label: "Voice settings" };
+      return { open: "settings", tab: "voice", label: translate("loadedModels.voiceSettings") };
     case "embedding":
-      return { open: "settings", tab: "data", label: "Data settings" };
+      return { open: "settings", tab: "data", label: translate("loadedModels.dataSettings") };
     default:
-      return { open: "route", to: "/chat", label: "Chat" };
+      return { open: "route", to: "/chat", label: translate("shell.commandPalette.chat") };
   }
 }
 
 export const LOADED_MODEL_KIND_LABELS: Record<LoadedModelKind, string> = {
-  text: "Chat",
-  tts: "Speech",
-  image: "Image",
-  video: "Video",
-  stt: "Dictation",
-  embedding: "Embeddings",
+  text: translate("shell.commandPalette.chat"),
+  tts: translate("assistantUi.speech"),
+  image: translate("imageViewer.title"),
+  video: translate("shell.navigation.video"),
+  stt: translate("settings.keyboardShortcuts.actions.startDictation.label"),
+  embedding: translate("hub.embeddings"),
 };
 
 const AUDIO_WORKFLOW_KIND_LABELS: Partial<Record<AudioWorkflowId, string>> = {
-  music: "Music",
-  separate: "Separation",
-  convert: "Voice conversion",
+  music: translate("settings.apiKeys.audioApi.music"),
+  separate: translate("loadedModels.separation"),
+  convert: translate("audio.voiceConversion"),
 };
 
 export function loadedModelKindLabel(
@@ -244,7 +245,7 @@ export function describeInferenceStatus(
       detail: joinDetail(
         runtime,
         status.gguf_variant,
-        status.is_vision ? "Vision" : null,
+        status.is_vision ? translate("assistantUi.vision") : null,
       ),
       ...residentMib(status.resident_mib),
       ...(typeof status.resident_on_gpu === "boolean" ? { residentOnGpu: status.resident_on_gpu } : {}),
@@ -258,7 +259,7 @@ export function describeInferenceStatus(
       kind: "text",
       source: "chat",
       name,
-      detail: "Loading",
+      detail: translate("decisions.modelLoading"),
       loading: true,
     });
   }
@@ -284,7 +285,7 @@ export function describeInferenceStatus(
       source: "chat",
       name,
       ...(twin ? { label: `${name}:${quant}` } : {}),
-      detail: joinDetail(twin ? quant : null, "Also serving"),
+      detail: joinDetail(twin ? quant : null, translate("floatingPanels.loadedModels.alsoServing")),
       servingCheckpoint: checkpoint,
     });
     const shown = entries.find((entry) => entry.id === `chat:${active}`);
@@ -302,7 +303,7 @@ export function describeInferenceStatus(
       kind: "text",
       source: "chat",
       name,
-      detail: "Still in memory",
+      detail: translate("floatingPanels.loadedModels.stillInMemory"),
       inactive: true,
     });
   }
@@ -432,7 +433,7 @@ export function describeSttStatus(
         kind: "stt",
         source: "stt",
         name: STT_ENGINE_LABELS[engine],
-        detail: "Loading",
+        detail: translate("decisions.modelLoading"),
         sttEngine: engine,
         loading: true,
       });
@@ -507,8 +508,8 @@ export function withPendingLoads(
       id: `${source}:pending`,
       kind: PENDING_KINDS[source],
       source,
-      name: model ?? "Loading model",
-      detail: "Loading",
+      name: model ?? translate("studio.progress.phase.loadingModel"),
+      detail: translate("decisions.modelLoading"),
       loading: true,
     });
   }
@@ -542,7 +543,7 @@ export function describeEmbeddingStatus(
       kind: "embedding",
       source: "embedding",
       name: embeddingRowName(status),
-      detail: "Documents",
+      detail: translate("library.toolbar.documents"),
     },
   ];
 }
@@ -550,7 +551,7 @@ export function describeEmbeddingStatus(
 export function embeddingRowName(
   status: EmbeddingStatusResponse | null,
 ): string {
-  return (status?.loaded ? status.embedding_model : undefined) || "Embedding model";
+  return (status?.loaded ? status.embedding_model : undefined) || translate("settings.general.rag.embeddingModel");
 }
 
 export function heldByAnotherAccount(

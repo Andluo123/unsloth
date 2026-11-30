@@ -10,6 +10,7 @@ import {
   validatePinOperation,
   type PinOperation,
 } from "./pinned-chats-sync.ts";
+import { translate } from "@/i18n";
 
 export interface PinnedChatsFallbackState {
   baseIds: string[];
@@ -75,7 +76,7 @@ function isUnsupported(error: unknown): boolean {
       type === "value_error" &&
       loc.length === 1 &&
       loc[0] === "expectedAbsent" &&
-      msg === "Value error, Unknown chat settings field(s): pinnedChatIds"
+      msg === translate("chat.valueErrorUnknownChatSettingsField")
     );
   });
   return onlyUnsupportedPins && rejectsPinField;
@@ -123,19 +124,19 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
   let recoveredOnLoad = false;
 
   function assertCurrent(epoch: number): void {
-    if (epoch !== generation) throw new Error("Pinned chat session changed");
+    if (epoch !== generation) throw new Error(translate("chat.pinnedChatSessionChanged"));
   }
 
   function readFallback(): PinnedChatsFallbackState | undefined {
     const state = options.readFallback();
     if (state === undefined) return undefined;
     if (!state || !Array.isArray(state.operations) || state.operations.length > 10_000)
-      throw new PinnedChatsValidationError("Invalid local pin journal");
+      throw new PinnedChatsValidationError(translate("chat.invalidLocalPinJournal"));
     const baseIds = validatePinnedIds(state.baseIds);
     const pinnedIds = validatePinnedIds(state.pinnedIds);
     const operations = state.operations.map(validatePinOperation);
     if (!baseIds || !pinnedIds || new Set(operations.map((op) => op.operationId)).size !== operations.length)
-      throw new PinnedChatsValidationError("Invalid local pin journal");
+      throw new PinnedChatsValidationError(translate("chat.invalidLocalPinJournal"));
     return { baseIds, pinnedIds, operations };
   }
 
@@ -158,10 +159,10 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
 
   function validateResult(result: { pinnedIds: string[] | undefined; applied: boolean }) {
     if (!result || typeof result.applied !== "boolean")
-      throw new PinnedChatsValidationError("Invalid pinned chats response");
+      throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
     const pinnedIds = validatePinnedIds(result.pinnedIds);
     if (result.applied && pinnedIds === undefined)
-      throw new PinnedChatsValidationError("Invalid pinned chats response");
+      throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
     return { pinnedIds, applied: result.applied };
   }
 
@@ -177,7 +178,7 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
     const result = validateResult(await options.compareAndSet(undefined, ids));
     assertCurrent(epoch);
     if (result.pinnedIds === undefined)
-      throw new PinnedChatsValidationError("Invalid pin migration response");
+      throw new PinnedChatsValidationError(translate("chat.invalidPinMigrationResponse"));
     return result.pinnedIds;
   }
 
@@ -196,7 +197,7 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
           break;
         }
       }
-      if (!applied) throw new ReplayConflictError("Pinned chats changed in another browser. Please try again.");
+      if (!applied) throw new ReplayConflictError(translate("chat.pinnedChatsChangedInAnotherBrowser"));
     }
     assertCurrent(epoch);
     // Cleared only once every write is acknowledged; the server deduplicates a retried replay.
@@ -209,7 +210,7 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
 
   function localCompareAndSet(expected: string[] | undefined, next: string[], operation?: PinOperation) {
     const state = readFallback();
-    if (!state) throw new Error("Local pinned chats are unavailable");
+    if (!state) throw new Error(translate("chat.localPinnedChatsAreUnavailable"));
     // A pin another tab's unpin already fenced arrived late: acknowledge it, never apply it.
     const replayId = operation && (operation.serverId ?? operation.operationId);
     if (replayId && state.operations.some((entry) => entry.cancels?.includes(replayId)))
@@ -218,11 +219,11 @@ export function createPinnedChatsTransport(options: PinnedChatsTransportOptions)
     if (!existing && !sameIds(expected, state.pinnedIds))
       return { pinnedIds: state.pinnedIds, applied: false };
     if (!existing && !operation && !sameIds(next, state.pinnedIds))
-      throw new PinnedChatsValidationError("A local pin change requires an operation");
+      throw new PinnedChatsValidationError(translate("chat.aLocalPinChangeRequiresAn"));
     const operations = existing || !operation
       ? state.operations : [...state.operations, validatePinOperation(operation)];
     if (operations.length > 10_000)
-      throw new PinnedChatsValidationError("Too many pending pin changes");
+      throw new PinnedChatsValidationError(translate("chat.tooManyPendingPinChanges"));
     const pinnedIds = existing || !operation
       ? state.pinnedIds : validatePinnedIds(applyPinOperation(state.pinnedIds, operation))!;
     options.writeFallback({ ...state, pinnedIds, operations });

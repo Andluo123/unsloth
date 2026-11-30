@@ -1,7 +1,8 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-export const DEEP_RESEARCH_STARTED_MARKER = "Deep Research has started";
+export const DEEP_RESEARCH_STARTED_MARKER = translate("chat.deepResearchHasStarted");
 
 /** `CreateResearchRun.question`'s max_length; a longer question would 422. */
 export const DEEP_RESEARCH_QUESTION_MAX_CHARS = 2000;

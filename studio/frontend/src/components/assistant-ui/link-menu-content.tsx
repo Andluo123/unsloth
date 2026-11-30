@@ -21,7 +21,7 @@ import {
   useBrowserPrefsStore,
 } from "@/features/browser";
 import { startLibraryChat } from "@/features/library";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
 import { copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
@@ -143,7 +143,7 @@ async function sandboxAbsolutePath(sessionId: string, file: string): Promise<str
   const response = await authFetch(`${prefix}${query}`);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { path } = (await response.json()) as { path?: unknown };
-  if (typeof path !== "string" || !path) throw new Error("No folder");
+  if (typeof path !== "string" || !path) throw new Error(translate("assistantUi.noFolder"));
   const separator = path.includes("\\") && !path.includes("/") ? "\\" : "/";
   return `${path.replace(/[\\/]+$/, "")}${separator}${file.split("/").join(separator)}`;
 }

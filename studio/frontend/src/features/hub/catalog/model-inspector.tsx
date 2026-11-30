@@ -135,7 +135,7 @@ export function ViewRepositoryButton({
         )}
       </TooltipTrigger>
       <TooltipContent side="bottom" className="tooltip-compact">
-        {online ? `Open on ${hubName}` : "Unavailable offline"}
+        {online ? t("hub.openOn2", { v0: hubName }) : t("hub.unavailableOffline")}
       </TooltipContent>
     </Tooltip>
   );
@@ -257,7 +257,7 @@ export function BaseModelSearchChip({
         strokeWidth={1.75}
         className="size-3.5 shrink-0 text-muted-foreground"
       />
-      <span className="shrink-0 text-muted-foreground">Base</span>
+      <span className="shrink-0 text-muted-foreground">{t("chat.base")}</span>
       <span className="min-w-0 truncate font-medium text-foreground">
         {baseModel}
       </span>
@@ -335,10 +335,10 @@ function ModelStatusChips({
     : "";
   const vramDetail = vramInfo
     ? vramInfo.status === "exceeds"
-      ? "A 4-bit load is likely to exceed the current GPU budget. Higher-precision loads need even more."
+      ? t("hub.a4BitLoadIsLikely")
       : vramInfo.status === "tight"
-        ? "A 4-bit load should fit, with limited headroom for context and activations."
-        : "A 4-bit load should fit comfortably on the current GPU."
+        ? t("hub.a4BitLoadShouldFit")
+        : t("hub.a4BitLoadShouldFit2")
     : "";
 
   return (
@@ -354,9 +354,7 @@ function ModelStatusChips({
             side="bottom"
             sideOffset={6}
             className="tooltip-compact max-w-xs"
-          >
-            This model may not be supported yet.
-            {unslothSupport.reason && (
+          >{t("hub.thisTextModelMayNotBeSupported")}{unslothSupport.reason && (
               <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
                 {unslothSupport.reason}
               </span>
@@ -590,7 +588,7 @@ export const ModelInspector = memo(function ModelInspector({
           <p className="max-w-sm text-ui-12p5 leading-5 text-muted-foreground">
             {isDataset
               ? "Choose a dataset from the catalog to inspect its download state and details."
-              : "Choose an item from the catalog to inspect its hardware fit, download state, and model card."}
+              : t("hub.chooseAnItemFromTheCatalog")}
           </p>
         </div>
       </div>
@@ -601,7 +599,7 @@ export const ModelInspector = memo(function ModelInspector({
   const updatedRaw = model.updatedAt
     ? formatRelativeShort(model.updatedAt)
     : formatLocalUpdated(model.localUpdatedAt);
-  const updatedLabel = updatedRaw === "Unknown update" ? "N/A" : updatedRaw;
+  const updatedLabel = updatedRaw === t("hub.unknownUpdate") ? "N/A" : updatedRaw;
   const createdLabel = model.createdAt
     ? formatShortDate(model.createdAt)
     : null;
@@ -609,16 +607,14 @@ export const ModelInspector = memo(function ModelInspector({
   const gatedAccess = model.gated !== false && model.gated !== undefined;
   const downloadsTooltip =
     model.downloadsAllTime != null ? (
-      <>
-        Downloads (30 days)
-        <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
+      <>{t("hub.downloads30Days")}<span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
           {formatCompact(model.downloadsAllTime)} all time
         </span>
       </>
     ) : (
-      "Downloads"
+      t("browser.agentSettings.downloads")
     );
-  const taskLabel = formatPipelineTag(model.pipelineTag) ?? "General";
+  const taskLabel = formatPipelineTag(model.pipelineTag) ?? t("settings.tabs.general");
   const licenseLabel = model.license ?? "N/A";
   const baseModelSearchTerm = model.baseModelHubId ?? model.baseModel ?? null;
   const paramsLabel = model.totalParams
@@ -712,9 +708,7 @@ export const ModelInspector = memo(function ModelInspector({
 
         <div className="mt-4 flex flex-wrap items-center gap-1.5">
           {isDataset && (
-            <span className="inline-flex shrink-0 items-center rounded-full border border-violet-500/40 bg-transparent px-2 py-0.5 text-ui-11p5 font-medium text-violet-600 dark:text-violet-400">
-              Dataset
-            </span>
+            <span className="inline-flex shrink-0 items-center rounded-full border border-violet-500/40 bg-transparent px-2 py-0.5 text-ui-11p5 font-medium text-violet-600 dark:text-violet-400">{t("studio.wizard.datasetTitle")}</span>
           )}
           {!isDataset && (
             <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-muted px-2.5 text-ui-11p5 font-medium text-foreground dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]">
@@ -731,8 +725,8 @@ export const ModelInspector = memo(function ModelInspector({
               {taskLabel}
             </span>
           )}
-          {model.private && <AccessChip label="Private" />}
-          {gatedAccess && <AccessChip label="Gated" />}
+          {model.private && <AccessChip label={t("hub.privateText")} />}
+          {gatedAccess && <AccessChip label={t("hub.gated")} />}
           {model.capabilities.map((capability) => (
             <CapabilityPill key={capability.key} capability={capability} />
           ))}
@@ -800,7 +794,7 @@ export const ModelInspector = memo(function ModelInspector({
               unsupportedReason={
                 unslothSupport.status === "unsupported" &&
                 !unslothSupport.supportedIn
-                  ? (unslothSupport.reason ?? "Unsupported format")
+                  ? (unslothSupport.reason ?? t("hub.unsupportedFormat"))
                   : null
               }
               onRun={runAction}
@@ -852,16 +846,16 @@ export const ModelInspector = memo(function ModelInspector({
           <p className="mb-3 text-ui-11p5 leading-snug text-muted-foreground">{t("hub.couldnTLoadFullDetailsFrom")}</p>
         )}
         <StatGrid>
-          <StatRow label="Updated" value={updatedLabel} icon={Calendar03Icon} />
+          <StatRow label={t("settings.data.library.updated")} value={updatedLabel} icon={Calendar03Icon} />
           {createdLabel && (
             <StatRow
-              label="Created"
+              label={t("settings.accounts.created")}
               value={createdLabel}
               icon={CalendarAdd01Icon}
             />
           )}
           <StatRow
-            label="Downloads"
+            label={t("browser.agentSettings.downloads")}
             tooltip={downloadsTooltip}
             value={
               model.downloads !== undefined
@@ -871,32 +865,32 @@ export const ModelInspector = memo(function ModelInspector({
             icon={Download01Icon}
           />
           <StatRow
-            label="Likes"
+            label={t("hub.likes")}
             value={
               model.likes !== undefined ? formatCompact(model.likes) : "N/A"
             }
             icon={FavouriteIcon}
           />
           {!isDataset && (
-            <StatRow label="Parameters" value={paramsLabel} icon={CpuIcon} />
+            <StatRow label={t("studio.wizard.paramsTitle")} value={paramsLabel} icon={CpuIcon} />
           )}
           {libraryLabel && (
             <StatRow
-              label="Library"
+              label={t("shell.navigation.library")}
               value={libraryLabel}
               icon={LibrariesIcon}
             />
           )}
           {isDataset && datasetSize?.numRows != null && (
             <StatRow
-              label="Rows"
+              label={t("studio.dataset.rows")}
               value={formatCompact(datasetSize.numRows)}
               icon={Database02Icon}
             />
           )}
           {isDataset && datasetSizeBytes != null && (
             <StatRow
-              label="Size"
+              label={t("library.toolbar.sortSize")}
               value={formatBytes(datasetSizeBytes)}
               icon={PackageIcon}
             />
@@ -912,7 +906,7 @@ export const ModelInspector = memo(function ModelInspector({
             )}
           {languages.length > 0 && (
             <StatRow
-              label="Languages"
+              label={t("hub.languages")}
               value={
                 languages.length > 3
                   ? `${languages.slice(0, 3).join(", ")} +${languages.length - 3}`
@@ -921,7 +915,7 @@ export const ModelInspector = memo(function ModelInspector({
               icon={InternetIcon}
             />
           )}
-          <StatRow label="License" value={licenseLabel} icon={LicenseIcon} />
+          <StatRow label={t("settings.about.license.sectionTitle")} value={licenseLabel} icon={LicenseIcon} />
         </StatGrid>
         <ModelStatusChips
           isDataset={isDataset}

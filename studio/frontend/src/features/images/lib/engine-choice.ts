@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // GGUF engine pick per checkpoint; a refused load is not recorded, so it never replays.
@@ -12,10 +13,10 @@ export const ENGINE_OPTIONS: Array<[EngineChoice, string]> = [
 ];
 
 export const ENGINE_HINT =
-  "Which engine runs this GGUF. Auto keeps the host's choice: diffusers on a GPU, native sd.cpp on CPU. Native usually needs less VRAM, but has no torch.compile or quantised fast paths and is often slower on CUDA. Applies on the next load (Reapply).";
+  translate("images.whichEngineRunsThisGgufAuto");
 
 export const ENGINE_HINT_CPU_ONLY =
-  "Which engine runs this GGUF. This device has no GPU PyTorch can use, so GGUF image models run on the native sd.cpp engine only. Applies on the next load (Reapply).";
+  translate("images.whichEngineRunsThisGgufThis");
 
 const KEY = "unsloth:images:engine-by-model";
 

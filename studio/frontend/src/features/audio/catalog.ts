@@ -19,6 +19,7 @@ import {
   sttRepoIdForSidecarKey,
   sttSidecarKeyFor,
 } from "./stt-artifacts";
+import { translate } from "@/i18n";
 
 export {
   sttEngineForRepoId,
@@ -149,11 +150,11 @@ const CAPABILITY_LABEL: Record<
   AudioTask | "music" | "clone" | "edit" | "convert" | "separate",
   string
 > = {
-  music: "Music generation",
-  separate: "Source separation",
-  clone: "Voice cloning",
-  edit: "Speech editing",
-  convert: "Voice conversion",
+  music: translate("audio.musicGeneration"),
+  separate: translate("audio.sourceSeparation"),
+  clone: translate("audio.voiceCloning"),
+  edit: translate("audio.speechEditing"),
+  convert: translate("audio.voiceConversion"),
   tts: "Text-to-speech",
   stt: "Speech-to-text",
 };

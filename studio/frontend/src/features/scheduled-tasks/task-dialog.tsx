@@ -44,7 +44,7 @@ import {
   useExternalProvidersStore,
 } from "@/features/chat";
 import { useDeviceInventorySources } from "@/features/hub";
-import { type TranslationKey, useLocale, useT } from "@/i18n";
+import { translate, type TranslationKey, useLocale, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { primeNativeNotificationPermission } from "@/lib/native-notifications";
@@ -93,7 +93,7 @@ function askToNotify(): void {
     void primeNativeNotificationPermission();
     return;
   }
-  if ("Notification" in window && Notification.permission === "default") {
+  if (translate("chat.notification") in window && Notification.permission === "default") {
     void Notification.requestPermission().catch(() => undefined);
   }
 }
@@ -157,12 +157,12 @@ const CONNECTION_LEVELS: readonly TaskReasoningEffort[] = ["minimal", "low", "me
 
 /** A connection's level as the Chat composer names it (formatReasoningEffortLabel). */
 function levelLabel(level: TaskReasoningEffort, modelId: string | undefined): string {
-  if (level === "max") return "Max";
+  if (level === "max") return translate("assistantUi.max");
   if (level === "xhigh") {
     const normalized = modelId?.trim().toLowerCase() ?? "";
     return normalized.startsWith("claude-opus-4-6") || normalized.startsWith("claude-sonnet-4-6")
-      ? "Max"
-      : "Extra High";
+      ? translate("assistantUi.max")
+      : translate("assistantUi.extraHigh");
   }
   return level.charAt(0).toUpperCase() + level.slice(1);
 }
@@ -400,7 +400,7 @@ export function TaskDialog({
           field?.setSelectionRange(field.value.length, field.value.length);
         }}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          if (event.key === translate("components.enter") && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
             void save();
           }

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -68,13 +68,13 @@ export function MediaGenerationPresetControl({
       trimmed === DEFAULT_PRESET_NAME);
   let saveLabel = t("picker.hfToken.saved");
   if (trimmed === DEFAULT_PRESET_NAME) {
-    saveLabel = "Save copy";
+    saveLabel = t("generationPresets.saveCopy");
   } else if (!matching) {
-    saveLabel = "Save";
+    saveLabel = t("browser.downloadPrompt.save");
   } else if (matching.name !== activePreset) {
-    saveLabel = "Overwrite";
+    saveLabel = t("generationPresets.overwrite");
   } else if (hasUnsavedChanges) {
-    saveLabel = "Update";
+    saveLabel = t("settings.about.engines.update");
   }
   const changeOpen = (nextOpen: boolean) => {
     setOpen(nextOpen);
@@ -126,7 +126,7 @@ export function MediaGenerationPresetControl({
           {hasUnsavedChanges ? (
             <span
               className="absolute right-1 top-1 size-1.5 shrink-0 rounded-full bg-amber-500 ring-2 ring-background sm:static sm:ring-0"
-              aria-label="Modified"
+              aria-label={t("library.toolbar.sortModified")}
             />
           ) : null}
           <HugeiconsIcon
@@ -148,12 +148,10 @@ export function MediaGenerationPresetControl({
         <div className="shrink-0 border-b border-border/60 px-4 py-3.5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-heading text-sm font-medium">
-              {kind === "training" ? "Training presets" : "Generation presets"}
+              {kind === "training" ? t("generationPresets.trainingPresets") : t("generationPresets.generationPresets")}
             </p>
             {hasUnsavedChanges ? (
-              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-ui-10 font-medium text-amber-700 dark:text-amber-300">
-                Modified
-              </span>
+              <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-ui-10 font-medium text-amber-700 dark:text-amber-300">{t("library.toolbar.sortModified")}</span>
             ) : null}
           </div>
         </div>
@@ -207,7 +205,7 @@ export function MediaGenerationPresetControl({
               disabled={saving}
               onChange={(event) => setDraftName(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Enter" && canSave) {
+                if (event.key === translate("components.enter") && canSave) {
                   event.preventDefault();
                   save().catch(() => undefined);
                 }
@@ -258,9 +256,7 @@ export function MediaGenerationPresetControl({
               onClick={() => remove().catch(() => undefined)}
               className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />
-              Delete preset
-            </button>
+              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />{t("generationPresets.deleteTextPreset")}</button>
           ) : null}
         </div>
       </PopoverContent>

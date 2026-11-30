@@ -4,6 +4,7 @@
 import { authFetch, getAuthSessionEpoch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 import type { TaskSchedule } from "./schedule";
+import { translate } from "@/i18n";
 
 export const SCHEDULED_TASKS_API = "/api/scheduled-tasks";
 
@@ -105,7 +106,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     {
       beforeRetry: () => {
         if (getAuthSessionEpoch() !== epoch) {
-          throw new Error("Signed out before the scheduled task was saved.");
+          throw new Error(translate("scheduledTasks.signedOutBeforeTheScheduledTask"));
         }
       },
     },

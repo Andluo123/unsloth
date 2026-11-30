@@ -29,7 +29,7 @@ import { useChatPreferencesStore } from "@/features/chat";
 import { Switch } from "@/components/ui/switch";
 import { useSliderDraft } from "@/hooks/use-slider-draft";
 import { NumericValueInput } from "@/features/model-picker/components/numeric-value-input";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -125,18 +125,18 @@ export function ActiveColorControl({
 
 /* ------------------------------ Typography ------------------------------ */
 // Mirrors html.client-mac (theme-boot.js), which swaps the sans default to the system font.
-const SYSTEM_SANS_NAME = "SF Pro";
+const SYSTEM_SANS_NAME = translate("settings.sfPro");
 const DEFAULT_SANS_NAME =
   typeof document !== "undefined" &&
   document.documentElement.classList.contains("client-mac")
     ? SYSTEM_SANS_NAME
-    : "Inter Variable";
+    : translate("settings.interVariable");
 
 const DEFAULT_FONT_NAMES = {
   ui: DEFAULT_SANS_NAME,
-  heading: "Hellix",
+  heading: translate("settings.hellix"),
   chat: DEFAULT_SANS_NAME,
-  code: "JetBrains Mono",
+  code: translate("settings.jetbrainsMono"),
 } as const;
 
 const BUNDLED_FONTS = [
@@ -151,66 +151,66 @@ const BUNDLED_FONTS = [
 /* ----------------------------- Device fonts ------------------------------ */
 // Probed by canvas measurement when the Local Font Access API is unavailable or denied.
 const CANDIDATE_DEVICE_FONTS = [
-  "American Typewriter",
-  "Andale Mono",
-  "Arial",
-  "Avenir",
-  "Avenir Next",
-  "Baskerville",
-  "Calibri",
-  "Cambria",
-  "Candara",
-  "Cantarell",
-  "Charter",
-  "Comic Sans MS",
-  "Consolas",
-  "Constantia",
-  "Corbel",
-  "Courier",
-  "Courier New",
-  "DejaVu Sans",
-  "DejaVu Sans Mono",
-  "DejaVu Serif",
-  "Didot",
-  "Fira Sans",
-  "Franklin Gothic Medium",
-  "Futura",
-  "Geneva",
-  "Georgia",
-  "Gill Sans",
-  "Helvetica",
-  "Helvetica Neue",
-  "Hoefler Text",
-  "IBM Plex Mono",
-  "IBM Plex Sans",
-  "Impact",
-  "Inconsolata",
-  "Iosevka",
-  "Lato",
-  "Liberation Mono",
-  "Liberation Sans",
-  "Liberation Serif",
-  "Lucida Grande",
-  "Menlo",
-  "Monaco",
-  "Montserrat",
-  "Noto Sans",
-  "Noto Serif",
-  "Nunito",
-  "Open Sans",
-  "Optima",
-  "Palatino",
-  "Roboto",
-  "Rockwell",
-  "Segoe UI",
-  "Seravek",
-  "Source Sans Pro",
-  "Tahoma",
-  "Times",
-  "Times New Roman",
-  "Trebuchet MS",
-  "Ubuntu",
-  "Verdana",
+  translate("settings.americanTypewriter"),
+  translate("settings.andaleMono"),
+  translate("settings.arial"),
+  translate("settings.avenir"),
+  translate("settings.avenirNext"),
+  translate("settings.baskerville"),
+  translate("settings.calibri"),
+  translate("settings.cambria"),
+  translate("settings.candara"),
+  translate("settings.cantarell"),
+  translate("settings.charter"),
+  translate("settings.comicSansMs"),
+  translate("settings.consolas"),
+  translate("settings.constantia"),
+  translate("settings.corbel"),
+  translate("settings.courier"),
+  translate("settings.courierNew"),
+  translate("settings.dejavuSans"),
+  translate("settings.dejavuSansMono"),
+  translate("settings.dejavuSerif"),
+  translate("settings.didot"),
+  translate("settings.firaSans"),
+  translate("settings.franklinGothicMedium"),
+  translate("settings.futura"),
+  translate("settings.geneva"),
+  translate("settings.georgia"),
+  translate("settings.gillSans"),
+  translate("settings.helvetica"),
+  translate("settings.helveticaNeue"),
+  translate("settings.hoeflerText"),
+  translate("settings.ibmPlexMono"),
+  translate("settings.ibmPlexSans"),
+  translate("settings.impact"),
+  translate("settings.inconsolata"),
+  translate("settings.iosevka"),
+  translate("settings.lato"),
+  translate("settings.liberationMono"),
+  translate("settings.liberationSans"),
+  translate("settings.liberationSerif"),
+  translate("settings.lucidaGrande"),
+  translate("settings.menlo"),
+  translate("settings.monaco"),
+  translate("settings.montserrat"),
+  translate("settings.notoSans"),
+  translate("settings.notoSerif"),
+  translate("settings.nunito"),
+  translate("settings.openSans"),
+  translate("settings.optima"),
+  translate("settings.palatino"),
+  translate("settings.roboto"),
+  translate("settings.rockwell"),
+  translate("settings.segoeUi"),
+  translate("settings.seravek"),
+  translate("settings.sourceSansPro"),
+  translate("settings.tahoma"),
+  translate("settings.times"),
+  translate("settings.timesNewRoman"),
+  translate("settings.trebuchetMs"),
+  translate("settings.ubuntu"),
+  translate("settings.verdana"),
 ];
 
 function detectFontsByMeasurement(candidates: string[]): string[] {
@@ -615,7 +615,7 @@ function useFolderFonts(): FolderFont[] {
 }
 
 function fontNameFromFile(fileName: string, taken: Set<string>): string {
-  const base = fontBaseName(fileName).slice(0, 60) || "Imported font";
+  const base = fontBaseName(fileName).slice(0, 60) || translate("settings.importedFont");
   let candidate = base;
   let suffix = 2;
   while (taken.has(candidate)) {
@@ -805,7 +805,7 @@ function SizeInput({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
+          if (e.key === translate("components.enter")) {
             commit();
             e.currentTarget.blur();
           }

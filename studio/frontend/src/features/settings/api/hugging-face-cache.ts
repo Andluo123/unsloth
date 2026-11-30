@@ -7,6 +7,7 @@ import {
   invalidateGgufVariantsCache,
 } from "@/features/hub";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type HuggingFaceCacheSettings = {
   cacheHome: string;
@@ -61,7 +62,7 @@ export async function loadHuggingFaceCacheSettings() {
     throw new Error(
       await readFastApiError(
         response,
-        "Failed to load the model cache location",
+        translate("settings.failedToLoadTheModelCache"),
       ),
     );
   }
@@ -79,7 +80,7 @@ export async function updateHuggingFaceCacheSettings(cacheHome: string | null) {
     throw new Error(
       await readFastApiError(
         response,
-        "Failed to update the model cache location",
+        translate("settings.failedToUpdateTheModelCache"),
       ),
     );
   }

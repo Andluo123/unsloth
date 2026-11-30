@@ -8,6 +8,7 @@ import { type AudioSourceSelection, sourceRefOf } from "../audio-run-request";
 import { INDEX_TTS2_EMOTIONS, emotionVectorString } from "../clone-policy";
 import type { AudioSourceStatus } from "../hooks/audio-source-state";
 import type { AudioModelContext, AudioRunPatch, AudioToolPanel } from "./types";
+import { translate } from "@/i18n";
 
 type AudioToolPanelLogic<V> = Omit<AudioToolPanel<V>, "Component">;
 
@@ -61,7 +62,7 @@ export const qwen3TimbreLogic: AudioToolPanelLogic<TimbreOnlyValue> = {
   id: "qwen3-timbre",
   families: ["qwen3_tts"],
   workflows: ["clone"],
-  title: "Timbre only",
+  title: translate("audio.timbreOnly"),
   claims: ["x_vector_only_mode"],
   initial: (specs) => ({
     timbreOnly: boolDefault(specs, "x_vector_only_mode", false),
@@ -88,21 +89,21 @@ export interface EmotionValue {
 
 export function emotionSourceProblem(status: AudioSourceStatus): string | null {
   if (status.phase === "uploading" || status.phase === "recording") {
-    return "Waiting for the emotion clip to finish uploading.";
+    return translate("audio.waitingForTheEmotionClipTo");
   }
   if (status.phase === "error") return status.message;
-  if (status.phase === "expired") return "The emotion clip expired. Add it again.";
+  if (status.phase === "expired") return translate("audio.theEmotionClipExpiredAddIt");
   return null;
 }
 
 export const EMOTION_AUDIO_MISSING =
-  "Add the clip whose emotion to copy, or switch Emotion to From text.";
+  translate("audio.addTheClipWhoseEmotionTo");
 
 export const indexTts2EmotionLogic: AudioToolPanelLogic<EmotionValue> = {
   id: "index-emotion",
   families: ["index_tts2"],
   workflows: ["clone"],
-  title: "Emotion",
+  title: translate("audio.emotion"),
   claims: [
     "emotion_vector",
     "emotion_alpha",
@@ -163,7 +164,7 @@ export const chatterboxExpressivenessLogic: AudioToolPanelLogic<ExpressivenessVa
     id: "chatterbox-expressiveness",
     families: ["chatterbox"],
     workflows: ["clone"],
-    title: "Expressiveness",
+    title: translate("audio.expressiveness"),
     claims: ["exaggeration", "guidance_scale"],
     initial: (specs) => ({
       exaggeration: numberDefault(specs, "exaggeration", 0.5),
@@ -185,13 +186,13 @@ export interface CosyVoiceModeValue {
 }
 
 export const COSYVOICE_INSTRUCTION_MISSING =
-  "Write the instruction for Instruct, or pick another mode.";
+  translate("audio.writeTheInstructionForInstructOr");
 
 export const cosyVoiceModeLogic: AudioToolPanelLogic<CosyVoiceModeValue> = {
   id: "cosyvoice-mode",
   families: ["cosyvoice3"],
   workflows: ["clone"],
-  title: "Mode",
+  title: translate("settings.debugging.mode"),
   claims: ["template_name", "instruction"],
   initial: () => ({ mode: "zero_shot", instruction: "" }),
   toRequest: (value) => {
@@ -223,26 +224,26 @@ export interface SpeedDialectValue {
 }
 
 export const F5_DIALECTS: readonly { value: string; label: string }[] = [
-  { value: "UNK", label: "Auto" },
-  { value: "MSA", label: "Modern Standard Arabic" },
-  { value: "SAU", label: "Saudi" },
-  { value: "UAE", label: "Emirati" },
-  { value: "ALG", label: "Algerian" },
-  { value: "IRQ", label: "Iraqi" },
-  { value: "EGY", label: "Egyptian" },
-  { value: "MAR", label: "Moroccan" },
-  { value: "OMN", label: "Omani" },
-  { value: "TUN", label: "Tunisian" },
-  { value: "LEV", label: "Levantine" },
-  { value: "SDN", label: "Sudanese" },
-  { value: "LBY", label: "Libyan" },
+  { value: "UNK", label: translate("settings.sandbox.memoryAuto") },
+  { value: "MSA", label: translate("audio.modernStandardArabic") },
+  { value: "SAU", label: translate("audio.saudi") },
+  { value: "UAE", label: translate("audio.emirati") },
+  { value: "ALG", label: translate("audio.algerian") },
+  { value: "IRQ", label: translate("audio.iraqi") },
+  { value: "EGY", label: translate("audio.egyptian") },
+  { value: "MAR", label: translate("audio.moroccan") },
+  { value: "OMN", label: translate("audio.omani") },
+  { value: "TUN", label: translate("audio.tunisian") },
+  { value: "LEV", label: translate("audio.levantine") },
+  { value: "SDN", label: translate("audio.sudanese") },
+  { value: "LBY", label: translate("audio.libyan") },
 ];
 
 export const f5SpeedDialectLogic: AudioToolPanelLogic<SpeedDialectValue> = {
   id: "f5-speed-dialect",
   families: ["f5_tts"],
   workflows: ["clone"],
-  title: "Speed and dialect",
+  title: translate("audio.speedAndDialect"),
   claims: ["speed", "dialect"],
   initial: () => ({ speed: 1, dialect: "UNK" }),
   toRequest: (value) => ({
@@ -263,9 +264,9 @@ export interface SpeakVoiceValue {
 }
 
 export const SAVED_VOICE_MISSING =
-  "Pick a saved voice, or switch Voice to Built-in.";
+  translate("audio.pickASavedVoiceOrSwitch");
 export const SAVED_VOICE_DELETED =
-  "That saved voice was deleted. Pick another one, or switch Voice to Built-in.";
+  translate("audio.thatSavedVoiceWasDeletedPick");
 export const SAVED_VOICE_NO_TRANSCRIPT =
   "This voice has no transcript, and this model needs one. Add it on Clone, or pick another voice.";
 
@@ -308,7 +309,7 @@ export const speakVoiceLogic: AudioToolPanelLogic<SpeakVoiceValue> = {
   id: "speak-voice",
   families: [],
   workflows: ["speak"],
-  title: "Voice",
+  title: translate("settings.tabs.voice"),
   claims: VOICE_OPTION_NAMES,
   appliesTo: (ctx) =>
     Boolean(
@@ -345,7 +346,7 @@ export const vibeVoiceDialogueLogic: AudioToolPanelLogic<null> = {
   id: "vibevoice-dialogue",
   families: ["vibevoice"],
   workflows: ["speak"],
-  title: "Dialogue",
+  title: translate("audio.dialogue"),
   claims: [],
   initial: () => null,
   toRequest: () => ({}),

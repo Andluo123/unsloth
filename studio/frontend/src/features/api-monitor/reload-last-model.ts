@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Reads the durable last-local-load record, not the bounded, clearable monitor ring buffer.
@@ -21,7 +22,7 @@ export type ReloadDeps<C = unknown> = {
 };
 
 export const RELOAD_MISSING_HISTORY_MESSAGE =
-  "No previously loaded model found. Load a model from the picker first.";
+  translate("apiMonitor.noPreviouslyLoadedModelFoundLoad");
 
 export function resolveReloadTarget<C>(
   lastLoad: LastLoadRecord | null,

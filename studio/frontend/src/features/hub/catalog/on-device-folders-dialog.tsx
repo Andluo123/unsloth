@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -70,7 +70,7 @@ function formatFreeSpace(bytes: number | null): string | null {
 }
 
 function modelCountLabel(count: number): string {
-  if (count === 0) return "No models found";
+  if (count === 0) return translate("export.noModelsFound");
   return count === 1 ? "1 model" : `${count} models`;
 }
 
@@ -156,7 +156,7 @@ export function OnDeviceFoldersDialog({
     try {
       const settings = await updateHuggingFaceCacheSettings(nextPath);
       setDownloadCache(settings);
-      toast.success("Models folder updated", {
+      toast.success(translate("hub.modelsFolderUpdated"), {
         description: settings.cacheHome,
       });
     } catch (err) {
@@ -198,7 +198,7 @@ export function OnDeviceFoldersDialog({
           });
           return;
         }
-        toast.success("Folder added", {
+        toast.success(translate("hub.folderAdded"), {
           description: folderDisplayName(folder.path),
         });
         onInventoryChange?.();
@@ -259,10 +259,10 @@ export function OnDeviceFoldersDialog({
         await removeScanFolderFromStore(folder.id);
         onInventoryChange?.();
         // Removing only stops the scan, so an undo is safer than a confirm step.
-        toast.success("Folder removed", {
+        toast.success(translate("assistantUi.folderRemoved"), {
           description: folderDisplayName(folder.path),
           action: {
-            label: "Undo",
+            label: translate("browser.bookmarks.undo"),
             onClick: () => {
               addScanFolderToStore(folder.path, Boolean(folder.recursive))
                 .then(() => onInventoryChange?.())
@@ -312,9 +312,7 @@ export function OnDeviceFoldersDialog({
                   icon={Download01Icon}
                   strokeWidth={1.75}
                   className="size-3.5 text-muted-foreground"
-                />
-                Models folder
-                <span className="font-normal text-muted-foreground">{t("hub.newDownloadsAreSavedHere")}</span>
+                />{t("settings.general.storage.modelsFolder")}<span className="font-normal text-muted-foreground">{t("hub.newDownloadsAreSavedHere")}</span>
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -323,7 +321,7 @@ export function OnDeviceFoldersDialog({
                   aria-label={t("hub.modelsFolder")}
                   value={
                     downloadCache?.cacheHome ??
-                    (downloadCacheLoaded ? "Unavailable" : "Loading...")
+                    (downloadCacheLoaded ? t("settings.about.desktopAppVersionUnavailable") : "Loading...")
                   }
                   title={downloadCache?.cacheHome}
                   className="field-soft h-control min-w-0 flex-1 rounded-full px-3 font-mono text-ui-12"
@@ -345,9 +343,7 @@ export function OnDeviceFoldersDialog({
                         data-icon="inline-start"
                         className="size-3.5"
                       />
-                    )}
-                    Change
-                  </Button>
+                    )}{t("browser.downloadLocationChange")}</Button>
                   {downloadCache?.isCustom &&
                   downloadCache.source !== "environment" ? (
                     <Button
@@ -357,28 +353,23 @@ export function OnDeviceFoldersDialog({
                       onClick={() => void saveDownloadLocation(null)}
                       disabled={downloadSaving}
                       className="h-9 rounded-full px-3 text-ui-12p5 text-muted-foreground"
-                    >
-                      Use default
-                    </Button>
+                    >{t("settings.resources.storage.resetAction")}</Button>
                   ) : null}
                 </div>
               </div>
 
               <p className="mt-2 text-ui-10p5 text-muted-foreground">
                 {downloadCache?.source === "environment"
-                  ? `Set by the ${
-                      downloadCache.environmentVariable ?? "HF_HOME"
-                    } environment variable. Unset it to choose a folder here.`
+                  ? t("hub.setByTheEnvironmentVariableUnset2", { v0: String(downloadCache.environmentVariable ?? "HF_HOME") })
                   : [
-                      "Models you already downloaded stay where they are.",
+                      t("hub.modelsYouAlreadyDownloadedStayWhere"),
                       freeSpace,
                     ]
                       .filter(Boolean)
                       .join(" · ")}
               </p>
               {isOwner && browserDownloadDir ? (
-                <p className="mt-1.5 text-ui-10p5 text-muted-foreground">
-                  Downloads from this browser go to{" "}
+                <p className="mt-1.5 text-ui-10p5 text-muted-foreground">{t("hub.downloadsFromThisBrowserGoTo")}{" "}
                   <span
                     className="font-mono text-foreground"
                     title={browserDownloadDir}
@@ -404,9 +395,7 @@ export function OnDeviceFoldersDialog({
                   <span
                     id="custom-folders-heading"
                     className="text-ui-12 font-medium text-foreground"
-                  >
-                    Custom folders
-                  </span>
+                  >{t("assistantUi.customFolders")}</span>
                   {loaded && folders.length > 0 ? (
                     <span className="text-ui-11 text-muted-foreground">
                       {folders.length}
@@ -455,9 +444,7 @@ export function OnDeviceFoldersDialog({
                       />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent side="bottom" className="tooltip-compact">
-                    Refresh
-                  </TooltipContent>
+                  <TooltipContent side="bottom" className="tooltip-compact">{t("settings.library.storageRefresh")}</TooltipContent>
                 </Tooltip>
               </div>
 
@@ -515,9 +502,7 @@ export function OnDeviceFoldersDialog({
                           data-icon="inline-start"
                           className="size-3.5"
                         />
-                      )}
-                      Add
-                    </Button>
+                      )}{t("browser.capture.add")}</Button>
                   </div>
                 </form>
                 {inputError ? (
@@ -711,9 +696,7 @@ function FolderRow({
               )}
             </button>
           </TooltipTrigger>
-          <TooltipContent side="left" className="tooltip-compact">
-            Remove from list (files stay on disk)
-          </TooltipContent>
+          <TooltipContent side="left" className="tooltip-compact">{t("hub.removeFromListFilesStayOn")}</TooltipContent>
         </Tooltip>
       </div>
     </li>

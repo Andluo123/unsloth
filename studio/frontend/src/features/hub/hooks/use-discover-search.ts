@@ -24,6 +24,7 @@ import {
   type HfDatasetResult,
   useHubDatasetSearch,
 } from "./use-hub-dataset-search";
+import { translate } from "@/i18n";
 
 export interface DiscoverSearch {
   results: HfModelResult[];
@@ -85,13 +86,13 @@ function classifyDiscoverError(
 function discoverErrorTitle(kind: DiscoverErrorKind, hub: string): string {
   switch (kind) {
     case "offline":
-      return `Can't reach ${hub}`;
+      return translate("hub.canTReach2", { v0: hub });
     case "auth":
       return `${hub} auth failed`;
     case "rate-limited":
       return `${hub} rate limit`;
     default:
-      return `Can't reach ${hub}`;
+      return translate("hub.canTReach2", { v0: hub });
   }
 }
 
@@ -191,7 +192,7 @@ export function useDiscoverSearch({
     clearRemoteBackoff();
     retrySearch();
     toast.message("Retrying…", {
-      description: "Reaching Hugging Face for the latest models.",
+      description: translate("hub.reachingHuggingFaceForTheLatest"),
     });
   }, [retrySearch]);
 
@@ -210,7 +211,7 @@ export function useDiscoverSearch({
     lastErrorRef.current = errorKind;
     toast.error(discoverErrorTitle(errorKind, hub), {
       description: searchFailure?.message ?? searchError,
-      action: { label: "Retry", onClick: handleRetrySearch },
+      action: { label: translate("sandboxSetup.retry"), onClick: handleRetrySearch },
     });
   }, [isDiscoverTab, searchError, searchFailure, online, handleRetrySearch, hub]);
 
@@ -233,8 +234,8 @@ export function useDiscoverSearch({
         lastReconnectAtRef.current = now;
         const selfProbed = selfProbedRef.current;
         selfProbedRef.current = false;
-        toast.success("Back online", {
-          description: "Refreshing the discovery feed.",
+        toast.success(translate("hub.backOnline"), {
+          description: translate("hub.refreshingTheDiscoveryFeed"),
         });
         // Only when another surface proved reachability; our own success already rendered results.
         if (!selfProbed) retrySearch();

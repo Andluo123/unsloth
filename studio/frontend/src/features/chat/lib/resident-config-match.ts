@@ -22,6 +22,7 @@ import {
 
 import type { InferenceStatusResponse } from "../types/api";
 import { isCpuFallbackReason } from "./gpu-placement";
+import { translate } from "@/i18n";
 
 type ResidentRuntime = Pick<
   InferenceStatusResponse,
@@ -148,7 +149,7 @@ const BINARY_SPEC_FALLBACKS = new Set(["binary_no_mtp", "binary_outdated"]);
 const SPECULATIVE_MODES = new Set([
   "auto",
   "mtp",
-  "mtp+ngram",
+  translate("chat.mtpNgram"),
   "dspark",
   "dflash",
 ]);

@@ -10,6 +10,7 @@ import {
   alignerDownloadEntry,
   type SttCapabilities,
 } from "../transcribe-capabilities";
+import { translate } from "@/i18n";
 
 /** Fetches the timing aligner through the Downloads panel before a timestamped run, instead of
  *  letting the run download it with no progress or cancel. */
@@ -39,7 +40,7 @@ export function useAlignerDownload(
       pendingRun.current = null;
       toast.info("Transcription not started", {
         description:
-          "Timestamps need the timing aligner. Download it again, or turn Timestamps off.",
+          translate("audio.timestampsNeedTheTimingAlignerDownload"),
       });
     },
   });

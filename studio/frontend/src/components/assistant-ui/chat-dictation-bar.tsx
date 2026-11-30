@@ -237,10 +237,10 @@ export const ChatDictationBar: FC<{
         <TooltipIconButton
           type="button"
           tooltip={
-            transcribing !== null ? t("settings.voice.dictation.audioUploadCancel") : "Stop recording"
+            transcribing !== null ? t("settings.voice.dictation.audioUploadCancel") : t("assistantUi.stopRecording")
           }
           aria-label={
-            transcribing !== null ? "Cancel transcription" : "Stop recording"
+            transcribing !== null ? t("settings.voice.dictation.audioUploadCancel") : t("assistantUi.stopRecording")
           }
           variant="ghost"
           onClick={stop}
@@ -255,7 +255,7 @@ export const ChatDictationBar: FC<{
         </TooltipIconButton>
         <TooltipIconButton
           type="button"
-          tooltip={transcribing === "send" ? "Transcribing…" : "Send message"}
+          tooltip={transcribing === "send" ? "Transcribing…" : t("promptQueue.sendLabel")}
           aria-label={t("components.sendMessage")}
           variant="default"
           onClick={send}

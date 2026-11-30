@@ -260,8 +260,7 @@ export function SafetensorsDownloadCard({
             blocked={(deleteImpact?.blocked_by.length ?? 0) > 0}
             onConfirm={() => void runDelete()}
             description={
-              <>
-                This will remove{" "}
+              <>{t("assistantUi.thisTextWillRemove")}{" "}
                 <span className="font-medium text-foreground">{repoId}</span>{" "}
                 and its downloaded files
                 {modelTotalBytes && modelTotalBytes > 0
@@ -291,13 +290,13 @@ export function SafetensorsDownloadCard({
             )}
             {installed && <DotTag tone="success" label={t("hub.onDevice")} />}
             {!installed && downloading && (
-              <DotTag tone="downloading" label="Downloading" />
+              <DotTag tone="downloading" label={t("browser.downloads.inProgressLabel")} />
             )}
             {!installed && partial && !downloading && (
               <Tooltip>
                 <TooltipTrigger asChild={true}>
                   <span className="inline-flex">
-                    <DotTag tone="warning" label="Partial" />
+                    <DotTag tone="warning" label={t("assistantUi.partial")} />
                   </span>
                 </TooltipTrigger>
                 <TooltipContent side="top" sideOffset={4}>

@@ -8,6 +8,7 @@ import type {
   RecipeExecutionStatus,
 } from "../execution-types";
 import type { RecipePayload } from "../utils/payload/types";
+import { translate } from "@/i18n";
 
 export const DATASET_PAGE_SIZE = 20;
 
@@ -17,7 +18,7 @@ export function buildSignature(name: string, payload: RecipePayload): string {
 
 export function formatSavedLabel(savedAt: number | null): string {
   if (!savedAt) {
-    return "Not saved yet";
+    return translate("recipeStudio.notSavedYet");
   }
   const time = new Date(savedAt).toLocaleTimeString(
     [],
@@ -90,7 +91,7 @@ export function isExecutionInProgress(status: RecipeExecutionStatus): boolean {
 }
 
 export function executionLabel(kind: "preview" | "full"): string {
-  return kind === "preview" ? "Preview" : "Full run";
+  return kind === "preview" ? translate("browser.file.preview") : translate("recipeStudio.fullRun");
 }
 
 export function normalizeRunName(value: unknown): string | null {

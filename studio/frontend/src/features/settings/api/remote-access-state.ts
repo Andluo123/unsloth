@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { isLoopbackHost, normalizeHost } from "../components/agent-command.ts";
+import { translate } from "@/i18n";
 
 export type RemoteAccessState =
   | "off"
@@ -134,17 +135,17 @@ export function remoteAccessErrorMessage(
     case undefined:
       return null;
     case "cloudflared is unavailable":
-      return "Couldn't download cloudflared. Check your internet connection, or install cloudflared yourself (for example brew install cloudflared) and try again.";
+      return translate("settings.couldnTDownloadCloudflaredCheckYour");
     case "cloudflared did not produce a URL":
-      return "Cloudflare didn't issue a URL. Check your connection and try again in a minute.";
+      return translate("settings.cloudflareDidnTIssueAUrl");
     case "cloudflared did not register a connection":
-      return "Cloudflare couldn't connect. A firewall or VPN may be blocking it.";
+      return translate("settings.cloudflareCouldnTConnectAFirewall");
     case "Cloudflare URL was not reachable":
-      return "The URL was created but didn't respond. Try again.";
+      return translate("settings.theUrlWasCreatedButDidn");
     case "cloudflared exited":
-      return "The Cloudflare tunnel stopped unexpectedly. Start it again.";
+      return translate("settings.theCloudflareTunnelStoppedUnexpectedlyStart");
     case "cloudflared could not be stopped":
-      return "The previous Cloudflare tunnel could not be stopped. Stop it before starting a new one.";
+      return translate("settings.thePreviousCloudflareTunnelCouldNot");
     default:
       return error;
   }
@@ -156,19 +157,19 @@ export function remoteAccessBlockMessage(
 ): string | null {
   switch (reason) {
     case "server_starting":
-      return "Unsloth is still starting.";
+      return translate("settings.unslothIsStillStarting");
     case "admin_password_change_required":
       return isDesktop
-        ? "Set a remote password before exposing this server."
-        : "Change the administrator password before exposing this server. In the desktop app, run unsloth studio reset-password.";
+        ? translate("settings.setARemotePasswordBeforeExposing")
+        : translate("settings.changeTheAdministratorPasswordBeforeExposing");
     case "explicitly_disabled":
-      return "This launch turned the Cloudflare tunnel off (--no-cloudflare, which unsloth start also sets). Relaunch with unsloth studio to use remote access.";
+      return translate("settings.thisTextLaunchTurnedTheCloudflareTunnel");
     case "launch_managed":
-      return "This tunnel is managed by the launch command.";
+      return translate("settings.thisTextTunnelIsManagedByThe");
     case "colab_managed":
-      return "This tunnel is managed by the Colab runtime.";
+      return translate("settings.thisTextTunnelIsManagedByThe2");
     case "colab":
-      return "Remote access settings are managed by the Colab runtime.";
+      return translate("settings.remoteAccessSettingsAreManagedBy");
     default:
       return null;
   }

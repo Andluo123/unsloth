@@ -6,36 +6,37 @@ import type {
   LlmType,
   SamplerType,
 } from "../types";
+import { translate } from "@/i18n";
 
 const SAMPLER_LABELS: Record<SamplerType, string> = {
-  category: "Category",
-  subcategory: "Subcategory",
-  uniform: "Random number",
+  category: translate("recipeStudio.category"),
+  subcategory: translate("recipeStudio.subcategory"),
+  uniform: translate("recipeStudio.randomNumber"),
   gaussian: "Bell-curve number",
   bernoulli: "Yes/no value",
-  datetime: "Date and time",
-  timedelta: "Time offset",
-  uuid: "Unique ID",
-  person: "Synthetic person",
-  person_from_faker: "Synthetic person",
+  datetime: translate("recipeStudio.dateAndTime"),
+  timedelta: translate("recipeStudio.timeOffset"),
+  uuid: translate("recipeStudio.uniqueId"),
+  person: translate("recipeStudio.syntheticPerson"),
+  person_from_faker: translate("recipeStudio.syntheticPerson"),
 };
 
 const LLM_LABELS: Record<LlmType, string> = {
-  text: "AI text",
-  structured: "AI structured data",
-  code: "AI code",
-  judge: "AI scorer",
+  text: translate("recipeStudio.aiText"),
+  structured: translate("recipeStudio.aiStructuredData"),
+  code: translate("recipeStudio.aiCode"),
+  judge: translate("recipeStudio.aiScorer"),
 };
 
 const EXPRESSION_LABELS: Record<ExpressionDtype, string> = {
-  str: "Text",
+  str: translate("assistantUi.text"),
   int: "Int",
-  float: "Float",
-  bool: "Bool",
+  float: translate("recipeStudio.float"),
+  bool: translate("recipeStudio.bool"),
 };
 
 export function labelForSampler(type: SamplerType): string {
-  return SAMPLER_LABELS[type] ?? "Generated field";
+  return SAMPLER_LABELS[type] ?? translate("recipeStudio.generatedField");
 }
 
 export function labelForLlm(type: LlmType): string {
@@ -43,5 +44,5 @@ export function labelForLlm(type: LlmType): string {
 }
 
 export function labelForExpression(type: ExpressionDtype): string {
-  return EXPRESSION_LABELS[type] ?? "Formula";
+  return EXPRESSION_LABELS[type] ?? translate("recipeStudio.formula");
 }

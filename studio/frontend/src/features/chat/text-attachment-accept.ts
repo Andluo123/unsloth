@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /**
@@ -773,7 +774,7 @@ function emailHeaderBlocks(text: string, mbox: boolean): string[] {
         inHeader = false;
       }
     } else if (!isBlank) {
-      let resumes = mbox && text.startsWith("From ", position);
+      let resumes = mbox && text.startsWith(translate("chat.from"), position);
       if (resumes) {
         // Boundaries belong to their message; carrying them over lets body lines reopen headers.
         boundaries.clear();
@@ -932,7 +933,7 @@ function unsupportedCharsetError(
 ): UndecodableTextError {
   return new UndecodableTextError(
     fileName,
-    `It declares charset "${charset}", which this browser has no decoder for.`,
+    translate("chat.itDeclaresCharsetWhichThisBrowser2", { v0: charset }),
   );
 }
 
@@ -942,7 +943,7 @@ function contradictedCharsetError(
 ): UndecodableTextError {
   return new UndecodableTextError(
     fileName,
-    `It declares charset "${charset}" but does not hold valid ${charset} text.`,
+    translate("chat.itDeclaresCharsetButDoesNot2", { v0: charset, v1: charset }),
   );
 }
 
@@ -1043,7 +1044,7 @@ function decodeVCardPerProperty(
             return {
               failure: new UndecodableTextError(
                 fileName,
-                `One of its properties declares two charsets (${charsets.join(", ")}).`,
+                translate("chat.oneOfItsPropertiesDeclaresTwo2", { v0: String(charsets.join(", ")) }),
               ),
             };
           }
@@ -1147,7 +1148,7 @@ export function decodeTextAttachmentBytes(
       // Parts in different encodings cannot be decoded as one unit, and this is not a MIME parser.
       throw new UndecodableTextError(
         fileName,
-        `It declares more than one charset (${declared.join(", ")}), and is read as one unit.`,
+        translate("chat.itDeclaresMoreThanOneCharset2", { v0: String(declared.join(", ")) }),
       );
     }
     // Legacy code pages are not knowable from bytes, so refuse rather than guess.
@@ -1158,9 +1159,7 @@ export function decodeTextAttachmentBytes(
 export class UndecodableTextError extends Error {
   constructor(fileName: string, reason?: string) {
     super(
-      `${fileName || "This file"} is not UTF-8 text. ${
-        reason ?? "It looks like a legacy code page."
-      } Convert it to UTF-8 before attaching it.`,
+      translate("chat.isNotUtf8TextConvert2", { v0: String(fileName || "This file"), v1: String(reason ?? "It looks like a legacy code page.") }),
     );
     this.name = "UndecodableTextError";
   }

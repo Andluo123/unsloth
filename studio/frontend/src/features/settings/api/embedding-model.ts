@@ -6,6 +6,7 @@ import { bumpInventoryVersion } from "@/features/hub/stores/inventory-events";
 // Leaf module, not the barrel: tests stub the barrel down to the cache bump.
 import { hubTokenHeader } from "@/features/hub/lib/hub-token-header";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type EmbeddingModelSettings = {
   embeddingModel: string;
@@ -69,7 +70,7 @@ export async function loadEmbeddingModelSettings(): Promise<EmbeddingModelSettin
   const res = await authFetch("/api/settings/embedding-model");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load embedding model setting"),
+      await readFastApiError(res, translate("settings.failedToLoadEmbeddingModelSetting")),
     );
   }
   return fromApi(await res.json());
@@ -100,17 +101,17 @@ export async function updateEmbeddingModelSettings(
   });
   if (res.status === 403) {
     throw new EmbeddingModelBlockedError(
-      await readFastApiError(res, "This model is blocked by a security scan"),
+      await readFastApiError(res, translate("settings.thisTextModelIsBlockedByA")),
     );
   }
   if (res.status === 409) {
     throw new EmbeddingModelVerificationError(
-      await readFastApiError(res, "Could not verify the embedding model"),
+      await readFastApiError(res, translate("settings.couldNotVerifyTheEmbeddingModel")),
     );
   }
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save embedding model"),
+      await readFastApiError(res, translate("settings.failedToSaveEmbeddingModel")),
     );
   }
   const settings = fromApi(await res.json());
@@ -129,7 +130,7 @@ export async function updateEmbeddingDevice(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to save the embedding device"),
+      await readFastApiError(res, translate("settings.failedToSaveTheEmbeddingDevice")),
     );
   }
   return fromApi(await res.json());
@@ -171,7 +172,7 @@ export async function resolveEmbeddingModel(
   );
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to check the embedding model"),
+      await readFastApiError(res, translate("settings.failedToCheckTheEmbeddingModel")),
     );
   }
   const body = (await res.json()) as ApiEmbeddingModelResolution;
@@ -192,7 +193,7 @@ export async function unloadEmbeddingModel(): Promise<EmbeddingModelSettings> {
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to unload the embedding model"),
+      await readFastApiError(res, translate("settings.failedToUnloadTheEmbeddingModel")),
     );
   }
   return fromApi(await res.json());
@@ -204,7 +205,7 @@ export async function resetEmbeddingModelSettings(): Promise<EmbeddingModelSetti
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to reset embedding model"),
+      await readFastApiError(res, translate("settings.failedToResetEmbeddingModel")),
     );
   }
   const settings = fromApi(await res.json());

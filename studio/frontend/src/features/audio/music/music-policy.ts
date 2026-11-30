@@ -18,28 +18,29 @@ import type {
   MusicSfxDraft,
   MusicSongDraft,
 } from "./music-types";
+import { translate } from "@/i18n";
 
 export const MUSIC_MODE_LABELS: Record<MusicMode, string> = {
-  song: "Song",
-  sfx: "Sound effect",
-  edit: "Edit",
+  song: translate("audio.song"),
+  sfx: translate("audio.soundEffect"),
+  edit: translate("shell.sections.edit"),
 };
 
 export const MUSIC_MODE_HINTS: Record<MusicMode, string> = {
-  song: "A song or an instrumental from a description and lyrics.",
-  sfx: "A short sound from a description.",
-  edit: "Change part of a clip, extend it, or give it a new style.",
+  song: translate("audio.aSongOrAnInstrumentalFrom"),
+  sfx: translate("audio.aShortSoundFromADescription"),
+  edit: translate("audio.changePartOfAClipExtend"),
 };
 
 export function musicModeLabel(rule: MusicModeRule): string {
   return rule.id === "song" && rule.instrumental === "always"
-    ? "Instrumental"
+    ? translate("audio.instrumental")
     : MUSIC_MODE_LABELS[rule.id];
 }
 
 export function musicModeHint(rule: MusicModeRule): string {
   return rule.id === "song" && rule.instrumental === "always"
-    ? "Music without vocals, from a description."
+    ? translate("audio.musicWithoutVocalsFromADescription")
     : MUSIC_MODE_HINTS[rule.id];
 }
 
@@ -135,14 +136,14 @@ export function instrumentalChoice(
         shown: false,
         enabled: false,
         value: true,
-        reason: "This model makes instrumentals only.",
+        reason: translate("audio.thisTextModelMakesInstrumentalsOnly"),
       };
     case "never":
       return {
         shown: true,
         enabled: false,
         value: false,
-        reason: "This model always sings the lyrics.",
+        reason: translate("audio.thisTextModelAlwaysSingsTheLyrics"),
       };
     default:
       return { shown: false, enabled: false, value: false, reason: null };
@@ -160,8 +161,8 @@ export function lyricsShown(
 
 export function durationLabel(rule: MusicModeRule): string {
   return rule.duration?.approximate
-    ? "Length (seconds, approximate)"
-    : "Length (seconds)";
+    ? translate("audio.lengthSecondsApproximate")
+    : translate("audio.lengthSeconds");
 }
 
 export function musicDurationFor(
@@ -195,48 +196,48 @@ export function reloadNotice(
   if (!rules || rules.how !== "batch" || variations <= rules.loaded)
     return null;
   const name = modelName?.trim() || "the model";
-  return `Reloads ${name} to make ${variations} variations at once, about 15 s the first time.`;
+  return translate("audio.reloadsToMakeVariationsAtOnce2", { v0: name, v1: variations });
 }
 
 export const MUSIC_EXAMPLES = {
   description: [
     {
-      label: "Acoustic pop",
-      text: "Upbeat acoustic pop, bright female vocals, guitar and light drums, 100 BPM",
+      label: translate("audio.acousticPop"),
+      text: translate("audio.upbeatAcousticPopBrightFemaleVocals"),
     },
     {
       label: "Lo-fi hip hop",
-      text: "Lo-fi hip hop beat, warm vinyl crackle, mellow piano, relaxed",
+      text: translate("audio.loFiHipHopBeatWarm"),
     },
     {
-      label: "Orchestral",
-      text: "Epic orchestral trailer music, big drums, rising strings",
+      label: translate("audio.orchestral"),
+      text: translate("audio.epicOrchestralTrailerMusicBigDrums"),
     },
   ],
   instrumental: [
     {
       label: "Lo-fi",
-      text: "Warm lo-fi hip hop beat, vinyl crackle, mellow piano, relaxed",
+      text: translate("audio.warmLoFiHipHopBeat"),
     },
     {
-      label: "House",
-      text: "Uplifting house music with bright synths, 124 BPM",
+      label: translate("audio.house"),
+      text: translate("audio.upliftingHouseMusicWithBrightSynths"),
     },
     {
-      label: "Orchestral",
-      text: "Epic orchestral trailer music, big drums, rising strings",
+      label: translate("audio.orchestral"),
+      text: translate("audio.epicOrchestralTrailerMusicBigDrums"),
     },
   ],
   lyrics: [
     {
-      label: "River song",
+      label: translate("audio.riverSong"),
       text: "Sunlight on the river, golden in the morning\nWe walk along the water, singing as we go\n\nOh, oh, the river runs\nOh, oh, into the sun",
     },
   ],
   sfx: [
-    { label: "Rain", text: "Heavy rain on a tin roof with distant thunder" },
-    { label: "Footsteps", text: "Footsteps on gravel, slow walk" },
-    { label: "Creaky door", text: "A door creaking open in an empty hall" },
+    { label: translate("audio.rain"), text: translate("audio.heavyRainOnATinRoof") },
+    { label: translate("audio.footsteps"), text: translate("audio.footstepsOnGravelSlowWalk") },
+    { label: translate("audio.creakyDoor"), text: translate("audio.aDoorCreakingOpenInAn") },
   ],
   edit: [
     "Same melody with a saxophone lead",
@@ -252,8 +253,8 @@ export function exampleLyrics(
   const tags = sectionTags(sectionCase);
   const tag = (name: string) => tags.find((item) => item.name === name)?.tag;
   return chorus
-    ? `${tag("Verse")}\n${verse}\n\n${tag("Chorus")}\n${chorus}`
-    : `${tag("Verse")}\n${verse}`;
+    ? `${tag(translate("audio.verse"))}\n${verse}\n\n${tag(translate("audio.chorus"))}\n${chorus}`
+    : `${tag(translate("audio.verse"))}\n${verse}`;
 }
 
 export interface MusicInputs {
@@ -276,17 +277,17 @@ export function musicBlocker(inputs: MusicInputs): string | null {
     const description = inputs.description.trim();
     const lyrics = inputs.lyrics.trim();
     if (rule.description === "required" && !description)
-      return "Describe the music. This model needs a description.";
+      return translate("audio.describeTheMusicThisModelNeeds");
     if (rule.lyrics === "required" && !instrumental && !lyrics)
-      return "Write the lyrics. This model sings them.";
+      return translate("audio.writeTheLyricsThisModelSings");
     if (!description && (!lyrics || instrumental))
       return instrumental
-        ? "Describe the music you want."
-        : "Describe the music or write lyrics.";
+        ? translate("audio.describeTheMusicYouWant")
+        : translate("audio.describeTheMusicOrWriteLyrics");
     return null;
   }
   if (rule.id === "sfx") {
-    return inputs.sfx.prompt.trim() ? null : "Describe the sound you want.";
+    return inputs.sfx.prompt.trim() ? null : translate("audio.describeTheSoundYouWant");
   }
   return inputs.editProblem ?? null;
 }

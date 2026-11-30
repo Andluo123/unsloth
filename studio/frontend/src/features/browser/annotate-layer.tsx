@@ -6,7 +6,7 @@ import {
   isStudioDictationAvailable,
   notifyStudioDictationUnavailable,
 } from "@/features/chat";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { DragDropVerticalIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MicIcon } from "@/lib/mic-icon";
@@ -34,8 +34,8 @@ import { useBrowserStore } from "./store";
 
 // The blocks a click marks whole. Anything else marks the nearest element that holds text itself.
 const BLOCK =
-  "p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th, dt, dd, figcaption, caption, img";
-const NESTED_BLOCK = "ul, ol, table, pre, blockquote, div";
+  translate("browser.pLiH1H2H3H4");
+const NESTED_BLOCK = translate("browser.ulOlTablePreBlockquoteDiv");
 const MAX_QUOTE_CHARS = 280;
 const PAD = 5;
 const DRAG_THRESHOLD = 4;
@@ -650,7 +650,7 @@ export function AnnotateLayer({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== translate("components.escape")) return;
       event.preventDefault();
       if (pending) {
         setPending(null);
@@ -1202,7 +1202,7 @@ export function WebAnnotateLayer({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== translate("components.escape")) return;
       event.preventDefault();
       if (pending) discard();
       else exit();

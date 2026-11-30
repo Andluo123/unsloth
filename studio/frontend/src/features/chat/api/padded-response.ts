@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** These routes pad their body so a proxy cannot time out; a proxy giving up leaves an empty or
@@ -15,7 +16,7 @@ export function assertCompletedPaddedBody(body: unknown, label: string): void {
   // Tagged like a failed fetch: the connection closed, so the backend's outcome is unknown.
   throw Object.assign(
     new Error(
-      `${label} did not report completion: the connection closed before the server's reply arrived. Check the model's status before retrying.`,
+      translate("chat.didNotReportCompletionTheConnection2", { v0: label }),
     ),
     { unslothTransportFailure: true },
   );

@@ -3,6 +3,7 @@
 
 import type { GenerateAction } from "./pages/tts-workspace";
 import { useAudioWorkspaceStore } from "./stores/audio-workspace-store.ts";
+import { translate } from "@/i18n";
 
 const RUNTIME_CODES = [
   "runtime_missing",
@@ -81,7 +82,7 @@ export function audioFailureActions(
   if (failure && RUNTIME_CODES.includes(failure.code)) {
     if (ctx.canUpdateRuntime)
       actions.push({
-        label: "Update the audio runtime",
+        label: translate("audio.updateTheAudioRuntime"),
         onClick: ctx.onUpdateRuntime,
       });
   } else if (
@@ -94,11 +95,11 @@ export function audioFailureActions(
         onClick: () => ctx.onUseVariant(smaller.variant),
       });
     if (!ctx.deviceIsCpu && !ctx.cpuUnsupported && !failure.onCpu)
-      actions.push({ label: "Load into CPU RAM", onClick: ctx.onUseCpu });
+      actions.push({ label: translate("audio.loadIntoCpuRam"), onClick: ctx.onUseCpu });
   }
   return actions.length > 0
     ? actions
-    : [{ label: "Choose a different model", onClick: ctx.onChooseModel }];
+    : [{ label: translate("audio.chooseADifferentModel"), onClick: ctx.onChooseModel }];
 }
 
 /** Records the failure behind a generation error, so the page can offer its actions while that

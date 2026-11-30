@@ -6,6 +6,7 @@ import type {
   DownloadPresentation,
   ManagedDownload,
 } from "./download-manager-types";
+import { translate } from "@/i18n";
 
 export function pendingDrafterPresentation(
   variant: GgufVariantDetail | null | undefined,
@@ -18,10 +19,10 @@ export function pendingDrafterPresentation(
   const basename = filename.replaceAll("\\", "/").split("/").at(-1) ?? filename;
   const lower = basename.toLowerCase();
   const label = lower.startsWith("mtp-")
-    ? "MTP companion"
+    ? translate("hub.mtpCompanion")
     : lower.startsWith("dspark-") || lower.startsWith("dflash-")
-      ? "Draft companion"
-      : "Model companion";
+      ? translate("hub.draftCompanion")
+      : translate("hub.modelCompanion");
   return { label, filename: basename, expectedBytes };
 }
 

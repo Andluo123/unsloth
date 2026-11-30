@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { LazyImportBoundary } from "@/components/lazy-import-boundary";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { Share01Icon } from "@hugeicons/core-free-icons";
@@ -74,6 +74,7 @@ export function SharedRunConfigControls({
 > & {
   isDiffusion: boolean;
 }) {
+  const t = useT();
   const { target, canImport } = props;
   const key = modelConfigDraftKey(
     target.configId ?? target.id,
@@ -85,7 +86,7 @@ export function SharedRunConfigControls({
         toast.info("Run settings import cancelled", {
           id: request.id,
           description:
-            "The editor closed before the settings were imported. Reopen the link to try again.",
+            translate("modelPicker.theEditorClosedBeforeTheSettings"),
         });
       });
     }
@@ -96,8 +97,8 @@ export function SharedRunConfigControls({
       size="icon-sm"
       variant="outline"
       className={props.className}
-      aria-label="Share"
-      title="Share"
+      aria-label={t("modelPicker.share")}
+      title={t("modelPicker.share")}
       disabled
     >
       <HugeiconsIcon

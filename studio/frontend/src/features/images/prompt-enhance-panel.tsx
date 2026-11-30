@@ -134,8 +134,8 @@ function UpsamplerDownloadNotice({
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
               {download.bytes_total
-                ? `Downloading prompt upsampler: ${formatBytes(download.bytes_done ?? 0)} of ${formatBytes(download.bytes_total)}`
-                : "Downloading prompt upsampler..."}
+                ? t("images.downloadingPromptUpsamplerOf2", { v0: String(formatBytes(download.bytes_done ?? 0)), v1: String(formatBytes(download.bytes_total)) })
+                : t("images.downloadingPromptUpsampler")}
             </span>
             <Button
               type="button"
@@ -144,9 +144,7 @@ function UpsamplerDownloadNotice({
               className={cn("h-6 gap-1 px-1.5 text-xs", !owner && "hidden")}
               onClick={() => void cancel()}
             >
-              <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
-              Cancel
-            </Button>
+              <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />{t("browser.agentSettings.cancel")}</Button>
           </div>
           <Progress
             className="h-1.5"
@@ -158,10 +156,10 @@ function UpsamplerDownloadNotice({
         <>
           <span className="text-muted-foreground">
             {upsamplerServesEarlierQuant(status)
-              ? `Prompts are enhanced with an earlier upsampler quant (${status.filename})${status.mmproj_downloaded ? "" : ", edits from the text alone"}. Download the current one${size ? ` (${size})` : ""} for better captions.`
+              ? t("images.promptsAreEnhancedWithAnEarlier2", { v0: status.filename, v1: String(status.mmproj_downloaded ? "" : ", edits from the text alone"), v2: String(size ? ` (${size})` : "") })
               : status.downloaded
-              ? `The prompt upsampler's vision projector${size ? ` (${size})` : ""} is not downloaded. Until it is, edits are enhanced from the text alone.`
-              : `The prompt upsampler${size ? ` (${size})` : ""} is not downloaded. Until it is, prompts run as typed.`}
+              ? t("images.thePromptUpsamplerSVisionProjector2", { v0: String(size ? ` (${size})` : "") })
+              : t("images.thePromptUpsamplerIsNotDownloaded2", { v0: String(size ? ` (${size})` : "") })}
           </span>
           {download.error && !download.cancelled ? (
             <span className="text-destructive">{download.error}</span>
@@ -176,7 +174,7 @@ function UpsamplerDownloadNotice({
               onClick={() => void start()}
             >
               {busy ? <Spinner className="size-3.5" /> : <HugeiconsIcon icon={Download01Icon} className="size-3.5" />}
-              {size ? `Download (${size})` : "Download"}
+              {size ? `Download (${size})` : t("imageViewer.download")}
             </Button>
           ) : (
             <span className="text-muted-foreground">{t("images.askTheOwnerOfThis")}</span>
@@ -301,11 +299,11 @@ export function EnhancePromptControls({
             variant="ghost"
             className="h-7 gap-1 px-2 text-xs"
             disabled={previewing || !canPreview || !prompt.trim()}
-            title={canPreview ? "Rewrite the prompt now and show the caption" : "Download the prompt upsampler first"}
+            title={canPreview ? t("images.rewriteThePromptNowAndShow") : t("images.downloadThePromptUpsamplerFirst")}
             onClick={() => void runPreview()}
           >
             {previewing ? <Spinner className="size-3.5" /> : <HugeiconsIcon icon={SparklesIcon} className="size-3.5" />}
-            {previewing ? "Enhancing..." : "Preview"}
+            {previewing ? "Enhancing..." : t("browser.file.preview")}
           </Button>
           <Switch checked={enabled} onCheckedChange={onEnabledChange} aria-label={ENHANCE_PROMPT_LABEL} />
         </div>
@@ -324,8 +322,7 @@ export function EnhancePromptControls({
               aria-expanded={previewOpen}
               onClick={() => setPreviewOpen((o) => !o)}
               className="flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Enhanced prompt{stale ? " (for an earlier request)" : ""}
+            >{t("images.enhancedPrompt")}{stale ? " (for an earlier request)" : ""}
               <HugeiconsIcon icon={ChevronDownStandardIcon} className={cn("size-3 transition-transform", previewOpen && "rotate-180")} />
             </button>
             <button
@@ -353,9 +350,7 @@ export function EnhancePromptControls({
                     onUseCaption(preview.caption);
                     setPreview(null);
                   }}
-                >
-                  Use as prompt
-                </Button>
+                >{t("images.useAsPrompt")}</Button>
               </div>
             </>
           ) : null}
@@ -376,9 +371,7 @@ export function EnhancedPromptRecipeRow({ caption }: { caption: string }) {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className="flex items-start gap-0.5 text-left text-muted-foreground hover:text-foreground"
-      >
-        Enhanced prompt
-        <HugeiconsIcon icon={ChevronDownStandardIcon} className={cn("mt-0.5 size-3 shrink-0 transition-transform", open && "rotate-180")} />
+      >{t("images.enhancedPrompt")}<HugeiconsIcon icon={ChevronDownStandardIcon} className={cn("mt-0.5 size-3 shrink-0 transition-transform", open && "rotate-180")} />
       </button>
       <div className="flex min-w-0 flex-col gap-1">
         <span

@@ -29,6 +29,7 @@ import {
 } from "../../node_modules/@assistant-ui/tap/dist/core/ResourceFiber.js";
 import { withContextProvider as upstreamWithContextProvider } from "../../node_modules/@assistant-ui/tap/dist/core/context.js";
 import { getCurrentResourceFiber } from "../../node_modules/@assistant-ui/tap/dist/core/helpers/execution-context.js";
+import { translate } from "@/i18n";
 
 type Element = { type: unknown; props: unknown; key?: string | number };
 type Fiber = ReturnType<typeof createResourceFiber>;
@@ -133,8 +134,8 @@ export function tapResources(getElements: () => Element[], getElementsDeps?: rea
     for (let i = 0; i < elements.length; i++) {
       const element = elements[i];
       const key = element.key;
-      if (key === undefined) throw new Error(`tapResources did not provide a key for array at index ${i}`);
-      if (seen.has(key)) throw new Error(`Duplicate key ${key} in tapResources`);
+      if (key === undefined) throw new Error(translate("lib.tapresourcesDidNotProvideAKey2", { v0: i }));
+      if (seen.has(key)) throw new Error(translate("lib.duplicateKeyInTapresources2", { v0: key }));
       seen.add(key);
       const slot = slots.get(key);
       if (!slot) {

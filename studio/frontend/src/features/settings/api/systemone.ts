@@ -8,6 +8,7 @@ import {
 } from "@/lib/format-fastapi-error";
 import type { DecisionResponse } from "../lib/decision-request";
 import { useSettingsDialogStore } from "../stores/settings-dialog-store";
+import { translate } from "@/i18n";
 
 export type SystemOneDevice = "cpu" | "gpu";
 export type SystemOneBackend = "auto" | "llama.cpp" | "mlx" | "pytorch";
@@ -229,7 +230,7 @@ async function readSettings(res: Response, fallback: string) {
 export async function loadSystemOneSettings(): Promise<SystemOneSettings> {
   return readSettings(
     await authFetch(SETTINGS_PATH),
-    "Failed to load Decision API settings",
+    translate("settings.failedToLoadDecisionApiSettings"),
   );
 }
 
@@ -243,7 +244,7 @@ export async function updateSystemOneSettings(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toApiPatch(patch)),
       }),
-      "Failed to save Decision API settings",
+      translate("settings.failedToSaveDecisionApiSettings"),
     ),
   );
 }
@@ -251,7 +252,7 @@ export async function updateSystemOneSettings(
 export async function tryFineTuneInDecisionApi(runName: string): Promise<void> {
   const { model } = await updateSystemOneSettings({
     enabled: true,
-    model: `laya-ft:${runName}`,
+    model: translate("settings.layaFt2", { v0: runName }),
   });
   useSettingsDialogStore.getState().openDecisionTry(model);
 }
@@ -268,7 +269,7 @@ export async function validateSystemOneSettings(
     throw new Error(
       await readFastApiError(
         res,
-        "Couldn't validate the Decision API setting.",
+        translate("settings.couldnTValidateTheDecisionApi"),
       ),
     );
   }
@@ -277,7 +278,7 @@ export async function validateSystemOneSettings(
 export async function unloadSystemOneModel(): Promise<SystemOneSettings> {
   return readSettings(
     await authFetch(`${SETTINGS_PATH}/unload`, { method: "POST" }),
-    "Failed to unload the Decision API model",
+    translate("settings.failedToUnloadTheDecisionApi"),
   );
 }
 
@@ -287,7 +288,7 @@ export async function loadSystemOneConnections(): Promise<
   const res = await authFetch(`${SETTINGS_PATH}/connections`);
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load Decision API connections"),
+      await readFastApiError(res, translate("settings.failedToLoadDecisionApiConnections")),
     );
   }
   const options = (await res.json()) as ApiSystemOneConnection[];
@@ -310,7 +311,7 @@ export async function resolveSystemOneDownload(
   const res = await authFetch(`${SETTINGS_PATH}/resolve${query}`);
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to check the Decision API model"),
+      await readFastApiError(res, translate("settings.failedToCheckTheDecisionApi")),
     );
   }
   const plan = (await res.json()) as ApiSystemOneDownloadPlan;

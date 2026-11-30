@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useIsAccountOwner } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { listRecommendedFolders } from "@/features/chat";
 import {
   type ScanFolderInfo,
@@ -93,7 +93,7 @@ export function useCustomFolders({
         onFoldersChange?.();
       } catch (e) {
         toast.error("Couldn't add folder", {
-          description: e instanceof Error ? e.message : "Failed to add folder",
+          description: e instanceof Error ? e.message : translate("assistantUi.failedToAddFolder"),
         });
       } finally {
         setBusy(false);
@@ -116,10 +116,10 @@ export function useCustomFolders({
       try {
         await removeScanFolderFromStore(folder.id);
         onFoldersChange?.();
-        toast.success("Folder removed", {
+        toast.success(translate("assistantUi.folderRemoved"), {
           description: folderDisplayName(folder.path),
           action: {
-            label: "Undo",
+            label: translate("browser.bookmarks.undo"),
             onClick: () => {
               addScanFolderToStore(folder.path, Boolean(folder.recursive))
                 .then(() => onFoldersChange?.())
@@ -132,7 +132,7 @@ export function useCustomFolders({
           },
         });
       } catch (e) {
-        toast.error(e instanceof Error ? e.message : "Failed to remove folder");
+        toast.error(e instanceof Error ? e.message : translate("assistantUi.failedToRemoveFolder"));
       }
     },
     [onFoldersChange],

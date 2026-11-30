@@ -54,6 +54,7 @@ import type {
   RecipePayload,
   RecipePayloadResult,
 } from "../utils/payload/types";
+import { useT, translate } from "@/i18n";
 
 const GGUF_MODEL_PATTERN = /gguf/i;
 
@@ -147,7 +148,7 @@ function readLocalModelSelection(
   if (!target) {
     return {
       selection: null,
-      error: `Model config ${alias}: choose a local model before validating or running this recipe.`,
+      error: translate("recipeStudio.modelConfigChooseALocalModel3", { v0: alias }),
     };
   }
   if (target.toLowerCase() === "local") {
@@ -190,7 +191,7 @@ function getLocalModelLoadPlan(
     ].join(", ");
     return {
       selection: null,
-      error: `Recipes found mixed legacy and selected local models. Reselect the same concrete local model for: ${aliases}.`,
+      error: translate("recipeStudio.recipesFoundMixedLegacyAndSelected2", { v0: aliases }),
     };
   }
 
@@ -204,7 +205,7 @@ function getLocalModelLoadPlan(
       .join(", ");
     return {
       selection: null,
-      error: `Recipes supports one active local model per run. Select the same local model and GGUF variant for: ${aliases}.`,
+      error: translate("recipeStudio.recipesSupportsOneActiveLocalModel2", { v0: aliases }),
     };
   }
 
@@ -331,7 +332,7 @@ async function loadLocalModelSelection(
   const modelLabel = ggufVariant ? `${target} (${ggufVariant})` : target;
   let loadToastDismissed = false;
   const toastId = toast.message(`Loading ${modelLabel}...`, {
-    description: "Starting the local inference server for this recipe.",
+    description: translate("recipeStudio.startingTheLocalInferenceServerFor"),
     duration: Number.POSITIVE_INFINITY,
     closeButton: true,
     icon: createLoadingToastIcon(),
@@ -423,7 +424,7 @@ async function getActiveLocalModelSelection(): Promise<LocalModelSelection | nul
     return {
       target,
       ggufVariant: status.gguf_variant?.trim() ?? "",
-      aliases: ["previous Chat model"],
+      aliases: [translate("recipeStudio.previousChatModel")],
       requestedContextLength: status.requested_context_length ?? null,
       isMlx: status.is_mlx ?? false,
       reasoningBudget: status.requested_reasoning_budget ?? -1,
@@ -451,7 +452,7 @@ async function getRestorableActiveLocalModelSelection(): Promise<RestorableLocal
       selection: {
         target,
         ggufVariant: status.gguf_variant?.trim() ?? "",
-        aliases: ["previous Chat model"],
+        aliases: [translate("recipeStudio.previousChatModel")],
         requestedContextLength: status.requested_context_length ?? null,
         isMlx: status.is_mlx ?? false,
         reasoningBudget: status.requested_reasoning_budget ?? -1,
@@ -490,7 +491,7 @@ async function ensureLocalModelLoaded(
     const activeSelection = await getActiveLocalModelSelection();
     return activeSelection
       ? null
-      : `Existing recipe uses legacy local model for ${loadPlan.legacyAliases.join(", ")}. Select a concrete local model or load one in Chat.`;
+      : translate("recipeStudio.existingRecipeUsesLegacyLocalModel2", { v0: String(loadPlan.legacyAliases.join(", ")) });
   }
   if (!loadPlan.selection) {
     return loadPlan.error;
@@ -514,7 +515,7 @@ async function prepareLocalModelForRun(payload: RecipePayload): Promise<{
     return activeSelection
       ? { error: null, restorePrevious: null }
       : {
-          error: `Existing recipe uses legacy local model for ${loadPlan.legacyAliases.join(", ")}. Select a concrete local model or load one in Chat.`,
+          error: translate("recipeStudio.existingRecipeUsesLegacyLocalModel2", { v0: String(loadPlan.legacyAliases.join(", ")) }),
           restorePrevious: null,
         };
   }
@@ -540,13 +541,13 @@ async function prepareLocalModelForRun(payload: RecipePayload): Promise<{
       ? async () => {
           const restoreError = await loadLocalModelSelection(previousSelection);
           if (restoreError) {
-            toastError("Could not restore previous local model", restoreError);
+            toastError(translate("recipeStudio.couldNotRestorePreviousLocalModel"), restoreError);
           }
         }
       : previousSnapshot.unrestorableLabel
         ? () => {
-            toast.warning("Previous local model was not restored", {
-              description: `${previousSnapshot.unrestorableLabel} was selected from a native file path. Reopen it in Chat to continue with that model.`,
+            toast.warning(translate("recipeStudio.previousLocalModelWasNotRestored"), {
+              description: translate("recipeStudio.wasSelectedFromANativeFile2", { v0: previousSnapshot.unrestorableLabel }),
             });
             return Promise.resolve();
           }
@@ -625,6 +626,7 @@ export function useRecipeExecutions({
   onExecutionStart,
   onPreviewSuccess,
 }: UseRecipeExecutionsParams): UseRecipeExecutionsResult {
+  const t = useT();
   const [validateLoading, setValidateLoading] = useState(false);
   const [validateResult, setValidateResult] = useState<{
     valid: boolean;
@@ -684,7 +686,7 @@ export function useRecipeExecutions({
       resetForRecipe: state.resetForRecipe,
     })),
   );
-  const payloadErrorMessage = payloadResult.errors[0] ?? "Invalid payload.";
+  const payloadErrorMessage = payloadResult.errors[0] ?? t("recipeStudio.invalidPayload");
 
   const upsertAndPersist = useCallback(
     (record: RecipeExecutionRecord): void => {
@@ -773,7 +775,7 @@ export function useRecipeExecutions({
     }
 
     setRunErrors(payloadResult.errors);
-    toastError("Invalid recipe payload", payloadErrorMessage);
+    toastError(translate("recipeStudio.invalidRecipePayload"), payloadErrorMessage);
     return null;
   }, [payloadErrorMessage, payloadResult.errors, readPayload, setRunErrors]);
 
@@ -878,7 +880,7 @@ export function useRecipeExecutions({
         return restorePrevious;
       }
       setRunErrors([error]);
-      toastError("Local model failed to load", error);
+      toastError(translate("recipeStudio.localModelFailedToLoad"), error);
       return false;
     },
     [setRunErrors],
@@ -896,15 +898,15 @@ export function useRecipeExecutions({
         const errors = formatValidationMessages({
           errors: validation.errors,
         });
-        const fallback = validation.raw_detail ?? "Validation failed.";
+        const fallback = validation.raw_detail ?? translate("recipeStudio.validationFailed");
         const nextErrors = errors.length > 0 ? errors : [fallback];
         setRunErrors(nextErrors);
-        toastError("Validation failed", nextErrors[0]);
+        toastError(translate("recipeStudio.validationFailed2"), nextErrors[0]);
         return false;
       } catch (error) {
-        const message = toErrorMessage(error, "Validation failed.");
+        const message = toErrorMessage(error, translate("recipeStudio.validationFailed"));
         setRunErrors([message]);
-        toastError("Validation failed", message);
+        toastError(translate("recipeStudio.validationFailed2"), message);
         return false;
       }
     },
@@ -919,9 +921,9 @@ export function useRecipeExecutions({
     ): Promise<boolean> => {
       const trimmedRunName = typeof runName === "string" ? runName.trim() : "";
       if (kind === "full" && !trimmedRunName) {
-        const message = "Run name required for full runs.";
+        const message = translate("recipeStudio.runNameRequiredForFullRuns");
         setRunErrors([message]);
-        toastError("Run name required", message);
+        toastError(translate("recipeStudio.runNameRequired"), message);
         return false;
       }
 
@@ -1037,7 +1039,7 @@ export function useRecipeExecutions({
           errors: [localLoadError],
           rawDetail: null,
         });
-        toastError("Local model failed to load", localLoadError);
+        toastError(translate("recipeStudio.localModelFailedToLoad"), localLoadError);
         return false;
       }
 
@@ -1048,7 +1050,7 @@ export function useRecipeExecutions({
       });
       return true;
     } catch (error) {
-      const message = toErrorMessage(error, "Validation failed.");
+      const message = toErrorMessage(error, translate("recipeStudio.validationFailed"));
       setValidateResult({
         valid: false,
         errors: [message],
@@ -1106,8 +1108,8 @@ export function useRecipeExecutions({
           status: "cancelling",
         });
       } catch (error) {
-        const message = toErrorMessage(error, "Could not cancel execution.");
-        toastError("Cancel failed", message);
+        const message = toErrorMessage(error, translate("recipeStudio.couldNotCancelExecution"));
+        toastError(translate("recipeStudio.cancelFailed"), message);
       }
     },
     [executions, upsertAndPersist],
@@ -1144,8 +1146,8 @@ export function useRecipeExecutions({
           datasetPage: page,
         });
       } catch (error) {
-        const message = toErrorMessage(error, "Could not load dataset page.");
-        toastError("Dataset page failed", message);
+        const message = toErrorMessage(error, translate("recipeStudio.couldNotLoadDatasetPage"));
+        toastError(translate("recipeStudio.datasetPageFailed"), message);
       }
     },
     [executions, upsertAndPersist],

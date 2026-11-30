@@ -786,7 +786,7 @@ export function CodeBlockActions({
       remembered?.wrapped ??
       (typeof document !== "undefined" && document.documentElement.hasAttribute("data-code-wrap")),
   );
-  const wrapLabel = wrapped ? "Disable word wrap" : "Enable word wrap";
+  const wrapLabel = wrapped ? t("assistantUi.disableWordWrap") : t("assistantUi.enableWordWrap");
   const [expanded, setExpanded] = useState(() => remembered?.expanded ?? false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: restores a remembered view once, on mount
   useLayoutEffect(() => {
@@ -815,7 +815,7 @@ export function CodeBlockActions({
       wrapper.removeEventListener("pointerenter", check);
     };
   }, [wrappable]);
-  const expandLabel = expanded ? "Collapse code" : "Expand code";
+  const expandLabel = expanded ? t("assistantUi.collapseCode") : t("assistantUi.expandCode");
 
   return (
     <div

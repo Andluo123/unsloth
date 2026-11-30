@@ -9,6 +9,7 @@ import {
   lanApiUrls,
   normalizeLanAccessStatus,
 } from "./lan-access-state";
+import { translate } from "@/i18n";
 
 export type { LanAccessStatus } from "./lan-access-state";
 
@@ -19,7 +20,7 @@ async function requestLanAccess(
   const response = await authFetch(`/api/settings/lan-access${path}`, init);
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "LAN access request failed"),
+      await readFastApiError(response, translate("settings.lanAccessRequestFailed")),
     );
   }
   return normalizeLanAccessStatus(await response.json());

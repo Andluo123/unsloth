@@ -47,6 +47,7 @@ import {
   validateUsedProviders,
 } from "./validate";
 import { isLikelyImageValue } from "../image-preview";
+import { translate } from "@/i18n";
 
 function pushUniqueJson(
   label: string,
@@ -136,7 +137,7 @@ export function buildRecipePayload(
     }
     if (config.kind !== "seed") {
       if (nameSet.has(config.name)) {
-        errors.push(`Duplicate node name: ${config.name}.`);
+        errors.push(translate("recipeStudio.duplicateNodeName2", { v0: config.name }));
       }
       nameSet.add(config.name);
     }
@@ -154,7 +155,7 @@ export function buildRecipePayload(
           if (firstSeed?.seed_columns && firstSeed.seed_columns.length > 0) {
             if (!firstSeed.seed_columns.includes(columnName)) {
               errors.push(
-                `LLM ${config.name}: image context column '${columnName}' not found in seed columns.`,
+                translate("recipeStudio.llmImageContextColumnNotFound2", { v0: config.name, v1: columnName }),
               );
             }
           }
@@ -165,7 +166,7 @@ export function buildRecipePayload(
             );
             if (!hasImageLikeValue) {
               errors.push(
-                `LLM ${config.name}: image context column '${columnName}' has no image-like values in preview rows.`,
+                translate("recipeStudio.llmImageContextColumnHasNo2", { v0: config.name, v1: columnName }),
               );
             }
           }
@@ -212,7 +213,7 @@ export function buildRecipePayload(
       const built = buildToolProfilePayload(config, errors);
       for (const provider of built.mcp_providers) {
         pushUniqueJson(
-          "MCP provider",
+          translate("recipeStudio.mcpProvider"),
           String(provider.name),
           provider,
           mcpProviderJsonByName,
@@ -222,7 +223,7 @@ export function buildRecipePayload(
       }
       if (built.tool_config) {
         pushUniqueJson(
-          "Tool config",
+          translate("recipeStudio.toolConfig"),
           String(built.tool_config.tool_alias),
           built.tool_config,
           toolConfigJsonByAlias,
@@ -250,7 +251,7 @@ export function buildRecipePayload(
   validateUsedProviders(modelProviderConfigs, modelConfigConfigs, errors);
   for (const toolAlias of llmToolAliasesUsed) {
     if (!toolConfigJsonByAlias.has(toolAlias)) {
-      errors.push(`Tool alias ${toolAlias}: missing tool config.`);
+      errors.push(translate("recipeStudio.toolAliasMissingToolConfig2", { v0: toolAlias }));
     }
   }
 

@@ -16,6 +16,7 @@ import {
 import type { ProviderCompactionContentPart } from "../types/api";
 import { type PriorPassTiming, readPriorPassTiming } from "./continued-timing.ts";
 import { providerCompactionPart } from "./provider-compaction.ts";
+import { translate } from "@/i18n";
 
 /** Resuming a response that stopped early (`length`, `cancelled`, `interrupted`): the conversation is re-sent
  *  with the partial as the final assistant turn plus `continue_final_message`, so the prompt ends mid-sentence
@@ -130,12 +131,12 @@ export function restoredAssistantStatus(
 }
 
 const INCOMPLETE_LABELS: Record<IncompleteReason, string> = {
-  length: "Response hit the Max Tokens limit",
-  cancelled: "Response stopped",
-  interrupted: "Response interrupted",
-  context_window: "Response filled the model's context window",
-  empty: "The model returned an empty response",
-  quote_cut: "This response may have ended early",
+  length: translate("chat.responseHitTheMaxTokensLimit"),
+  cancelled: translate("chat.responseStopped"),
+  interrupted: translate("chat.responseInterrupted"),
+  context_window: translate("chat.responseFilledTheModelSContext"),
+  empty: translate("chat.theModelReturnedAnEmptyResponse"),
+  quote_cut: translate("chat.thisTextResponseMayHaveEndedEarly"),
 };
 
 export function incompleteLabel(reason: IncompleteReason): string {
@@ -143,8 +144,8 @@ export function incompleteLabel(reason: IncompleteReason): string {
 }
 
 const INCOMPLETE_REMEDIES: Partial<Record<IncompleteReason, string>> = {
-  context_window: "Start a new chat, or shorten this one, to keep going",
-  empty: "Try again, or pick a different model",
+  context_window: translate("chat.startANewChatOrShorten"),
+  empty: translate("chat.tryTextAgainOrPickADifferent"),
   quote_cut:
     "The model may have emitted a special token while quoting it. Write special tokens with a space inside, like < |im_end|> or < end_of_turn>, ask the model to do the same, and try again",
 };
@@ -362,7 +363,7 @@ export function modeAllowsContinuation({
 }
 
 export const CONTINUE_INSTRUCTION =
-  "Continue your previous response from exactly where it stopped. " +
+  translate("chat.continueTextYourPreviousResponseFromExactly") +
   "Do not repeat any text you already wrote and do not restate the answer.";
 
 export const CONTINUATION_RUN_CONFIG_KEY = "unslothContinuation";

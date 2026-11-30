@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** llama-server decodes via ffmpeg. Extensions included because MIME is unreliable for mkv/mov. */
@@ -13,7 +14,7 @@ export const MAX_VIDEO_SIZE_LABEL = `${MAX_VIDEO_SIZE_MB}MB`;
 
 export function getVideoSizeError(size: number): string | null {
   return size > MAX_VIDEO_SIZE
-    ? `Video size exceeds ${MAX_VIDEO_SIZE_LABEL} limit`
+    ? translate("lib.videoSizeExceedsLimit2", { v0: MAX_VIDEO_SIZE_LABEL })
     : null;
 }
 

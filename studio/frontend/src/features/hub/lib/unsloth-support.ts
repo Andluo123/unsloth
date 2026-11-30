@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 const EXCLUDED_TAGS_GPU = new Set([
@@ -67,9 +68,9 @@ const UNSUPPORTED_LIBRARY_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 const FORMAT_TAG_LABEL: Record<string, string> = {
-  gptq: "GPTQ quantization",
-  awq: "AWQ quantization",
-  exl2: "EXL2 quantization",
+  gptq: translate("hub.gptqQuantization"),
+  awq: translate("hub.awqQuantization"),
+  exl2: translate("hub.exl2Quantization"),
   mlx: "MLX-format weights",
   onnx: "ONNX-format weights",
   openvino: "OpenVINO-format weights",
@@ -95,28 +96,28 @@ const FORMAT_NAME_PATTERNS: ReadonlyArray<{ key: string; pattern: RegExp }> = [
 ];
 
 const UNSUPPORTED_QUANT_METHODS: Record<string, string> = {
-  awq: "AWQ quantization",
-  gptq: "GPTQ quantization",
-  exl2: "EXL2 quantization",
+  awq: translate("hub.awqQuantization"),
+  gptq: translate("hub.gptqQuantization"),
+  exl2: translate("hub.exl2Quantization"),
   "compressed-tensors": "compressed-tensors quantization",
-  aqlm: "AQLM quantization",
-  eetq: "EETQ quantization",
-  hqq: "HQQ quantization",
-  fbgemm_fp8: "FBGEMM FP8 quantization",
+  aqlm: translate("hub.aqlmQuantization"),
+  eetq: translate("hub.eetqQuantization"),
+  hqq: translate("hub.hqqQuantization"),
+  fbgemm_fp8: translate("hub.fbgemmFp8Quantization"),
   finegrained_fp8: "fine-grained FP8 quantization",
-  quark: "Quark quantization",
-  vptq: "VPTQ quantization",
-  spqr: "SpQR quantization",
-  higgs: "HIGGS quantization",
-  sinq: "SINQ quantization",
+  quark: translate("hub.quarkQuantization"),
+  vptq: translate("hub.vptqQuantization"),
+  spqr: translate("hub.spqrQuantization"),
+  higgs: translate("hub.higgsQuantization"),
+  sinq: translate("hub.sinqQuantization"),
   torchao: "torchao quantization",
   quanto: "optimum-quanto quantization",
   // transformers writes "auto-round"; the other spellings are older AutoRound exports.
-  "auto-round": "AutoRound quantization",
-  auto_round: "AutoRound quantization",
-  autoround: "AutoRound quantization",
+  "auto-round": translate("hub.autoroundQuantization"),
+  auto_round: translate("hub.autoroundQuantization"),
+  autoround: translate("hub.autoroundQuantization"),
   metal: "Metal-kernel quantization",
-  fouroversix: "Four Over Six quantization",
+  fouroversix: translate("hub.fourOverSixQuantization"),
   fp_quant: "FP-Quant quantization",
 };
 
@@ -284,7 +285,7 @@ export function classifyUnslothSupport({
   if (pipeline && UNSUPPORTED_PIPELINE_TAGS.has(pipeline)) {
     return {
       status: "unsupported",
-      reason: `Pipeline task: ${pipeline}.`,
+      reason: translate("hub.pipelineTask2", { v0: pipeline }),
       supportedIn: studioPageForTask(pipeline),
     };
   }

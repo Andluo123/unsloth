@@ -27,7 +27,7 @@ export function buildChatTourSteps({
     {
       id: "model",
       target: "chat-model-selector",
-      title: "Pick a model",
+      title: translate("audio.pickAModel"),
       body: (
         <>{translate("chat.loadsAModelForInferenceRuns")}</>
       ),
@@ -35,7 +35,7 @@ export function buildChatTourSteps({
     {
       id: "model-tabs",
       target: "chat-model-selector-popover",
-      title: "Find a model",
+      title: translate("chat.findAModel"),
       body: (
         <>{translate("chat.discoverModelsIsUnslothSCurated")}</>
       ),
@@ -45,7 +45,7 @@ export function buildChatTourSteps({
     {
       id: "plus-menu",
       target: "chat-plus-menu",
-      title: "Tools and attachments",
+      title: translate("components.toolsAndAttachments"),
       body: (
         <>{translate("chat.openThisToAttachPdfsImages")}</>
       ),
@@ -53,7 +53,7 @@ export function buildChatTourSteps({
     {
       id: "settings",
       target: "chat-settings",
-      title: "Run settings",
+      title: translate("chat.runSettings"),
       body: (
         <>{translate("chat.temperatureTopPTopKSystem")}</>
       ),
@@ -66,7 +66,7 @@ export function buildChatTourSteps({
     steps.unshift({
       id: "nav",
       target: "navbar",
-      title: "Where everything lives",
+      title: translate("chat.whereEverythingLives"),
       body: (
         <>{translate("chat.chatRunsModelsTrainFineTunes")}</>
       ),
@@ -77,7 +77,7 @@ export function buildChatTourSteps({
     steps.push({
       id: "compare-view",
       target: "chat-compare-view",
-      title: "Compare two models",
+      title: translate("chat.compareTwoModels"),
       body: (
         <>{translate("chat.onePromptTwoThreadsSideBy")}</>
       ),

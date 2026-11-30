@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon, ChevronLeftStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import {
@@ -85,7 +85,7 @@ function LabelTile({
       setSavedTick(true);
       window.setTimeout(() => setSavedTick(false), 1500);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to save caption");
+      toast.error(e instanceof Error ? e.message : translate("images.failedToSaveCaption"));
     } finally {
       setSaving(false);
     }
@@ -97,7 +97,7 @@ function LabelTile({
       await deleteDiffusionDatasetImage(dataset, record.filename);
       onDeleted(record.filename);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to delete image");
+      toast.error(e instanceof Error ? e.message : translate("images.failedToDeleteImage"));
       setDeleting(false);
     }
   }, [dataset, record.filename, onDeleted]);
@@ -155,9 +155,9 @@ function LabelTile({
             <TooltipContent>{record.filename}</TooltipContent>
           </Tooltip>
           {saving ? (
-            <span className="shrink-0 whitespace-nowrap">Saving</span>
+            <span className="shrink-0 whitespace-nowrap">{t("images.saving")}</span>
           ) : savedTick ? (
-            <span className="shrink-0 whitespace-nowrap text-emerald-600">Saved</span>
+            <span className="shrink-0 whitespace-nowrap text-emerald-600">{t("picker.hfToken.saved")}</span>
           ) : uncaptioned ? (
             <span className="shrink-0 whitespace-nowrap text-amber-600">{t("images.noCaption")}</span>
           ) : null}
@@ -191,7 +191,7 @@ export function DatasetLabelingGrid({
         if (!cancelled) setRecords(imageRecordsOnly(r.images));
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to list images");
+        if (!cancelled) setError(e instanceof Error ? e.message : translate("images.failedToListImages"));
       });
     return () => {
       cancelled = true;
@@ -222,8 +222,7 @@ export function DatasetLabelingGrid({
   if (records === null) {
     return (
       <div className="flex items-center gap-2 py-4 text-ui-11 text-muted-foreground">
-        <Spinner className="size-3.5" /> Loading images...
-      </div>
+        <Spinner className="size-3.5" />{t("images.loadingImages")}</div>
     );
   }
   if (records.length === 0) {
@@ -242,7 +241,7 @@ export function DatasetLabelingGrid({
       <div className="flex items-center justify-between gap-2 text-ui-11 text-muted-foreground">
         <span className="min-w-0 truncate">
           {total} image{total === 1 ? "" : "s"}
-          {uncaptioned > 0 ? ` · ${uncaptioned} without a caption` : " · all captioned"}
+          {uncaptioned > 0 ? t("images.withoutACaption2", { v0: uncaptioned }) : t("images.allCaptioned")}
         </span>
         {pageCount > 1 && (
           <div className="flex shrink-0 items-center gap-1">
@@ -298,6 +297,7 @@ export function LabelingGridToggle({
   open: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   return (
     <Button
       type="button"
@@ -307,7 +307,7 @@ export function LabelingGridToggle({
       onClick={onToggle}
       aria-expanded={open}
     >
-      {open ? "Hide captions" : `Review captions (${count} image${count === 1 ? "" : "s"})`}
+      {open ? t("images.hideCaptions") : t("images.reviewCaptionsImage2", { v0: count, v1: String(count === 1 ? "" : "s") })}
       <HugeiconsIcon icon={ChevronDownStandardIcon} className={cn("size-3.5 transition-transform", open && "rotate-180")} />
     </Button>
   );

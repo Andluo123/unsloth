@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type RefObject, useEffect } from "react";
+import { translate } from "@/i18n";
 
 /**
  * Swallow the outside click that dismisses a non-modal menu before it activates another control.
@@ -29,7 +30,7 @@ let armedTrigger: HTMLElement | null = null;
 const CLICK_GRACE_MS = 500;
 
 const isActivationKey = (event: KeyboardEvent): boolean =>
-  event.key === " " || event.key === "Spacebar";
+  event.key === " " || event.key === translate("lib.spacebar");
 
 const disarmOnKey = (event: KeyboardEvent): void => {
   if (isActivationKey(event)) {
@@ -91,7 +92,7 @@ function startGrace(event: PointerEvent): void {
 }
 
 /** Dismissing a menu by clicking into a text field must leave the caret there. */
-const TEXT_ENTRY = "input,textarea,select";
+const TEXT_ENTRY = translate("lib.inputTextareaSelect");
 
 function releaseFocusTakenByTheGuardedPress(): void {
   // Move focus off the control this press focused, so a later Space cannot activate it.

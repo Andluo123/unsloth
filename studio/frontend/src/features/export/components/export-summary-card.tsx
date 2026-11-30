@@ -3,6 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import type { ReactElement, ReactNode } from "react";
+import { useT } from "@/i18n";
 
 export interface ExportSummaryRow {
   label: string;
@@ -21,6 +22,7 @@ export function ExportSummaryCard({
   steps: readonly string[];
   cta?: ReactNode;
 }): ReactElement {
+  const t = useT();
   return (
     <aside
       className={cn(
@@ -29,9 +31,7 @@ export function ExportSummaryCard({
       )}
     >
       <header className="flex items-center justify-between gap-3">
-        <h2 className="text-ui-11 font-medium tracking-nav text-muted-foreground">
-          Export summary
-        </h2>
+        <h2 className="text-ui-11 font-medium tracking-nav text-muted-foreground">{t("export.exportTextSummary")}</h2>
         <span
           className={cn(
             "inline-flex h-5 items-center rounded-full px-2 text-ui-10 font-medium tracking-nav",
@@ -40,7 +40,7 @@ export function ExportSummaryCard({
               : "bg-[color-mix(in_oklab,var(--foreground)_calc(3%*var(--contrast-wash-gain,1)),transparent)] text-muted-foreground/70 dark:bg-[rgb(255_255_255_/_calc(0.04*var(--contrast-wash-gain,1)))]",
           )}
         >
-          {ready ? "Ready" : "Not ready"}
+          {ready ? t("studio.preview.ready") : t("studio.preview.notReady")}
         </span>
       </header>
 
@@ -67,9 +67,7 @@ export function ExportSummaryCard({
       </section>
 
       <section className="flex flex-col gap-3">
-        <p className="text-ui-11 font-medium tracking-nav text-muted-foreground">
-          Quick guide
-        </p>
+        <p className="text-ui-11 font-medium tracking-nav text-muted-foreground">{t("export.quickGuide")}</p>
         <ol className="flex flex-col gap-2.5">
           {steps.map((step, i) => (
             <li

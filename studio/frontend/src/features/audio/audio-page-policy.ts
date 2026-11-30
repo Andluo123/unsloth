@@ -17,6 +17,7 @@ import {
   audioCppModelFor,
   isAudioCppFolderId,
 } from "./audio-cpp-catalog.ts";
+import { translate } from "@/i18n";
 
 /** Mirrors the backend's model_runtime_problem so a pick is refused before a 501; null if unknown. */
 export function audioCppRuntimeProblem(
@@ -30,7 +31,7 @@ export function audioCppRuntimeProblem(
   }
   if (model.needsEspeak && !runtime.espeak) {
     return (
-      `${audioCppDisplayName(model.id)} needs an audio runtime built with eSpeak-ng, and the ` +
+      translate("audio.needsAnAudioRuntimeBuiltWith2", { v0: String(audioCppDisplayName(model.id)) }) +
       "installed one has none. Run `unsloth studio update` to install the Unsloth bundle."
     );
   }
@@ -96,13 +97,13 @@ export function audioGenerationPresentation(
     case "switching":
       return {
         status: detail || "Switching model…",
-        actionLabel: "Stop",
+        actionLabel: translate("browser.agent.stop"),
         canStop: true,
       };
     case "generating":
       return {
         status: "Generating audio…",
-        actionLabel: "Stop",
+        actionLabel: translate("browser.agent.stop"),
         canStop: true,
       };
     case "stopping":

@@ -89,9 +89,9 @@ export function runConfigDraftSelections(
     isEmbeddingModel: modelType === "embeddings",
     projectName: stringValue(config.project_name) ?? "",
     trainingMethod:
-      config.training_type === "Continued Pretraining"
+      config.training_type === translate("export.continuedPretraining")
         ? "cpt"
-        : config.training_type === "Full Finetuning"
+        : config.training_type === translate("training.fullFinetuning")
           ? "full"
           : config.load_in_4bit === false
             ? "lora"

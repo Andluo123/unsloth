@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { RecipePayload } from "@/features/recipe-studio";
+import { translate } from "@/i18n";
 
 // Templates are fetched under a same-origin CSP; small JSON files must not become data: URLs.
 const structuredOutputsJinjaUrl = new URL(
@@ -50,12 +51,12 @@ function toRecordArray(value: unknown): Record<string, unknown>[] {
 
 function coerceRecipePayload(value: unknown): RecipePayload {
   if (!isRecord(value)) {
-    throw new Error("Template payload is invalid JSON object.");
+    throw new Error(translate("dataRecipes.templatePayloadIsInvalidJsonObject"));
   }
 
   const recipeSource = isRecord(value.recipe) ? value.recipe : value;
   if (!Array.isArray(recipeSource.columns)) {
-    throw new Error("Template payload must include recipe.columns.");
+    throw new Error(translate("dataRecipes.templatePayloadMustIncludeRecipeColumns"));
   }
 
   if (isRecord(value.recipe) && isRecord(value.run) && isRecord(value.ui)) {
@@ -97,7 +98,7 @@ function coerceRecipePayload(value: unknown): RecipePayload {
 async function loadPayloadFromUrl(url: string): Promise<RecipePayload> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch template payload (${response.status})`);
+    throw new Error(translate("dataRecipes.failedToFetchTemplatePayload2", { v0: response.status }));
   }
   const json = (await response.json()) as unknown;
   return coerceRecipePayload(json);
@@ -113,48 +114,48 @@ export type LearningRecipeDef = {
 export const LEARNING_RECIPES: LearningRecipeDef[] = [
   {
     id: "structured-outputs-jinja",
-    title: "Structured Outputs + Jinja Expressions",
+    title: translate("dataRecipes.structuredOutputsJinjaExpressions"),
     description:
-      "Support ticket triage with structured JSON outputs and Jinja conditionals.",
+      translate("dataRecipes.supportTicketTriageWithStructuredJson"),
     loadPayload: () => loadPayloadFromUrl(structuredOutputsJinjaUrl),
   },
   {
     id: "pdf-grounded-qa",
-    title: "PDF Document QA",
-    description: "Build grounded question-answer examples from PDF chunks.",
+    title: translate("dataRecipes.pdfDocumentQa"),
+    description: translate("dataRecipes.buildGroundedQuestionAnswerExamplesFrom"),
     loadPayload: () => loadPayloadFromUrl(pdfGroundedQaUrl),
   },
   {
     id: "instruction-from-answer",
-    title: "Instruction from Answer",
+    title: translate("dataRecipes.instructionFromAnswer"),
     description:
-      "Use seed answer columns to generate high-quality instruction targets.",
+      translate("dataRecipes.useSeedAnswerColumnsToGenerate"),
     loadPayload: () => loadPayloadFromUrl(instructionFromAnswerUrl),
   },
   {
     id: "text-to-python",
-    title: "Text to Python",
+    title: translate("dataRecipes.textToPython"),
     description:
-      "Generate instruction-to-code data with category sampling and LLM judging.",
+      translate("dataRecipes.generateInstructionToCodeDataWith"),
     loadPayload: () => loadPayloadFromUrl(textToPythonUrl),
   },
   {
     id: "text-to-sql",
-    title: "Text to SQL",
+    title: translate("dataRecipes.textToSql"),
     description:
-      "Generate SQL tasks and runnable SQL outputs with prompt-driven generation.",
+      translate("dataRecipes.generateSqlTasksAndRunnableSql"),
     loadPayload: () => loadPayloadFromUrl(textToSqlUrl),
   },
   {
     id: "ocr-document-extraction",
-    title: "OCR Document Extraction",
+    title: translate("dataRecipes.ocrDocumentExtraction"),
     description:
-      "Use image context to generate OCR-style document extraction output.",
+      translate("dataRecipes.useImageContextToGenerateOcr"),
     loadPayload: () => loadPayloadFromUrl(ocrDocumentExtractionUrl),
   },
   {
     id: "github-support-bot",
-    title: "GitHub Crawler",
+    title: translate("recipe-studio.githubCrawler"),
     description:
       "Crawl real GitHub issues and PRs and turn each thread into a {User, Assistant} training pair.",
     loadPayload: () => loadPayloadFromUrl(githubSupportBotUrl),
@@ -163,7 +164,7 @@ export const LEARNING_RECIPES: LearningRecipeDef[] = [
     id: "books-and-documents",
     title: "Books & Documents to Text",
     description:
-      "Extract ebooks, PDFs and Office files into a text dataset for continued pretraining.",
+      translate("dataRecipes.extractEbooksPdfsAndOfficeFiles"),
     loadPayload: () => loadPayloadFromUrl(booksAndDocumentsUrl),
   },
 ];

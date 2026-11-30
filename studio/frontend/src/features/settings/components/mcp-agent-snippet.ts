@@ -4,6 +4,7 @@
 // pure builders keep each agent's MCP setup format testable in Node.
 
 import { type AgentCommandOs, quoteShellArg } from "./agent-command.ts";
+import { translate } from "@/i18n";
 
 export const MCP_SERVER_NAME = "unsloth-studio";
 export const MCP_API_KEY_ENV = "UNSLOTH_API_KEY";
@@ -130,7 +131,7 @@ function dshSnippet(url: string, apiKey: string | null): string {
     : `!!js '\`Bearer \${process.env.${MCP_API_KEY_ENV}}\`'`;
   return [
     "- insert:",
-    "    - id: mcp-unsloth-studio",
+    translate("settings.idMcpUnslothStudio"),
     "      name: '@deepseek-ai/dsh-mcp-client'",
     "      config:",
     `        serverName: ${MCP_SERVER_NAME}`,

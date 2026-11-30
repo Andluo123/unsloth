@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 const FORBIDDEN_EXTRA_HEADERS = new Set([
@@ -38,7 +39,7 @@ export function parseExtraHeadersDraft(draft: string): Record<string, string> {
   if (trimmed.startsWith("{")) {
     const parsed: unknown = JSON.parse(trimmed);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new Error("Extra headers JSON must be an object of header names to string values.");
+      throw new Error(translate("chat.extraHeadersJsonMustBeAn"));
     }
     entries.push(...Object.entries(parsed as Record<string, unknown>));
   } else {
@@ -47,7 +48,7 @@ export function parseExtraHeadersDraft(draft: string): Record<string, string> {
       if (!text || text.startsWith("#")) continue;
       const separator = text.indexOf(":");
       if (separator <= 0) {
-        throw new Error(`Invalid extra header line: ${text}`);
+        throw new Error(translate("chat.invalidExtraHeaderLine2", { v0: text }));
       }
       entries.push([text.slice(0, separator), text.slice(separator + 1)]);
     }
@@ -56,22 +57,22 @@ export function parseExtraHeadersDraft(draft: string): Record<string, string> {
   for (const [rawName, rawValue] of entries) {
     const name = rawName.trim();
     if (typeof rawValue !== "string") {
-      throw new Error(`Header ${name} must have a string value.`);
+      throw new Error(translate("chat.headerMustHaveAStringValue2", { v0: name }));
     }
     const value = rawValue.trim();
     if (!HEADER_NAME_RE.test(name)) {
-      throw new Error(`Invalid extra header name: ${name}`);
+      throw new Error(translate("chat.invalidExtraHeaderName2", { v0: name }));
     }
     if (FORBIDDEN_EXTRA_HEADERS.has(name.toLowerCase())) {
-      throw new Error(`Cannot set reserved header ${name}.`);
+      throw new Error(translate("chat.cannotSetReservedHeader2", { v0: name }));
     }
     if (!HEADER_VALUE_RE.test(value)) {
-      throw new Error(`Header ${name} must be printable ASCII.`);
+      throw new Error(translate("chat.headerMustBePrintableAscii2", { v0: name }));
     }
     headers[name] = value;
   }
   if (Object.keys(headers).length > MAX_EXTRA_HEADERS) {
-    throw new Error(`At most ${MAX_EXTRA_HEADERS} extra headers are allowed.`);
+    throw new Error(translate("chat.atMostExtraHeadersAreAllowed2", { v0: MAX_EXTRA_HEADERS }));
   }
   return headers;
 }

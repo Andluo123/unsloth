@@ -38,6 +38,7 @@ import type { AudioSourceStatus } from "./audio-source-state";
 import type { AudioGallery } from "./use-audio-gallery";
 import type { AudioModelSlot } from "./use-audio-model-slot";
 import { showRunResult } from "./use-clone-generation";
+import { useT, translate } from "@/i18n";
 
 export const SEPARATE_TRACK_EXPIRED_MESSAGE = SEPARATE_EXPIRED_MESSAGE;
 
@@ -80,6 +81,7 @@ export function useSeparateGeneration({
   Pick<AudioModelSlot, "pendingTranscribeRelease" | "replayQueuedTtsPick"> & {
     audioOptionValues: AudioOptionValues;
   }) {
+  const t = useT();
   const source = useAudioSeparateStore((state) => state.source);
   const lastOverlapByModel = useAudioSeparateStore(
     (state) => state.lastOverlapByModel,
@@ -178,7 +180,7 @@ export function useSeparateGeneration({
     sourceError: sourceStatus.phase === "error" ? sourceStatus.message : null,
   });
   const addTrack = {
-    label: "Add a recording",
+    label: t("audio.addARecording"),
     onClick: () => sourceHandle.current?.focus(),
   };
   const blockerActions: Partial<
@@ -188,7 +190,7 @@ export function useSeparateGeneration({
     "source-error": [addTrack],
     "source-expired": [
       {
-        label: "Add it again",
+        label: t("audio.addItAgain"),
         onClick: () => {
           useAudioSeparateStore.getState().setSource(null);
           sourceHandle.current?.browse();
@@ -197,7 +199,7 @@ export function useSeparateGeneration({
     ],
     "too-long": [
       {
-        label: "Pick a shorter recording",
+        label: t("audio.pickAShorterRecording"),
         onClick: () => sourceHandle.current?.browse(),
       },
     ],
@@ -284,7 +286,7 @@ export function useSeparateGeneration({
           ? SEPARATE_TRACK_EXPIRED_MESSAGE
           : error instanceof Error
             ? error.message
-            : "Separation failed.";
+            : translate("audio.separationFailed");
         setGenerationError(message);
         if (!expired) toast.error(message);
         await refreshStatus();

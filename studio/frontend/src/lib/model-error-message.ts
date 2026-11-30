@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export const MODEL_ERROR_SUMMARY_LIMIT = 240;
@@ -22,7 +23,7 @@ export function modelErrorParts(message: string): {
       ? `${compact.slice(0, MODEL_ERROR_SUMMARY_LIMIT - 1).trimEnd()}…`
       : compact;
   return {
-    summary: summary || "Model operation failed",
+    summary: summary || translate("lib.modelOperationFailed"),
     details: boundary >= 0 || summary !== visible ? message : null,
   };
 }

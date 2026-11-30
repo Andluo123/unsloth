@@ -7,24 +7,25 @@ import type {
   MusicEditDraft,
   MusicModeRule,
 } from "./music-types";
+import { translate } from "@/i18n";
 
 export const MUSIC_EDIT_ACTION_LABEL: Record<MusicEditAction, string> = {
-  repaint: "Repaint",
-  extend: "Extend",
-  cover: "Cover",
-  continue: "Add parts",
-  inpaint: "Inpaint",
-  restyle: "Restyle",
+  repaint: translate("audio.repaint"),
+  extend: translate("audio.extend"),
+  cover: translate("audio.cover"),
+  continue: translate("audio.addParts"),
+  inpaint: translate("audio.inpaint"),
+  restyle: translate("audio.restyle"),
 };
 
 export const MUSIC_EDIT_ACTION_HINT: Record<MusicEditAction, string> = {
   repaint:
-    "Regenerate the selected part, keep the rest. Drag past the end to make it longer.",
-  extend: "Add new music after the end.",
-  cover: "Same structure, new style.",
-  continue: "Adds new parts across the whole track.",
-  inpaint: "Regenerate the selected parts.",
-  restyle: "Re-render the whole clip in a new style.",
+    translate("audio.regenerateTheSelectedPartKeepThe"),
+  extend: translate("audio.addNewMusicAfterTheEnd"),
+  cover: translate("audio.sameStructureNewStyle"),
+  continue: translate("audio.addsNewPartsAcrossTheWhole"),
+  inpaint: translate("audio.regenerateTheSelectedParts"),
+  restyle: translate("audio.reRenderTheWholeClipIn"),
 };
 
 export const REPAINT_BEYOND_END_S = 30;
@@ -78,7 +79,7 @@ export function editSourceTooLong(
 ): string | null {
   if (rule.max_source_s === undefined || sourceDurationS === null) return null;
   return sourceDurationS > rule.max_source_s
-    ? `Edit clips up to ${formatEditLimit(rule.max_source_s)}. Trim it first.`
+    ? translate("audio.editClipsUpToTrimIt2", { v0: String(formatEditLimit(rule.max_source_s)) })
     : null;
 }
 
@@ -94,14 +95,14 @@ export function editRangeProblem(
   if (!editUsesRanges(action)) return null;
   if (ranges.length === 0) {
     return action === "inpaint"
-      ? "Select the parts to change on the waveform."
-      : "Select the part to change on the waveform.";
+      ? translate("audio.selectThePartsToChangeOn")
+      : translate("audio.selectThePartToChangeOn");
   }
   const max = editMaxRanges(rule, action);
   if (ranges.length > max) {
     return max === 1
-      ? "Select one part to change."
-      : `Select up to ${max} parts.`;
+      ? translate("audio.selectOnePartToChange")
+      : translate("audio.selectUpToParts2", { v0: max });
   }
   for (const range of ranges) {
     if (
@@ -109,16 +110,16 @@ export function editRangeProblem(
       range.start_s < 0 ||
       range.end_s - range.start_s < MIN_RANGE_S - EPSILON
     ) {
-      return `Make each selected part at least ${MIN_RANGE_S} s long.`;
+      return translate("audio.makeEachSelectedPartAtLeast2", { v0: MIN_RANGE_S });
     }
     if (sourceDurationS === null) continue;
     if (range.start_s >= sourceDurationS) {
-      return "A selected part starts after the clip ends. Move it inside the clip.";
+      return translate("audio.aSelectedPartStartsAfterThe");
     }
     if (range.end_s > sourceDurationS + editBeyondEndS(action) + EPSILON) {
       return action === "repaint"
-        ? `A repaint can reach at most ${REPAINT_BEYOND_END_S} s past the end.`
-        : "A selected part runs past the end of the clip.";
+        ? translate("audio.aRepaintCanReachAtMost2", { v0: REPAINT_BEYOND_END_S })
+        : translate("audio.aSelectedPartRunsPastThe");
     }
   }
   return null;
@@ -129,11 +130,11 @@ export function musicEditProblem(
   draft: MusicEditDraft,
   sourceDurationS: number | null,
 ): string | null {
-  if (!draft.source) return "Pick a clip to edit.";
+  if (!draft.source) return translate("audio.pickAClipToEdit");
   const actions = editActions(rule);
-  if (actions.length === 0) return "This model cannot edit clips.";
+  if (actions.length === 0) return translate("audio.thisTextModelCannotEditClips");
   if (!(draft.action && actions.includes(draft.action))) {
-    return "Pick what to do with the clip.";
+    return translate("audio.pickWhatToDoWithThe");
   }
   const tooLong = editSourceTooLong(rule, sourceDurationS);
   if (tooLong) return tooLong;
@@ -143,12 +144,12 @@ export function musicEditProblem(
     draft.action === "extend" &&
     !(draft.extendS >= EXTEND_MIN_S && draft.extendS <= EXTEND_MAX_S)
   ) {
-    return `Add between ${EXTEND_MIN_S} and ${EXTEND_MAX_S} seconds.`;
+    return translate("audio.addBetweenAndSeconds2", { v0: EXTEND_MIN_S, v1: EXTEND_MAX_S });
   }
   if (!draft.prompt.trim()) {
     return editUsesStrength(draft.action)
-      ? "Describe the new style."
-      : "Describe what the new part should sound like.";
+      ? translate("audio.describeTheNewStyle")
+      : translate("audio.describeWhatTheNewPartShould");
   }
   return null;
 }

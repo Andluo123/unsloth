@@ -5,6 +5,7 @@ import {
   clipboardAdvertisesFiles,
   clipboardHasFileEntries,
 } from "./clipboard-payload.ts";
+import { translate } from "@/i18n";
 
 const PASTED_TEXT_MIME = "text/plain";
 // 0 keeps every paste inline.
@@ -20,7 +21,7 @@ export const PASTED_TEXT_THRESHOLD_CHOICES = [
 const PASTED_TEXT_NAME_MAX_CHARS = 32;
 const PASTED_TEXT_NAME_SCAN_CHARS = 256;
 const PASTED_TEXT_NAME_TOTAL_SCAN_CHARS = 64 * 1024;
-const PASTED_TEXT_FALLBACK_NAME = "Pasted text";
+const PASTED_TEXT_FALLBACK_NAME = translate("assistantUi.pastedText");
 const PASTED_TEXT_TAG = "pasted_text";
 export const PASTED_TEXT_PREVIEW_MAX_CHARS = 100_000;
 const ATTACHMENT_SAMPLE_CHARS = 512;

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -59,19 +59,19 @@ const SORT_OPTIONS: ReadonlyArray<{
   value: HfSortKey;
   label: string;
 }> = [
-  { value: "fresh", label: "Latest" },
-  { value: "createdAt", label: "Newest" },
-  { value: "trendingScore", label: "Trending" },
-  { value: "downloads", label: "Most downloads" },
-  { value: "lastModified", label: "Recently updated" },
-  { value: "likes", label: "Most likes" },
+  { value: "fresh", label: translate("settings.debugging.jumpToLatest") },
+  { value: "createdAt", label: translate("settings.voice.recents.sortNewest") },
+  { value: "trendingScore", label: translate("hub.trending") },
+  { value: "downloads", label: translate("hub.mostDownloads") },
+  { value: "lastModified", label: translate("hub.recentlyUpdated") },
+  { value: "likes", label: translate("hub.mostLikes") },
 ];
 
 const INVENTORY_SORT_OPTIONS: HubOption<InventorySort>[] = [
-  { value: "recent", label: "Recent" },
-  { value: "name", label: "Name" },
-  { value: "size", label: "Size" },
-  { value: "format", label: "Format" },
+  { value: "recent", label: translate("translate.recentTargets") },
+  { value: "name", label: translate("browser.bookmarks.name") },
+  { value: "size", label: translate("library.toolbar.sortSize") },
+  { value: "format", label: translate("assistantUi.format") },
 ];
 
 export const ModelsToolbar = memo(function ModelsToolbar({
@@ -313,7 +313,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
           mobile ? "gap-4 border-b border-border" : "hub-tab-toggle h-9 rounded-full",
         )}
         role="radiogroup"
-        aria-label="View"
+        aria-label={t("scheduledTasks.toast.view")}
       >
         <button
           type="button"
@@ -328,9 +328,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {!mobile && tab === "discover" && <SegmentedPill group={viewPillId} />}
-          Discover
-        </button>
+          {!mobile && tab === "discover" && <SegmentedPill group={viewPillId} />}{t("hub.discover")}</button>
         <button
           type="button"
           role="radio"
@@ -344,9 +342,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               : "text-muted-foreground hover:text-foreground",
           )}
         >
-          {!mobile && tab === "downloaded" && <SegmentedPill group={viewPillId} />}
-          On Device
-        </button>
+          {!mobile && tab === "downloaded" && <SegmentedPill group={viewPillId} />}{t("picker.onDevice")}</button>
       </div>
 
       <div
@@ -381,9 +377,9 @@ export const ModelsToolbar = memo(function ModelsToolbar({
             }
           }}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && isDiscover) {
+            if (event.key === translate("components.enter") && isDiscover) {
               recordRecentSearch(query);
-            } else if (event.key === "Escape" && showRecentSearches) {
+            } else if (event.key === translate("components.escape") && showRecentSearches) {
               event.currentTarget.blur();
             }
           }}
@@ -391,8 +387,8 @@ export const ModelsToolbar = memo(function ModelsToolbar({
             tab === "downloaded"
               ? `Search on-device ${isDataset ? "datasets" : "models"}`
               : isDataset
-                ? "Search datasets"
-                : "Search all models"
+                ? t("hub.searchDatasets")
+                : t("hub.searchAllModels")
           }
           className={cn(
             "field-soft h-9 rounded-full !border-0 pl-10 text-ui-13 max-md:h-11 max-md:rounded-xl max-md:text-base placeholder:text-muted-foreground/80 focus-visible:!ring-0",

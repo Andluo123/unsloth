@@ -44,23 +44,23 @@ export const CAPABILITY_FILTER_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   // Models with none of the others, so ticking every box lists every model.
-  { value: "text", label: "Text only" },
-  { value: "reasoning", label: "Reasoning" },
-  { value: "vision", label: "Vision" },
-  { value: "audio", label: "Audio" },
-  { value: "embedding", label: "Embeddings" },
-  { value: "image-gen", label: "Image gen" },
-  { value: "video-gen", label: "Video gen" },
+  { value: "text", label: translate("hub.textOnly") },
+  { value: "reasoning", label: translate("assistantUi.reasoning") },
+  { value: "vision", label: translate("assistantUi.vision") },
+  { value: "audio", label: translate("shell.navigation.audio") },
+  { value: "embedding", label: translate("hub.embeddings") },
+  { value: "image-gen", label: translate("onboarding.device.image") },
+  { value: "video-gen", label: translate("onboarding.device.video") },
 ];
 
 export const FORMAT_FILTER_OPTIONS: ReadonlyArray<{
   value: ModelFormatFilter;
   label: string;
 }> = [
-  { value: "all", label: "All formats" },
-  { value: "recommended", label: "Recommended" },
+  { value: "all", label: translate("hub.allFormats") },
+  { value: "recommended", label: "Governed" },
   { value: "gguf", label: "GGUF" },
-  { value: translate("settings.voice.dictation.sttRecommended"), label: "Safetensors" },
+  { value: "recommended", label: translate("settings.voice.dictation.sttRecommended") },
   { value: "mlx", label: "MLX" },
   { value: "unsloth", label: "Exports & Fine-tunes" },
 ];
@@ -125,7 +125,7 @@ export function buildSummary(result: HfModelResult): string {
     const library = formatLibrary(result.libraryName);
     if (library) parts.push(library);
   }
-  return parts.join(" · ") || "Hugging Face model";
+  return parts.join(" · ") || translate("export.huggingFaceModel");
 }
 
 function compactNumber(value: number): string {

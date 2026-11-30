@@ -25,6 +25,7 @@ import { SaveVoiceDialog } from "./save-voice-dialog";
 import { formatSeconds } from "./waveform-peaks";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { PlayIcon } from "lucide-react";
+import { useT, translate } from "@/i18n";
 
 // About 20 saved voices (30 s of 24 kHz mono each); older previews re-fetch.
 const voiceUrls = new BlobUrlCache(32 * 1024 * 1024);
@@ -42,6 +43,7 @@ export function VoicePicker({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const voices = useAudioVoicesStore((state) => state.voices);
   const loaded = useAudioVoicesStore((state) => state.loaded);
   const loading = useAudioVoicesStore((state) => state.loading);
@@ -110,7 +112,7 @@ export function VoicePicker({
       toast.error(
         reason instanceof Error
           ? reason.message
-          : "Could not delete the voice.",
+          : translate("audio.couldNotDeleteTheVoice"),
       );
     }
   };
@@ -134,14 +136,12 @@ export function VoicePicker({
                 variant="link"
                 className="h-auto p-0 text-ui-12 font-medium text-foreground"
                 onClick={() => void refresh()}
-              >
-                Try again
-              </Button>
+              >{t("browser.error.retry")}</Button>
             </>
           ) : loading || !loaded ? (
             "Loading saved voices…"
           ) : (
-            "No saved voices yet. Add a reference on Clone, then press Save voice."
+            t("audio.noSavedVoicesYetAddA")
           )}
         </p>
       ) : (
@@ -162,7 +162,7 @@ export function VoicePicker({
                   variant="ghost"
                   size="icon"
                   className="size-[calc(28px*var(--ui-space-scale,1))] shrink-0"
-                  title={playing ? "Pause" : "Play"}
+                  title={playing ? translate("browser.video.pause") : translate("browser.video.play")}
                   aria-label={
                     playing ? `Pause ${voice.name}` : `Play ${voice.name}`
                   }
@@ -204,7 +204,7 @@ export function VoicePicker({
                     <HugeiconsIcon
                       icon={Tick02Icon}
                       className="size-3.5 shrink-0 text-foreground"
-                      aria-label="Selected"
+                      aria-label={translate("audio.selected")}
                     />
                   ) : null}
                 </button>
@@ -215,7 +215,7 @@ export function VoicePicker({
                       variant="ghost"
                       size="icon"
                       className="size-[calc(28px*var(--ui-space-scale,1))] shrink-0"
-                      title="More"
+                      title={translate("browser.more")}
                       aria-label={`More for ${voice.name}`}
                       disabled={disabled}
                     >
@@ -242,9 +242,7 @@ export function VoicePicker({
                         icon={TrashIcon}
                         strokeWidth={1.75}
                         className="size-icon"
-                      />
-                      Delete
-                    </DropdownMenuItem>
+                      />{translate("common.delete")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </li>

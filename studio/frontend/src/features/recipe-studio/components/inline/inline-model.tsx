@@ -22,15 +22,13 @@ export function InlineModel(props: InlineModelProps): ReactElement {
     if (props.config.is_local) {
       return (
         <div className="flex items-center gap-2 px-1 py-0.5">
-          <span className="text-xs font-medium text-muted-foreground">
-            Local model (Chat)
-          </span>
+          <span className="text-xs font-medium text-muted-foreground">{t("recipeStudio.localModelChat")}</span>
         </div>
       );
     }
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <InlineField label="Endpoint">
+        <InlineField label={t("modelPicker.endpoint")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             placeholder="https://api.example.com/v1"
@@ -44,7 +42,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           <Input
             className="nodrag h-8 w-full text-xs"
             data-reload-snapshot-sensitive
-            placeholder="Optional"
+            placeholder={t("studio.params.optional")}
             value={props.config.api_key ?? ""}
             onChange={(event) =>
               props.onUpdate({
@@ -86,7 +84,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <InlineField label="Provider">
+      <InlineField label={t("assistantUi.provider")}>
         <Input
           className="nodrag h-8 w-full text-xs"
           placeholder={t("recipe-studio.providerAlias")}
@@ -94,7 +92,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           onChange={(event) => handleProviderChange(event.target.value)}
         />
       </InlineField>
-      <InlineField label="Model">
+      <InlineField label={t("settings.voice.dictation.customModelLabel")}>
         {isLinkedToLocal ? (
           <LocalRecipeModelSelector
             compact={true}
@@ -128,7 +126,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           />
         )}
       </InlineField>
-      <InlineField label="Temperature" className="sm:col-span-2">
+      <InlineField label={t("settings.resources.liveMonitor.temperature")} className="sm:col-span-2">
         <Input
           className="nodrag h-8 w-full text-xs"
           type="number"

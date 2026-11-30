@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export interface TextChunk {
@@ -60,7 +61,7 @@ export async function readAllText(
     bytes += chunk.bytes;
     if (bytes > maxBytes) {
       throw new Error(
-        `${source.name} is too large to import as ${format} (maximum ${Math.floor(maxBytes / 1024 / 1024)} MiB).`,
+        translate("chat.isTooLargeToImportAs2", { v0: source.name, v1: format, v2: String(Math.floor(maxBytes / 1024 / 1024)) }),
       );
     }
   }
@@ -136,7 +137,7 @@ export async function* streamJsonRecords(
       if (error instanceof RangeError) {
         throw new RangeError(
           "One chat in this export is too large to read in a single piece. " +
-            "Split the export and import the pieces separately.",
+            translate("chat.splitTheExportAndImportThe"),
         );
       }
       throw error;
@@ -163,7 +164,7 @@ export async function* streamJsonRecords(
           if (sawArrayEnd) {
             if (code !== SPACE && code !== TAB && code !== NEWLINE && code !== RETURN) {
               throw new SyntaxError(
-                "The export continues after its closing bracket, so it is not one JSON array.",
+                translate("chat.theExportContinuesAfterItsClosing"),
               );
             }
             scan++;
@@ -236,7 +237,7 @@ export async function* streamJsonRecords(
         record = JSON.parse(tail);
       } catch {
         throw new SyntaxError(
-          "The JSON array ends in the middle of a record, so the export is incomplete.",
+          translate("chat.theJsonArrayEndsInThe"),
         );
       }
       yield record;
@@ -254,7 +255,7 @@ export async function* streamJsonRecords(
   // A missing closing bracket is the only sign a download was cut between records.
   if (sawArrayStart && !sawArrayEnd) {
     throw new SyntaxError(
-      "The JSON array ends before its closing bracket, so the export is incomplete.",
+      translate("chat.theJsonArrayEndsBeforeIts"),
     );
   }
 }

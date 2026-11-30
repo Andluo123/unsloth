@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TrashIcon } from "@/lib/hugeicons-derived";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Edit03Icon,
   PlusSignIcon,
@@ -223,6 +223,7 @@ function ArgumentsEditor({
   onChange: (rows: ArgumentRow[]) => void;
   disabled: boolean;
 }) {
+  const t = useT();
   const update = (id: string, value: string) =>
     onChange(rows.map((row) => (row.id === id ? { ...row, value } : row)));
   const add = () => onChange([...rows, { id: newRowId(), value: "" }]);
@@ -231,7 +232,7 @@ function ArgumentsEditor({
   return (
     <div className="grid gap-2">
       <div className="flex items-center justify-between">
-        <Label className="text-sm">Arguments</Label>
+        <Label className="text-sm">{t("assistantUi.argumentsText")}</Label>
         <Button
           type="button"
           variant="ghost"
@@ -239,9 +240,7 @@ function ArgumentsEditor({
           onClick={add}
           disabled={disabled}
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-          Add argument
-        </Button>
+          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("chat.addArgument")}</Button>
       </div>
       {rows.length === 0 ? (
         <div className="text-xs text-muted-foreground">
@@ -289,6 +288,7 @@ function HeadersEditor({
   stdio: boolean;
   disabled: boolean;
 }) {
+  const t = useT();
   const update = (id: string, patch: Partial<HeaderRow>) =>
     onChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)));
   const add = () => onChange([...rows, { id: newRowId(), key: "", value: "" }]);
@@ -296,18 +296,18 @@ function HeadersEditor({
 
   const copy = stdio
     ? {
-        label: "Environment variables",
-        add: "Add variable",
-        keyPlaceholder: "Variable name",
-        valuePlaceholder: "Variable value",
-        remove: "Remove variable",
+        label: t("recipe-studio.environmentVariables"),
+        add: t("chat.addVariable"),
+        keyPlaceholder: t("chat.variableName"),
+        valuePlaceholder: t("chat.variableValue"),
+        remove: t("chat.removeVariable"),
       }
     : {
-        label: "Custom headers",
-        add: "Add header",
-        keyPlaceholder: "Header name",
-        valuePlaceholder: "Header value",
-        remove: "Remove header",
+        label: t("chat.customHeaders"),
+        add: t("chat.addHeader"),
+        keyPlaceholder: t("chat.headerName"),
+        valuePlaceholder: t("chat.headerValue"),
+        remove: t("chat.removeHeader"),
       };
 
   return (
@@ -328,10 +328,9 @@ function HeadersEditor({
       {rows.length === 0 ? (
         <div className="text-xs text-muted-foreground">
           {stdio ? (
-            "Optional. Environment variables passed to the server process."
+            t("chat.optionalEnvironmentVariablesPassedToThe")
           ) : (
-            <>
-              Optional. Add an <code>Authorization</code> header here for
+            <>{t("chat.optionalAddAn")}<code>{t("audio.authorization")}</code> header here for
               servers that require auth.
             </>
           )}
@@ -522,12 +521,12 @@ export function ChatMcpServersDialog({
   function oauthSecretPlaceholder(): string {
     const saved =
       view.kind === "edit" ? servers.find((s) => s.id === view.id) : undefined;
-    if (!saved?.has_oauth_client_secret) return "Optional client secret";
+    if (!saved?.has_oauth_client_secret) return translate("chat.optionalClientSecret");
     // The backend drops the stored secret when the client ID or URL changes.
     return form.url.trim() === saved.url &&
       form.oauthClientId.trim() === (saved.oauth_client_id ?? "")
-      ? "Leave blank to keep the stored secret"
-      : "Re-enter the secret: a new client ID or URL clears the stored one";
+      ? translate("chat.leaveBlankToKeepTheStored")
+      : translate("chat.reEnterTheSecretANew");
   }
 
   async function startEdit(server: McpServerConfig) {
@@ -684,11 +683,11 @@ export function ChatMcpServersDialog({
       if (formGenerationRef.current !== generation) return;
       if (result.ok) {
         toast.success(
-          `Connected (${result.tool_count} tool${result.tool_count === 1 ? "" : "s"})`,
+          translate("chat.connectedTool2", { v0: result.tool_count, v1: String(result.tool_count === 1 ? "" : "s") }),
         );
       } else {
         toast.error("Connection failed", {
-          description: result.error ?? "Unknown error",
+          description: result.error ?? translate("studio.dataset.unknownError"),
         });
       }
     } catch (err) {
@@ -754,7 +753,7 @@ export function ChatMcpServersDialog({
           ),
         });
         if (formGenerationRef.current !== generation) return;
-        toast.success("MCP server updated");
+        toast.success(translate("chat.mcpServerUpdated"));
       } else {
         if (url === undefined) return;
         await createMcpServer({
@@ -764,7 +763,7 @@ export function ChatMcpServersDialog({
           ...oauthPayload(form, stdio),
         });
         if (formGenerationRef.current !== generation) return;
-        toast.success("MCP server added");
+        toast.success(translate("chat.mcpServerAdded"));
       }
       if (formGenerationRef.current !== generation) return;
       cancelForm();
@@ -905,11 +904,11 @@ export function ChatMcpServersDialog({
         return;
       if (result.ok) {
         toast.success(
-          `Refreshed "${server.display_name}" (${result.tool_count} tool${result.tool_count === 1 ? "" : "s"})`,
+          translate("chat.refreshedTool2", { v0: server.display_name, v1: result.tool_count, v2: String(result.tool_count === 1 ? "" : "s") }),
         );
       } else {
         toast.error(`Refresh failed for "${server.display_name}"`, {
-          description: result.error ?? "Unknown error",
+          description: result.error ?? translate("studio.dataset.unknownError"),
         });
       }
     } catch (err) {
@@ -942,9 +941,7 @@ export function ChatMcpServersDialog({
       >
         <DialogHeader>
           <DialogTitle>{t("chat.mcpServers")}</DialogTitle>
-          <DialogDescription>
-            Register remote (HTTP) or local (stdio command) MCP servers.
-          </DialogDescription>
+          <DialogDescription>{t("chat.registerRemoteHttpOrLocalStdio")}</DialogDescription>
         </DialogHeader>
         <input
           ref={fileInputRef}
@@ -969,9 +966,7 @@ export function ChatMcpServersDialog({
                   disabled={importing || formPending}
                   title={t("chat.importServersFromAMcpservers")}
                 >
-                  {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
-                  Import config
-                </Button>
+                  {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}{t("chat.importTextConfig")}</Button>
               </div>
             )}
             <div className="grid gap-2">
@@ -989,10 +984,10 @@ export function ChatMcpServersDialog({
             <div className="grid gap-2">
               <Label htmlFor="mcp-url">
                 {addressIsCommand
-                  ? "Executable"
+                  ? t("chat.executable")
                   : form.transport === "http"
                     ? "URL"
-                    : "URL or executable"}
+                    : t("chat.urlOrExecutable")}
               </Label>
               <Input
                 id="mcp-url"
@@ -1020,10 +1015,10 @@ export function ChatMcpServersDialog({
               />
               <span className="text-xs text-muted-foreground">
                 {addressIsCommand
-                  ? "The executable for a local stdio server. Add each local argument in an Arguments row below."
+                  ? t("chat.theExecutableForALocalStdio")
                   : form.transport === "http"
-                    ? "An http(s) URL for a remote server."
-                    : "An http(s) URL for a remote server, or an executable for local stdio. Add local arguments in the Arguments rows."}
+                    ? t("chat.anHttpSUrlForA")
+                    : t("chat.anHttpSUrlForA2")}
               </span>
               {decodingCommand && (
                 <span
@@ -1066,9 +1061,7 @@ export function ChatMcpServersDialog({
                       );
                       if (server) void startEdit(server);
                     }}
-                  >
-                    Retry
-                  </Button>
+                  >{t("sandboxSetup.retry")}</Button>
                 )}
               </div>
             )}
@@ -1168,17 +1161,13 @@ export function ChatMcpServersDialog({
                   !form.url.trim()
                 }
               >
-                {testing ? <Spinner /> : null}
-                Test connection
-              </Button>
+                {testing ? <Spinner /> : null}{t("chat.testConnection")}</Button>
               <div className="flex gap-2">
                 <Button
                   variant="ghost"
                   onClick={cancelForm}
                   disabled={saving && !codecPending}
-                >
-                  Cancel
-                </Button>
+                >{t("browser.agentSettings.cancel")}</Button>
                 <Button
                   onClick={submitForm}
                   disabled={
@@ -1188,7 +1177,7 @@ export function ChatMcpServersDialog({
                   }
                 >
                   {saving ? <Spinner /> : null}
-                  {view.kind === "edit" ? "Save changes" : "Add server"}
+                  {view.kind === "edit" ? t("common.saveChanges") : t("chat.addServer")}
                 </Button>
               </div>
             </div>
@@ -1203,13 +1192,9 @@ export function ChatMcpServersDialog({
                 disabled={importing}
                 title={t("chat.importServersFromAMcpservers")}
               >
-                {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
-                Import config
-              </Button>
+                {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}{t("chat.importTextConfig")}</Button>
               <Button variant="secondary" size="sm" onClick={startCreate} disabled={importing}>
-                <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                Add server
-              </Button>
+                <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("chat.addServer")}</Button>
             </div>
             {loading ? (
               <div className="flex justify-center py-6">
@@ -1291,8 +1276,7 @@ export function ChatMcpServersDialog({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("chat.deleteMcpServer")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              Delete{" "}
+            <AlertDialogDescription>{t("common.delete")}{" "}
               <span className="font-medium text-foreground">
                 &quot;{confirmingDelete?.display_name}&quot;
               </span>
@@ -1300,7 +1284,7 @@ export function ChatMcpServersDialog({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -1308,9 +1292,7 @@ export function ChatMcpServersDialog({
                 setConfirmingDelete(null);
                 if (server) void removeServer(server);
               }}
-            >
-              Delete
-            </AlertDialogAction>
+            >{t("common.delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CpuIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -29,7 +29,7 @@ const QUANTIZATION_NAMES: Record<string, string> = {
   awq: "AWQ",
   gptq: "GPTQ",
   "auto-round": "AutoRound",
-  fbgemm_fp8: "FBGEMM FP8",
+  fbgemm_fp8: translate("modelPicker.fbgemmFp8"),
 };
 
 /** Root-mounted: a Default-engine load only vLLM / SGLang can run waits here for an engine. */
@@ -58,7 +58,7 @@ export function ManagedEngineOfferDialog() {
     (engine) => ready.length === 0 || shown.includes(engine.engine),
   );
   const names = (offer?.engines ?? []).map((name) => ENGINE_NAMES[name]);
-  const displayName = modelName?.split("/").pop() || "This model";
+  const displayName = modelName?.split("/").pop() || t("remoteCode.thisModel");
   const quantization =
     QUANTIZATION_NAMES[offer?.quantization ?? ""] ?? offer?.quantization;
 
@@ -81,8 +81,7 @@ export function ManagedEngineOfferDialog() {
           <AlertDialogTitle className="min-w-0 break-words">
             {displayName} needs {names.join(" or ")}
           </AlertDialogTitle>
-          <AlertDialogDescription>
-            The default engine cannot run {quantization} models.
+          <AlertDialogDescription>{t("modelPicker.theDefaultEngineCannotRun")}{quantization} models.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {offered.length === 0 ? (
@@ -122,14 +121,13 @@ export function ManagedEngineOfferDialog() {
           </div>
         )}
         <AlertDialogFooter className="group-data-[size=sm]/alert-dialog-content:flex sm:justify-center">
-          <AlertDialogCancel variant="ghost">Cancel</AlertDialogCancel>
+          <AlertDialogCancel variant="ghost">{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           {ready.map((engine) => (
             <AlertDialogAction
               variant="dark"
               key={engine.engine}
               onClick={() => resolve(engine.engine)}
-            >
-              Load with {ENGINE_NAMES[engine.engine]}
+            >{t("modelPicker.loadWith")}{ENGINE_NAMES[engine.engine]}
             </AlertDialogAction>
           ))}
         </AlertDialogFooter>

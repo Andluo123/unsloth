@@ -31,6 +31,7 @@ import {
   linkedFolderSourcesChanged,
   retainActiveFolderJobs,
 } from "../types/rag";
+import { translate } from "@/i18n";
 
 const LINKED_FOLDERS_BUSY_POLL_MS = 4_000;
 // Matches the backend's folder scan interval.
@@ -129,7 +130,7 @@ export function useLinkedFolders(
         const userStarted = userStartedJobs.current.delete(job.id);
         if (job.status === "failed" && userStarted) {
           toast.error("Folder sync failed", {
-            description: job.error ?? "The folder could not be indexed.",
+            description: job.error ?? translate("rag.theFolderCouldNotBeIndexed"),
           });
         }
       };

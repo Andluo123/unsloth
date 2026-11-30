@@ -144,8 +144,8 @@ export function StemMixer({
           variant="ghost"
           size="icon"
           className={cn(CLIP_PLAY_BUTTON, CLIP_ICON_COLUMN)}
-          title={playing ? t("browser.video.pause") : "Play all stems"}
-          aria-label={playing ? "Pause stems" : "Play stems"}
+          title={playing ? t("browser.video.pause") : t("audio.playAllStems")}
+          aria-label={playing ? t("audio.pauseStems") : t("audio.playStems")}
           disabled={!ready}
           onClick={toggle}
         >

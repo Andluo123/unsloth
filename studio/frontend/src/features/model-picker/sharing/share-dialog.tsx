@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -66,7 +66,7 @@ function linkPreview(value: SharedRunConfig, destination: string) {
     return {
       link: "",
       error:
-        cause instanceof Error ? cause.message : "Could not create this link.",
+        cause instanceof Error ? cause.message : translate("modelPicker.couldNotCreateThisLink"),
     };
   }
 }
@@ -101,7 +101,7 @@ export function ShareRunConfigDialog({
               : SHARED_CONFIG_FIELDS[key].valid(config[key])
                 ? null
                 : (SHARED_CONFIG_FIELDS[key].error ??
-                  "This value cannot be shared.");
+                  translate("modelPicker.thisTextValueCannotBeShared"));
           const detail =
             error === null
               ? formatSharedConfigValue(key, config)
@@ -225,14 +225,14 @@ export function ShareRunConfigDialog({
         <div className="@container flex min-h-0 flex-col border-y border-border/60">
           <div className="border-b border-border/60 py-2">
             {shareableModel ? (
-              choice("model", "Model", includeModel, setIncludeModel, model)
+              choice("model", t("settings.voice.dictation.customModelLabel"), includeModel, setIncludeModel, model)
             ) : (
               <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{t("model-picker.thisModelUsesALocalPath")}</p>
             )}
             {target.ggufVariant &&
               choice(
                 "variant",
-                "GGUF variant",
+                t("modelPicker.ggufVariant"),
                 includeVariant,
                 setIncludeVariant,
                 target.ggufVariant,
@@ -267,9 +267,7 @@ export function ShareRunConfigDialog({
               {isTauri ? (
                 <>
                   <span className="text-ui-13 font-medium">{t("model-picker.openIn")}</span>
-                  <span className="text-ui-13 text-muted-foreground">
-                    Desktop
-                  </span>
+                  <span className="text-ui-13 text-muted-foreground">{t("modelPicker.desktop")}</span>
                 </>
               ) : (
                 <>
@@ -284,7 +282,7 @@ export function ShareRunConfigDialog({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="desktop">Desktop</SelectItem>
+                      <SelectItem value="desktop">{t("modelPicker.desktop")}</SelectItem>
                       <SelectItem value="browser">Web</SelectItem>
                     </SelectContent>
                   </Select>
@@ -299,10 +297,10 @@ export function ShareRunConfigDialog({
               }
             >
               {destination !== "browser"
-                ? "The recipient needs Unsloth Desktop installed."
+                ? t("modelPicker.theRecipientNeedsUnslothDesktopInstalled")
                 : remoteAddress
                   ? "This link contains this Unsloth server's network address. Anyone with it and your password can sign in and control this computer. Share it only with people who should use this Unsloth server; otherwise share a Desktop link."
-                  : "This link contains your Unsloth Web address. Recipients need access to that address. A localhost address opens Unsloth Web on their own computer."}
+                  : t("modelPicker.thisTextLinkContainsYourUnslothWeb")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -333,7 +331,7 @@ export function ShareRunConfigDialog({
                   setCopying(true);
                   try {
                     if (await copyToClipboard(link)) {
-                      toast.success("Run settings link copied");
+                      toast.success(translate("modelPicker.runSettingsLinkCopied"));
                     } else {
                       toast.error(
                         "Could not copy the link. Select and copy it from the link field.",
@@ -343,9 +341,7 @@ export function ShareRunConfigDialog({
                     setCopying(false);
                   }
                 }}
-              >
-                Copy link
-              </Button>
+              >{t("linkMenu.copyLink")}</Button>
             </div>
             {error && (
               <p role="alert" className="text-ui-12 text-destructive">
@@ -356,7 +352,7 @@ export function ShareRunConfigDialog({
               link.length > DESKTOP_RUN_CONFIG_URL_WARNING_LENGTH && (
                 <output className="block text-ui-12 text-amber-700 dark:text-amber-300">
                   Long Desktop links may not open on Windows. Include fewer
-                  settings{!isTauri && " or open in Web"}.
+                  settings{!isTauri && t("modelPicker.orOpenInWeb")}.
                 </output>
               )}
             <p className="text-ui-12 leading-snug text-muted-foreground">{t("model-picker.anyoneWithTheLinkCanRead")}</p>

@@ -21,6 +21,7 @@ import {
   MLX_ONLY_SPEC_TYPES,
   SEPARATE_DRAFT_MODEL_SPEC_TYPES,
 } from "@/lib/speculative-modes";
+import { translate } from "@/i18n";
 
 export interface PerModelConfig {
   engineParallelism?: "tensor" | "pipeline" | "data";
@@ -216,10 +217,10 @@ export function presetLoadSettingNames(
   mlxInference?: boolean | null,
 ): string {
   if (isGguf) {
-    return "context window, KV cache dtype, speculative decoding, GPU layers";
+    return translate("modelPicker.contextWindowKvCacheDtypeSpeculative");
   }
   return isServedByMlx(isGguf, deviceType, chatOnlyReason, mlxInference)
-    ? "max seq length, KV cache dtype"
+    ? translate("modelPicker.maxSeqLengthKvCacheDtype")
     : "max seq length";
 }
 
@@ -674,7 +675,7 @@ function canonicalizeSpeculativeType(value: string): string | null {
   if (s === "ngram" || s === "ngram-mod" || s === "ngram-simple") {
     return "ngram";
   }
-  if (s === "mtp+ngram" || (MLX_ONLY_SPEC_TYPES as readonly string[]).includes(s)) {
+  if (s === translate("chat.mtpNgram") || (MLX_ONLY_SPEC_TYPES as readonly string[]).includes(s)) {
     return s;
   }
   return null;

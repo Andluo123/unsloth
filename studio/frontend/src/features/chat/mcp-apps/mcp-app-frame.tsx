@@ -4,7 +4,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useTheme } from "@/features/settings/stores/theme-store";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { openLink } from "@/lib/open-link";
@@ -39,7 +39,7 @@ const MAX_HEIGHT = 900;
 const INVALID_PARAMS = -32602;
 const METHOD_NOT_FOUND = -32601;
 const INTERNAL_ERROR = -32603;
-const DECLINED = "The user declined to run this tool call.";
+const DECLINED = translate("chat.theUserDeclinedToRunThis");
 
 class RpcError extends Error {
   code: number;
@@ -195,7 +195,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
         }
       }
       if (pendingRef.current.length >= MAX_PENDING_TOOL_CALLS) {
-        throw new RpcError("Too many tool requests are waiting");
+        throw new RpcError(translate("chat.tooManyToolRequestsAreWaiting"));
       }
       // The card shows what an Allow will post; a very long call says how much is not shown.
       const preview = toolArgsForReview(args);
@@ -266,12 +266,12 @@ export function McpAppFrame(props: McpAppFrameProps) {
           const url = String(params.url);
           if (!isHttpUrl(url)) {
             throw new RpcError(
-              "Only http(s) links can be opened",
+              translate("chat.onlyHttpSLinksCanBe"),
               INVALID_PARAMS,
             );
           }
           if (pendingRef.current.length >= MAX_PENDING_TOOL_CALLS) {
-            throw new RpcError("Too many requests are waiting");
+            throw new RpcError(translate("chat.tooManyRequestsAreWaiting"));
           }
           // Widget is untrusted and Desktop has no popup blocker, so ask first.
           const opened = await new Promise<boolean>((done) =>
@@ -292,7 +292,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
         case "ui/request-display-mode":
           return { mode: "inline" };
         default:
-          throw new RpcError(`Unsupported method: ${method}`, METHOD_NOT_FOUND);
+          throw new RpcError(translate("chat.unsupportedMethod2", { v0: method }), METHOD_NOT_FOUND);
       }
     };
 
@@ -312,7 +312,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
         const counted = SERVER_METHODS.has(data.method);
         let run: Promise<unknown>;
         if (counted && inFlight >= MAX_IN_FLIGHT_SERVER_CALLS) {
-          run = Promise.reject(new RpcError("Too many requests in flight"));
+          run = Promise.reject(new RpcError(translate("chat.tooManyRequestsInFlight")));
         } else {
           run = request(data.method, params);
           if (counted) {
@@ -417,7 +417,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
   const failure =
     error ??
     (resource && !frame
-      ? "this browser has no Web Crypto to isolate it with"
+      ? t("chat.thisTextBrowserHasNoWebCrypto")
       : null);
   if (failure) {
     return (
@@ -468,12 +468,12 @@ export function McpAppFrame(props: McpAppFrameProps) {
           className="mt-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-ui-12p5"
         >
           <div>
-            {asking.link ? "This app wants to open " : "This app wants to run "}
+            {asking.link ? t("chat.thisTextAppWantsToOpen") : t("chat.thisTextAppWantsToRun")}
             <span className="font-mono break-all">
               {forReview(asking.name)}
             </span>
             {pendingCalls.length > 1
-              ? ` (+${pendingCalls.length - 1} more waiting)`
+              ? t("chat.moreWaiting2", { v0: String(pendingCalls.length - 1) })
               : ""}
           </div>
           {asking.argsPreview ? (
@@ -483,23 +483,21 @@ export function McpAppFrame(props: McpAppFrameProps) {
           ) : null}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <Button size="xs" onClick={() => answer(true)}>
-              {asking.link ? "Open" : "Allow"}
+              {asking.link ? t("browser.suggestedMenu.open") : t("browser.agent.allow")}
             </Button>
             {asking.link ? null : (
               <Button
                 size="xs"
                 variant="outline"
                 onClick={() => answer(true, true)}
-              >
-                Always allow
-              </Button>
+              >{t("browser.agentSettings.alwaysAllow")}</Button>
             )}
             <Button
               size="xs"
               variant="destructive"
               onClick={() => answer(false)}
             >
-              {asking.link ? "Cancel" : "Deny"}
+              {asking.link ? t("browser.agentSettings.cancel") : t("browser.agent.deny")}
             </Button>
           </div>
         </div>

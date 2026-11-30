@@ -6,7 +6,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -176,7 +176,7 @@ export function OpenAICodeExecSection({
       });
     } catch (err) {
       toast.error(
-        `Failed to list containers: ${err instanceof Error ? err.message : "Unknown"}`,
+        `Failed to list containers: ${err instanceof Error ? err.message : translate("settings.sandbox.prepUnknown")}`,
       );
     } finally {
       setIsLoading(false);
@@ -256,7 +256,7 @@ export function OpenAICodeExecSection({
       }
     } catch (err) {
       toast.error(
-        `Could not update thread: ${err instanceof Error ? err.message : "Unknown"}`,
+        `Could not update thread: ${err instanceof Error ? err.message : translate("settings.sandbox.prepUnknown")}`,
       );
     }
   };
@@ -276,7 +276,7 @@ export function OpenAICodeExecSection({
         { providerId: provider.id, apiKey, baseUrl: provider.baseUrl || null },
         { name, ttlMinutes },
       );
-      toast.success(`Created container ${name}`);
+      toast.success(translate("chat.createdContainer2", { v0: name }));
       setCreateName("");
       setCreateOpen(false);
       setContainers((prev) =>
@@ -310,7 +310,7 @@ export function OpenAICodeExecSection({
       }
     } catch (err) {
       toast.error(
-        `Create failed: ${err instanceof Error ? err.message : "Unknown"}`,
+        `Create failed: ${err instanceof Error ? err.message : translate("settings.sandbox.prepUnknown")}`,
       );
     } finally {
       setCreating(false);
@@ -342,10 +342,10 @@ export function OpenAICodeExecSection({
           updateStoredChatThread(t.id, { openaiCodeExecContainerId: null }),
         ),
       );
-      toast.success(`Deleted container ${name || id}`);
+      toast.success(translate("chat.deletedContainer2", { v0: String(name || id) }));
     } catch (err) {
       toast.error(
-        `Delete failed: ${err instanceof Error ? err.message : "Unknown"}`,
+        `Delete failed: ${err instanceof Error ? err.message : translate("settings.sandbox.prepUnknown")}`,
       );
     } finally {
       setDeleting(false);
@@ -363,9 +363,7 @@ export function OpenAICodeExecSection({
           <label
             htmlFor="openai-container-ttl"
             className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg"
-          >
-            Idle timeout
-          </label>
+          >{t("chat.idleTimeout")}</label>
           <InfoHint>{t("chat.minutesANewlyCreatedContainerStays")}</InfoHint>
         </div>
         <Input
@@ -381,9 +379,7 @@ export function OpenAICodeExecSection({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-ui-11 uppercase tracking-wider text-muted-foreground">
-            Containers
-          </span>
+          <span className="text-ui-11 uppercase tracking-wider text-muted-foreground">{t("chat.containers")}</span>
           <Button
             size="sm"
             variant="ghost"
@@ -426,7 +422,7 @@ export function OpenAICodeExecSection({
                   }}
                   onKeyDown={(e) => {
                     if (!canActivate) return;
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (e.key === translate("components.enter") || e.key === " ") {
                       e.preventDefault();
                       void onPick(c.id);
                     }
@@ -436,9 +432,9 @@ export function OpenAICodeExecSection({
                   aria-pressed={isActive}
                   title={
                     canActivate
-                      ? "Use this container for the active thread"
+                      ? translate("chat.useThisContainerForTheActive")
                       : !running
-                        ? `Container is ${statusLabel}`
+                        ? translate("chat.containerIs2", { v0: statusLabel })
                         : undefined
                   }
                 >
@@ -448,13 +444,9 @@ export function OpenAICodeExecSection({
                         {c.name ?? "(unnamed)"}
                       </span>
                       {isPending ? (
-                        <span className="shrink-0 rounded-full bg-muted px-1 py-px text-ui-9 font-medium uppercase tracking-wider text-muted-foreground">
-                          Creating
-                        </span>
+                        <span className="shrink-0 rounded-full bg-muted px-1 py-px text-ui-9 font-medium uppercase tracking-wider text-muted-foreground">{translate("chat.creating")}</span>
                       ) : isActive ? (
-                        <span className="shrink-0 rounded-full bg-primary/15 px-1 py-px text-ui-9 font-medium uppercase tracking-wider text-primary">
-                          Active
-                        </span>
+                        <span className="shrink-0 rounded-full bg-primary/15 px-1 py-px text-ui-9 font-medium uppercase tracking-wider text-primary">{translate("scheduledTasks.active")}</span>
                       ) : statusLabel ? (
                         <span className="shrink-0 rounded-full bg-muted px-1 py-px text-ui-9 font-medium uppercase tracking-wider text-muted-foreground">
                           {statusLabel}
@@ -496,16 +488,16 @@ export function OpenAICodeExecSection({
         <div className="flex items-center gap-1 rounded-full border border-border/60 bg-muted/20 px-1.5 py-1">
           <Input
             autoFocus
-            placeholder="Name"
+            placeholder={t("browser.bookmarks.name")}
             value={createName}
             onChange={(e) => setCreateName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === translate("components.enter")) {
                 e.preventDefault();
                 if (createName.trim() && !creating && hasCredential) {
                   void onCreate();
                 }
-              } else if (e.key === "Escape") {
+              } else if (e.key === translate("components.escape")) {
                 e.preventDefault();
                 setCreateOpen(false);
                 setCreateName("");
@@ -522,16 +514,14 @@ export function OpenAICodeExecSection({
               setCreateName("");
             }}
             disabled={creating}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
           <Button
             size="sm"
             className="shrink-0 text-xs"
             onClick={() => void onCreate()}
             disabled={creating || !createName.trim() || !hasCredential}
           >
-            {creating ? "Creating…" : "Create"}
+            {creating ? "Creating…" : t("scheduledTasks.form.create")}
           </Button>
         </div>
       ) : (
@@ -541,9 +531,7 @@ export function OpenAICodeExecSection({
           onClick={() => setCreateOpen(true)}
           disabled={!hasCredential}
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5 mr-1" />
-          New container
-        </Button>
+          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5 mr-1" />{t("chat.newTextContainer")}</Button>
       )}
 
       <AlertDialog
@@ -555,8 +543,7 @@ export function OpenAICodeExecSection({
       >
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete{" "}
+            <AlertDialogTitle>{t("common.delete")}{" "}
               <span className="font-mono">
                 {pendingDelete?.name ?? "container"}
               </span>
@@ -565,7 +552,7 @@ export function OpenAICodeExecSection({
             <AlertDialogDescription>{t("chat.threadsUsingThisContainerWillFall")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               disabled={deleting}
@@ -574,7 +561,7 @@ export function OpenAICodeExecSection({
                 void confirmDelete();
               }}
             >
-              {deleting ? "Deleting…" : "Delete"}
+              {deleting ? "Deleting…" : t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

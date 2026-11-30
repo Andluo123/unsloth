@@ -520,9 +520,7 @@ export function FolderBrowser({
                   data-testid="folder-browser-input"
                 />
                 {typedPath && (
-                  <span className="shrink-0 text-ui-11 text-muted-foreground">
-                    Enter to open
-                  </span>
+                  <span className="shrink-0 text-ui-11 text-muted-foreground">{t("modelPicker.enterToOpen")}</span>
                 )}
               </div>
             </div>
@@ -554,8 +552,7 @@ export function FolderBrowser({
                           onOpenChange(false);
                         }}
                         data-testid="folder-browser-add-unbrowsable"
-                      >
-                        Add {unbrowsable} anyway
+                      >{t("browser.capture.add")}{unbrowsable} anyway
                       </Button>
                     )}
                   </div>
@@ -568,7 +565,7 @@ export function FolderBrowser({
                       void createFolder();
                     }}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter") event.stopPropagation();
+                      if (event.key === translate("components.enter")) event.stopPropagation();
                     }}
                   >
                     <HugeiconsIcon
@@ -597,7 +594,7 @@ export function FolderBrowser({
                       className="h-7 shrink-0 rounded-full px-2.5 text-ui-13"
                       disabled={creating || !newName.trim()}
                     >
-                      {creating ? "Creating…" : "Create"}
+                      {creating ? "Creating…" : t("scheduledTasks.form.create")}
                     </Button>
                   </form>
                 )}
@@ -623,8 +620,8 @@ export function FolderBrowser({
                         )) && (
                         <div className="px-2.5 py-6 text-center text-ui-13 text-muted-foreground">
                           {data.entries.length === 0
-                            ? "No folders in here."
-                            : `No folder matches "${query.trim()}".`}
+                            ? t("modelPicker.noFoldersInHere")
+                            : t("modelPicker.noFolderMatches2", { v0: String(query.trim()) })}
                         </div>
                       )}
                     {showModelHints &&
@@ -637,15 +634,14 @@ export function FolderBrowser({
                         </div>
                       )}
                     {data.truncated === true && (
-                      <div className="px-2.5 py-1.5 text-ui-12 text-muted-foreground/80">
-                        Showing the first {data.entries.length} folders. Type a
+                      <div className="px-2.5 py-1.5 text-ui-12 text-muted-foreground/80">{t("chat.showingTheFirst")}{data.entries.length} folders. Type a
                         path to go straight to one.
                       </div>
                     )}
                     <div
                       id={listId}
                       role="listbox"
-                      aria-label="Folders"
+                      aria-label={t("library.tabs.folders")}
                       tabIndex={-1}
                     >
                       {visible.map((e, index) => (
@@ -680,9 +676,7 @@ export function FolderBrowser({
                             {e.name}
                           </span>
                           {showModelHints && e.has_models && (
-                            <span className="shrink-0 rounded-full border border-border px-1.5 py-0 text-ui-10 text-muted-foreground">
-                              Models
-                            </span>
+                            <span className="shrink-0 rounded-full border border-border px-1.5 py-0 text-ui-10 text-muted-foreground">{t("shell.search.tabs.models")}</span>
                           )}
                           <HugeiconsIcon
                             icon={ChevronRightStandardIcon}
@@ -712,14 +706,10 @@ export function FolderBrowser({
                     setShowHidden(next);
                     navigate(current, next, { filter: typedPath ? "" : query });
                   }}
-                />
-                Show hidden
-              </label>
+                />{t("modelPicker.showHidden")}</label>
               <div className="flex min-w-0 items-center gap-2">
                 <DialogClose asChild={true}>
-                  <Button type="button" variant="ghost">
-                    Cancel
-                  </Button>
+                  <Button type="button" variant="ghost">{t("browser.agentSettings.cancel")}</Button>
                 </DialogClose>
                 <Button
                   type="button"

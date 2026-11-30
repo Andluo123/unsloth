@@ -147,8 +147,8 @@ export function RunSettingsPicker({
           autoComplete="off"
           aria-label={
             naming.mode === "new"
-              ? "Name for the new settings"
-              : `New name for ${naming.target}`
+              ? t("modelPicker.nameForTheNewSettings")
+              : t("modelPicker.newTextNameFor2", { v0: naming.target })
           }
           // The dropdown's type and edge, so renaming keeps the size; md: too, as the Input's md:text-sm wins.
           className={cn(
@@ -163,18 +163,14 @@ export function RunSettingsPicker({
             size="sm"
             disabled={normalizeSavedRunSettingsName(naming.name) === ""}
             onClick={onNamingSubmit}
-          >
-            Save
-          </Button>
+          >{t("browser.downloadPrompt.save")}</Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className="text-muted-foreground"
             onClick={() => onNamingChange(null)}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
         </div>
       </div>
     );
@@ -198,7 +194,7 @@ export function RunSettingsPicker({
             className="flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] bg-background px-3.5 text-left text-ui-13 font-medium text-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
           >
             <span className="min-w-0 truncate">
-              {selected ?? customName ?? "Default settings"}
+              {selected ?? customName ?? t("modelPicker.defaultTextSettings")}
             </span>
             <HugeiconsIcon
               icon={ChevronDownStandardIcon}
@@ -212,11 +208,10 @@ export function RunSettingsPicker({
           sideOffset={4}
           className="menu-soft-surface max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] w-max min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[min(36rem,calc(100vw-2rem))] rounded-lg border-0 p-1 ring-0"
         >
-          <DropdownMenuLabel className={SECTION}>Default</DropdownMenuLabel>
+          <DropdownMenuLabel className={SECTION}>{t("browser.agentSettings.default")}</DropdownMenuLabel>
           <DropdownMenuItem className={ITEM} onSelect={() => onPick(null)}>
             <Check on={selected === null && customName === null} />
-            <span className="min-w-0 truncate">
-              Default settings for {modelName}
+            <span className="min-w-0 truncate">{t("modelPicker.defaultTextSettingsFor")}{modelName}
             </span>
           </DropdownMenuItem>
           {sets.length > 0 && (
@@ -230,12 +225,12 @@ export function RunSettingsPicker({
               key={entry.name}
               className={cn(ITEM, "pr-1.5")}
               onSelect={() => onPick(entry.name)}
-              aria-keyshortcuts="F2 Delete"
+              aria-keyshortcuts={t("modelPicker.f2Delete")}
               onKeyDown={(event) => {
                 if (event.key === "F2") {
                   event.preventDefault();
                   rename(entry.name);
-                } else if (event.key === "Delete") {
+                } else if (event.key === translate("common.delete")) {
                   event.preventDefault();
                   remove(entry.name);
                 }
@@ -250,13 +245,11 @@ export function RunSettingsPicker({
                   "shrink-0 text-ui-11 font-normal text-muted-foreground",
                   entry.name !== pinned && "invisible",
                 )}
-              >
-                Always
-              </span>
+              >{t("settings.library.tabAlways")}</span>
               <button
                 type="button"
                 aria-label={`Rename ${entry.name}`}
-                title="Rename (F2)"
+                title={t("modelPicker.renameF2")}
                 tabIndex={-1}
                 className={ROW_ICON}
                 onPointerDown={keepRow}
@@ -275,7 +268,7 @@ export function RunSettingsPicker({
               <button
                 type="button"
                 aria-label={`Delete ${entry.name}`}
-                title="Delete (Del)"
+                title={t("modelPicker.deleteTextDel")}
                 tabIndex={-1}
                 className={cn(ROW_ICON, "-ml-1")}
                 onPointerDown={keepRow}
@@ -299,7 +292,7 @@ export function RunSettingsPicker({
         <button
           type="button"
           aria-label={t("model-picker.renameThisSetting")}
-          title="Rename"
+          title={t("browser.tabMenu.rename")}
           disabled={disabled}
           onClick={onEditName}
           className={cn(ROW_ICON, "size-9 rounded-full disabled:opacity-50")}

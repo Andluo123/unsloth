@@ -24,6 +24,7 @@ import {
   classifyMediaGgufFit,
   type curatedArtifactFit,
 } from "./model-catalog.ts";
+import { translate } from "@/i18n";
 
 export {
   cachedRepoIsMlx,
@@ -577,11 +578,11 @@ export function curatedBudgetText(
     ? shownBudget.toFixed(1)
     : (Math.floor(budget.allowanceGb * 10 + 1e-9) / 10).toFixed(1);
   const of =
-    budget.device === "GPU + RAM"
-      ? `${Number(budget.deviceGb.toFixed(2))}GB combined GPU and available RAM`
+    budget.device === translate("modelPicker.gpuRam")
+      ? translate("modelPicker.gbCombinedGpuAndAvailableRam2", { v0: String(Number(budget.deviceGb.toFixed(2))) })
       : budget.device === "RAM"
-      ? `${Number(budget.deviceGb.toFixed(2))}GB available RAM`
-      : `a ${gpuGb}GB GPU`;
+      ? translate("modelPicker.gbAvailableRam2", { v0: String(Number(budget.deviceGb.toFixed(2))) })
+      : translate("modelPicker.aGbGpu2", { v0: gpuGb });
   return `Needs ~${needGb}GB for weights (budget: ~${budgetGb}GB, 70% of ${of})`;
 }
 

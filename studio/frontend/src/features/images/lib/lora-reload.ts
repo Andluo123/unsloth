@@ -1,12 +1,13 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // torchao INT8 / FP8 / NVFP4 / MXFP8 loads (and MiniMax-H3-Image) take LoRAs only at load: unbaked ones need a reload.
 
 /** Backend: diffusion_lora.LORA_RELOAD_REFUSAL, sent in X-Unsloth-Refusal on /images/generate. */
 export const LORA_RELOAD_REFUSAL = "lora-reload";
-export const LORA_RELOAD_TITLE = "This LoRA selection needs a reload";
-export const LORA_RELOAD_ACTION = "Reload with LoRAs";
+export const LORA_RELOAD_TITLE = translate("images.thisTextLoraSelectionNeedsAReload");
+export const LORA_RELOAD_ACTION = translate("images.reloadWithLoras");
 
 // Backend: diffusion._apply_loras, the schemes that route to _adjust_baked_loras.
 const BAKING_SCHEMES = new Set(["int8", "fp8", "nvfp4", "mxfp8"]);
@@ -74,8 +75,8 @@ export function loraReloadReason(
     const have = baked.map(key).sort();
     if (want.length === have.length && want.every((k, i) => k === have[i])) return null;
     return (
-      "MiniMax-H3-Image merges LoRAs into its weights when it loads, so Generate reloads the model with this " +
-      "LoRA selection first."
+      translate("images.minimaxH3ImageMergesLorasInto") +
+      translate("images.loraSelectionFirst")
     );
   }
   if (picks.length === 0) return null;
@@ -85,8 +86,8 @@ export function loraReloadReason(
     if (at < 0) {
       const scheme = bakeScheme(status) ?? "quantized";
       return (
-        `This ${scheme} build takes LoRAs only when it loads, so Generate reloads the model with them first. ` +
-        "That can take a few minutes, longer if the full-precision weights have to download."
+        translate("images.thisTextBuildTakesLorasOnlyWhen2", { v0: scheme }) +
+        translate("images.thatCanTakeAFewMinutes")
       );
     }
     remaining.splice(at, 1);

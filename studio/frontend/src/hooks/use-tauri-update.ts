@@ -17,6 +17,7 @@ import {
   type DesktopUpdateMetadata,
 } from "@/lib/tauri-updater";
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 export type UpdateStatus =
   | "idle"
@@ -251,7 +252,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
   async function openManualUpdatePage(policy: DesktopUpdatePolicy, version: string) {
     const url = manualReleasePageUrl(policy, version);
     if (!url) {
-      throw new Error(`Invalid desktop update version: ${version}`);
+      throw new Error(translate("lib.invalidDesktopUpdateVersion2", { v0: version }));
     }
     const { openUrl } = await import("@tauri-apps/plugin-opener");
     await openUrl(url);
@@ -355,7 +356,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
     updateStatus("downloading");
     setUpdateProgress(0);
     const version = updateRef.current?.version;
-    if (!version) throw new Error("No desktop update has been checked.");
+    if (!version) throw new Error(translate("lib.noDesktopUpdateHasBeenChecked"));
     let unlisten: (() => void) | null = null;
     const waitUntil = Date.now() + BUNDLE_DOWNLOAD_WAIT_MS;
     try {
@@ -494,7 +495,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
           retainFailure(msg, "recovered_after_shell_failure");
           toast.error("App update failed", {
             description:
-              "Backend was updated. Copy diagnostics from the update banner if you need support.",
+              translate("lib.backendWasUpdatedCopyDiagnosticsFrom"),
           });
           setError(null);
           updateStatus("idle");
@@ -536,7 +537,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
     if (cleanupRearmedRef.current) return true;
     if (await resumeCleanup()) return true;
     setError(
-      "Crash cleanup could not be re-armed. Restart Unsloth before continuing.",
+      translate("lib.crashCleanupCouldNotBeRe"),
     );
     updateStatus("error");
     return false;

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Free of app imports so the node test runner can load it.
@@ -21,10 +22,10 @@ export type AudioCppTask = "tts" | "music" | "asr" | "sep";
 export type SeparationGoal = "stems" | "speakers" | "voice" | "restore";
 
 export const SEPARATION_GOAL_LABELS: Readonly<Record<SeparationGoal, string>> = {
-  stems: "Split stems",
-  voice: "Isolate voice",
-  restore: "Restore or upscale",
-  speakers: "Split speakers",
+  stems: translate("audio.splitStems"),
+  voice: translate("audio.isolateVoice"),
+  restore: translate("audio.restoreOrUpscale"),
+  speakers: translate("audio.splitSpeakers"),
 };
 
 /** Mirrors AudioWorkflowId; spelled out to keep this file import-free. */
@@ -153,12 +154,12 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
   { id: folder("Supertonic-3-GGUF"), task: "tts" },
   { id: folder("Chatterbox-Turbo-GGUF"), task: "tts" },
   { id: folder("VoxCPM2-GGUF"), task: "tts", workflows: ["speak", "clone"] },
-  { id: folder("Qwen3-TTS-12Hz-0.6B-Base-GGUF"), task: "tts", workflows: ["clone"] },
+  { id: folder(translate("audio.qwen3Tts12hz06bBase")), task: "tts", workflows: ["clone"] },
   { id: folder("Chatterbox-GGUF"), task: "tts", workflows: ["clone", "convert"] },
   { id: folder("IndexTTS2-GGUF"), task: "tts", workflows: ["clone"] },
   { id: folder("CosyVoice3-GGUF"), task: "tts", workflows: ["clone"] },
-  { id: folder("Qwen3-TTS-12Hz-1.7B-CustomVoice-GGUF"), task: "tts" },
-  { id: folder("Qwen3-TTS-12Hz-1.7B-VoiceDesign-GGUF"), task: "tts" },
+  { id: folder(translate("audio.qwen3Tts12hz17bCustomvoice")), task: "tts" },
+  { id: folder(translate("audio.qwen3Tts12hz17bVoicedesign")), task: "tts" },
   { id: folder("DotTTS-Edit-GGUF"), task: "tts", workflows: ["speak", "clone", "edit"] },
   { id: folder("Vevo2-GGUF"), task: "tts", workflows: ["clone", "edit", "convert"] },
   { id: folder("FireRedAudio-GGUF"), task: "tts", workflows: ["clone", "edit"] },
@@ -176,14 +177,14 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
   { id: folder("Irodori-TTS-600M-v3-VoiceDesign-GGUF"), task: "tts", workflows: ["speak", "clone"] },
   { id: folder("Irodori-TTS-v4-Small-GGUF"), task: "tts", workflows: ["speak", "clone"] },
   { id: folder("KugelAudio-0-Open-GGUF"), task: "tts" },
-  { id: folder("MOSS-TTS-Local-v1.5-GGUF"), task: "tts", workflows: ["speak", "clone"] },
+  { id: folder(translate("audio.mossTtsLocalV15Gguf")), task: "tts", workflows: ["speak", "clone"] },
   { id: folder("MOSS-VoiceGenerator-GGUF"), task: "tts" },
   { id: folder("MagpieTTS-Multilingual-357M-GGUF"), task: "tts" },
   { id: folder("Maya1-GGUF"), task: "tts" },
   { id: folder("NeuTTS-2E-GGUF"), task: "tts" },
   { id: folder("OmniVoice-GGUF"), task: "tts", workflows: ["speak", "clone"] },
   {
-    id: folder("VibeVoice-1.5B-GGUF"),
+    id: folder(translate("audio.vibevoice15bGguf")),
     task: "tts",
     keywords: ["multi-speaker", "multiple speakers", "dialogue", "conversation", "podcast"],
   },
@@ -193,12 +194,12 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
   { id: folder("Confucius4-TTS-GGUF"), task: "tts", workflows: ["clone"] },
   { id: folder("FireRedTTS3-Base-GGUF"), task: "tts", workflows: ["clone"] },
   { id: folder("FireRedTTS3-Instruct-GGUF"), task: "tts", workflows: ["clone"] },
-  { id: folder("IndexTTS2.5-GGUF"), task: "tts", workflows: ["clone"] },
-  { id: folder("MioTTS-1.7B-GGUF"), task: "tts", workflows: ["clone"] },
-  { id: folder("Qwen3-TTS-12Hz-1.7B-Base-GGUF"), task: "tts", workflows: ["clone"] },
+  { id: folder(translate("audio.indextts25Gguf")), task: "tts", workflows: ["clone"] },
+  { id: folder(translate("audio.miotts17bGguf")), task: "tts", workflows: ["clone"] },
+  { id: folder(translate("audio.qwen3Tts12hz17bBase")), task: "tts", workflows: ["clone"] },
   { id: "audio-cpp/MiniMax-Music3-GGUF", task: "music" },
   { id: "audio-cpp/Yue2-3B-GGUF", task: "music" },
-  { id: folder("ACE-Step1.5-GGUF"), task: "music" },
+  { id: folder(translate("audio.aceStep15Gguf")), task: "music" },
   { id: folder("Stable-Audio-3-Small-Music-GGUF"), task: "music" },
   { id: folder("Stable-Audio-3-Small-SFX-GGUF"), task: "music" },
   { id: folder("ControlFoley-GGUF"), task: "music" },
@@ -285,13 +286,13 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
     goal: "speakers",
     keywords: ["speakers"],
   },
-  { id: folder("Qwen3-ASR-0.6B-GGUF"), task: "asr" },
-  { id: folder("Qwen3-ASR-1.7B-GGUF"), task: "asr" },
-  { id: folder("Parakeet-TDT-0.6B-v3-GGUF"), task: "asr" },
+  { id: folder(translate("audio.qwen3Asr06bGguf")), task: "asr" },
+  { id: folder(translate("audio.qwen3Asr17bGguf")), task: "asr" },
+  { id: folder(translate("audio.parakeetTdt06bV3Gguf")), task: "asr" },
   { id: folder("Canary-180M-Flash-GGUF"), task: "asr", languages: ["en", "de", "es", "fr"] },
   { id: folder("Moonshine-Streaming-GGUF"), task: "asr", languages: ENGLISH },
   {
-    id: folder("Nemotron-3.5-ASR-Streaming-0.6B-GGUF"),
+    id: folder(translate("audio.nemotron35AsrStreaming0")),
     task: "asr",
     languages: NEMOTRON_ASR_LANGUAGES,
   },
@@ -303,16 +304,16 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
     task: "asr",
     languages: COHERE_TRANSCRIBE_LANGUAGES,
   },
-  { id: folder("CrisperWhisper2.0-GGUF"), task: "asr" },
+  { id: folder(translate("audio.crisperwhisper20Gguf")), task: "asr" },
   {
     id: folder("Fun-ASR-Nano-2512-GGUF"),
     task: "asr",
     languages: FUN_ASR_LANGUAGES,
   },
   { id: folder("GigaAM-ASR-GGUF"), task: "asr", languages: GIGAAM_LANGUAGES },
-  { id: folder("Granite-Speech-5.0-470M-TurboCTC-GGUF"), task: "asr", languages: ENGLISH },
+  { id: folder(translate("audio.graniteSpeech50470mTurboctc")), task: "asr", languages: ENGLISH },
   { id: folder("Higgs-Audio-v3-STT-GGUF"), task: "asr", languages: ENGLISH },
-  { id: folder("Hviske-v5.3-GGUF"), task: "asr", languages: ["da"] },
+  { id: folder(translate("audio.hviskeV53Gguf")), task: "asr", languages: ["da"] },
   { id: folder("Hviske-v6-GGUF"), task: "asr", languages: ["da"] },
   { id: folder("Kroko-ASR-GGUF"), task: "asr", languages: ENGLISH },
   { id: folder("Niagara-ASR-GGUF"), task: "asr", languages: ENGLISH },
@@ -329,7 +330,7 @@ export const AUDIO_CPP_MODELS: readonly AudioCppModel[] = [
 /** Shared-repo folders the pickers leave out, and why. The nightly catalog check warns on a folder in neither list (the backend catalog lists it). */
 export const AUDIO_CPP_UNOFFERED_FOLDERS: Readonly<Record<string, string>> = {
   // Offer it on Transcribe once the Hub's main branch carries it (only on spec-refresh-v0.9.2 for now).
-  "VibeVoice-ASR-Streaming-7B-GGUF": "not on the Hub's main branch yet",
+  "VibeVoice-ASR-Streaming-7B-GGUF": translate("audio.notOnTheHubSMain"),
   "Smart-Turn-v3-GGUF": "needs a newer audio runtime",
   "AST-AudioSet-GGUF": "needs a newer audio runtime",
   "CED-GGUF": "needs a newer audio runtime",
@@ -337,9 +338,9 @@ export const AUDIO_CPP_UNOFFERED_FOLDERS: Readonly<Record<string, string>> = {
   "MicroWakeWord-GGUF": "needs a newer audio runtime",
   "Phonon-2-GGUF": "needs a newer audio runtime",
   "Sherpa-KWS-GGUF": "needs a newer audio runtime",
-  "MioCodec-25Hz-44.1kHz-v2-GGUF": "the codec MioTTS downloads and loads with",
+  "MioCodec-25Hz-44.1kHz-v2-GGUF": translate("audio.theCodecMiottsDownloadsAndLoads"),
   "Qwen3-ForcedAligner-0.6B-GGUF": "the aligner Transcribe uses for Qwen3-ASR timestamps",
-  "MiniMax-H3-Q4-GGUF": "an audio and video package Unsloth cannot load yet",
+  "MiniMax-H3-Q4-GGUF": translate("audio.anAudioAndVideoPackageUnsloth"),
   "PersonaPlex-GGUF": "duplex speech chat has no page",
   "MMS-Forced-Aligner-GGUF": "forced alignment has no page",
   "Sortformer-Diar-4spk-v1-GGUF": "speaker diarization has no page",
@@ -397,16 +398,16 @@ const dictation = <const K extends string>(
 });
 
 export const AUDIO_CPP_DICTATION_MODELS = [
-  dictation("audiocpp-qwen3-asr-0.6b", "Qwen3-ASR-0.6B-GGUF", 1097.9),
-  dictation("audiocpp-qwen3-asr-1.7b", "Qwen3-ASR-1.7B-GGUF", 2358.4),
-  dictation("audiocpp-parakeet-tdt-0.6b-v3", "Parakeet-TDT-0.6B-v3-GGUF", 873.3),
+  dictation("audiocpp-qwen3-asr-0.6b", translate("audio.qwen3Asr06bGguf"), 1097.9),
+  dictation("audiocpp-qwen3-asr-1.7b", translate("audio.qwen3Asr17bGguf"), 2358.4),
+  dictation("audiocpp-parakeet-tdt-0.6b-v3", translate("audio.parakeetTdt06bV3Gguf"), 873.3),
   dictation("audiocpp-canary-180m-flash", "Canary-180M-Flash-GGUF", 237.9),
   dictation("audiocpp-moonshine-tiny", "Moonshine-Streaming-GGUF", 57.6, "tiny"),
   dictation("audiocpp-moonshine-small", "Moonshine-Streaming-GGUF", 286.7, "small"),
   dictation("audiocpp-moonshine-medium", "Moonshine-Streaming-GGUF", 301.0, "medium"),
   dictation(
     "audiocpp-nemotron-3.5-asr-0.6b",
-    "Nemotron-3.5-ASR-Streaming-0.6B-GGUF",
+    translate("audio.nemotron35AsrStreaming0"),
     887.5,
   ),
 ] as const satisfies readonly AudioCppDictationModel[];

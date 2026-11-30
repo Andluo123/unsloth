@@ -5,6 +5,7 @@ import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 
 import { SettingsRouteAbsentError } from "./settings-route-absent";
+import { translate } from "@/i18n";
 
 const ROUTE = "/api/settings/managed-provider-urls";
 
@@ -43,7 +44,7 @@ export async function loadManagedProviderUrls(): Promise<ManagedProviderUrlSetti
     throw new Error(
       await readFastApiError(
         res,
-        "Failed to load managed account connection settings",
+        translate("settings.failedToLoadManagedAccountConnection"),
       ),
     );
   }
@@ -62,7 +63,7 @@ export async function updateManagedProviderUrls(
     throw new Error(
       await readFastApiError(
         res,
-        "Failed to save managed account connection settings",
+        translate("settings.failedToSaveManagedAccountConnection"),
       ),
     );
   }

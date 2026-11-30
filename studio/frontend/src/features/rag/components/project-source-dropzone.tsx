@@ -3,7 +3,7 @@
 
 // eslint-disable-next-line no-restricted-imports -- The hub index would put the Hub pages in the startup bundle.
 import { formatBytes } from "@/features/hub/lib/format";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   consumeNativePathToken,
   nativeFileName,
@@ -101,7 +101,7 @@ async function uploadStaged(
   for (const entry of staged) {
     try {
       if (isExpired(entry, Date.now())) {
-        throw new Error("The drop expired. Add it again from the project.");
+        throw new Error(translate("rag.theDropExpiredAddItAgain"));
       }
       // Leases are short-lived, so mint one per file as its turn comes up.
       const source =
@@ -130,7 +130,7 @@ async function uploadStaged(
       merged.length === 1
         ? `${merged[0]} matched a file already added`
         : `${merged.length} files matched files already added`,
-      { description: "Identical contents are stored once." },
+      { description: translate("rag.identicalContentsAreStoredOnce") },
     );
   }
 }
@@ -206,9 +206,9 @@ export function ProjectSourceDropzone({
         const dropped = current.length - kept.length;
         toast.info(
           dropped === 1
-            ? "A dropped file expired"
+            ? translate("rag.aDroppedFileExpired")
             : `${dropped} dropped files expired`,
-          { description: "Drag them in again to add them." },
+          { description: translate("rag.dragThemInAgainToAdd") },
         );
       },
       Math.max(0, Math.min(...expiries) - EXPIRY_GRACE_MS - Date.now()),
@@ -224,8 +224,8 @@ export function ProjectSourceDropzone({
       if (unsupported.length > 0) {
         toast.info(
           unsupported.length === 1
-            ? `Can't add ${unsupported[0]}`
-            : `Can't add ${unsupported.length} files`,
+            ? translate("rag.canTAdd2", { v0: String(unsupported[0]) })
+            : translate("rag.canTAddFiles2", { v0: unsupported.length }),
           { description: SUPPORTED_SOURCES_HINT },
         );
       }
@@ -271,7 +271,7 @@ export function ProjectSourceDropzone({
       const failed = settled.length - staged.length;
       if (failed > 0) {
         toast.error(
-          failed === 1 ? "Couldn't add a dropped file" : `Couldn't add ${failed} dropped files`,
+          failed === 1 ? translate("rag.couldnTAddADroppedFile") : translate("rag.couldnTAddDroppedFiles2", { v0: failed }),
         );
       }
     },
@@ -284,7 +284,7 @@ export function ProjectSourceDropzone({
       // Claimed but refusing, so tell the user instead of making the file vanish.
       if (disabled) {
         toast.error("Sources are still uploading", {
-          description: "Wait for them to finish, then drop again.",
+          description: translate("rag.waitForThemToFinishThen"),
         });
         return;
       }
@@ -300,7 +300,7 @@ export function ProjectSourceDropzone({
 
   return (
     <div className="space-y-2.5">
-      <p className="text-ui-15 font-medium text-foreground">Sources</p>
+      <p className="text-ui-15 font-medium text-foreground">{t("chat.sources")}</p>
       <div
         ref={nativeDropRef}
         // preventDefault even while disabled, or the browser navigates to the file and kills uploads.
@@ -338,7 +338,7 @@ export function ProjectSourceDropzone({
                 if (truncated > 0) {
                   toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
                     description:
-                      "The rest were left out. Drop a smaller folder for them.",
+                      translate("nativeIntents.theRestWereLeftOutDrop"),
                   });
                 }
                 addFiles(files);
@@ -429,9 +429,7 @@ export function ProjectSourceDropzone({
                 icon={PlusSignIcon}
                 strokeWidth={1.75}
                 className="size-4"
-              />
-              Add files
-            </button>
+              />{t("rag.addFiles")}</button>
           </div>
         )}
       </div>

@@ -106,6 +106,7 @@ function CachedSizeChipLive({
   isDataset?: boolean;
   cachePath?: string | null;
 }) {
+  const t = useT();
   const hfToken = useHfTokenStore((s) => s.token) || undefined;
   const variantsVersion = useGgufVariantsCacheVersion(repoId);
   const fetchKey = `${repoId}::${cachePath ?? ""}::${variantsVersion}`;
@@ -170,12 +171,12 @@ function CachedSizeChipLive({
       : [{ label: repoId, size_bytes: totalBytes }];
   const variantMessage =
     currentVariantState.status === "loading"
-      ? "Loading downloaded variants..."
+      ? t("hub.loadingDownloadedVariants")
       : currentVariantState.status === "error"
-        ? "Couldn't load downloaded variants. Open again to retry."
+        ? t("hub.couldnTLoadDownloadedVariantsOpen")
         : currentVariantState.status === "loaded"
-          ? "No downloaded GGUF variants found."
-          : "Open to load downloaded variants.";
+          ? t("hub.noDownloadedGgufVariantsFound")
+          : t("hub.openToLoadDownloadedVariants");
 
   return (
     <Tooltip
@@ -358,7 +359,7 @@ function StatusDot({
 function PartialStatusDot({ downloading }: { downloading: boolean }) {
   const t = useT();
   return downloading ? (
-    <StatusDot tone="downloading" label="Downloading" />
+    <StatusDot tone="downloading" label={t("browser.downloads.inProgressLabel")} />
   ) : (
     <StatusDot tone="warning" label={translate("hub.partialDownload")} />
   );
@@ -411,9 +412,7 @@ export function buildRowStatusTooltip({
 
   if (isGguf) {
     lines.push(
-      <TooltipLegendRow key="gguf" toneClass="bg-format-gguf">
-        GGUF format.
-      </TooltipLegendRow>,
+      <TooltipLegendRow key="gguf" toneClass="bg-format-gguf">{translate("hub.ggufFormat")}</TooltipLegendRow>,
     );
   }
   if (isAdapter) {
@@ -424,15 +423,13 @@ export function buildRowStatusTooltip({
 
   if (partialRepoId && downloading) {
     lines.push(
-      <TooltipLegendRow key="downloading" toneClass={DOWNLOADING_DOT_CLASS}>
-        Downloading <span className="font-medium">{partialRepoId}</span>.
+      <TooltipLegendRow key="downloading" toneClass={DOWNLOADING_DOT_CLASS}>{translate("browser.downloads.inProgressLabel")}<span className="font-medium">{partialRepoId}</span>.
         Progress is in the downloads panel.
       </TooltipLegendRow>,
     );
   } else if (partialRepoId) {
     lines.push(
-      <TooltipLegendRow key="partial" toneClass="bg-status-warning">
-        Partial download of <span className="font-medium">{partialRepoId}</span>
+      <TooltipLegendRow key="partial" toneClass="bg-status-warning">{translate("hub.partialDownloadOf")}<span className="font-medium">{partialRepoId}</span>
         . Open it to finish the download.
       </TooltipLegendRow>,
     );
@@ -449,8 +446,7 @@ export function buildRowStatusTooltip({
   if (unsupported) {
     lines.push(
       <TooltipLegendRow key="danger" toneClass="bg-status-danger">
-        <span className="block">
-          This {resourceLabel} may not be supported yet.
+        <span className="block">{translate("hub.thisText")}{resourceLabel} may not be supported yet.
         </span>
         {unsupportedReason && (
           <span className="mt-0.5 block text-(--tooltip-muted)">
@@ -684,9 +680,9 @@ export const InventoryRow = memo(function InventoryRow({
     row.modelFormat === "gguf"
       ? "GGUF"
       : row.modelFormat === "adapter"
-        ? "Adapter"
+        ? t("chat.adapter")
         : row.modelFormat === "safetensors" || row.modelFormat === "checkpoint"
-          ? "Safetensors"
+          ? t("assistantUi.safetensors")
           : null;
   const paramLabel = useMemo(() => paramLabelFromId(title), [title]);
   const quantLabel = row.formatVariant?.trim() || null;
@@ -720,7 +716,7 @@ export const InventoryRow = memo(function InventoryRow({
       {showFormatDot && row.modelFormat === "adapter" && (
         <span
           role="img"
-          aria-label="Adapter"
+          aria-label={t("chat.adapter")}
           className="inline-block size-[calc(5px*var(--ui-space-scale,1))] shrink-0 rounded-full bg-format-adapter"
         />
       )}
@@ -780,7 +776,7 @@ export const InventoryRow = memo(function InventoryRow({
             : {
                 pinned: rowPinned,
                 pinLabel: "Pin",
-                unpinLabel: "Unpin",
+                unpinLabel: t("settings.data.library.unpin"),
                 onToggle: () => toggleRepoPinned(deletableRepoId),
               }
         }
@@ -788,12 +784,11 @@ export const InventoryRow = memo(function InventoryRow({
           isDataset || !deletableRepoId ? undefined : { repoId: deletableRepoId }
         }
         del={deletableRepoId ? {
-          title: isDataset ? "Delete cached dataset?" : "Delete cached model?",
+          title: isDataset ? t("hub.deleteCachedDataset") : t("hub.deleteCachedModel"),
           // Datasets have no companion base repo, so only models get a preview.
           impact: isDataset ? undefined : { repoId: deletableRepoId },
           description: (
-            <>
-              This will remove{" "}
+            <>{t("assistantUi.thisTextWillRemove")}{" "}
               <span className="font-medium text-foreground">
                 {deletableRepoId}
               </span>{" "}
@@ -838,10 +833,9 @@ export const InventoryRow = memo(function InventoryRow({
         ariaLabel={`More options for ${title}`}
         buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         del={{
-          title: "Delete uploaded dataset?",
+          title: t("hub.deleteTextUploadedDataset"),
           description: (
-            <>
-              This will permanently remove{" "}
+            <>{t("assistantUi.thisTextWillPermanentlyRemove")}{" "}
               <span className="font-medium text-foreground">{title}</span> from
               disk. Runs that used it cannot be resumed from this file.
             </>
@@ -859,10 +853,9 @@ export const InventoryRow = memo(function InventoryRow({
         del={
           DELETABLE_LOCAL_SOURCES.has(row.source)
             ? {
-                title: "Delete local model?",
+                title: t("assistantUi.deleteTextLocalModel"),
                 description: (
-                  <>
-                    This will permanently remove{" "}
+                  <>{t("assistantUi.thisTextWillPermanentlyRemove")}{" "}
                     <span className="font-medium text-foreground">{title}</span>{" "}
                     from{" "}
                     <span className="break-all font-mono text-xs">

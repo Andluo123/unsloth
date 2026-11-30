@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Mirrors _DIFFUSION_DATASET_IMAGE_EXTS, _CLIP_EXTS and _TEXT_EXTS in backend/routes/training.py.
@@ -284,7 +285,7 @@ export async function filesFromDataTransfer(transfer: DataTransfer): Promise<Fil
   // Must run synchronously: the drag data store is protected once drop yields.
   if (entries.length === 0) return Array.from(transfer.files ?? []);
   if (entries.length < fileItems) {
-    throw new Error("Some dropped items could not be read.");
+    throw new Error(translate("images.someDroppedItemsCouldNotBe"));
   }
   const out: File[] = [];
   // No partial result: a half-walked folder would upload as if it were the whole dataset.

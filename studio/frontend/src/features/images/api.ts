@@ -19,6 +19,7 @@ import type { PromptEnhancement } from "./lib/prompt-enhance";
 import type { HiresCapability, HiresRequest } from "./lib/hires-choice";
 import type { SdControlsCapability } from "./lib/sd-controls";
 import type { ShiftControl } from "./lib/shift-choice";
+import { translate } from "@/i18n";
 
 export interface DiffusionResolvedControl {
   value: string | boolean | null;
@@ -491,7 +492,7 @@ export async function getGenerateProgress(): Promise<DiffusionGenerateProgress> 
 /** The budget edit never reached the server, so nothing may load on the old one. */
 export class VramBudgetSaveError extends Error {
   constructor(cause: unknown) {
-    super(cause instanceof Error ? cause.message : "Failed to save VRAM budget");
+    super(cause instanceof Error ? cause.message : translate("images.failedToSaveVramBudget"));
     this.name = "VramBudgetSaveError";
   }
 }
@@ -602,7 +603,7 @@ export async function generateDiffusionImage(
     );
   } catch (err) {
     throw new GenerateResponseLostError(
-      err instanceof Error ? err.message : "Lost connection during image generation",
+      err instanceof Error ? err.message : translate("images.lostConnectionDuringImageGeneration"),
     );
   }
   if (!response.ok && RESPONSE_LOST_STATUSES.has(response.status)) {

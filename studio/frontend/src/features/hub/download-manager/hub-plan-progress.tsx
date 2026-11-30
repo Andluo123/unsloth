@@ -6,7 +6,7 @@ import {
   useDownloadManagerStore,
 } from "./download-manager-controller";
 import { presentedProgress } from "./download-presentation";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { DownloadProgressBar } from "./download-progress-bar";
 import { assetLabel } from "./required-assets";
 import type { Plan } from "./use-hub-download-queue";
@@ -14,9 +14,9 @@ import type { Plan } from "./use-hub-download-queue";
 /** "Model file · 1 of 2" while a step runs, "Queued" before. */
 export function hubPlanStepLabel(plan: Plan, running: boolean): string {
   const entry = plan.remaining[0];
-  if (!entry || !running) return "Queued";
+  if (!entry || !running) return translate("components.queued");
   const what =
-    entry.checkpoint !== false ? "Model file" : assetLabel(entry, "Required assets");
+    entry.checkpoint !== false ? translate("hub.modelFile") : assetLabel(entry, translate("hub.requiredAssets"));
   const steps = plan.entries.length;
   return steps > 1
     ? `${what} · ${steps - plan.remaining.length + 1} of ${steps}`

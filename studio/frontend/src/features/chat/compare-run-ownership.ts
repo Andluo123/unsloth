@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type CompareRun<Model> = {
@@ -68,7 +69,7 @@ export class CompareRunOwnership<Model> {
 
 export function throwIfCompareCancelled(signal: AbortSignal): void {
   if (signal.aborted) {
-    throw new DOMException("Compare cancelled", "AbortError");
+    throw new DOMException(translate("chat.compareCancelled"), "AbortError");
   }
 }
 
@@ -133,7 +134,7 @@ export async function loadComparePaneModel(
   signal.throwIfAborted();
   if (!model.isActive()) {
     throw new Error(
-      `${model.name} is not loaded, so this pane was not answered.`,
+      translate("chat.isNotLoadedSoThisPane2", { v0: model.name }),
     );
   }
 }

@@ -88,8 +88,7 @@ export function DiffusionSamples({
   return (
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold">
-          Samples at step {current.step}
+        <span className="text-sm font-semibold">{t("images.samplesAtStep")}{current.step}
         </span>
         <span className="text-ui-11 text-muted-foreground">{t("images.samePromptsAndSeedsEveryRound")}</span>
       </div>

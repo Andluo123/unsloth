@@ -4,6 +4,7 @@
 import { authFetch, hasAuthToken } from "@/features/auth";
 import { apiUrl } from "@/lib/api-base";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translate } from "@/i18n";
 
 // The version is carried only so a stale response can be dropped.
 export interface ReleaseNotes {
@@ -71,7 +72,7 @@ async function fetchReleaseNotes(
   // authFetch, not fetch: an expired token is refreshed and retried.
   const res = await authFetch(apiUrl(`/api/studio/release-notes?${query}`));
   if (!res.ok) {
-    throw new Error(`Release notes request failed: ${res.status}`);
+    throw new Error(translate("lib.releaseNotesRequestFailed2", { v0: res.status }));
   }
 
   return toReleaseNotes(await res.json(), version);

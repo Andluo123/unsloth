@@ -16,7 +16,7 @@ const catalogStep: TourStep = {
 const detailStep: TourStep = {
   id: "detail",
   target: "hub-detail",
-  title: "Model details",
+  title: translate("hub.modelDetails"),
   body: (
     <>{translate("hub.filesQuantVariantsAndSizesWith")}</>
   ),
@@ -31,7 +31,7 @@ export function buildHubTourSteps({
     {
       id: "tabs",
       target: "hub-tabs",
-      title: "Discover or On Device",
+      title: translate("hub.discoverOrOnDevice"),
       body: (
         <>{translate("hub.discoverBrowsesHuggingFaceOnDevice")}</>
       ),
@@ -39,10 +39,9 @@ export function buildHubTourSteps({
     {
       id: "search",
       target: "hub-search",
-      title: "Search the Hub",
+      title: translate("hub.searchTheHub"),
       body: (
-        <>
-          Search by name, or paste <span className="font-mono">org/model</span>{" "}
+        <>{translate("hub.searchByNameOrPaste")}<span className="font-mono">org/model</span>{" "}
           to jump straight to a repo. Unsloth's own quants rank first.
         </>
       ),
@@ -50,7 +49,7 @@ export function buildHubTourSteps({
     {
       id: "device",
       target: "hub-device",
-      title: "Your hardware",
+      title: translate("hub.yourHardware"),
       body: (
         <>{translate("hub.vramRamAndCacheSizeSo")}</>
       ),

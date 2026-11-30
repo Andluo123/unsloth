@@ -29,7 +29,7 @@ export function DatasetSourceToggle({
   const value: DatasetSourceMode = datasetSource === "s3" ? "s3" : "browse";
   const options = [
     { value: "browse", label: t("studio.wizard.sourceBrowse") },
-    { value: "s3", label: "Amazon S3" },
+    { value: "s3", label: t("studio.amazonS3") },
   ] as const;
 
   return (

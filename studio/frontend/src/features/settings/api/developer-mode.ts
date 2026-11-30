@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type DeveloperModeSettings = {
   /** Effective answer: the env override when set, else the saved setting. */
@@ -52,7 +53,7 @@ export async function loadDeveloperModeSettings(): Promise<DeveloperModeSettings
   const res = await authFetch("/api/settings/developer-mode");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load Developer mode settings"),
+      await readFastApiError(res, translate("settings.failedToLoadDeveloperModeSettings")),
     );
   }
   return developerModeFromApi(await res.json());
@@ -69,7 +70,7 @@ export async function updateDeveloperModeSettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update Developer mode settings"),
+      await readFastApiError(res, translate("settings.failedToUpdateDeveloperModeSettings")),
     );
   }
   return developerModeFromApi(await res.json());

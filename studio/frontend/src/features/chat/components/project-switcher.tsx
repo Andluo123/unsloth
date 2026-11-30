@@ -69,8 +69,8 @@ export function ProjectSwitcher({
             currentProject
               ? `Project: ${currentProject.name}. Switch project`
               : isLoading
-                ? "Loading project"
-                : "Pick a project"
+                ? t("chat.loadingProject")
+                : t("chat.pickAProject")
           }
           className="-mx-1 flex h-[calc(34px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 rounded-[10px] pl-3 pr-2.5 transition-colors hover:bg-nav-surface-hover data-[state=open]:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
@@ -109,7 +109,7 @@ export function ProjectSwitcher({
         ) : null}
         {showEmptyRow ? (
           <DropdownMenuItem disabled={true} className="text-muted-foreground">
-            {loadFailed ? "Couldn't load projects" : "No projects yet"}{t("library.project.noProjects")}</DropdownMenuItem>
+            {loadFailed ? t("chat.couldnTLoadProjects") : t("library.project.noProjects")}{t("library.project.noProjects")}</DropdownMenuItem>
         ) : null}
         {recentProjects.map((project) => {
           const isActive = currentProject?.id === project.id;

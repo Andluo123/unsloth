@@ -23,6 +23,7 @@ import {
 import { useToolActivityOpen } from "./use-tool-activity-open";
 import { ScrollPane } from "./scroll-pane";
 import { CopyBtn } from "./tool-code-cell";
+import { useT } from "@/i18n";
 
 /**
  * Backend collapses Anthropic's code_execution sub-tools into `arguments.kind`: bash
@@ -91,6 +92,7 @@ const CodeExecutionToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const parsedArgs = (args as CodeExecutionArgs) ?? {};
   const kind = parsedArgs.kind ?? "bash";
   const command = toolArgText(parsedArgs.command);
@@ -106,20 +108,20 @@ const CodeExecutionToolUIImpl: ToolCallMessagePartComponent = ({
     Icon = FileGlyph;
     if (command === "view") {
       runningLabel = path ? `Viewing ${path}…` : "Viewing file…";
-      completedLabel = path ? `Viewed ${path}` : "Viewed file";
+      completedLabel = path ? `Viewed ${path}` : t("assistantUi.viewedFile");
     } else if (command === "create") {
       runningLabel = path ? `Writing ${path}…` : "Writing file…";
-      completedLabel = path ? `Wrote ${path}` : "Wrote file";
+      completedLabel = path ? `Wrote ${path}` : t("assistantUi.wroteFile");
     } else if (command === "str_replace") {
       runningLabel = path ? `Editing ${path}…` : "Editing file…";
-      completedLabel = path ? `Edited ${path}` : "Edited file";
+      completedLabel = path ? `Edited ${path}` : t("assistantUi.editedFile");
     } else {
       runningLabel = "Running file operation…";
-      completedLabel = "File operation";
+      completedLabel = t("assistantUi.fileOperation");
     }
   } else {
     runningLabel = "Running command…";
-    completedLabel = commandLabel ? `Ran \`${commandLabel}\`` : "Ran command";
+    completedLabel = commandLabel ? `Ran \`${commandLabel}\`` : t("assistantUi.ranCommand");
   }
 
   // Collapse once prose resumes after the call (like WebSearchToolUI).

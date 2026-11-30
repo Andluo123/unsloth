@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +48,7 @@ async function fetchPreviews(repo: string): Promise<string[]> {
         features?: { name: string; type?: { _type?: string } }[];
         rows?: { row: Record<string, unknown> }[];
       };
-      const imageCol = data.features?.find((f) => f.type?._type === "Image")?.name;
+      const imageCol = data.features?.find((f) => f.type?._type === translate("imageViewer.title"))?.name;
       if (!imageCol || !data.rows) return [];
       const urls: string[] = [];
       for (const r of data.rows) {
@@ -150,7 +150,7 @@ export function ExampleDatasetCards({
                 onClick={() => onImport(ex)}
                 disabled={busyId !== null}
               >
-                {busyId === ex.id ? "Importing..." : "Import"}
+                {busyId === ex.id ? "Importing..." : t("settings.appearance.themeFile.import")}
               </Button>
             </div>
           </div>
@@ -166,8 +166,8 @@ export async function runExampleImport(
   const res = await importDiffusionDatasetExample(ex.id);
   toast.success(
     res.imported > 0
-      ? `Imported ${res.image_count} images into "${res.name}"`
-      : `"${res.name}" already imported (${res.image_count} images)`,
+      ? translate("images.importedImagesInto2", { v0: res.image_count, v1: res.name })
+      : translate("images.alreadyImportedImages2", { v0: res.name, v1: res.image_count }),
   );
   return res;
 }

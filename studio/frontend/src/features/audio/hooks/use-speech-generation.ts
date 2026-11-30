@@ -59,6 +59,7 @@ import { reportAudioFailure } from "../audio-failure-actions";
 import type { AudioGallery } from "./use-audio-gallery";
 import type { AudioModelSlot } from "./use-audio-model-slot";
 import type { SpeakConnection } from "./use-speak-connection";
+import { translate } from "@/i18n";
 
 type TtsWorkflow = "speak" | "music";
 type TtsDraftField = "prompt" | "instructions";
@@ -427,7 +428,7 @@ export function useSpeechGeneration({
           updateGenerationPhase("finishing");
           reportAudioFailure(error);
           const message =
-            error instanceof Error ? error.message : "Audio generation failed.";
+            error instanceof Error ? error.message : translate("audio.audioGenerationFailed");
           setGenerationError(message);
           toast.error(message);
           await refreshStatus();
@@ -468,8 +469,8 @@ export function useSpeechGeneration({
       if (generated.choices[0]?.finish_reason === "length")
         toast.warning(
           maxTokens < TTS_MAX_TOKENS
-            ? "Speech stopped at the Max tokens limit before the end of the text. Raise Max tokens under Advanced to hear the rest."
-            : "Speech stopped at the Max tokens limit before the end of the text. Split the text into shorter parts to hear the rest.",
+            ? translate("audio.speechStoppedAtTheMaxTokens")
+            : translate("audio.speechStoppedAtTheMaxTokens2"),
         );
       updateGenerationPhase("finishing");
       const refreshed = await refreshGallery();
@@ -506,10 +507,10 @@ export function useSpeechGeneration({
         updateGenerationPhase("finishing");
         reportAudioFailure(error);
         setGenerationError(
-          error instanceof Error ? error.message : "Audio generation failed.",
+          error instanceof Error ? error.message : translate("audio.audioGenerationFailed"),
         );
         toast.error(
-          error instanceof Error ? error.message : "Audio generation failed.",
+          error instanceof Error ? error.message : translate("audio.audioGenerationFailed"),
         );
         await refreshStatus();
       }

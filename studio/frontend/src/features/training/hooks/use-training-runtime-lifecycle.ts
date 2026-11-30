@@ -28,13 +28,14 @@ import {
 import { useTrainingConfigStore } from "../stores/training-config-store";
 import { useTrainingRuntimeStore } from "../stores/training-runtime-store";
 import type { TrainingRuntimeStore } from "../types/runtime";
+import { translate } from "@/i18n";
 
 const STATUS_POLL_INTERVAL_MS = 3000;
 const METRICS_POLL_INTERVAL_MS = 5000;
 const IDLE_POLL_INTERVAL_MS = 30000;
 const STREAM_RECONNECT_DELAY_MS = 1500;
-const GENERIC_TRAINING_STREAM_ERROR = "Training stream error";
-const DEFAULT_TRAINING_ERROR_BODY = "Your training run stopped with an error.";
+const GENERIC_TRAINING_STREAM_ERROR = translate("training.trainingStreamError");
+const DEFAULT_TRAINING_ERROR_BODY = translate("training.yourTrainingRunStoppedWithAn");
 
 function shouldUseLiveSync(state: TrainingRuntimeStore): boolean {
   return state.isTrainingRunning || state.phase === "training";
@@ -85,11 +86,11 @@ function maybeNotifyTrainingTerminalTransition(
   if (after.phase === "completed" && !(sameJob && samePhase)) {
     const model = safeNotificationLabel(
       after.startModelName ?? useTrainingConfigStore.getState().selectedModel,
-      "Your training run",
+      translate("training.yourTrainingRun"),
     );
     notifyNative({
-      key: `training-completed:${after.jobId}`,
-      title: "Training finished",
+      key: translate("training.trainingCompleted2", { v0: after.jobId }),
+      title: translate("training.trainingFinished"),
       body: `${model} is complete.`,
       requestPermission: false,
     }).catch(() => undefined);
@@ -97,8 +98,8 @@ function maybeNotifyTrainingTerminalTransition(
 
   if (shouldNotifyTrainingError(before, after)) {
     notifyNative({
-      key: `training-error:${after.jobId}`,
-      title: "Training failed",
+      key: translate("training.trainingError2", { v0: after.jobId }),
+      title: translate("training.trainingFailed"),
       body: getTrainingErrorBody(after),
       requestPermission: false,
     }).catch(() => undefined);

@@ -19,6 +19,7 @@ import {
   chatTemplateByteLength,
   isChatTemplateWithinLimit,
 } from "../model-config/per-model-config";
+import { useT, translate } from "@/i18n";
 
 interface ChatTemplateEditorDialogProps {
   open: boolean;
@@ -39,6 +40,7 @@ export function ChatTemplateEditorDialog({
   onSave,
   readOnly = false,
 }: ChatTemplateEditorDialogProps) {
+  const t = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [validating, setValidating] = useState(false);
@@ -66,7 +68,7 @@ export function ChatTemplateEditorDialog({
       return;
     }
     if (overLimit) {
-      setError("Template exceeds the size limit.");
+      setError(translate("modelPicker.templateExceedsTheSizeLimit"));
       return;
     }
     setValidating(true);
@@ -77,14 +79,14 @@ export function ChatTemplateEditorDialog({
         return;
       }
       if (!result.valid) {
-        setError(result.error ?? "Invalid Jinja template.");
+        setError(result.error ?? translate("modelPicker.invalidJinjaTemplate"));
         return;
       }
       onSave(renderedDraft);
       handleClose();
     } catch {
       if (token === validationToken.current) {
-        setError("Could not validate the template.");
+        setError(translate("modelPicker.couldNotValidateTheTemplate"));
       }
     } finally {
       if (token === validationToken.current) {
@@ -107,12 +109,12 @@ export function ChatTemplateEditorDialog({
       <DialogContent className="corner-squircle dialog-soft-surface sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>
-            {readOnly ? "Chat Template" : "Edit Chat Template"}
+            {readOnly ? t("model-picker.chatTemplate") : t("modelPicker.editChatTemplate")}
           </DialogTitle>
           <DialogDescription>
             {readOnly
-              ? "This is the model's chat template. This model's backend cannot take a custom one, so it is view only."
-              : "Override the model's chat template with custom Jinja. The change applies when the model loads. Saving an empty template or one that matches the default clears the override."}
+              ? t("modelPicker.thisTextIsTheModelSChat")
+              : t("modelPicker.overrideTheModelSChatTemplate")}
           </DialogDescription>
         </DialogHeader>
         <div className="corner-squircle overflow-hidden rounded-xl">
@@ -127,7 +129,7 @@ export function ChatTemplateEditorDialog({
             className="min-h-[min(calc(20rem*var(--ui-space-scale,1)),50dvh)] max-h-[50dvh] overflow-y-auto rounded-none border-0 font-mono text-xs leading-5 focus-visible:ring-0"
             rows={14}
             spellCheck={false}
-            placeholder={defaultLoading ? "Loading model default..." : ""}
+            placeholder={defaultLoading ? t("modelPicker.loadingModelDefault") : ""}
           />
         </div>
         {readOnly ? null : (
@@ -148,9 +150,7 @@ export function ChatTemplateEditorDialog({
         <DialogFooter className="flex-wrap gap-2 sm:justify-between">
           {readOnly ? (
             <div className="flex w-full justify-end">
-              <Button type="button" onClick={handleClose}>
-                Close
-              </Button>
+              <Button type="button" onClick={handleClose}>{t("imageViewer.close")}</Button>
             </div>
           ) : (
             <>
@@ -165,19 +165,17 @@ export function ChatTemplateEditorDialog({
                 {defaultLoading ? (
                   <Spinner className="size-3.5" />
                 ) : (
-                  "Reset to default"
+                  t("settings.chat.menu.reset")
                 )}
               </Button>
               <div className="flex gap-2">
-                <Button type="button" variant="ghost" onClick={handleClose}>
-                  Cancel
-                </Button>
+                <Button type="button" variant="ghost" onClick={handleClose}>{t("browser.agentSettings.cancel")}</Button>
                 <Button
                   type="button"
                   onClick={handleSave}
                   disabled={validating || overLimit}
                 >
-                  {validating ? "Validating..." : "Save"}
+                  {validating ? "Validating..." : t("browser.downloadPrompt.save")}
                 </Button>
               </div>
             </>

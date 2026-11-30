@@ -80,9 +80,7 @@ export function ProcessorsDialog({
           <div className="flex items-start justify-between gap-3 corner-squircle rounded-lg border border-border/60 px-3 py-2">
             <div>
               <p className="text-sm font-semibold">{t("recipe-studio.schemaTransform")}</p>
-              <p className="text-xs text-muted-foreground">
-                Transform final rows to target schema (post-batch).
-              </p>
+              <p className="text-xs text-muted-foreground">{t("recipeStudio.transformFinalRowsToTargetSchema")}</p>
             </div>
             <Switch
               className="mt-[var(--ui-title-cap-inset)]"
@@ -96,7 +94,7 @@ export function ProcessorsDialog({
               <AvailableVariables configId="" />
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="Name"
+                  label={t("browser.bookmarks.name")}
                   htmlFor={nameId}
                   hint={t("recipe-studio.processorNameShownInGraph")}
                 />
@@ -109,7 +107,7 @@ export function ProcessorsDialog({
               </div>
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="Template (JSON)"
+                  label={t("recipeStudio.templateJson")}
                   htmlFor={templateId}
                   hint={t("recipe-studio.targetOutputSchemaTemplateUsing")}
                 />
@@ -121,8 +119,7 @@ export function ProcessorsDialog({
                     updateSchema({ template: event.target.value })
                   }
                 />
-                <p className="text-xs text-muted-foreground">
-                  Use Jinja refs like {"{{ customer_review }}"} in values.
+                <p className="text-xs text-muted-foreground">{t("recipeStudio.useJinjaRefsLike")}{"{{ customer_review }}"} in values.
                 </p>
               </div>
             </div>
@@ -133,9 +130,7 @@ export function ProcessorsDialog({
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-          >
-            Done
-          </Button>
+          >{t("common.done")}</Button>
         </DialogFooter>
       </RecipeDialogContent>
     </Dialog>

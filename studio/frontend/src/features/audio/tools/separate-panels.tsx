@@ -14,9 +14,7 @@ export const roformerOverlapPanel: AudioToolPanel<OverlapValue> = {
       <FieldLabel
         htmlFor="separate-overlap"
         className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-      >
-        Overlap (slower, cleaner)
-        <Switch
+      >{translate("audio.overlapSlowerCleaner")}<Switch
           id="separate-overlap"
           checked={value.overlap}
           disabled={disabled}

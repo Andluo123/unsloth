@@ -14,6 +14,7 @@ import {
   isRunConfigLink,
   nativeRunAddress,
 } from "./inbox";
+import { translate } from "@/i18n";
 
 export const DESKTOP_RUN_CONFIG_URL_WARNING_LENGTH = 2_083;
 export type SharedRunConfig = {
@@ -49,28 +50,28 @@ function validVariant(value: string): boolean {
 
 function fieldError(key: SharedConfigKey): Error {
   const field = SHARED_CONFIG_FIELDS[key];
-  return new Error(field.error ?? `The setting “${field.label}” is invalid.`);
+  return new Error(field.error ?? translate("modelPicker.theSettingIsInvalid2", { v0: field.label }));
 }
 
 function linkQuery(raw: string, url: URL, native: boolean): string {
   if (invalidUrlCharacters(raw)) {
-    throw new Error("This link contains invalid URL characters.");
+    throw new Error(translate("modelPicker.thisTextLinkContainsInvalidUrlCharacters"));
   }
   if (
     url.username ||
     url.password ||
     (native && (url.port || url.hash || !nativeRunAddress.test(raw)))
   ) {
-    throw new Error("This run configuration link has an invalid address.");
+    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasAn"));
   }
   const query = native ? url.search.slice(1) : url.hash.slice(5);
   if (malformedEscape.test(query)) {
-    throw new Error("This run configuration link has invalid URL encoding.");
+    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasInvalid"));
   }
   try {
     decodeURIComponent(query);
   } catch {
-    throw new Error("This run configuration link has invalid text encoding.");
+    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasInvalid2"));
   }
   return query;
 }
@@ -83,17 +84,17 @@ function readParameter(
   if (key === "v") {
     if (value !== "1") {
       throw new Error(
-        "This run configuration link uses an unsupported version.",
+        translate("modelPicker.thisTextRunConfigurationLinkUsesAn"),
       );
     }
   } else if (key === "model") {
     if (!isShareableModelId(value)) {
-      throw new Error("Use a Hugging Face model ID such as owner/model.");
+      throw new Error(translate("modelPicker.useAHuggingFaceModelId"));
     }
     result.model = value;
   } else if (key === "ggufVariant") {
     if (!validVariant(value)) {
-      throw new Error("The GGUF variant is invalid.");
+      throw new Error(translate("modelPicker.theGgufVariantIsInvalid"));
     }
     result.ggufVariant = value;
   } else if (isSharedConfigKey(key)) {
@@ -110,7 +111,7 @@ function readParameter(
     Object.assign(result.config, { [key]: decoded });
   } else {
     throw new Error(
-      "This run configuration link contains an unsupported setting.",
+      translate("modelPicker.thisTextRunConfigurationLinkContainsAn"),
     );
   }
 }
@@ -121,14 +122,14 @@ function parseParameters(query: string): SharedRunConfig {
   for (const [key, value] of new URLSearchParams(query)) {
     if (seen.has(key)) {
       throw new Error(
-        "This run configuration link contains a repeated setting.",
+        translate("modelPicker.thisTextRunConfigurationLinkContainsA"),
       );
     }
     seen.add(key);
     readParameter(result, key, value);
   }
   if (!seen.has("v")) {
-    throw new Error("This run configuration link is missing its version.");
+    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkIsMissing"));
   }
   return result;
 }
@@ -154,7 +155,7 @@ export function parseRunConfigLink(raw: string): RunConfigLinkResult {
   if (raw.length > MAX_RUN_CONFIG_URL_LENGTH) {
     return {
       kind: "invalid",
-      error: "This run configuration link is too long.",
+      error: translate("modelPicker.thisTextRunConfigurationLinkIsToo"),
     };
   }
   const url = new URL(raw);
@@ -167,7 +168,7 @@ export function parseRunConfigLink(raw: string): RunConfigLinkResult {
       error:
         error instanceof Error
           ? error.message
-          : "Invalid run configuration link.",
+          : translate("modelPicker.invalidRunConfigurationLink"),
     };
   }
 }
@@ -202,7 +203,7 @@ function browserLink(params: URLSearchParams, address: string): string {
     url.username ||
     url.password
   ) {
-    throw new Error("Use an HTTP or HTTPS Unsloth Web address.");
+    throw new Error(translate("modelPicker.useAnHttpOrHttpsUnsloth"));
   }
   url.pathname = "/chat";
   // Force document navigation: link intake ignores same-document hash changes.

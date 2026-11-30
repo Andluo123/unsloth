@@ -2,20 +2,21 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useState } from "react";
+import { useT, translate } from "@/i18n";
 
 export type FamilyOverrideArtifactKind = "diffusers_pipeline" | "diffusers_modular_pipeline";
 
 const LABELS: Readonly<Record<string, string>> = {
   "flux.1": "FLUX.1",
-  "flux.2-klein": "FLUX.2 Klein",
-  "flux.2-dev": "FLUX.2 Dev",
-  "flux.3-klein": "FLUX.3 Klein",
-  "flux.3-klein-base": "FLUX.3 Klein Base",
-  "flux.1-kontext": "FLUX.1 Kontext",
-  "qwen-image": "Qwen Image",
-  "qwen-image-2.1": "Qwen Image 2.1",
-  "qwen-image-edit": "Qwen Image Edit",
-  "qwen-image-layered": "Qwen Image Layered",
+  "flux.2-klein": translate("modelPicker.flux2Klein"),
+  "flux.2-dev": translate("modelPicker.flux2Dev"),
+  "flux.3-klein": translate("modelPicker.flux3Klein"),
+  "flux.3-klein-base": translate("modelPicker.flux3KleinBase"),
+  "flux.1-kontext": translate("modelPicker.flux1Kontext"),
+  "qwen-image": translate("modelPicker.qwenImage"),
+  "qwen-image-2.1": translate("modelPicker.qwenImage21"),
+  "qwen-image-edit": translate("modelPicker.qwenImageEdit"),
+  "qwen-image-layered": translate("modelPicker.qwenImageLayered"),
   "z-image": "Z-Image",
   "krea-2": "Krea 2",
   "lumina-2": "Lumina 2",
@@ -24,8 +25,8 @@ const LABELS: Readonly<Record<string, string>> = {
   "ideogram-4": "Ideogram 4",
   "moss-image": "MOSS-Image",
   "minimax-h3-image": "MiniMax-H3-Image",
-  chroma: "Chroma",
-  anima: "Anima",
+  chroma: translate("modelPicker.chroma"),
+  anima: translate("modelPicker.anima"),
   sdxl: "SDXL",
   "minimax-h3": "MiniMax-H3",
   "ltx-2": "LTX-2",
@@ -41,11 +42,11 @@ const LABELS: Readonly<Record<string, string>> = {
 };
 
 export const FAMILY_OVERRIDE_HINT =
-  "Architecture family. Auto detects it from the repository or pipeline metadata. Choose one only for a custom Diffusers pipeline whose metadata does not identify a supported family.";
+  translate("modelPicker.architectureFamilyAutoDetectsItFrom");
 
 export function familyOverrideOptions(supported: readonly string[] | null | undefined): [string, string][] {
   const names = [...new Set(supported ?? [])].filter(Boolean);
-  return [["auto", "Auto (detect)"], ...names.map((n): [string, string] => [n, LABELS[n] ?? n])];
+  return [["auto", translate("modelPicker.autoDetect")], ...names.map((n): [string, string] => [n, LABELS[n] ?? n])];
 }
 
 export function explicitFamily(value: unknown): string | undefined {
@@ -93,12 +94,13 @@ export function useFamilyOverride(
   status: { loaded: boolean; repo_id: string | null; display_repo_id?: string | null; modular_families?: string[] } | null,
   supportedFamilies?: readonly string[],
 ) {
+  const t = useT();
   const [familyOverride, setFamilyOverride] = useState("auto");
   return {
     familyOverride,
     setFamilyOverride,
     familySelect: {
-      label: "Family",
+      label: t("modelPicker.family"),
       hint: FAMILY_OVERRIDE_HINT,
       value: familyOverride,
       onValueChange: setFamilyOverride,

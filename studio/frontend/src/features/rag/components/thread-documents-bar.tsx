@@ -14,7 +14,7 @@ import {
   useState,
 } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Attachment01Icon,
   PlusSignIcon,
@@ -171,7 +171,7 @@ async function requireStoredThread(threadId: string): Promise<void> {
     return;
   }
   if (!stored) {
-    throw new Error(`Thread ${threadId} was not persisted`);
+    throw new Error(translate("rag.threadWasNotPersisted2", { v0: threadId }));
   }
 }
 
@@ -259,14 +259,13 @@ function isProcessing(doc: TrackedDocument): boolean {
 }
 
 function ProjectBadge() {
+  const t = useT();
   return (
     <span
       className="pointer-events-none absolute top-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-ui-10 text-muted-foreground"
       aria-hidden={true}
     >
-      <HugeiconsIcon icon={Folder02Icon} strokeWidth={2} className="size-3" />
-      Project
-    </span>
+      <HugeiconsIcon icon={Folder02Icon} strokeWidth={2} className="size-3" />{t("studio.progress.project")}</span>
   );
 }
 
@@ -299,9 +298,10 @@ function LinkedFolderCard({
   name: string | undefined;
   docs: TrackedDocument[];
 }) {
+  const t = useT();
   const compact = useContext(CompactCardsContext);
   const indexing = docs.filter(isProcessing).length;
-  const label = name ?? "Linked folder";
+  const label = name ?? t("rag.linkedFolder");
   const summary = linkedFolderDocumentsSummary(label, docs.length, indexing);
   const title = summary.title;
   if (compact) {
@@ -466,6 +466,7 @@ function DocumentCard({
   onRemove?: () => void;
   onRetry?: () => void;
 }) {
+  const t = useT();
   const compact = useContext(CompactCardsContext);
   const kind = attachmentFileKind(doc.filename, undefined);
   const processing = isProcessing(doc);
@@ -475,7 +476,7 @@ function DocumentCard({
     doc.progress != null
       ? Math.round(doc.progress <= 1 ? doc.progress * 100 : doc.progress)
       : null;
-  const stageLabel = (doc.stage && STAGE_LABELS[doc.stage]) || "Indexing";
+  const stageLabel = (doc.stage && STAGE_LABELS[doc.stage]) || t("rag.indexing");
   const center = processing ? (
     <span className="flex flex-col items-center gap-1.5 text-center text-ui-11">
       <Spinner className="size-4" />
@@ -485,9 +486,7 @@ function DocumentCard({
       </span>
     </span>
   ) : failed ? (
-    <span className="line-clamp-3 text-center text-ui-11 text-destructive">
-      Couldn't index
-    </span>
+    <span className="line-clamp-3 text-center text-ui-11 text-destructive">{t("rag.couldnTIndex")}</span>
   ) : (
     <AttachmentKindIcon kind={kind} className="size-6" />
   );
@@ -526,7 +525,7 @@ function DocumentCard({
     "aria-label": [
       canOpen ? `Preview ${doc.filename}` : doc.filename,
       processing ? `${stageLabel}${percent != null ? ` ${percent}%` : ""}` : null,
-      failed ? "couldn't index" : null,
+      failed ? t("rag.couldnTIndex2") : null,
       shared ? "shared with the project" : null,
     ]
       .filter(Boolean)
@@ -606,9 +605,7 @@ function DocumentCard({
             onClick={onRetry}
             aria-label={`Retry ${doc.filename}`}
             className="unsloth-files-panel-action h-8 px-3 text-ui-12"
-          >
-            Retry
-          </button>
+          >{t("sandboxSetup.retry")}</button>
         ) : null}
       </div>
     );
@@ -649,9 +646,7 @@ function DocumentCard({
           onClick={onRetry}
           aria-label={`Retry ${doc.filename}`}
           className="absolute bottom-9 left-1/2 -translate-x-1/2 rounded-full bg-foreground px-2.5 py-0.5 text-ui-11 text-background shadow-sm"
-        >
-          Retry
-        </button>
+        >{t("sandboxSetup.retry")}</button>
       ) : null}
       {removeButton}
     </div>
@@ -665,6 +660,7 @@ function AddFilesCard({
   disabled: boolean;
   onClick: () => void;
 }) {
+  const t = useT();
   const compact = useContext(CompactCardsContext);
   if (compact) {
     return null;
@@ -680,9 +676,7 @@ function AddFilesCard({
           CARD_SIZE,
         )}
       >
-        <HugeiconsIcon icon={PlusSignIcon} className="size-5 stroke-[1.5px]" />
-        Add files
-      </button>
+        <HugeiconsIcon icon={PlusSignIcon} className="size-5 stroke-[1.5px]" />{t("rag.addFiles")}</button>
     </div>
   );
 }
@@ -805,7 +799,7 @@ function ChatFilesPanel({
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {headerControls}
           {children ? (
-            <HeaderTip label={compact ? "Expand files" : "Collapse files"}>
+            <HeaderTip label={compact ? t("rag.expandFiles") : t("rag.collapseFiles")}>
               <button
                 type="button"
                 // A narrow glyph: 4px from Add files reads as crowded next to the X.
@@ -815,7 +809,7 @@ function ChatFilesPanel({
                   setShowAll(false);
                 }}
                 aria-expanded={!compact}
-                aria-label={compact ? "Expand files" : "Collapse files"}
+                aria-label={compact ? t("rag.expandFiles") : t("rag.collapseFiles")}
               >
                 <HugeiconsIcon
                   // The panel opens upward from the composer, so up expands and down collapses.
@@ -827,12 +821,12 @@ function ChatFilesPanel({
             </HeaderTip>
           ) : null}
           {onClose ? (
-            <HeaderTip label={closeLabel ?? "Close"}>
+            <HeaderTip label={closeLabel ?? t("imageViewer.close")}>
               <button
                 type="button"
                 className="unsloth-files-panel-icon-btn"
                 onClick={onClose}
-                aria-label={closeLabel ?? "Close"}
+                aria-label={closeLabel ?? t("imageViewer.close")}
               >
                 <HugeiconsIcon icon={Cancel01Icon} style={HEADER_ICON} />
               </button>
@@ -856,9 +850,7 @@ function ChatFilesPanel({
                 className="unsloth-files-panel-action"
                 aria-expanded={true}
                 onClick={() => setShowAll(false)}
-              >
-                Show less
-              </button>
+              >{t("shell.navigation.showLess")}</button>
             ) : null}
           </div>
           {overflowing && !showAll ? (
@@ -867,9 +859,7 @@ function ChatFilesPanel({
               className="unsloth-files-panel-show-all"
               aria-expanded={false}
               onClick={() => setShowAll(true)}
-            >
-              Show all
-            </button>
+            >{t("browser.downloads.showAll")}</button>
           ) : null}
         </div>
       ) : null}
@@ -886,14 +876,14 @@ const ATTACHMENT_TARGETS: {
   {
     value: "project",
     icon: Folder02Icon,
-    title: "The project",
-    description: "Every chat in this project can use them",
+    title: translate("rag.theProject"),
+    description: translate("rag.everyChatInThisProjectCan"),
   },
   {
     value: "thread",
     icon: Attachment01Icon,
-    title: "This chat only",
-    description: "Other chats in the project won't see them",
+    title: translate("rag.thisTextChatOnly"),
+    description: translate("rag.otherChatsInTheProjectWon"),
   },
 ];
 
@@ -922,7 +912,7 @@ function AttachmentTargetMenu({
           className="composer-pill-btn attachment-target-pill shrink-0 gap-1 !text-foreground/70 pl-3 pr-1.5"
         >
           <span className="text-ui-12">
-            {sharesWithProject ? "Project" : "This chat"}
+            {sharesWithProject ? t("studio.progress.project") : t("rag.thisTextChat")}
           </span>
           <HugeiconsIcon
             icon={ChevronDownStandardIcon}
@@ -1132,7 +1122,7 @@ export function ThreadDocumentsBar({
           .adoptPendingProjectAttachmentTarget(remoteId, claim);
         // A clear that landed while the row write was in flight is deleting this thread.
         if (chatHistoryClearBoundary.capture() !== clearGeneration) {
-          throw new Error("Chat history was cleared");
+          throw new Error(translate("chat.chatHistoryWasCleared"));
         }
         // An older request can still finish after the component moved to another thread.
         if (initGenerationRef.current === generation) {
@@ -1193,8 +1183,8 @@ export function ThreadDocumentsBar({
       if (skipped > 0) {
         toast.error(
           skipped === 1
-            ? `"${files.find((file) => !isRagIndexable(file))?.name}" can't be searched`
-            : `${skipped} files can't be searched`,
+            ? translate("rag.canTBeSearched2", { v0: String(files.find((file) => !isRagIndexable(file))?.name) })
+            : translate("rag.filesCanTBeSearched2", { v0: skipped }),
           { description: SUPPORTED_SOURCES_HINT },
         );
       }
@@ -1253,16 +1243,16 @@ export function ThreadDocumentsBar({
           : `${intents.length} files`;
       const target = activeKbName
         ? `"${activeKbName}"`
-        : "this chat's knowledge base";
+        : translate("rag.thisTextChatSKnowledgeBase");
       const expiresAt = Math.min(...intents.map((intent) => intent.path.expiresAtMs));
       const offer = toast(`Add ${files} to ${target}?`, {
         description:
-          "This chat retrieves from that knowledge base, not from files dropped in the chat.",
+          translate("rag.thisTextChatRetrievesFromThatKnowledge"),
         duration: Number.isFinite(expiresAt)
           ? Math.max(8_000, expiresAt - EXPIRY_GRACE_MS - Date.now())
           : Infinity,
         action: {
-          label: "Add",
+          label: translate("browser.capture.add"),
           onClick: () =>
             setKbDialogFocus({
               kbId,
@@ -1346,18 +1336,16 @@ export function ThreadDocumentsBar({
         <ChatFilesPanel
           key="kb"
           icon={FileSearchIcon}
-          title={activeKbName ? `Knowledge base: ${activeKbName}` : "Knowledge base"}
+          title={activeKbName ? t("rag.knowledgeBase3", { v0: activeKbName }) : t("rag.knowledgeBase")}
           onClose={() => setRagPanelHidden(true)}
-          closeLabel="Hide files"
+          closeLabel={t("rag.hideFiles")}
           headerControls={
             <button
               ref={kbChipRef}
               type="button"
               onClick={() => setKbDialogFocus({ kbId })}
               className="unsloth-files-panel-action"
-            >
-              Manage files
-            </button>
+            >{t("settings.data.manageFiles.label")}</button>
           }
         />
       </>
@@ -1373,7 +1361,7 @@ export function ThreadDocumentsBar({
           <ChatFilesPanel
             key="project"
             icon={FolderAttachmentIcon}
-            title={ragToolDisabled ? "Project sources not used" : "Project sources"}
+            title={ragToolDisabled ? t("rag.projectSourcesNotUsed") : t("chat.projectSources")}
             count={countSuffix}
             onClose={() => setRagPanelHidden(true)}
             closeLabel={t("rag.hideSources")}
@@ -1382,13 +1370,13 @@ export function ThreadDocumentsBar({
                 className="hidden truncate text-ui-12 text-muted-foreground @[32rem]/files-panel:inline"
                 title={
                   ragToolDisabled
-                    ? "The selected model can't search documents, so this chat doesn't use its project's sources. Pick a model with tool support to use them."
-                    : "This chat retrieves from its project's sources. Manage them in the project's Sources tab."
+                    ? t("rag.theSelectedModelCanTSearch")
+                    : t("rag.thisTextChatRetrievesFromItsProject")
                 }
               >
                 {ragToolDisabled
-                  ? "The selected model can't search documents"
-                  : "This chat retrieves from its project's sources"}
+                  ? t("rag.theSelectedModelCanTSearch2")
+                  : t("rag.thisTextChatRetrievesFromItsProject2")}
               </span>
             }
           >
@@ -1412,7 +1400,7 @@ export function ThreadDocumentsBar({
   const scopeLocked = busy || uploading || projectUploading || queued > 0;
   // Still claim a drop while busy, or it falls through and attaches to the message instead.
   const busyReason = busy
-    ? "Still loading this chat's project. Try again in a moment."
+    ? t("rag.stillLoadingThisChatSProject")
     : undefined;
 
   if (ragPanelHidden) {
@@ -1431,15 +1419,13 @@ export function ThreadDocumentsBar({
         onDropItems={queueAttach}
         dropDisabledReason={busyReason}
         onClose={() => setRagPanelHidden(true)}
-        closeLabel="Hide files"
+        closeLabel={t("rag.hideFiles")}
         note={
           ragToolDisabled && fileCount > 0 ? (
             <span
               className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground"
               title={t("rag.theSelectedModelCanT")}
-            >
-              Not used
-            </span>
+            >{t("rag.notUsed")}</span>
           ) : null
         }
         headerControls={
@@ -1458,8 +1444,8 @@ export function ThreadDocumentsBar({
               label={
                 busyReason ??
                 (sharesWithProject
-                  ? "Add files for retrieval, shared with every chat in this project"
-                  : "Add files for retrieval in this chat")
+                  ? t("rag.addFilesForRetrievalSharedWith")
+                  : t("rag.addFilesForRetrievalInThis"))
               }
             >
               <button
@@ -1467,9 +1453,7 @@ export function ThreadDocumentsBar({
                 disabled={busy}
                 onClick={pickFiles}
                 className="unsloth-files-panel-action"
-              >
-                Add files
-              </button>
+              >{t("rag.addFiles")}</button>
             </HeaderTip>
           </>
         }
@@ -1541,16 +1525,14 @@ export function ThreadDocumentsBar({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 const doc = removingShared;
                 setRemovingShared(null);
                 if (doc) void removeFromProject(doc.id);
               }}
-            >
-              Remove
-            </AlertDialogAction>
+            >{t("chatBackground.remove")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

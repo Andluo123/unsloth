@@ -3,6 +3,7 @@
 
 import { cn } from "@/lib/utils";
 import type { MouseEvent, ReactNode } from "react";
+import { useT } from "@/i18n";
 
 const CONTROL = "button, input, select, textarea, a[href], [role='switch']";
 
@@ -16,6 +17,7 @@ export function FieldLabel({
   className?: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const onClick = (event: MouseEvent<HTMLLabelElement>) => {
     if (!(event.target as Element).closest(CONTROL)) event.preventDefault();
   };
@@ -24,7 +26,7 @@ export function FieldLabel({
     <label
       htmlFor={htmlFor}
       onClick={onClick}
-      className={cn("cursor-default!", className)}
+      className={cn(t("audio.cursorDefault"), className)}
     >
       {children}
     </label>
@@ -52,6 +54,7 @@ export function Field({
   htmlFor: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="grid gap-2">
       <FieldLabel
@@ -59,7 +62,7 @@ export function Field({
         htmlFor={htmlFor}
       >
         {label}
-        {optional ? <FieldTag>Optional</FieldTag> : null}
+        {optional ? <FieldTag>{t("studio.params.optional")}</FieldTag> : null}
       </FieldLabel>
       {children}
       {hint ? (

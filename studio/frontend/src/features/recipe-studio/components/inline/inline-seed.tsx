@@ -45,7 +45,7 @@ export function InlineSeed({
     const invalidCount = repos.filter(hasInvalidGithubRepo).length;
     const summary =
       repos.length === 0
-        ? "Add GitHub repos"
+        ? t("recipeStudio.addGithubRepos")
         : repos.length === 1
           ? repos[0]
           : `${repos.length} repositories`;
@@ -60,10 +60,10 @@ export function InlineSeed({
       config.github_include_comments === false
         ? "comments off"
         : `comments ≤ ${config.github_max_comments_per_item ?? "30"}`;
-    const tokenLabel = config.github_token?.trim() ? "PAT set" : "server token";
+    const tokenLabel = config.github_token?.trim() ? t("recipeStudio.patSet") : "server token";
     const warning =
       repos.length === 0
-        ? "No repos configured"
+        ? t("recipeStudio.noReposConfigured")
         : invalidCount > 0
           ? `${invalidCount} invalid repo${invalidCount === 1 ? "" : "s"}`
           : null;
@@ -92,7 +92,7 @@ export function InlineSeed({
   if (mode === "hf") {
     return (
       <div className="space-y-2">
-        <InlineField label="Dataset">
+        <InlineField label={t("studio.wizard.datasetTitle")}>
           <HfDatasetCombobox
             value={config.hf_repo_id}
             accessToken={config.hf_token?.trim() || undefined}
@@ -130,10 +130,10 @@ export function InlineSeed({
       </div>
       <div className="min-w-0">
         <p className="truncate text-xs font-medium">
-          {fileName || "No file selected"}
+          {fileName || t("recipeStudio.noFileSelected")}
         </p>
         <p className="text-ui-11 text-muted-foreground">
-          {isLocal ? "Structured file" : "Unstructured document"} · configure in
+          {isLocal ? t("recipe-studio.structuredFile") : t("recipeStudio.unstructuredDocument")} · configure in
           dialog
         </p>
       </div>

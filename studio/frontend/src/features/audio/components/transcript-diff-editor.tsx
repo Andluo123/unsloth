@@ -115,10 +115,10 @@ export function TranscriptDiffEditor({
         className="min-w-0 text-ui-12 leading-normal text-muted-foreground"
       >
         {changes === null
-          ? `Diff shown for up to ${EDIT_DIFF_MAX_WORDS} words.`
+          ? t("audio.diffShownForUpToWords2", { v0: EDIT_DIFF_MAX_WORDS })
           : changes === 0
             ? EDIT_COPY.changesHint
-            : "Underlined words are new, struck-through words are removed."}
+            : t("audio.underlinedWordsAreNewStruckThrough")}
       </p>
     </div>
   );

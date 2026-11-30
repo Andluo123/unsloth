@@ -7,6 +7,7 @@ import {
 } from "../types/runtime";
 import { effectiveMinPMode } from "../lib/min-p-policy.ts";
 import type { PresetLoadConfig } from "./preset-load-config";
+import { translate } from "@/i18n";
 
 export const defaultInferenceParams = DEFAULT_INFERENCE_PARAMS;
 
@@ -34,7 +35,7 @@ export type PresetOwnedParams = Pick<
 >;
 
 export const BUILTIN_PRESETS: Preset[] = [
-  { name: "Default", params: { ...defaultInferenceParams } },
+  { name: translate("browser.agentSettings.default"), params: { ...defaultInferenceParams } },
 ];
 
 export const BUILTIN_PRESET_NAMES = new Set(
@@ -44,7 +45,7 @@ export const BUILTIN_PRESET_NAMES = new Set(
 export type ChatPresetSource = "builtin-default" | "custom" | "modified";
 
 export function getPresetSource(name: string): ChatPresetSource {
-  return name === "Default" ? "builtin-default" : "custom";
+  return name === translate("browser.agentSettings.default") ? "builtin-default" : "custom";
 }
 
 /** The values a loaded model's recommendation (and the Qwen thinking table) can set. */
@@ -101,7 +102,7 @@ export function getUniquePresetName(
   baseName: string,
   usedNames: Set<string>,
 ): string {
-  const normalizedBase = baseName.trim() || "Imported Prompt";
+  const normalizedBase = baseName.trim() || translate("chat.importedPrompt");
   let nextName = normalizedBase;
   let suffix = 2;
   while (usedNames.has(nextName)) {
@@ -116,7 +117,7 @@ export function getBuiltinVariantName(
   baseName: string,
   usedNames: Set<string>,
 ): string {
-  const normalizedBase = baseName.trim() || "Imported Prompt";
+  const normalizedBase = baseName.trim() || translate("chat.importedPrompt");
   let suffix = 1;
   let nextName = `${normalizedBase} ${suffix}`;
   while (usedNames.has(nextName)) {
@@ -219,7 +220,7 @@ export function applyPresetForProvider(
   providerType: string | null | undefined,
 ): InferenceParams {
   const applied = applyPresetParams(current, preset.params);
-  if (preset.name !== "Default") return applied;
+  if (preset.name !== translate("browser.agentSettings.default")) return applied;
   return {
     ...applied,
     minPMode: providerType === "vllm" ? "server-default" : effectiveMinPMode(current),
@@ -258,8 +259,8 @@ export function getPresetSaveState({
       mode: "disabled",
       canSubmit: false,
       isSaveReady: false,
-      buttonLabel: "Save",
-      title: "Enter a preset name",
+      buttonLabel: translate("browser.downloadPrompt.save"),
+      title: translate("chat.enterAPresetName"),
     };
   }
 
@@ -274,12 +275,12 @@ export function getPresetSaveState({
       isSaveReady: activePreset !== trimmedName || hasUnsavedPresetChanges,
       buttonLabel:
         activePreset === trimmedName && !hasUnsavedPresetChanges
-          ? "Saved"
-          : "Save",
+          ? translate("picker.hfToken.saved")
+          : translate("browser.downloadPrompt.save"),
       title:
         activePreset === trimmedName && !hasUnsavedPresetChanges
-          ? "No unsaved changes"
-          : `Save current settings as "${variantName}"`,
+          ? translate("chat.noUnsavedChanges")
+          : translate("chat.saveCurrentSettingsAs2", { v0: variantName }),
     };
   }
 
@@ -290,12 +291,12 @@ export function getPresetSaveState({
       mode: isActiveMatch ? "overwrite-active" : "overwrite-other",
       canSubmit: !isActiveMatch || hasUnsavedPresetChanges,
       isSaveReady: !isActiveMatch || hasUnsavedPresetChanges,
-      buttonLabel: isActiveMatch && !hasUnsavedPresetChanges ? "Saved" : "Save",
+      buttonLabel: isActiveMatch && !hasUnsavedPresetChanges ? translate("picker.hfToken.saved") : translate("browser.downloadPrompt.save"),
       title: isActiveMatch
         ? hasUnsavedPresetChanges
-          ? "Save current settings to this preset"
-          : "No unsaved changes"
-        : `Overwrite preset "${trimmedName}"`,
+          ? translate("chat.saveCurrentSettingsToThisPreset")
+          : translate("chat.noUnsavedChanges")
+        : translate("chat.overwritePreset2", { v0: trimmedName }),
     };
   }
 
@@ -303,8 +304,8 @@ export function getPresetSaveState({
     mode: "create",
     canSubmit: true,
     isSaveReady: true,
-    buttonLabel: "Save",
-    title: `Save current settings as "${trimmedName}"`,
+    buttonLabel: translate("browser.downloadPrompt.save"),
+    title: translate("chat.saveCurrentSettingsAs2", { v0: trimmedName }),
   };
 }
 

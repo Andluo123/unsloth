@@ -39,6 +39,7 @@ import {
 } from "react";
 import { monitorSelection } from "../use-resident-run-target";
 import { ModelLoadError } from "./model-load-error";
+import { useT, translate } from "@/i18n";
 
 // A pick superseded by a newer one rejects too; the newer pick owns the outcome.
 function loadErrorMessage(err: unknown, fallback: string): string | null {
@@ -61,18 +62,18 @@ async function startStagedDownload(
     expectedBytes: meta?.expectedBytes ?? 0,
     presentation: meta?.downloadPresentation,
     callerToast: {
-      title: "Downloading model",
-      description: "It'll load once the download finishes.",
+      title: translate("studio.progress.phase.downloadingModel"),
+      description: translate("apiMonitor.itLlLoadOnceTheDownload"),
     },
   });
   if (outcome === "conflict") {
-    return "Resume this download from the Model hub.";
+    return translate("apiMonitor.resumeThisDownloadFromTheModel");
   }
   if (outcome === "busy") {
-    return "A download for this model is already in progress.";
+    return translate("apiMonitor.aDownloadForThisModelIs");
   }
   if (outcome === "error") {
-    return "Failed to start the download.";
+    return translate("apiMonitor.failedToStartTheDownload");
   }
   return null;
 }
@@ -208,6 +209,7 @@ export function ApiModelLoadControls({
   onEjectAll?: () => void;
   onLastLoadChanged?: () => void;
 }): ReactElement {
+  const t = useT();
   const { selectModel, loadNpuModel, refresh, ejectModel } = runtime;
   const modelsFromStore = useChatRuntimeStore((s) => s.models);
   const lorasFromStore = useChatRuntimeStore((s) => s.loras);
@@ -288,7 +290,7 @@ export function ApiModelLoadControls({
       }
       setPendingDownload(null);
       if (meta?.source === "external" || isExternalModelId(value)) {
-        setActionError("External provider models are not served by the API.");
+        setActionError(translate("apiMonitor.externalProviderModelsAreNotServed"));
         onSettled();
         return;
       }
@@ -306,7 +308,7 @@ export function ApiModelLoadControls({
         onLastLoadChanged?.();
         onSettled();
       } catch (err: unknown) {
-        setActionError(loadErrorMessage(err, "Failed to load model"));
+        setActionError(loadErrorMessage(err, translate("apiMonitor.failedToLoadModel")));
       }
     },
     [
@@ -394,7 +396,7 @@ export function ApiModelLoadControls({
         ggufVariant: isLoaded ? activeGgufVariant : null,
         loaded: isLoaded && !busy,
         loading: busy,
-        placeholder: "Load models",
+        placeholder: t("apiMonitor.loadModels"),
       },
     }),
     [

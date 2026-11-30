@@ -10,8 +10,8 @@ export const DEVICE_TAB = "device";
 export const CONNECTED_TAB = "connected";
 /** One-click setups offered on an empty Connected tab, beside Add connection. */
 export const DEFAULT_PROVIDERS = [
-  { type: "openai", label: "Connect ChatGPT", connect: "openai_codex" },
-  { type: "anthropic", label: "Connect Anthropic", connect: "anthropic" },
+  { type: "openai", label: translate("assistantUi.connectChatgpt"), connect: "openai_codex" },
+  { type: "anthropic", label: translate("assistantUi.connectAnthropic"), connect: "anthropic" },
 ] as const;
 export const OFF_LEVEL = "off";
 
@@ -38,14 +38,14 @@ export const DEVICE_SECTIONS = [
 export type DeviceSection = (typeof DEVICE_SECTIONS)[number];
 export type ListSection = DeviceSection | "recommended";
 export const SECTION_LABEL: Record<ListSection, string> = {
-  recommended: "Recommended",
+  recommended: translate("settings.voice.dictation.sttRecommended"),
   unsloth: "Unsloth",
-  other: "Other models",
+  other: translate("assistantUi.otherModels"),
   npu: "NPU",
-  exported: "Exported",
-  fineTuned: "Trained",
-  custom: "Custom folders",
-  lmstudio: "LM Studio",
+  exported: translate("assistantUi.exported"),
+  fineTuned: translate("studio.dataset.tokenPreview.trained"),
+  custom: translate("assistantUi.customFolders"),
+  lmstudio: translate("studio.modelPicker.sourceLmStudio"),
   modelsDir: translate("assistantUi.exported"),
 };
 
@@ -64,10 +64,10 @@ export function localSection(
   if (source === "training") {
     return "fineTuned";
   }
-  if (baseModel === "LM Studio") {
+  if (baseModel === translate("studio.modelPicker.sourceLmStudio")) {
     return "lmstudio";
   }
-  if (baseModel === "Local models") {
+  if (baseModel === translate("assistantUi.localModels")) {
     return "modelsDir";
   }
   return "custom";
@@ -128,16 +128,16 @@ export interface LoadedCopy {
 
 export type DeviceSort = "recent" | "size" | "name";
 export const DEVICE_SORT_LABEL: Record<DeviceSort, string> = {
-  recent: "Recent",
-  size: "Size",
-  name: "Name",
+  recent: translate("translate.recentTargets"),
+  size: translate("library.toolbar.sortSize"),
+  name: translate("browser.bookmarks.name"),
 };
 export const DEVICE_SORT_ORDER: Record<
   DeviceSort,
   { desc: string; asc: string }
 > = {
-  recent: { desc: "Newest first", asc: "Oldest first" },
-  size: { desc: "Largest first", asc: "Smallest first" },
+  recent: { desc: translate("projectsPage.newestFirst"), asc: translate("settings.data.library.oldest") },
+  size: { desc: translate("assistantUi.largestFirst"), asc: translate("assistantUi.smallestFirst") },
   name: { desc: "Z to A", asc: "A to Z" },
 };
 /** Each key's first direction: newest and largest first, names A to Z. */
@@ -154,10 +154,10 @@ export type FormatFilter =
   | "npu"
   | "media";
 export const FORMAT_FILTER_LABEL: Record<FormatFilter, string> = {
-  all: "All",
+  all: translate("shell.search.tabs.all"),
   gguf: "GGUF",
   mlx: "MLX",
-  safetensors: "Safetensors",
+  safetensors: translate("assistantUi.safetensors"),
   npu: "NPU",
   media: "Image/video gen",
 };
@@ -442,15 +442,15 @@ export interface SliderLevel {
 
 export function effortLabel(level: string, modelId?: string | null): string {
   if (level === OFF_LEVEL) {
-    return "Off";
+    return translate("chatBackground.materialSolid");
   }
   if (level !== "xhigh") {
     return level.charAt(0).toUpperCase() + level.slice(1);
   }
   const id = norm(modelId);
   return id.startsWith("claude-opus-4-6") || id.startsWith("claude-sonnet-4-6")
-    ? "Max"
-    : "Extra High";
+    ? translate("assistantUi.max")
+    : translate("assistantUi.extraHigh");
 }
 
 export function sliderLevels(

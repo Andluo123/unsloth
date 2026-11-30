@@ -5,10 +5,12 @@
 
 import { stripAnsi, tailToolOutput } from "@/lib/strip-ansi";
 import { useMemo, useState } from "react";
+import { useT } from "@/i18n";
 
 
 /** Renders a ~2000-line tail; the caller's copy buttons still copy the full text. */
 export function ToolResultOutput({ text }: { text: string }) {
+  const t = useT();
   const [showAll, setShowAll] = useState(false);
   // Strip SGR before tailing so codes neither inflate the budget nor leak into the DOM.
   const cleaned = useMemo(() => stripAnsi(text), [text]);
@@ -24,8 +26,8 @@ export function ToolResultOutput({ text }: { text: string }) {
           className="mt-1 rounded-full px-1.5 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {tail.hiddenLines > 0
-            ? `Show all (${tail.hiddenLines.toLocaleString()} earlier lines hidden)`
-            : `Show all (${tail.hiddenChars.toLocaleString()} earlier chars hidden)`}
+            ? t("assistantUi.showAllEarlierLinesHidden2", { v0: String(tail.hiddenLines.toLocaleString()) })
+            : t("assistantUi.showAllEarlierCharsHidden2", { v0: String(tail.hiddenChars.toLocaleString()) })}
         </button>
       )}
       <pre className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap break-words font-mono text-xs">

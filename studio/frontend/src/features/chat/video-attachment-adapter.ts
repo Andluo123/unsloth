@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { externalModelTakesVideo } from "./external-providers";
 import { externalModelLabel } from "./lib/external-model-label";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
+import { translate } from "@/i18n";
 
 // crypto.randomUUID is undefined in non-secure contexts (HTTP over a LAN IP).
 function newAttachmentId(): string {
@@ -46,8 +47,8 @@ export class VideoAttachmentAdapter implements AttachmentAdapter {
         activeModel?.name ||
         externalModelLabel(checkpoint) ||
         checkpoint ||
-        "Current model";
-      unavailableReason = `${label} cannot accept video. Video needs a GGUF model whose mmproj supports video, with a llama.cpp build with video enabled and ffmpeg installed on this machine, or an MLX vision model that reads video.`;
+        translate("chat.currentModel");
+      unavailableReason = translate("chat.cannotAcceptVideoVideoNeedsA2", { v0: label });
     }
     if (unavailableReason) {
       toast.error(unavailableReason);
@@ -60,7 +61,7 @@ export class VideoAttachmentAdapter implements AttachmentAdapter {
     }
     // One clip per message: a second would blow the context in frames alone.
     if (this.attachmentIds.size > 0) {
-      const duplicateReason = "Only one video can be attached per message.";
+      const duplicateReason = translate("chat.onlyOneVideoCanBeAttached");
       toast.error(duplicateReason);
       throw new Error(duplicateReason);
     }

@@ -6,6 +6,7 @@ import { isValidSex, parseAgeRange, parseIntNumber, parseNumber } from "./parse"
 import { VALIDATOR_OXC_CODE_LANGS, VALIDATOR_SQL_CODE_LANGS } from "./validators/code-lang";
 import { isOxcCodeShape } from "./validators/oxc-code-shape";
 import { isOxcValidationMode } from "./validators/oxc-mode";
+import { translate } from "@/i18n";
 
 const TRACE_MODES = new Set(["none", "last_message", "all_messages"]);
 const GITHUB_ITEM_TYPES = new Set(["issues", "pulls", "commits"]);
@@ -17,31 +18,31 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
   }
   const errors: string[] = [];
   if (!config.name.trim()) {
-    errors.push("Name is required.");
+    errors.push(translate("recipeStudio.nameIsRequired"));
   }
   if (config.kind === "sampler") {
     if (config.sampler_type === "category") {
       const values = config.values ?? [];
       if (values.length < 2) {
-        errors.push("Category needs at least 2 values.");
+        errors.push(translate("recipeStudio.categoryNeedsAtLeast2Values"));
       }
       const weights = config.weights ?? [];
       const hasWeights = weights.some((weight) => weight !== null);
       if (hasWeights && weights.some((weight) => weight === null)) {
-        errors.push("Weights must be set for all values.");
+        errors.push(translate("recipeStudio.weightsMustBeSetForAll"));
       }
       for (const [condition, params] of Object.entries(
         config.conditional_params ?? {},
       )) {
         if (!condition.trim()) {
-          errors.push("Category conditional rule needs condition text.");
+          errors.push(translate("recipeStudio.categoryConditionalRuleNeedsConditionText"));
           continue;
         }
         const conditionalValues = (params.values ?? [])
           .map((value) => value.trim())
           .filter(Boolean);
         if (conditionalValues.length === 0) {
-          errors.push(`Category conditional '${condition}' needs values.`);
+          errors.push(translate("recipeStudio.categoryConditionalNeedsValues2", { v0: condition }));
           continue;
         }
         const conditionalWeights = params.weights ?? [];
@@ -54,7 +55,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
             conditionalWeights.some((weight) => weight === null))
         ) {
           errors.push(
-            `Category conditional '${condition}' weights must be set for all values.`,
+            translate("recipeStudio.categoryConditionalWeightsMustBeSet2", { v0: condition }),
           );
         }
       }
@@ -63,7 +64,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       const low = parseNumber(config.low);
       const high = parseNumber(config.high);
       if (low === null || high === null) {
-        errors.push("Uniform low/high must be numbers.");
+        errors.push(translate("recipeStudio.uniformLowHighMustBeNumbers"));
       } else if (low >= high) {
         errors.push("Uniform low must be < high.");
       }
@@ -72,7 +73,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       const mean = parseNumber(config.mean);
       const std = parseNumber(config.std);
       if (mean === null || std === null) {
-        errors.push("Gaussian mean/std must be numbers.");
+        errors.push(translate("recipeStudio.gaussianMeanStdMustBeNumbers"));
       } else if (std <= 0) {
         errors.push("Gaussian std must be > 0.");
       }
@@ -80,22 +81,22 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
     if (config.sampler_type === "bernoulli") {
       const p = parseNumber(config.p);
       if (p === null) {
-        errors.push("Bernoulli p must be a number.");
+        errors.push(translate("recipeStudio.bernoulliPMustBeANumber"));
       } else if (p < 0 || p > 1) {
-        errors.push("Bernoulli p must be between 0 and 1.");
+        errors.push(translate("recipeStudio.bernoulliPMustBeBetween0"));
       }
     }
     if (config.sampler_type === "datetime") {
       if (!config.datetime_unit) {
-        errors.push("Datetime unit required.");
+        errors.push(translate("recipeStudio.datetimeUnitRequired"));
       }
       if (config.datetime_start && config.datetime_end) {
         const start = new Date(config.datetime_start).getTime();
         const end = new Date(config.datetime_end).getTime();
         if (!(Number.isFinite(start) && Number.isFinite(end))) {
-          errors.push("Datetime start/end must be valid.");
+          errors.push(translate("recipeStudio.datetimeStartEndMustBeValid"));
         } else if (start >= end) {
-          errors.push("Datetime start must be before end.");
+          errors.push(translate("recipeStudio.datetimeStartMustBeBeforeEnd"));
         }
       }
     }
@@ -108,14 +109,14 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
         errors.push("Timedelta dt_min must be < dt_max.");
       }
       if (!config.reference_column_name?.trim()) {
-        errors.push("Timedelta reference datetime column required.");
+        errors.push(translate("recipeStudio.timedeltaReferenceDatetimeColumnRequired2"));
       }
       if (!config.timedelta_unit) {
-        errors.push("Timedelta unit required.");
+        errors.push(translate("recipeStudio.timedeltaUnitRequired"));
       }
     }
     if (config.sampler_type === "subcategory" && !config.subcategory_parent) {
-      errors.push("Subcategory needs a parent category column.");
+      errors.push(translate("recipeStudio.subcategoryNeedsAParentCategoryColumn"));
     }
     if (
       config.sampler_type === "person" ||
@@ -124,58 +125,58 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       if (config.person_sex?.trim()) {
         const normalized = config.person_sex.trim();
         if (!isValidSex(normalized)) {
-          errors.push("Person sex must be Male or Female.");
+          errors.push(translate("recipeStudio.personSexMustBeMaleOr2"));
         }
       }
       if (config.person_age_range?.trim()) {
         const parsed = parseAgeRange(config.person_age_range);
         if (!parsed) {
-          errors.push("Person age range must be like 18-70.");
+          errors.push(translate("recipeStudio.personAgeRangeMustBeLike2"));
         }
       }
     }
   }
   if (config.kind === "llm") {
     if (!config.model_alias.trim()) {
-      errors.push("Choose a saved model.");
+      errors.push(translate("recipeStudio.chooseASavedModel"));
     }
     if (!config.prompt.trim()) {
-      errors.push("Prompt is required.");
+      errors.push(translate("recipeStudio.promptIsRequired"));
     }
     if (config.llm_type === "code" && !config.code_lang) {
-      errors.push("Code language is required.");
+      errors.push(translate("recipeStudio.codeLanguageIsRequired"));
     }
     if (config.llm_type === "structured") {
       if (!config.output_format?.trim()) {
-        errors.push("Output format is required.");
+        errors.push(translate("recipeStudio.outputFormatIsRequired"));
       } else {
         try {
           JSON.parse(config.output_format);
         } catch {
-          errors.push("Output format must be valid JSON.");
+          errors.push(translate("recipeStudio.outputFormatMustBeValidJson"));
         }
       }
     }
     if (config.llm_type === "judge") {
       const scores = config.scores ?? [];
       if (scores.length === 0) {
-        errors.push("Add at least one scoring rule.");
+        errors.push(translate("recipeStudio.addAtLeastOneScoringRule"));
       }
       for (const score of scores) {
         if (!score.name.trim()) {
-          errors.push("Each scoring rule needs a name.");
+          errors.push(translate("recipeStudio.eachScoringRuleNeedsAName"));
         }
         if (!score.description.trim()) {
-          errors.push("Each scoring rule needs a description.");
+          errors.push(translate("recipeStudio.eachScoringRuleNeedsADescription"));
         }
         const options = score.options ?? [];
         if (options.length === 0) {
-          errors.push(`Scoring rule ${score.name || "Untitled"} needs options.`);
+          errors.push(translate("recipeStudio.scoringRuleNeedsOptions2", { v0: String(score.name || "Untitled") }));
         }
         for (const option of options) {
           if (!option.value.trim() || !option.description.trim()) {
             errors.push(
-              `Scoring rule ${score.name || "Untitled"} needs both a value and a description for each option.`,
+              `Scoring rule ${score.name || translate("settings.data.library.untitled")} needs both a value and a description for each option.`,
             );
             break;
           }
@@ -184,7 +185,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
     }
     if (config.image_context?.enabled) {
       if (!config.image_context.column_name.trim()) {
-        errors.push("Image context column is required.");
+        errors.push(translate("recipeStudio.imageContextColumnIsRequired"));
       }
     }
     if (
@@ -196,30 +197,30 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
   }
   if (config.kind === "expression") {
     if (!config.expr.trim()) {
-      errors.push("Expression is required.");
+      errors.push(translate("recipeStudio.expressionIsRequired"));
     }
   }
   if (config.kind === "tool_config") {
     if (config.mcp_providers.length === 0) {
-      errors.push("Add at least one tool server.");
+      errors.push(translate("recipeStudio.addAtLeastOneToolServer"));
     }
     const serverNames = new Set<string>();
     for (const provider of config.mcp_providers) {
       const name = provider.name.trim();
       if (!name) {
-        errors.push("Each tool server needs a name.");
+        errors.push(translate("recipeStudio.eachToolServerNeedsAName"));
         continue;
       }
       if (serverNames.has(name)) {
-        errors.push(`Tool server names must be unique: ${name}.`);
+        errors.push(translate("recipeStudio.toolServerNamesMustBeUnique2", { v0: name }));
       }
       serverNames.add(name);
       if (provider.provider_type === "stdio") {
         if (!provider.command?.trim()) {
-          errors.push(`Tool server ${name}: add a command.`);
+          errors.push(translate("recipeStudio.toolServerAddACommand2", { v0: name }));
         }
       } else if (!provider.endpoint?.trim()) {
-        errors.push(`Tool server ${name}: add an endpoint.`);
+        errors.push(translate("recipeStudio.toolServerAddAnEndpoint2", { v0: name }));
       }
     }
     const maxTurnsRaw = config.max_tool_call_turns?.trim();
@@ -227,7 +228,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       maxTurnsRaw &&
       (!Number.isFinite(Number(maxTurnsRaw)) || Number(maxTurnsRaw) < 1)
     ) {
-      errors.push("Max tool-use turns must be 1 or more.");
+      errors.push(translate("recipeStudio.maxToolUseTurnsMustBe"));
     }
     const timeoutRaw = config.timeout_sec?.trim();
     if (
@@ -242,7 +243,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       .map((value) => value.trim())
       .filter(Boolean);
     if (targets.length === 0) {
-      errors.push("Choose the field to check.");
+      errors.push(translate("recipeStudio.chooseTheFieldToCheck"));
     }
     const batch = parseIntNumber(config.batch_size);
     if (batch === null || batch < 1) {
@@ -252,13 +253,13 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       return errors;
     }
     if (!config.code_lang.trim()) {
-      errors.push("Choose a code language for this check.");
+      errors.push(translate("recipeStudio.chooseACodeLanguageForThis"));
     } else if (config.validator_type === "oxc") {
       if (!VALIDATOR_OXC_CODE_LANGS.includes(config.code_lang)) {
-        errors.push("This JS/TS check only supports JavaScript or TypeScript.");
+        errors.push(translate("recipeStudio.thisTextJsTsCheckOnlySupports"));
       }
       if (!isOxcValidationMode(config.oxc_validation_mode)) {
-        errors.push("Choose whether to check syntax, lint rules, or both.");
+        errors.push(translate("recipe-studio.chooseWhetherToCheckSyntax"));
       }
       if (!isOxcCodeShape(config.oxc_code_shape)) {
         errors.push("Choose whether this code is a full file or a snippet.");
@@ -267,7 +268,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       config.code_lang !== "python" &&
       !VALIDATOR_SQL_CODE_LANGS.includes(config.code_lang)
     ) {
-      errors.push("This check supports Python or SQL.");
+      errors.push(translate("recipeStudio.thisTextCheckSupportsPythonOrSql"));
     }
   }
   if (config.kind === "seed") {
@@ -278,7 +279,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
         .map((repo) => repo.trim())
         .filter(Boolean);
       if (repos.length === 0) {
-        errors.push("Add at least one GitHub repository.");
+        errors.push(translate("recipeStudio.addAtLeastOneGithubRepository"));
       }
       if (
         repos.some((repo) => {
@@ -286,26 +287,26 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
           return parts.length !== 2 || parts.some((part) => !part);
         })
       ) {
-        errors.push("GitHub repositories must use owner/name format.");
+        errors.push(translate("recipeStudio.githubRepositoriesMustUseOwnerName"));
       }
       const itemTypes = config.github_item_types?.length
         ? config.github_item_types
         : ["issues", "pulls"];
       if (itemTypes.length === 0) {
-        errors.push("Choose at least one GitHub item type.");
+        errors.push(translate("recipeStudio.chooseAtLeastOneGithubItem"));
       } else if (itemTypes.some((itemType) => !GITHUB_ITEM_TYPES.has(itemType))) {
-        errors.push("GitHub item types must be issues, pulls, or commits.");
+        errors.push(translate("recipeStudio.githubItemTypesMustBeIssues"));
       }
       const limit = parseIntNumber(config.github_limit ?? "100");
       if (limit === null || limit < 1 || limit > 5000) {
-        errors.push("Items per repo must be an integer from 1 to 5000.");
+        errors.push(translate("recipeStudio.itemsPerRepoMustBeAn"));
       }
       const maxComments = parseIntNumber(config.github_max_comments_per_item ?? "30");
       if (maxComments === null || maxComments < 0 || maxComments > 200) {
-        errors.push("Max comments per item must be an integer from 0 to 200.");
+        errors.push(translate("recipeStudio.maxCommentsPerItemMustBe"));
       }
     } else if (seedSourceType === "hf" && !config.hf_repo_id.trim()) {
-      errors.push("Choose a Hugging Face dataset.");
+      errors.push(translate("recipeStudio.chooseAHuggingFaceDataset"));
     }
     if (seedSourceType !== "github_repo") {
       const hasPath =
@@ -313,7 +314,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
           ? (config.resolved_paths?.length ?? 0) > 0
           : Boolean(config.hf_path.trim());
       if (!hasPath) {
-        errors.push("Load the source-data preview first.");
+        errors.push(translate("recipeStudio.loadTheSourceDataPreviewFirst"));
       }
     }
     if (
@@ -321,7 +322,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       config.hf_endpoint?.trim() &&
       !config.hf_endpoint.trim().startsWith("http")
     ) {
-      errors.push("HF endpoint must start with http.");
+      errors.push(translate("recipeStudio.hfEndpointMustStartWithHttp"));
     }
     if (seedSourceType === "unstructured") {
       if (config.drop && (config.seed_columns?.length ?? 0) === 0) {
@@ -340,7 +341,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
         Number.isFinite(chunkOverlapRaw) &&
         Math.floor(chunkOverlapRaw) >= Math.floor(chunkSizeRaw)
       ) {
-        errors.push("Chunk overlap must be less than chunk size.");
+        errors.push(translate("recipeStudio.chunkOverlapMustBeLessThan"));
       }
     } else if (seedSourceType !== "github_repo") {
       const selectedDropColumns = (config.seed_drop_columns ?? [])
@@ -355,7 +356,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
       const start = parseIntNumber(config.selection_start);
       const end = parseIntNumber(config.selection_end);
       if (start === null || end === null) {
-        errors.push("Index range start/end must be integers.");
+        errors.push(translate("recipeStudio.indexRangeStartEndMustBe"));
       } else {
         if (start < 0 || end < 0) {
           errors.push("Index range start/end must be >= 0.");

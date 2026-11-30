@@ -26,6 +26,7 @@ import {
   asBodyTransportFailure,
   isAbortOrTimeout,
 } from "../utils/settings-retry";
+import { translate } from "@/i18n";
 
 export type { PersistedInferenceParams };
 
@@ -115,7 +116,7 @@ async function parseJsonOrThrow<T>(response: Response): Promise<T> {
   if (!response.ok) {
     // Typed so the settings queue can tell server-down (keep patch) from rejection (drop fields).
     throw new ChatSettingsRequestError(
-      formatApiErrorBody(body) ?? `Request failed (${response.status})`,
+      formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: response.status }),
       response.status,
       body && typeof body === "object" && "detail" in body
         ? (body as { detail: unknown }).detail

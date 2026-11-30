@@ -37,6 +37,7 @@ import type {
 } from "../transcript-stream";
 import type { AudioHostState } from "./audio-host-state";
 import type { SttSidecar } from "./use-stt-sidecar";
+import { translate } from "@/i18n";
 
 function withName(
   names: Record<string, string>,
@@ -127,7 +128,7 @@ export function useTranscription({
       transcriptRecord !== null ||
       transcriptExported ||
       window.confirm(
-        "This transcript could not be saved. Download it before continuing, or continue and discard it?",
+        translate("audio.thisTextTranscriptCouldNotBeSaved"),
       )
     );
   }, [transcript, transcriptRecord, transcriptExported]);
@@ -140,7 +141,7 @@ export function useTranscription({
       draftKey,
       unsaved ? {
         text: transcript,
-        title: transcribedName ?? "Transcript",
+        title: transcribedName ?? translate("audio.transcript"),
         model: transcriptModel,
         details: transcriptDetails,
         speakerNames,
@@ -168,7 +169,7 @@ export function useTranscription({
     const confirmLogout = (event: Event) => {
       if (
         !window.confirm(
-          "This transcript could not be saved. Download it before logging out, or log out and discard it?",
+          translate("audio.thisTextTranscriptCouldNotBeSaved2"),
         )
       ) {
         event.preventDefault();
@@ -303,7 +304,7 @@ export function useTranscription({
           );
       } catch (error) {
         if (controller.signal.aborted) {
-          setTranscriptError("Transcription cancelled.");
+          setTranscriptError(translate("audio.transcriptionCancelled"));
           return;
         }
         if (
@@ -315,7 +316,7 @@ export function useTranscription({
           return;
         }
         const message =
-          error instanceof Error ? error.message : "Transcription failed.";
+          error instanceof Error ? error.message : translate("audio.transcriptionFailed2");
         setTranscriptError(message);
         toast.error(message);
       } finally {
@@ -357,7 +358,7 @@ export function useTranscription({
       })
       .catch((error: unknown) => {
         if (transcriptVersion.current === version)
-          toastFailure("Could not load this transcript's timing", error);
+          toastFailure(translate("audio.couldNotLoadThisTranscriptS"), error);
       });
   }, []);
 
@@ -375,7 +376,7 @@ export function useTranscription({
         setSpeakerNames((current) =>
           (current[id] ?? "") === name ? withName(current, id, previous) : current,
         );
-        toastFailure("Could not rename the speaker", error);
+        toastFailure(translate("audio.couldNotRenameTheSpeaker"), error);
       });
     },
     [speakerNames, transcriptRecord],
@@ -384,7 +385,7 @@ export function useTranscription({
   const handleCopyTranscript = useCallback(() => {
     void copyToClipboard(transcript).then((ok) =>
       ok
-        ? toast.success("Transcript copied")
+        ? toast.success(translate("audio.transcriptCopied"))
         : toast.error("Could not copy the transcript."),
     );
   }, [transcript]);
@@ -406,7 +407,7 @@ export function useTranscription({
           details = detailsFrom(full);
           names = full.speaker_names ?? {};
         } catch (error) {
-          toastFailure("Could not load this transcript's timing", error);
+          toastFailure(translate("audio.couldNotLoadThisTranscriptS"), error);
           return;
         }
       }

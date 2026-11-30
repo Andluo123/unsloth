@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type ClientPreferences = {
   saved: boolean;
@@ -35,7 +36,7 @@ async function json<T>(res: Response, fallback: string): Promise<T> {
 export async function loadClientPreferences(): Promise<ClientPreferences> {
   return json(
     await authFetch("/api/settings/client-preferences"),
-    "Failed to load preferences",
+    translate("settings.failedToLoadPreferences"),
   );
 }
 
@@ -48,21 +49,21 @@ export async function saveClientPreferences(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     }),
-    "Failed to save preferences",
+    translate("settings.failedToSavePreferences"),
   );
 }
 
 export async function loadChatBackground(): Promise<ChatBackgroundRecord> {
   return json(
     await authFetch("/api/settings/chat-background"),
-    "Failed to load the background",
+    translate("settings.failedToLoadTheBackground"),
   );
 }
 
 export async function loadChatBackgroundImage(): Promise<Blob> {
   const res = await authFetch("/api/settings/chat-background/image");
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load the background"));
+    throw new Error(await readFastApiError(res, translate("settings.failedToLoadTheBackground")));
   }
   return res.blob();
 }
@@ -76,7 +77,7 @@ export async function saveChatBackgroundImage(
       headers: { "Content-Type": blob.type || "application/octet-stream" },
       body: blob,
     }),
-    "Failed to save the background",
+    translate("settings.failedToSaveTheBackground"),
   );
 }
 
@@ -89,13 +90,13 @@ export async function saveChatBackgroundAdjustments(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ adjustments }),
     }),
-    "Failed to save the background",
+    translate("settings.failedToSaveTheBackground"),
   );
 }
 
 export async function clearChatBackground(): Promise<ChatBackgroundRecord> {
   return json(
     await authFetch("/api/settings/chat-background", { method: "DELETE" }),
-    "Failed to remove the background",
+    translate("settings.failedToRemoveTheBackground"),
   );
 }

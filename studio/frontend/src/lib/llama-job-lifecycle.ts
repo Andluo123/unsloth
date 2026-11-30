@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type LlamaJobState = "idle" | "running" | "success" | "error";
@@ -181,14 +182,14 @@ export function llamaUpdateToastMessage({
   updatedTag: string | null;
   reloadRequired: boolean | null | undefined;
 }): string {
-  const reloadHint = reloadRequired ? " Reload your model to use it." : "";
+  const reloadHint = reloadRequired ? translate("lib.reloadYourModelToUseIt") : "";
   const migrationMessage = migrating ? (jobMessage ?? "").trim() : "";
   if (!migrationMessage) {
     const toTag = updatedTag === null ? "" : ` to ${updatedTag}`;
     return `${component} updated${toTag}.${reloadHint}`;
   }
   // avoid duplicating a reload hint already supplied by the phase.
-  return migrationMessage.includes("Reload")
+  return migrationMessage.includes(translate("browser.reload"))
     ? migrationMessage
     : `${migrationMessage}${reloadHint}`;
 }

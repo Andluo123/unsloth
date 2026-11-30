@@ -9,6 +9,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import type { ModelFormatFilter } from "../types";
+import { translate } from "@/i18n";
 
 export type ChannelId =
   | "unsloth-trending"
@@ -32,9 +33,9 @@ export interface ChannelPreset {
 export const CHANNEL_PRESETS: readonly ChannelPreset[] = [
   {
     id: "unsloth-trending",
-    label: "Unsloth Trending",
+    label: translate("hub.unslothTrending"),
     icon: SparklesIcon,
-    hint: "Most trending models published by Unsloth.",
+    hint: translate("hub.mostTrendingModelsPublishedByUnsloth"),
     owner: "unsloth",
     tags: ["gguf"],
     format: "recommended",
@@ -42,9 +43,9 @@ export const CHANNEL_PRESETS: readonly ChannelPreset[] = [
   },
   {
     id: "unsloth-latest",
-    label: "Latest Unsloth",
+    label: translate("hub.latestUnsloth"),
     icon: NewReleasesIcon,
-    hint: "Freshly released models from the Unsloth channel.",
+    hint: translate("hub.freshlyReleasedModelsFromTheUnsloth"),
     owner: "unsloth",
     format: "all",
     // Trending weighed against creation date (lib/fresh-ranking.ts).
@@ -54,7 +55,7 @@ export const CHANNEL_PRESETS: readonly ChannelPreset[] = [
     id: "unsloth-safetensors",
     label: "Fine-tune ready",
     icon: SlidersHorizontalIcon,
-    hint: "Checkpoints ready to fine-tune.",
+    hint: translate("hub.checkpointsReadyToFineTune"),
     owner: "unsloth",
     format: "checkpoint",
     sort: "lastModified",
@@ -82,7 +83,7 @@ export const CHANNEL_TO_SECTION: Record<ChannelId, HubSection> = {
 };
 
 export const HUB_SECTION_TITLE: Record<HubSection, string> = {
-  trending: "Trending Now",
-  latest: "Latest Unsloth Models",
+  trending: translate("hub.trendingNow"),
+  latest: translate("hub.latestUnslothModels"),
   finetune: "Fine-tune Ready",
 };

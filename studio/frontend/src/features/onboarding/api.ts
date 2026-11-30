@@ -4,11 +4,12 @@
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 import type { OnboardingPageId, OnboardingRecord } from "./lib/pages";
+import { translate } from "@/i18n";
 
 export async function loadOnboarding(): Promise<OnboardingRecord> {
   const res = await authFetch("/api/settings/onboarding");
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load onboarding"));
+    throw new Error(await readFastApiError(res, translate("onboarding.failedToLoadOnboarding")));
   }
   return (await res.json()) as OnboardingRecord;
 }
@@ -23,6 +24,6 @@ export async function saveOnboarding(
     body: JSON.stringify({ pages, completed }),
   });
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to save onboarding"));
+    throw new Error(await readFastApiError(res, translate("onboarding.failedToSaveOnboarding")));
   }
 }

@@ -99,7 +99,7 @@ const PAGE_READY_MS = 4_000;
 const FILE_FRAME_TRY_MS = 1_500;
 const READ_OPS = new Set(["snapshot", "find", "status", "describe", "locate"]);
 const POST_TIMEOUT_MS = 15_000;
-const EXPIRED = "Not done: the action ran out of time, likely waiting for the user to answer in the panel. Ask them before trying again.";
+const EXPIRED = translate("browser.notDoneTheActionRanOut");
 export const STOPPED = "The user stopped the browser agent. Do not use browser tools again unless they ask.";
 
 const str = (value: unknown, max: number): string | undefined =>
@@ -382,7 +382,7 @@ const AGENT_ERRORS = [
 function agentError(value: unknown): string | undefined {
   if (value === undefined) return undefined;
   const text = typeof value === "string" ? value : "";
-  return AGENT_ERRORS.some((pattern) => pattern.test(text)) ? text : "the page gave an answer the panel doesn't recognise.";
+  return AGENT_ERRORS.some((pattern) => pattern.test(text)) ? text : translate("browser.thePageGaveAnAnswerThe");
 }
 
 function checkedAnswer(value: unknown): AgentAnswer | null {
@@ -558,12 +558,12 @@ async function untilFilled(tab: BrowserTab, since: number, signal?: AbortSignal)
 
 async function pass(gate: Gate, context: Run, remember = true, onAlways?: () => void): Promise<string | null> {
   if (gate.kind === "allow") return null;
-  if (gate.kind === "block") return `Not done: ${gate.reason}.`;
+  if (gate.kind === "block") return translate("browser.notDone2", { v0: gate.reason });
   const { ask, host, name, detail } = gate;
   const allowed = await askInPanel({ ask, host, name, detail }, context, remember, Boolean(onAlways));
   if (allowed === "always") onAlways?.();
   // Not gate.prompt: it quotes the page's label, and errors reach the model outside the fence.
-  return allowed ? null : `The user declined ${DECLINED[ask]} on ${host || "this page"}. Do something else, or ask them.`;
+  return allowed ? null : translate("browser.theUserDeclinedOnDoSomething2", { v0: String(DECLINED[ask]), v1: String(host || "this page") });
 }
 
 const DECLINED: Record<Question["ask"], string> = {
@@ -573,7 +573,7 @@ const DECLINED: Record<Question["ask"], string> = {
   click: "that click",
   history: "sharing their browsing history",
   script: "running that script",
-  pointer: "clicking where the page doesn't say what is there",
+  pointer: translate("browser.clickingWhereThePageDoesnT"),
 };
 
 /** A question waits in a chat that isn't on screen: say so, with a way there. One toast per chat. */
@@ -583,7 +583,7 @@ function notifyOffScreenQuestion(chat: string): void {
   const item =
     visibleChatItems(useChatNavigationStore.getState()).find((candidate) => candidate.id === id && candidate.type === type) ?? null;
   toast(translate("browser.agent.waiting", { chat: item?.title || translate("browser.agent.otherChat", undefined, getLocale()) }, getLocale()), {
-    id: `browser-agent-question:${chat}`,
+    id: translate("browser.browserAgentQuestion2", { v0: chat }),
     action: item ? { label: translate("browser.agent.show", undefined, getLocale()), onClick: () => openChatItemById(item) } : undefined,
   });
 }
@@ -624,7 +624,7 @@ async function observe(
     return {
       ok: false,
       // The host only: an error is outside the untrusted-content fence, and a path is the page's words.
-      error: `${hostOfUrl(tabUrl(tab)) || "The page"} could not be loaded (the site refused, needs a check the panel can't pass, or is unreachable).`,
+      error: translate("browser.couldNotBeLoadedTheSite2", { v0: String(hostOfUrl(tabUrl(tab)) || "The page") }),
     };
   }
   const answer = await pageCall(tab, op);
@@ -807,7 +807,7 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
   }
   const owner = agentChat(chat).runKey;
   if (owner && owner !== context.runKey) {
-    return { ok: false, error: "Another reply in this chat is using the browser right now. Wait for it to finish, or tell the user." };
+    return { ok: false, error: translate("browser.anotherReplyInThisChatIs") };
   }
   const front = owner ? null : frontTab(chat);
   if (front && currentEntry(front).kind === "file" && agentChat(chat).tabId !== front.id) moveRun(context, front.id);
@@ -974,12 +974,12 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
     gates.push(gateElement("select", chosen, here, action.policy, permissions(context)));
   }
   // Enter or Space on a focused button or link is a click on it, so it asks what a click would.
-  const activates = action.op === "press" && (action.key === "Enter" || action.key === "Space");
+  const activates = action.op === "press" && (action.key === translate("components.enter") || action.key === translate("browser.space"));
   // The frame would follow a pressed link unchecked.
   if (context.inFile && activates && info.role === "link") return { ok: false, error: "click the link instead of pressing a key on it." };
   if (activates && !TEXT_ROLES.has(info.role)) gates.push(gateElement("click", gated, here, action.policy, permissions(context)));
   // Deleting is editing: a password or card field the agent can't type into it can't empty either.
-  if (action.op === "press" && (action.key === "Backspace" || action.key === "Delete")) {
+  if (action.op === "press" && (action.key === translate("audio.backspace") || action.key === translate("common.delete"))) {
     gates.push(gateElement("type", gated, here, action.policy, permissions(context)));
     // Outside a text field it is an app's delete shortcut, asked like a Delete button.
     if (!TEXT_ROLES.has(info.role)) {
@@ -989,7 +989,7 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
   // Enter in a field sends its form, so it is held to what a submit button would be.
   const submits =
     (action.op === "type" && action.submit) ||
-    (action.op === "press" && action.key === "Enter" && TEXT_ROLES.has(info.role)) ||
+    (action.op === "press" && action.key === translate("components.enter") && TEXT_ROLES.has(info.role)) ||
     ((action.op === "click" || activates) && info.submits);
   // A link the page follows itself (a native view's click, Enter on a link) is gated before it
   // loads; the proxied frame's clicks come back as `navigate` and are gated below.
@@ -1078,7 +1078,7 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
     if (!pressed.ok) return { ok: false, error: pressed.error };
     note = pressed.note;
   } else {
-    return { ok: false, error: `unknown browser action ${action.op}.` };
+    return { ok: false, error: translate("browser.unknownBrowserAction2", { v0: action.op }) };
   }
   const after = await settle(ready.id, here, since, signal);
   if (!after) return { ok: false, error: "the browser tab closed." };
@@ -1094,7 +1094,7 @@ async function navigateTo(address: string, action: BrowserAction, context: Run):
     return {
       ok: false,
       error: useNativeBrowser.getState().enabled
-        ? `${host} is on the user's computer, and the browser panel opens a local address only in the tab where the user types it in this chat's address bar. Ask the user to open it there first.`
+        ? translate("browser.isOnTheUserSComputer2", { v0: host })
         : `${host} is a local address, and the browser only opens public sites.`,
     };
   }
@@ -1127,7 +1127,7 @@ async function kindOf(entry: FileEntry): Promise<FileTabKind> {
 }
 
 const KIND_LABELS: Record<FileTabKind, string> = {
-  preview: "HTML or React, with a preview",
+  preview: translate("browser.htmlOrReactWithAPreview"),
   text: "text",
   document: "document",
   image: "image",
@@ -1140,10 +1140,10 @@ async function fileHint(entry: FileEntry): Promise<string> {
   const kind = reader.fileTabKind(entry);
   const hints: string[] = [];
   if (kind === "preview") hints.push("Its preview works as a page: browser_snapshot, browser_click and browser_type act in it.");
-  if (kind === "image") hints.push(isTauri ? "browser_screenshot shows it." : "Looking at an image needs the desktop app.");
+  if (kind === "image") hints.push(isTauri ? "browser_screenshot shows it." : translate("browser.lookingAtAnImageNeedsThe"));
   if (reader.editable(entry, kind)) hints.push("browser_read_file reads its source and browser_edit_file changes it.");
   else if (kind === "document") hints.push("browser_read_file reads its text; it can't be edited here.");
-  else if (kind !== "image") hints.push("It has no text to read.");
+  else if (kind !== "image") hints.push(translate("browser.itHasNoTextToRead"));
   return hints.join(" ");
 }
 
@@ -1175,11 +1175,11 @@ async function listTabs(action: BrowserAction, context: Run): Promise<Result> {
     const tab = tabs[action.tab - 1];
     if (!tab) return { ok: false, error: `There is no tab ${action.tab}; browser_tabs lists them.` };
     const entry = currentEntry(tab);
-    if (entry.kind !== "web" && entry.kind !== "file") return { ok: false, error: "That tab has no page or file in it." };
+    if (entry.kind !== "web" && entry.kind !== "file") return { ok: false, error: translate("browser.thatTabHasNoPageOr") };
     if (agentChat(chat).tabId !== tab.id) moveRun(context, tab.id);
     showTab(tab, context);
     if (entry.kind === "web") return { ok: true, note: `Switched to tab ${action.tab}, ${where(tab)}. browser_snapshot reads it.` };
-    return { ok: true, file: entry.name, note: `Switched to tab ${action.tab}. ${await fileHint(entry)}` };
+    return { ok: true, file: entry.name, note: translate("browser.switchedToTab2", { v0: action.tab, v1: String(await fileHint(entry)) }) };
   }
   const agentId = agentChat(chat).tabId;
   const frontId = frontTab(chat)?.id;
@@ -1190,15 +1190,15 @@ async function listTabs(action: BrowserAction, context: Run): Promise<Result> {
         entry.kind === "file"
           ? `File: ${entry.name} (${KIND_LABELS[await kindOf(entry)]})`
           : entry.kind === "web"
-            ? `Web page on ${hostOfUrl(tabUrl(tab)) || "this computer"}`
+            ? translate("browser.webPageOn2", { v0: String(hostOfUrl(tabUrl(tab)) || "this computer") })
             : entry.kind === "internal"
-              ? `The browser's ${entry.page} page`
-              : "New tab";
-      const marks = [tab.id === agentId ? "the agent's tab" : "", tab.id === frontId ? "in front" : ""].filter(Boolean);
+              ? translate("browser.theBrowserSPage2", { v0: entry.page })
+              : translate("browser.newTab");
+      const marks = [tab.id === agentId ? translate("browser.theAgentSTab") : "", tab.id === frontId ? "in front" : ""].filter(Boolean);
       return `${index + 1}. ${what}${marks.length ? ` (${marks.join(", ")})` : ""}`;
     }),
   );
-  return { ok: true, text: rows.join("\n") || "No tabs are open.", note: rows.length ? "browser_tabs with tab switches to one." : undefined };
+  return { ok: true, text: rows.join("\n") || translate("browser.noTabsAreOpen"), note: rows.length ? "browser_tabs with tab switches to one." : undefined };
 }
 
 async function fileContent(tab: BrowserTab) {
@@ -1219,10 +1219,10 @@ async function readFile(tab: BrowserTab, start: number, note?: string): Promise<
   try {
     read = await reader.fileText(entry, blob, kind);
   } catch {
-    return { ok: false, error: "the file's text could not be read." };
+    return { ok: false, error: translate("browser.theFileSTextCouldNot") };
   }
   const lines = numberedLines(read.text, start);
-  const cut = read.cut ? "Only the start of this large file was read." : "";
+  const cut = read.cut ? translate("browser.onlyTheStartOfThisLarge") : "";
   return { ok: true, file: entry.name, text: lines.text, note: [note, lines.note, cut].filter(Boolean).join(" ") };
 }
 
@@ -1236,7 +1236,7 @@ async function findInFile(tab: BrowserTab, query: string, note: string): Promise
   try {
     ({ text } = await file.reader.fileText(file.entry, file.blob, file.kind));
   } catch {
-    return { ok: false, error: "the file's text could not be read." };
+    return { ok: false, error: translate("browser.theFileSTextCouldNot") };
   }
   const wanted = query.toLowerCase();
   const found: string[] = [];
@@ -1245,7 +1245,7 @@ async function findInFile(tab: BrowserTab, query: string, note: string): Promise
     const line = lines[index] ?? "";
     if (line.toLowerCase().includes(wanted)) found.push(`${index + 1}\t${line.length > 500 ? `${line.slice(0, 500)} …` : line}`);
   }
-  const summary = found.length ? `${found.length === MAX_FOUND_LINES ? "The first " : ""}${found.length} matching lines.` : `No line holds "${query}".`;
+  const summary = found.length ? `${found.length === MAX_FOUND_LINES ? translate("browser.theFirst") : ""}${found.length} matching lines.` : translate("browser.noLineHolds2", { v0: query });
   return { ok: true, file: file.entry.name, text: found.join("\n"), note: [note, summary].filter(Boolean).join(" ") };
 }
 
@@ -1254,7 +1254,7 @@ async function editFile(tab: BrowserTab, action: BrowserAction, signal?: AbortSi
   if (!file) return { ok: false, error: NO_FILE };
   const { entry, blob } = file;
   if (!file.editable) {
-    return { ok: false, error: "only HTML, React, Markdown, code, text, SVG and CSV files can be edited here, not PDFs, documents, images or media." };
+    return { ok: false, error: translate("browser.onlyHtmlReactMarkdownCodeText") };
   }
   if (blob.size > MAX_EDIT_BYTES) return { ok: false, error: "this file is too large to edit here." };
   const source = await blob.text();
@@ -1271,13 +1271,13 @@ async function editFile(tab: BrowserTab, action: BrowserAction, signal?: AbortSi
     ok: true,
     file: entry.name,
     text: shown.join("\n"),
-    note: `Edited from line ${edited.line}. The panel shows the new version, and its Back button the one before.`,
+    note: translate("browser.editedFromLineThePanelShows2", { v0: edited.line }),
   };
 }
 
 async function observeFile(tab: BrowserTab, entry: FileEntry, context: Run, note: string | undefined, op: Record<string, unknown>): Promise<Result> {
   if ((await kindOf(entry)) !== "preview") {
-    const about = [note, "This tab shows a file, not a page."].filter(Boolean).join(" ");
+    const about = [note, translate("browser.thisTextTabShowsAFileNot")].filter(Boolean).join(" ");
     return op.op === "find" ? findInFile(tab, String(op.query ?? ""), about) : readFile(tab, 1, about);
   }
   if (!chatOnScreen(context)) return { ok: false, error: OFF_SCREEN };
@@ -1328,7 +1328,7 @@ async function openWorkspaceFile(action: BrowserAction, context: Run): Promise<R
   if (!tab) return { ok: false, error: "the browser panel could not open the file." };
   moveRun(context, tab.id);
   showTab(tab, context);
-  return observe(findTab(tab.id) ?? tab, context, `Opened ${action.path ?? name} from the workspace.`);
+  return observe(findTab(tab.id) ?? tab, context, translate("browser.openedFromTheWorkspace2", { v0: String(action.path ?? name) }));
 }
 
 function openFromFile(url: string, action: BrowserAction, context: Run): Promise<Result> {
@@ -1486,7 +1486,7 @@ async function dragBetween(tab: BrowserTab, action: BrowserAction, context: Run,
   const target = await pageCall(tab, { op: "describe", ref: "", ...end }).catch(() => null);
   if (target?.doc !== doc) return left(target?.doc);
   if (at.x !== end.x || at.y !== end.y) return cancel("the drag stopped short; take a snapshot to see where things are.");
-  if (!target?.ok || !target.info) return cancel(target?.error ?? "nothing is at the drag's end.");
+  if (!target?.ok || !target.info) return cancel(target?.error ?? translate("browser.nothingIsAtTheDragS"));
   if (target.hit !== hits[1] || JSON.stringify(target.info) !== infos[1]) {
     for (const gate of [gateElement("click", gateable(target.info, context), before, action.policy, permissions(context)), opaqueGate(target.info, before, context)]) {
       if (!gate) continue;
@@ -1514,7 +1514,7 @@ function opaqueGate(info: ElementInfo, pageUrl: string, context: Run): (Gate & {
   const host = siteOfUrl(pageUrl);
   const rule = ruleFor(pageUrl, permissions(context)).rule;
   if (!host || context.session.opaqueHosts.has(host) || rule.actions === "allow" || rule.unlabelled === "allow") return null;
-  return { kind: "ask", ask: "pointer", host, name: "", detail: info.tag, prompt: `Click unlabelled parts of ${host}?` };
+  return { kind: "ask", ask: "pointer", host, name: "", detail: info.tag, prompt: translate("browser.clickUnlabelledPartsOf2", { v0: host }) };
 }
 
 const CHANGED_UNDER_POINT = "the page changed under that point; take a screenshot to see it again.";
@@ -1582,7 +1582,7 @@ async function runScript(tab: BrowserTab, action: BrowserAction, context: Run, b
     if (signal?.aborted) return { ok: false, error: STOPPED };
     const now = useBrowserStore.getState().tabs.find((candidate) => candidate.id === tab.id);
     if (!now || now.loading || tabUrl(now) !== before) {
-      outcome = "The page moved on before the script finished.";
+      outcome = translate("browser.thePageMovedOnBeforeThe");
       break;
     }
     const answer = await pageCall(tab, { op: "evaluated", id });
@@ -1614,11 +1614,11 @@ async function arrive(
   const host = siteOfUrl(url);
   if (url) {
     const blocked = navigationBlocks(url, action.policy, permissions(context));
-    if (blocked) return { ok: false, error: `The page went to ${host}, but ${blocked}. Go back.` };
+    if (blocked) return { ok: false, error: translate("browser.thePageWentToButGo2", { v0: host, v1: blocked }) };
     if (host && host !== siteOfUrl(requested) && !context.session.reachedHosts.has(host)) {
       const gate = gateNavigation(url, { ...navigationContext(action, context), currentUrl: requested });
       const refused = await pass(gate, context);
-      if (refused) return { ok: false, error: `The page went to ${host}. ${refused}` };
+      if (refused) return { ok: false, error: translate("browser.thePageWentTo2", { v0: host, v1: refused }) };
       admit(url, gate, context);
     }
     if (host && context.fullAccess !== true) context.session.reachedHosts.add(host);
@@ -1640,7 +1640,7 @@ async function stillAllowed(tab: BrowserTab, action: BrowserAction, context: Run
   if (context.session.reachedHosts.has(host)) return null;
   const gate = gateNavigation(url, { ...navigationContext(action, context), currentUrl: "" });
   const refused = await pass(gate, context);
-  if (refused) return `The page is on ${host}. ${refused}`;
+  if (refused) return translate("browser.thePageIsOn2", { v0: host, v1: refused });
   admit(url, gate, context);
   return null;
 }
@@ -1774,11 +1774,11 @@ const HISTORY_LIMIT = 50;
 async function readHistory(action: BrowserAction, context: Run): Promise<Result> {
   const saved = useBrowserAgentStore.getState().historyAccess;
   const access = context.fullAccess && saved === "ask" ? "allow" : saved;
-  if (access === "never") return { ok: false, error: "The user doesn't let the agent read their browsing history." };
+  if (access === "never") return { ok: false, error: translate("browser.theUserDoesnTLetThe") };
   if (access === "ask") {
     const query = action.query ?? "";
     const allowed = await askInPanel({ ask: "history", host: "", name: query, detail: query }, context);
-    if (!allowed) return { ok: false, error: "The user declined to share their browsing history. Do something else, or ask them." };
+    if (!allowed) return { ok: false, error: translate("browser.theUserDeclinedToShareTheir") };
   }
   const terms = (action.query ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const limit = Math.min(Math.max(action.limit ?? 20, 1), HISTORY_LIMIT);
@@ -1794,5 +1794,5 @@ async function readHistory(action: BrowserAction, context: Run): Promise<Result>
     return Number.isNaN(date.getTime()) ? "(unknown time)" : date.toISOString().slice(0, 16).replace("T", " ");
   };
   const lines = visits.map((visit) => `${when(visit.visitedAt)}  ${visit.title || "(untitled)"}  ${visit.url}`);
-  return { ok: true, text: lines.length ? lines.join("\n") : "No pages in the browsing history match." };
+  return { ok: true, text: lines.length ? lines.join("\n") : translate("browser.noPagesInTheBrowsingHistory") };
 }

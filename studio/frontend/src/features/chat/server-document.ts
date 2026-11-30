@@ -6,6 +6,7 @@ import { extractDocumentText } from "@/features/rag/api/rag-api";
 import { toast } from "@/lib/toast";
 import { MAX_SERVER_DOCUMENT_BYTES } from "./open-document-accept";
 import { MAX_TEXT_ATTACHMENT_BYTES } from "./text-attachment-accept";
+import { translate } from "@/i18n";
 
 export class NoDocumentTextError extends Error {
   // Matched by name: runtime-provider loads this module lazily, so it cannot use instanceof.
@@ -17,13 +18,13 @@ const extracted = new WeakMap<File, Promise<string>>();
 
 async function extract(file: File): Promise<string> {
   if (file.size > MAX_SERVER_DOCUMENT_BYTES) {
-    throw new Error(`File is too large: ${file.name}`);
+    throw new Error(translate("chat.fileIsTooLarge2", { v0: file.name }));
   }
   // As uploadChatAttachmentOriginal: one account's file must not settle into another's composer.
   const epoch = getAuthSessionEpoch();
   const sameAccount = () => {
     if (getAuthSessionEpoch() !== epoch) {
-      throw new Error("The account changed while reading the file.");
+      throw new Error(translate("chat.theAccountChangedWhileReadingThe"));
     }
   };
   let result: { text: string; truncated: boolean; warning?: string };
@@ -33,7 +34,7 @@ async function extract(file: File): Promise<string> {
   } catch (cause) {
     throw new Error(
       (cause as Error | undefined)?.message ||
-        `File could not be read: ${file.name}`,
+        translate("chat.fileCouldNotBeRead2", { v0: file.name }),
     );
   }
   if (!result.text.trim()) {

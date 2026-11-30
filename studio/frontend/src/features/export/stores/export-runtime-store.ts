@@ -19,6 +19,7 @@ import {
   type ReapOptions,
 } from "../api/export-api";
 import type { ExportMethod } from "../constants";
+import { translate } from "@/i18n";
 
 // Here, not in export-api: tests swap that module for a stub of its request functions.
 function exportDrafterFrom(
@@ -35,7 +36,7 @@ function exportDrafterFrom(
 /** Thrown by status recovery when the backend reports the op was cancelled. */
 class ExportCanceledError extends Error {
   constructor() {
-    super("Export canceled");
+    super(translate("export.exportTextCanceled"));
     this.name = "ExportCanceledError";
   }
 }
@@ -59,7 +60,7 @@ async function recoverViaStatus(
   let sawActive = false;
 
   while (Date.now() - start < RECOVERY_MAX_MS) {
-    if (!isCurrent()) throw new Error("Export run superseded");
+    if (!isCurrent()) throw new Error(translate("export.exportTextRunSuperseded"));
     await sleep(RECOVERY_POLL_INTERVAL_MS);
 
     let st: ExportStatus;
@@ -72,7 +73,7 @@ async function recoverViaStatus(
         Date.now() - start > RECOVERY_GRACE_MS &&
         statusFails >= RECOVERY_MAX_STATUS_FAILS
       ) {
-        throw new Error("Lost connection to the export server.");
+        throw new Error(translate("export.lostConnectionToTheExportServer"));
       }
       continue;
     }
@@ -92,14 +93,14 @@ async function recoverViaStatus(
         return { outputPath: st.last_op_output_path ?? null };
       }
       if (st.last_op_status === "cancelled") throw new ExportCanceledError();
-      throw new Error(st.last_op_error || "Export failed");
+      throw new Error(st.last_op_error || translate("export.exportTextFailed"));
     }
 
     if (Date.now() - start > RECOVERY_GRACE_MS) {
-      throw new Error("Could not confirm the export operation on the server.");
+      throw new Error(translate("export.couldNotConfirmTheExportOperation"));
     }
   }
-  throw new Error("Timed out waiting for the export to finish.");
+  throw new Error(translate("export.timedOutWaitingForTheExport"));
 }
 
 /** Every quant in the run folder's gguf/export.json, else the ones requested. */
@@ -339,7 +340,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
             ...base,
             isExporting: false,
             phase: "error" as const,
-            error: status.last_op_error ?? "Export failed",
+            error: status.last_op_error ?? translate("export.exportTextFailed"),
           };
         }
         if (status.last_op_status === "cancelled") {
@@ -437,7 +438,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
       } catch {
         baseline = null;
       }
-      if (!isCurrent()) throw new Error("Export run superseded");
+      if (!isCurrent()) throw new Error(translate("export.exportTextRunSuperseded"));
       if (get().cancelRequested) throw new ExportCanceledError();
       try {
         const resp = await post(opId);
@@ -459,7 +460,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
     try {
       if (params.sourceMode === "checkpoint") {
         if (!params.checkpointPath) {
-          throw new Error("No checkpoint selected");
+          throw new Error(translate("export.noCheckpointSelected"));
         }
         const checkpointPath = params.checkpointPath;
         await runRecoverableOp((op_id) =>
@@ -558,7 +559,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         drafter = exportDrafterFrom(details);
         if (outputPath && params.npuQ4nx) {
           const sep = outputPath.includes("\\") ? "\\" : "/";
-          outputs.push({ label: "AMD NPU (Q4NX)", path: `${outputPath}${sep}npu-q4nx` });
+          outputs.push({ label: translate("export.amdNpuQ4nx"), path: `${outputPath}${sep}npu-q4nx` });
         }
         if (!isCurrent()) return;
         set({ quantIndex: get().quantTotal });
@@ -579,7 +580,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         );
         if (outputPath) {
           outputs.push({
-            label: params.loraGguf ? "GGUF LoRA adapter" : "LoRA adapter",
+            label: params.loraGguf ? translate("export.ggufLoraAdapter") : translate("assistantUi.loraAdapter"),
             path: outputPath,
           });
         }
@@ -612,7 +613,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
           phase: "error",
           isExporting: false,
           reconnecting: false,
-          error: err instanceof Error ? err.message : "Export failed",
+          error: err instanceof Error ? err.message : translate("export.exportTextFailed"),
         });
       }
     } finally {

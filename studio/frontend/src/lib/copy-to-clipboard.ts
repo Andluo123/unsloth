@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { isTauri } from "@/lib/api-base";
+import { translate } from "@/i18n";
 
 // Native IPC, so it works outside a user gesture (e.g. after an await).
 async function copyWithTauriClipboard(text: string): Promise<boolean> {
@@ -122,6 +123,6 @@ export async function asPng(blob: Blob): Promise<Blob> {
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
   bitmap.close();
   return new Promise((resolve, reject) =>
-    canvas.toBlob((png) => (png ? resolve(png) : reject(new Error("PNG encoding failed"))), "image/png"),
+    canvas.toBlob((png) => (png ? resolve(png) : reject(new Error(translate("lib.pngEncodingFailed")))), "image/png"),
   );
 }

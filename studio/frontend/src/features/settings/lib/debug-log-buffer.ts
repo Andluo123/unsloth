@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type RefreshMode = "live" | "3s" | "manual";
@@ -8,7 +9,7 @@ export const REFRESH_MODE_STORAGE_KEY = "unsloth_debug_log_refresh_mode";
 
 export class DebugLogTimeoutError extends Error {
   constructor(timeoutMs: number) {
-    super(`Request timed out after ${Math.round(timeoutMs / 1000)}s.`);
+    super(translate("settings.requestTimedOutAfterS2", { v0: String(Math.round(timeoutMs / 1000)) }));
     this.name = "DebugLogTimeoutError";
   }
 }

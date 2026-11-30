@@ -13,6 +13,7 @@ import {
   messagesContainImage,
 } from "./chat-adapter";
 import { type ChatCountTokensResponse, countChatInputTokens } from "./chat-api";
+import { translate } from "@/i18n";
 
 /** The header recount's payload, split. Null when the model or branch moved while counting. */
 export async function countContext(
@@ -73,20 +74,20 @@ function uncountable(
   loadedIsGguf: boolean | null,
 ): string | null {
   if (messagesContainImage(branch)) {
-    return "Cannot count tokens for messages containing images.";
+    return translate("chat.cannotCountTokensForMessagesContaining");
   }
   // A clip still in the composer is not part of the chat being counted.
   if (hasUncountableChatAudio(branch, false)) {
-    return "Cannot count tokens for messages containing audio.";
+    return translate("chat.cannotCountTokensForMessagesContaining2");
   }
   if (findLatestUserVideoBase64(branch)) {
-    return "Cannot count tokens for messages containing video.";
+    return translate("chat.cannotCountTokensForMessagesContaining3");
   }
   if (
     !loadedIsGguf &&
     branch.some((message) => message.metadata?.custom?.contextTruncation)
   ) {
-    return "Cannot count tokens for a compacted chat on this model.";
+    return translate("chat.cannotCountTokensForACompacted");
   }
   return null;
 }

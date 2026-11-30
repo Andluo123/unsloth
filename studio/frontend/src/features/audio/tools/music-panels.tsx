@@ -82,9 +82,7 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
         <FieldLabel
           htmlFor="music-bpm-auto"
           className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-        >
-          Set the tempo
-          <Switch
+        >{translate("audio.setTheTempo")}<Switch
             id="music-bpm-auto"
             checked={value.bpm !== null}
             disabled={disabled}
@@ -141,14 +139,14 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
           className="min-h-12"
         />
       </Field>
-      <Field label="Sampler" htmlFor="music-ace-sampler">
+      <Field label={translate("audio.sampler")} htmlFor="music-ace-sampler">
         <AutoSelect
           id="music-ace-sampler"
           value={value.sampler}
           onChange={(sampler) => onChange({ ...value, sampler })}
           options={[
-            { value: "euler", label: "Euler (faster)" },
-            { value: "heun", label: "Heun (smoother, slower)" },
+            { value: "euler", label: translate("audio.eulerFaster") },
+            { value: "heun", label: translate("audio.heunSmootherSlower") },
           ]}
           disabled={disabled}
         />
@@ -160,9 +158,9 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
 export const yueCompositionPanel: AudioToolPanel<YueCompositionValue> = {
   ...yueCompositionLogic,
   Component: ({ value, onChange, disabled }) => (
-    <PanelSection title="Planning" hint={YUE_COT_LABELS[value.cot].hint}>
+    <PanelSection title={translate("audio.planning")} hint={YUE_COT_LABELS[value.cot].hint}>
       <PillTabs
-        ariaLabel="Planning"
+        ariaLabel={translate("audio.planning")}
         value={value.cot}
         onValueChange={(cot) => onChange({ cot: cot as YueCot })}
         disabled={disabled}
@@ -182,13 +180,14 @@ export const stableAudioSamplerPanel: AudioToolPanel<StableAudioSamplerValue> =
   {
     ...stableAudioSamplerLogic,
     Component: ({ value, onChange, disabled, specs }) => {
+      const t = useT();
       const steps = stepsRange(specs);
       return (
         <PanelSection
-          title="Sampler"
+          title={t("audio.sampler")}
           hint={translate("audio.optionalMoreStepsCanSound")}
         >
-          <Field label="Method" htmlFor="music-sa-sampler">
+          <Field label={t("studio.wizard.methodLabel")} htmlFor="music-sa-sampler">
             <AutoSelect
               id="music-sa-sampler"
               value={value.sampler}
@@ -198,7 +197,7 @@ export const stableAudioSamplerPanel: AudioToolPanel<StableAudioSamplerValue> =
             />
           </Field>
           <ParamSlider
-            label="Steps"
+            label={t("settings.profile.stats.trainingSteps")}
             value={value.steps ?? steps.default}
             min={steps.min}
             max={steps.max}

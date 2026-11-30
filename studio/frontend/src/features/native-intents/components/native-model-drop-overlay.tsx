@@ -2,30 +2,31 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { FileUploadIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import type { NativeModelDropState } from "../use-native-drop";
+import { translate } from "@/i18n";
 
 function overlayCopy(state: NativeModelDropState): { title: string; description: string } {
   if (state.status === "invalid") {
     return {
-      title: "Can't use these files",
+      title: translate("nativeIntents.canTUseTheseFiles"),
       description:
-        state.reason ?? "Drop a .gguf model, or documents to chat with.",
+        state.reason ?? translate("nativeIntents.dropAGgufModelOrDocuments"),
     };
   }
   if (state.status === "valid" && state.action === "replace") {
     return {
-      title: "Drop to replace model",
-      description: "Current model will unload first.",
+      title: translate("nativeIntents.dropToReplaceModel"),
+      description: translate("nativeIntents.currentModelWillUnloadFirst"),
     };
   }
   if (state.status === "valid" && state.action === "load") {
     return {
-      title: "Drop to load model",
-      description: "Adds it as the active chat model.",
+      title: translate("nativeIntents.dropToLoadModel"),
+      description: translate("nativeIntents.addsItAsTheActiveChat"),
     };
   }
   return {
-    title: "Drop to add model chip",
-    description: "Review it before loading.",
+    title: translate("nativeIntents.dropToAddModelChip"),
+    description: translate("nativeIntents.reviewItBeforeLoading"),
   };
 }
 

@@ -5,13 +5,14 @@
 
 import { Zip, ZipPassThrough } from "fflate";
 import { AUDIO_WORKFLOWS, clipWorkflow } from "../workflows";
+import { translate } from "@/i18n";
 
 const INVALID_CHARS = new Set('<>:"/\\|?*');
 const MAX_TITLE_CHARS = 120;
 // ext4, APFS and NTFS cap one path component at 255 bytes; a longer name fails to save or extract.
 const MAX_NAME_BYTES = 255;
 const MAX_CLIP_TITLE_CHARS = 60;
-const FALLBACK_TITLE = "Separated track";
+const FALLBACK_TITLE = translate("audio.separatedTrack");
 
 export function sanitizeFileNamePart(part: string, fallback: string): string {
   let out = "";
@@ -60,7 +61,7 @@ export function stemFileName(title: string, label: string): string {
     title,
     MAX_TITLE_CHARS,
     FALLBACK_TITLE,
-    sanitizeFileNamePart(label, "Stem"),
+    sanitizeFileNamePart(label, translate("audio.stem")),
   );
 }
 
@@ -72,9 +73,9 @@ export function clipFileName(clip: {
 }): string {
   const workflow = clipWorkflow(clip);
   const label =
-    AUDIO_WORKFLOWS.find((item) => item.id === workflow)?.label ?? "Audio";
+    AUDIO_WORKFLOWS.find((item) => item.id === workflow)?.label ?? translate("shell.navigation.audio");
   const prompt = (clip.prompt ?? "").replace(/\s+/g, " ");
-  return titledFileName(prompt, MAX_CLIP_TITLE_CHARS, "Audio", label);
+  return titledFileName(prompt, MAX_CLIP_TITLE_CHARS, translate("shell.navigation.audio"), label);
 }
 
 export function stemZipName(title: string): string {

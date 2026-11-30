@@ -63,7 +63,7 @@ function zipIndex(bytes: Uint8Array, view: DataView): Map<string, ZipEntry> | nu
     at = u64(record + 48);
     if (!Number.isSafeInteger(count) || !Number.isSafeInteger(at)) return null;
   }
-  if (count > MAX_ZIP_ENTRIES) throw new Error("File is too large to preview.");
+  if (count > MAX_ZIP_ENTRIES) throw new Error(translate("fileViewer.fileIsTooLargeToPreview"));
   const utf8 = new TextDecoder();
   const index = new Map<string, ZipEntry>();
   for (let i = 0; i < count; i++) {
@@ -104,12 +104,12 @@ function zipIndex(bytes: Uint8Array, view: DataView): Map<string, ZipEntry> | nu
 
 function inflateEntry(bytes: Uint8Array, view: DataView, entry: ZipEntry): Uint8Array<ArrayBuffer> {
   const at = entry.offset;
-  if (view.getUint32(at, true) !== 0x04034b50) throw new Error("Not a valid ZIP archive.");
+  if (view.getUint32(at, true) !== 0x04034b50) throw new Error(translate("fileViewer.notAValidZipArchive"));
   const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true);
   const data = bytes.subarray(start, start + entry.size);
   if (entry.method === 0) return data.slice();
   if (entry.method === 8) return inflateSync(data, { out: new Uint8Array(entry.originalSize) });
-  throw new Error(`Unsupported ZIP compression method ${entry.method}.`);
+  throw new Error(translate("fileViewer.unsupportedZipCompressionMethod2", { v0: entry.method }));
 }
 
 type Reader = ((names: Iterable<string>, limit?: number) => Unzipped) & {
@@ -122,7 +122,7 @@ function archive(bytes: Uint8Array): Reader {
   let total = 0;
   const charge = (size: number) => {
     total += size;
-    if (total > MAX_UNPACKED_BYTES) throw new Error("File is too large to preview.");
+    if (total > MAX_UNPACKED_BYTES) throw new Error(translate("fileViewer.fileIsTooLargeToPreview"));
   };
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const index = zipIndex(bytes, view);
@@ -143,7 +143,7 @@ function archive(bytes: Uint8Array): Reader {
       return sizes.get(name);
     };
     const head = (name: string, max: number) => {
-      if ((size(name) ?? 0) > max) throw new Error("File is too large to preview.");
+      if ((size(name) ?? 0) > max) throw new Error(translate("fileViewer.fileIsTooLargeToPreview"));
       return read([name])[name];
     };
     const open = (name: string, max: number): Growing | undefined => {
@@ -185,7 +185,7 @@ export interface Growing {
 
 function growing(bytes: Uint8Array, view: DataView, entry: ZipEntry, max: number, charge: (size: number) => void): Growing {
   const at = entry.offset;
-  if (view.getUint32(at, true) !== 0x04034b50) throw new Error("Not a valid ZIP archive.");
+  if (view.getUint32(at, true) !== 0x04034b50) throw new Error(translate("fileViewer.notAValidZipArchive"));
   const start = at + 30 + view.getUint16(at + 26, true) + view.getUint16(at + 28, true);
   const data = bytes.subarray(start, start + entry.size);
   if (entry.method === 0) {
@@ -193,7 +193,7 @@ function growing(bytes: Uint8Array, view: DataView, entry: ZipEntry, max: number
     charge(whole.length);
     return { data: whole, done: true, cut: data.length > max, grow() {} };
   }
-  if (entry.method !== 8) throw new Error(`Unsupported ZIP compression method ${entry.method}.`);
+  if (entry.method !== 8) throw new Error(translate("fileViewer.unsupportedZipCompressionMethod2", { v0: entry.method }));
   let buffer = new Uint8Array(Math.min(max, 1 << 20));
   let length = 0;
   let from = 0;
@@ -252,10 +252,10 @@ function relationshipList(files: Unzipped, part: string): { id: string; type: st
   const dir = part.slice(0, slash + 1);
   const doc = xml(files, relsPath(part));
   const out: { id: string; type: string; path: string }[] = [];
-  for (const rel of doc ? all(doc, "Relationship") : []) {
+  for (const rel of doc ? all(doc, translate("fileViewer.relationship")) : []) {
     const id = rel.getAttribute("Id");
-    if (!id || rel.getAttribute("TargetMode") === "External") continue;
-    out.push({ id, type: rel.getAttribute("Type") ?? "", path: resolvePath(dir, rel.getAttribute("Target") ?? "") });
+    if (!id || rel.getAttribute("TargetMode") === translate("fileViewer.external")) continue;
+    out.push({ id, type: rel.getAttribute(translate("settings.data.library.type")) ?? "", path: resolvePath(dir, rel.getAttribute(translate("fileViewer.target")) ?? "") });
   }
   return out;
 }
@@ -331,8 +331,8 @@ const BUILTIN_FORMATS: Record<number, string> = {
   49: "@",
 };
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = [translate("fileViewer.january"), translate("fileViewer.february"), translate("fileViewer.march"), translate("fileViewer.april"), "May", translate("fileViewer.june"), translate("fileViewer.july"), translate("fileViewer.august"), translate("fileViewer.september"), translate("fileViewer.october"), translate("fileViewer.november"), translate("fileViewer.december")];
+const DAYS = [translate("fileViewer.sunday"), translate("fileViewer.monday"), translate("fileViewer.tuesday"), translate("fileViewer.wednesday"), translate("fileViewer.thursday"), translate("fileViewer.friday"), translate("fileViewer.saturday")];
 const DATE_TOKEN = /"[^"]*"|\\.|y+|m+|d+|h+|s+|am\/pm|a\/p|\.0+|./gi;
 
 function memo<T>(compute: (code: string) => T): (code: string) => T {
@@ -686,7 +686,7 @@ function formatScientific(value: number, format: string): string {
 }
 
 export function formatNumber(value: number, rawCode: string | undefined, date1904 = false): string {
-  if (!rawCode || rawCode === "General" || rawCode === "@") return generalText(value);
+  if (!rawCode || rawCode === translate("settings.tabs.general") || rawCode === "@") return generalText(value);
   const sections = splitSections(rawCode);
   const { index, sign } = pickSection(value, sections);
   const { tagged, code, kind, percents, scale } = readSection(sections[index] ?? rawCode);
@@ -702,7 +702,7 @@ export function formatNumber(value: number, rawCode: string | undefined, date190
 }
 
 function formatText(text: string, rawCode: string | undefined): string {
-  if (!rawCode || rawCode === "@" || rawCode === "General") return text;
+  if (!rawCode || rawCode === "@" || rawCode === translate("settings.tabs.general")) return text;
   const sections = splitSections(rawCode);
   const tokens: string[] = readSection(sections[3] ?? sections[0]!).tagged.match(/"[^"]*"|\\.|[\s\S]/g) ?? [];
   if (sections.length < 4 && (sections.length > 1 || !tokens.includes("@"))) return text;
@@ -755,7 +755,7 @@ function readStyles(doc: Document | null): { styles: CellStyle[]; cut: boolean }
     // Past Excel's own limits a format is read as General: the formatters cache by code, across files.
     const kept = index < MAX_NUM_FMTS && code.length <= MAX_FORMAT_CODE;
     cut ||= !kept;
-    formats.set(Number(fmt.getAttribute("numFmtId")), kept ? code : "General");
+    formats.set(Number(fmt.getAttribute("numFmtId")), kept ? code : translate("settings.tabs.general"));
   }
   const fontsNode = first(doc, "fonts");
   const fonts = fontsNode
@@ -1139,10 +1139,10 @@ export function readXlsx(
 ): Sheet[] {
   const read = archive(bytes);
   const main = mainPart(read, "xl/workbook.xml");
-  if ((read.size(main) ?? 0) > MAX_XML_PART_BYTES) throw new Error("File is too large to preview.");
+  if ((read.size(main) ?? 0) > MAX_XML_PART_BYTES) throw new Error(translate("fileViewer.fileIsTooLargeToPreview"));
   const head = read([main, relsPath(main)], MAX_XML_PART_BYTES);
   const workbook = xml(head, main);
-  if (!workbook) throw new Error("Not a valid XLSX workbook.");
+  if (!workbook) throw new Error(translate("fileViewer.notAValidXlsxWorkbook"));
   const rels = relationshipList(head, main);
   const partOf = (type: string, fallback: string) => rels.find((rel) => rel.type.endsWith(`/${type}`))?.path ?? fallback;
   const stringsPath = partOf("sharedStrings", "xl/sharedStrings.xml");
@@ -1177,7 +1177,7 @@ export function readXlsx(
   for (const sheet of keepHidden ? [...visible, ...listed.filter(isHidden)] : visible) {
     if (limits.extraNames !== undefined && sheets.length >= limits.sheets) {
       if (sheets.length >= limits.sheets + limits.extraNames) break;
-      sheets.push({ name: sheet.getAttribute("name") ?? "Sheet", rows: [], widths: [], truncated: false });
+      sheets.push({ name: sheet.getAttribute("name") ?? translate("fileViewer.sheet"), rows: [], widths: [], truncated: false });
       continue;
     }
     if (budget.cells <= 0 || sheets.length >= limits.sheets) {
@@ -1191,7 +1191,7 @@ export function readXlsx(
     const whole = part.length <= MAX_SHEET_XML_BYTES;
     const { text, cut } = sheetText(part, Math.min(limits.rows, budget.cells), whole);
     missed = false;
-    const parsed = readSheet(text, sheet.getAttribute("name") ?? "Sheet", string, style, date1904, budget, limits, keepHidden);
+    const parsed = readSheet(text, sheet.getAttribute("name") ?? translate("fileViewer.sheet"), string, style, date1904, budget, limits, keepHidden);
     if (cut || missed) parsed.truncated = true;
     sheets.push(parsed);
   }
@@ -1304,8 +1304,8 @@ function packageImageTypes(read: Reader): (path: string) => string | undefined {
         (el.getAttribute("ContentType") ?? "").toLowerCase(),
       ]),
     );
-  const defaults = declared("Default", "Extension", /^$/);
-  const overrides = declared("Override", "PartName", /^\//);
+  const defaults = declared(translate("browser.agentSettings.default"), translate("fileViewer.extension"), /^$/);
+  const overrides = declared(translate("fileViewer.override"), "PartName", /^\//);
   const shown = new Set(Object.values(IMAGE_TYPES));
   return (path) => {
     const dot = path.lastIndexOf(translate("browser.agentSettings.default"));
@@ -1537,10 +1537,10 @@ export function readPptx(
 ): Deck {
   const read = archive(bytes);
   const main = mainPart(read, "ppt/presentation.xml");
-  if ((read.size(main) ?? 0) > MAX_XML_PART_BYTES) throw new Error("File is too large to preview.");
+  if ((read.size(main) ?? 0) > MAX_XML_PART_BYTES) throw new Error(translate("fileViewer.fileIsTooLargeToPreview"));
   const head = read([main, relsPath(main)], MAX_XML_PART_BYTES);
   const presentation = xml(head, main);
-  if (!presentation) throw new Error("Not a valid PPTX presentation.");
+  if (!presentation) throw new Error(translate("fileViewer.notAValidPptxPresentation"));
   const size = first(presentation, "sldSz");
   const cx = Number(size?.getAttribute("cx")) || 12192000;
   const cy = Number(size?.getAttribute("cy")) || 6858000;
@@ -1685,7 +1685,7 @@ export function readPptx(
       for (let node = parent.firstElementChild; node; node = node.nextElementSibling) {
         const name = node.localName;
         const branch =
-          name === "AlternateContent" ? (children(node, "Fallback")[0] ?? children(node, "Choice")[0]) : undefined;
+          name === "AlternateContent" ? (children(node, translate("fileViewer.fallback"))[0] ?? children(node, translate("decisions.typeChoice"))[0]) : undefined;
         const stop =
           name === "grpSp"
             ? walk(node)

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // AbortSignal.timeout / .any are missing on older WebKitGTK that Tauri embeds; these ponyfills fall back.
@@ -17,7 +18,7 @@ export function disposableTimeoutSignal(ms: number): PollSignal {
   const timer = setTimeout(
     () =>
       controller.abort(
-        new DOMException("The operation timed out.", "TimeoutError"),
+        new DOMException(translate("hub.theOperationTimedOut"), "TimeoutError"),
       ),
     ms,
   );
@@ -67,7 +68,7 @@ export function pollSignal(parent: AbortSignal, timeoutMs: number): PollSignal {
 export function abortError(signal: AbortSignal): DOMException {
   return signal.reason instanceof DOMException
     ? signal.reason
-    : new DOMException("The operation was aborted.", "AbortError");
+    : new DOMException(translate("hub.theOperationWasAborted"), "AbortError");
 }
 
 // Never aborts the wrapped promise, so a shared request keeps running for other callers.

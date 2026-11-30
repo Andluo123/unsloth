@@ -22,7 +22,7 @@ import {
 } from "../lib/network";
 import { useIsAccountOwner } from "@/features/auth";
 import { updateHubSource, useSettingsDialogStore } from "@/features/settings";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useHubName, useHubSource } from "@/lib/hf-endpoint";
 
 // Only navigator offline earns "You're offline"; DNS filters and blockers are not offline.
@@ -40,8 +40,8 @@ function describeFailure(
   switch (failure?.kind) {
     case "browser-offline":
       return {
-        title: "You're offline",
-        body: `Reconnect to the internet to browse ${resourceLabel} from ${hub}.`,
+        title: translate("picker.offlineTitle"),
+        body: translate("hub.reconnectToTheInternetToBrowse2", { v0: resourceLabel, v1: hub }),
         offlineLike: true,
       };
     case "timeout":
@@ -63,10 +63,10 @@ function describeFailure(
       break;
   }
   return {
-    title: `Can't reach ${hub}`,
+    title: translate("hub.canTReach2", { v0: hub }),
     body: offersModelScope
-      ? `Unable to reach ${hub}. Check your network connection or try ModelScope instead.`
-      : `Unable to reach ${hub}. Check your network connection or try again.`,
+      ? translate("hub.unableToReachCheckYourNetwork4", { v0: hub })
+      : translate("hub.unableToReachCheckYourNetwork5", { v0: hub }),
     offlineLike: false,
   };
 }
@@ -136,6 +136,7 @@ export function NetworkErrorState({
   onSwitchDevice?: () => void;
   resourceLabel?: "models" | "datasets";
 }) {
+  const t = useT();
   // An SDK 401 error carries only text, so the refusal is recovered from the message.
   const shown = failure ?? hubAuthFailure({ message });
   const { title, body, offlineLike, tokenRejected } = describeFailure(
@@ -170,9 +171,7 @@ export function NetworkErrorState({
             type="button"
             onClick={onSwitchDevice}
             className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-3 py-2 text-ui-12 [&_svg]:-my-2 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
-          >
-            On Device
-          </button>
+          >{t("picker.onDevice")}</button>
         ) : null}
         <button
           type="button"
@@ -183,9 +182,7 @@ export function NetworkErrorState({
             icon={Refresh01Icon}
             strokeWidth={1.75}
             className="size-3.5"
-          />
-          Try again
-        </button>
+          />{t("browser.error.retry")}</button>
       </div>
     </div>
   );
@@ -198,6 +195,7 @@ export function HubFailureHint({
   message: string | null;
   onRetry: () => void;
 }) {
+  const t = useT();
   const { phase, failure: availabilityFailure } = useHubAvailability();
   const failure = availabilityFailure ?? hubAuthFailure({ message });
   const { title, body, offlineLike, tokenRejected } = describeFailure(
@@ -231,9 +229,7 @@ export function HubFailureHint({
             icon={Refresh01Icon}
             strokeWidth={1.75}
             className="size-3.5"
-          />
-          Try again
-        </Button>
+          />{t("browser.error.retry")}</Button>
       </div>
     </div>
   );
@@ -252,6 +248,7 @@ export function DiscoverFetchMoreState({
   onFetchMore: () => void;
   onClearFilters: () => void;
 }) {
+  const t = useT();
   const hubName = useHubName();
   return (
     <div className="flex min-h-[calc(260px*var(--ui-space-scale,1))] flex-col items-center justify-center gap-3 px-6 text-center">
@@ -259,11 +256,8 @@ export function DiscoverFetchMoreState({
         <HugeiconsIcon icon={FilterIcon} strokeWidth={1.5} className="size-5" />
       </div>
       <div className="space-y-1">
-        <p className="text-ui-14 font-semibold tracking-tight text-foreground">
-          No matches yet
-        </p>
-        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
-          Scanned {scannedCount.toLocaleString()} results. Load another page to
+        <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("hub.noMatchesYet")}</p>
+        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">{t("hub.scanned")}{scannedCount.toLocaleString()} results. Load another page to
           keep searching {hubName}.
         </p>
       </div>
@@ -273,9 +267,7 @@ export function DiscoverFetchMoreState({
             type="button"
             onClick={onClearFilters}
             className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-3 py-2 text-ui-12 [&_svg]:-my-2 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
-          >
-            Clear filters
-          </button>
+          >{t("library.toolbar.clearFilters")}</button>
         )}
         <button
           type="button"
@@ -288,7 +280,7 @@ export function DiscoverFetchMoreState({
             strokeWidth={1.75}
             className="size-3.5"
           />
-          {isLoadingMore ? "Loading..." : "Load more"}
+          {isLoadingMore ? "Loading..." : t("picker.loadMore")}
         </button>
       </div>
     </div>
@@ -324,7 +316,7 @@ export function DiscoverFetchMoreFooter({
           transient, so reducing this to "out of date" threw it away again. */}
       {failed && (
         <p className="max-w-md text-ui-11p5 leading-4 text-muted-foreground">
-          {failureText || "These results may be out of date."}
+          {failureText || t("hub.theseResultsMayBeOutOf")}
         </p>
       )}
       <button
@@ -338,7 +330,7 @@ export function DiscoverFetchMoreFooter({
           strokeWidth={1.75}
           className="size-3.5"
         />
-        {isLoadingMore ? "Loading..." : failed ? "Try again" : "Load more"}
+        {isLoadingMore ? "Loading..." : failed ? t("browser.error.retry") : t("picker.loadMore")}
       </button>
     </div>
   );
@@ -363,8 +355,7 @@ export function InventoryErrorState({
       </div>
       <div className="space-y-1">
         <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("hub.couldnTLoadYourLibrary")}</p>
-        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
-          Something went wrong reading your downloaded{" "}
+        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">{t("hub.somethingWentWrongReadingYourDownloaded")}{" "}
           {isDataset ? "datasets" : "models"}. Check that the backend is running
           and try again.
         </p>
@@ -378,9 +369,7 @@ export function InventoryErrorState({
           icon={Refresh01Icon}
           strokeWidth={1.75}
           className="size-3.5"
-        />
-        Try again
-      </button>
+        />{t("browser.error.retry")}</button>
     </div>
   );
 }

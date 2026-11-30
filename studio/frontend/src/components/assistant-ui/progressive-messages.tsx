@@ -62,6 +62,7 @@ import { useAdjustForContentInsertedAbove } from "@/components/assistant-ui/use-
 import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
 import { inputPointerHeld } from "@/lib/input-pointer-state";
 import { isWebKitGTK } from "@/components/ui/theme-view-transition";
+import { translate } from "@/i18n";
 
 const WEBKIT_GTK = typeof navigator !== "undefined"
   && isWebKitGTK(navigator.platform, navigator.userAgent);
@@ -388,7 +389,7 @@ function isPinned(row: Element, selection: Range[] | null): boolean {
   if (row.contains(document.activeElement)) return true;
   if (row.querySelector(PINNED_CONTENT) !== null) return true;
   if (selection?.some((range) => range.intersectsNode(row))) return true;
-  for (const media of row.querySelectorAll<HTMLMediaElement>("video, audio")) {
+  for (const media of row.querySelectorAll<HTMLMediaElement>(translate("assistantUi.videoAudio"))) {
     if (!media.paused) return true;
   }
   return false;
@@ -1118,7 +1119,7 @@ function useThreadWindow(
   const counterIncrement = useCallback(
     (from: number, to: number): string | undefined => {
       const { html, mathml } = heights.equationsIn(readMetas().metas, from, to);
-      return html || mathml ? `katexEqnNo ${html} mmlEqnNo ${mathml}` : undefined;
+      return html || mathml ? translate("assistantUi.katexeqnnoMmleqnno2", { v0: html, v1: mathml }) : undefined;
     },
     [readMetas, heights],
   );

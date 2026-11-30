@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useHasRememberedRunSettings } from "../../model-config/remembered-run-settings";
 import type { ModelPickTarget } from "./types";
+import { useT } from "@/i18n";
 
 export function ModelLoadSettingsAction({
   ariaLabel,
@@ -28,6 +29,7 @@ export function ModelLoadSettingsAction({
   tooltip?: string;
   savedFor?: ModelPickTarget;
 }) {
+  const t = useT();
   const saved = useHasRememberedRunSettings(savedFor ?? null);
   return (
     <Tooltip delayDuration={0} disableHoverableContent={true}>
@@ -54,7 +56,7 @@ export function ModelLoadSettingsAction({
         </button>
       </TooltipTrigger>
       <TooltipContent side="top" className="tooltip-compact">
-        {saved ? "Edit saved run settings" : tooltip}
+        {saved ? t("modelPicker.editSavedRunSettings") : tooltip}
       </TooltipContent>
     </Tooltip>
   );

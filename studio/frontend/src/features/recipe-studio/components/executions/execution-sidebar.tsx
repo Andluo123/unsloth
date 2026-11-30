@@ -16,6 +16,7 @@ import {
   statusRightBorder,
   statusTone,
 } from "./executions-view-helpers";
+import { useT, translate } from "@/i18n";
 
 type ExecutionSidebarProps = {
   executions: RecipeExecutionRecord[];
@@ -28,18 +29,15 @@ export function ExecutionSidebar({
   selectedExecutionId,
   onSelectExecution,
 }: ExecutionSidebarProps): ReactElement {
+  const t = useT();
   return (
     <aside className="w-72 shrink-0 overflow-y-auto border-r border-border/60 bg-card/20 max-md:max-h-48 max-md:w-full max-md:border-r-0 max-md:border-b">
       <div className="flex items-center justify-between  border-border/60 px-3 py-2">
-        <p className="text-xs font-semibold uppercase text-muted-foreground">
-          Runs
-        </p>
+        <p className="text-xs font-semibold uppercase text-muted-foreground">{t("settings.profile.stats.trainingRuns")}</p>
       </div>
       <div className="h-[calc(100%-45px)] space-y-2 overflow-auto p-2">
         {executions.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border/60 p-3 text-xs text-muted-foreground">
-            No runs yet.
-          </div>
+          <div className="rounded-lg border border-dashed border-border/60 p-3 text-xs text-muted-foreground">{t("recipeStudio.noRunsYet")}</div>
         ) : (
           executions.map((execution) => {
             const title =
@@ -75,8 +73,7 @@ export function ExecutionSidebar({
                 {isExecutionInProgress(execution.status) &&
                   typeof execution.batch?.total === "number" &&
                   execution.batch.total > 1 && (
-                    <p className="text-xs text-muted-foreground">
-                      Batch {execution.batch.idx ?? "--"}/{execution.batch.total}
+                    <p className="text-xs text-muted-foreground">{translate("studio.preview.batch")}{execution.batch.idx ?? "--"}/{execution.batch.total}
                     </p>
                   )}
                 <p className="text-xs text-muted-foreground">

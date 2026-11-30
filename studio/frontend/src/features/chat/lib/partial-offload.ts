@@ -5,6 +5,7 @@ import { formatGiB } from "../../../lib/memory/format";
 import type { Translate } from "./generation-progress";
 import type { LoadedPlacement } from "../stores/chat-runtime-store";
 import { cpuFallbackMessage } from "../utils/mmproj-fallback";
+import { translate } from "@/i18n";
 
 // React-free so node:test can import it.
 
@@ -107,9 +108,9 @@ function weightsSentence(counts: OffloadCounts): string {
   const gpu = count(counts.gpuWeightsMib) ?? 0;
   const host = count(counts.hostWeightsMib) ?? 0;
   const parts: string[] = [];
-  if (gpu > 0) parts.push(`${weightAmount(gpu)} on the GPU`);
-  if (host > 0) parts.push(`${weightAmount(host)} on the CPU`);
-  return parts.length > 0 ? ` Model weights: ${parts.join(", ")}.` : "";
+  if (gpu > 0) parts.push(translate("chat.onTheGpu2", { v0: String(weightAmount(gpu)) }));
+  if (host > 0) parts.push(translate("chat.onTheCpu2", { v0: String(weightAmount(host)) }));
+  return parts.length > 0 ? translate("chat.modelWeights2", { v0: String(parts.join(", ")) }) : "";
 }
 
 export function offloadWarning(counts: OffloadCounts): OffloadWarning | null {
@@ -118,28 +119,28 @@ export function offloadWarning(counts: OffloadCounts): OffloadWarning | null {
     case "fallback": {
       // A reason this build does not know is left to the caller's own fallback wording.
       const description = cpuFallbackMessage(counts.cpuFallbackReason);
-      return description ? { titleSuffix: " on CPU", description } : null;
+      return description ? { titleSuffix: translate("chat.onCpu"), description } : null;
     }
     case "backend":
       return {
         titleSuffix: ", on CPU",
         description:
-          "The GPU was found but llama.cpp could not use it, so the model runs " +
-          "entirely on CPU and generation will be slow. This is a backend " +
+          translate("chat.theGpuWasFoundButLlama") +
+          translate("chat.entirelyOnCpuAndGenerationWill") +
           "problem rather than a size one, so a smaller quantization will not " +
           "help. The llama-server log in Settings > Logs has the reason. To " +
-          "reinstall the engine, use Repair installation in Settings in the " +
-          "desktop app, or re-run the Unsloth installer.",
+          translate("chat.reinstallTheEngineUseRepairInstallation") +
+          translate("chat.desktopAppOrReRunThe"),
       };
     case "noneFit":
       return {
         titleSuffix: ", on CPU",
-        description: `None of the ${total} layers fit on the GPU, so the model runs entirely on CPU and generation will be slow. A smaller quantization or a shorter context may leave room on the GPU.${weightsSentence(counts)}`,
+        description: translate("chat.noneOfTheLayersFitOn2", { v0: total, v1: String(weightsSentence(counts)) }),
       };
     case "partial":
       return {
         titleSuffix: ", partly on CPU",
-        description: `${offloaded} of ${total} layers are on the GPU. The rest run on CPU, so generation will be slower. A smaller quantization or a shorter context may let more of it fit on the GPU.${weightsSentence(counts)}`,
+        description: translate("chat.ofLayersAreOnTheGpu2", { v0: offloaded, v1: total, v2: String(weightsSentence(counts)) }),
       };
     default:
       return null;
@@ -155,10 +156,10 @@ export function expertSpillNote(counts: OffloadCounts): string | null {
   const cache = count(counts.expertCacheMib) ?? 0;
   const overflow = count(counts.overflowLayers) ?? 0;
   if (cache > 0) {
-    return `All ${total} layers are on the GPU. Every expert is on the CPU, with a ${weightAmount(cache)} cache of the most used ones on the GPU.${weightsSentence(counts)}`;
+    return translate("chat.allLayersAreOnTheGpu3", { v0: total, v1: String(weightAmount(cache)), v2: String(weightsSentence(counts)) });
   }
   if (overflow > 0) {
-    return `All ${total} layers are on the GPU. The expert weights of ${overflow} ${overflow === 1 ? "layer" : "layers"} are on the CPU.${weightsSentence(counts)}`;
+    return translate("chat.allLayersAreOnTheGpu4", { v0: total, v1: overflow, v2: String(overflow === 1 ? "layer" : "layers"), v3: String(weightsSentence(counts)) });
   }
   return null;
 }

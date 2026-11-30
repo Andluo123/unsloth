@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useId, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toast } from "sonner";
 import { InfoHint } from "@/components/ui/info-hint";
 import { usePlatformStore } from "@/config/env";
@@ -104,7 +104,7 @@ export function VramBudgetControl({
       }
       flushVramBudgetSave()?.catch((error: unknown) => {
         toast.error(
-          error instanceof Error ? error.message : "Failed to save VRAM budget",
+          error instanceof Error ? error.message : translate("images.failedToSaveVramBudget"),
         );
       });
     },
@@ -135,7 +135,7 @@ export function VramBudgetControl({
         toast.error(
           error instanceof Error
             ? error.message
-            : "Failed to reset VRAM budget",
+            : translate("settings.failedToResetVramBudget"),
         );
       });
   };
@@ -156,7 +156,7 @@ export function VramBudgetControl({
           toast.error(
             error instanceof Error
               ? error.message
-              : "Failed to save VRAM budget",
+              : translate("images.failedToSaveVramBudget"),
           );
         });
     }, 400);
@@ -193,12 +193,12 @@ export function VramBudgetControl({
           className="flex items-center gap-1 text-ui-11 text-muted-foreground"
         >
           {shownPercent > defaultPercent
-            ? "Above default: may run out of memory."
-            : "Below default: may run slower."}
+            ? t("settings.aboveDefaultMayRunOutOf")
+            : t("settings.belowDefaultMayRunSlower")}
           <InfoHint>
             {shownPercent > defaultPercent
               ? "Above the default leaves less headroom and may cause an out-of-memory error."
-              : "Below the default leaves more memory free, but may offload more of the model to CPU and slow generation."}
+              : t("settings.belowTheDefaultLeavesMoreMemory")}
           </InfoHint>
         </p>
       )}

@@ -47,6 +47,7 @@ import {
   titleFromStream,
   titleRefreshExcerpt,
 } from "../utils/chat-title";
+import { translate } from "@/i18n";
 
 export type ConversationExportFormat =
   | "raw-jsonl"
@@ -63,10 +64,10 @@ export function chatExportOptions(): Array<{
   format: ConversationExportFormat;
 }> {
   return [
-    { label: "Training JSONL", format: "raw-jsonl" },
-    { label: "Message JSONL", format: "messages-jsonl" },
+    { label: translate("assistantUi.trainingJsonl"), format: "raw-jsonl" },
+    { label: translate("assistantUi.messageJsonl"), format: "messages-jsonl" },
     { label: "CSV", format: "csv" },
-    { label: "ShareGPT JSONL", format: "sharegpt-jsonl" },
+    { label: translate("assistantUi.sharegptJsonl"), format: "sharegpt-jsonl" },
     { label: CONVERSATION_MARKDOWN_LABEL, format: CONVERSATION_MARKDOWN_FORMAT },
     { label: CONVERSATION_HTML_LABEL, format: CONVERSATION_HTML_FORMAT },
     { label: CONVERSATION_PDF_LABEL, format: CONVERSATION_PDF_FORMAT },
@@ -104,7 +105,7 @@ export async function exportConversationByFormat(
       return exportConversationPdf(threadId, liveBranch);
     default: {
       const unhandled: never = format;
-      throw new Error(`Unhandled export format: ${String(unhandled)}`);
+      throw new Error(translate("chat.unhandledExportFormat2", { v0: String(String(unhandled)) }));
     }
   }
 }
@@ -137,7 +138,7 @@ export async function forkChatRow(item: SidebarItem) {
 
 function forkRefused(): Error {
   return Object.assign(
-    new Error("This chat is still generating. Fork it once it finishes."),
+    new Error(translate("chat.thisTextChatIsStillGeneratingFork")),
     { unslothForkRefused: true },
   );
 }
@@ -226,7 +227,7 @@ export async function regenerateChatTitle(
 export async function regenerateChatTitleWithToast(chat: SidebarItem): Promise<void> {
   // A fast refresh would only flash the toast.
   const toastId = `regenerate-title-${chat.id}`;
-  const slow = setTimeout(() => toast.loading("Regenerating title...", { id: toastId }), 400);
+  const slow = setTimeout(() => toast.loading(translate("chat.regeneratingTitle"), { id: toastId }), 400);
   const outcome = await regenerateChatTitle(chat);
   clearTimeout(slow);
   // Another request for this chat is running and owns the toast.

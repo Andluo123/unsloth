@@ -6,7 +6,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Background,
   BackgroundVariant,
@@ -414,7 +414,7 @@ export function RecipeStudioPage({
     if (activeView !== "easy") return;
     if (fullRunName.trim()) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 16);
-    const base = workflowName.trim() || "Easy run";
+    const base = workflowName.trim() || translate("recipeStudio.easyRun");
     setFullRunName(`${base} ${stamp}`);
   }, [supportsEasyMode, activeView, fullRunName, workflowName, setFullRunName]);
 

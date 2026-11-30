@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface LlamaCppPathSettings {
   path: string | null;
@@ -43,7 +44,7 @@ export async function loadLlamaCppPathSettings(): Promise<LlamaCppPathSettings> 
   const response = await authFetch("/api/settings/llama-cpp-path");
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to load the llama.cpp folder"),
+      await readFastApiError(response, translate("settings.failedToLoadTheLlamaCpp")),
     );
   }
   return fromApi(await response.json());
@@ -59,7 +60,7 @@ export async function updateLlamaCppPathSettings(
   });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Failed to update the llama.cpp folder"),
+      await readFastApiError(response, translate("settings.failedToUpdateTheLlamaCpp")),
     );
   }
   return fromApi(await response.json());

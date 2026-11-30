@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useHfEndpoint } from "@/lib/hf-endpoint";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { revealCachedModel } from "@/features/chat";
 import { useRevealLabel } from "@/features/library/reveal";
 import { toast } from "@/lib/toast";
@@ -120,16 +120,16 @@ function formatAdapterLabel(
   trainingMethod?: string | null,
 ): string {
   const method = trainingMethod?.trim().toLowerCase();
-  if (method === "qlora") return "QLoRA adapter";
-  if (method === "lora") return "LoRA adapter";
+  if (method === "qlora") return translate("hub.qloraAdapter");
+  if (method === "lora") return translate("assistantUi.loraAdapter");
   const type = adapterType?.trim();
-  return type ? `${type.toUpperCase()} adapter` : "Adapter";
+  return type ? `${type.toUpperCase()} adapter` : translate("chat.adapter");
 }
 
 function baseModelSourceLabel(source?: BaseModelSource | null): string {
-  if (source === "huggingface") return "Hugging Face base model";
-  if (source === "local") return "Local base model";
-  return "Base model";
+  if (source === "huggingface") return translate("hub.huggingFaceBaseModel");
+  if (source === "local") return translate("hub.localBaseModel");
+  return translate("library.preview.baseModel");
 }
 
 function BaseModelReference({
@@ -215,7 +215,7 @@ function CardRevealButton({ onReveal }: { onReveal: () => Promise<unknown> }) {
             e.stopPropagation();
             onReveal().catch((err) => {
               toast.error(
-                err instanceof Error ? err.message : "Failed to open file manager",
+                err instanceof Error ? err.message : translate("hub.failedToOpenFileManager"),
               );
             });
           }}
@@ -323,14 +323,14 @@ export function LocalOnDeviceCard({
     preferLocalCache: true,
     localPath: localGgufPath,
     enabled: needsVariantSelection,
-    errorFallback: "Failed to load quantizations",
+    errorFallback: t("hub.failedToLoadQuantizations"),
   });
   const remoteVariantState = useGgufVariantFetchState({
     repoId: repoId ?? modelId,
     hfToken,
     enabled:
       online && source === "hf_cache" && needsVariantSelection && !!repoId,
-    errorFallback: "Failed to check for updates",
+    errorFallback: t("hub.failedToCheckForUpdates"),
   });
   const variantKey = currentVariantState.key;
   const [selectedVariantState, setSelectedVariantState] = useState<{
@@ -484,12 +484,12 @@ export function LocalOnDeviceCard({
       : modelFormat === "adapter"
         ? formatAdapterLabel(adapterType, trainingMethod)
         : modelFormat === "checkpoint"
-          ? "Checkpoint"
+          ? t("studio.wizard.checkpointLabel")
           : modelFormat === "safetensors"
-            ? "Safetensors"
-            : "Model";
+            ? t("assistantUi.safetensors")
+            : t("settings.voice.dictation.customModelLabel");
   const formatTone =
-    modelFormat === "adapter" ? t("assistantUi.safetensors") : isGguf ? "gguf" : "checkpoint";
+    modelFormat === "adapter" ? "adapter" : isGguf ? "gguf" : "checkpoint";
   const showOldCacheHint = source === "hf_cache" && !!unsupportedReason;
   const selectedVariantReady =
     !needsVariantSelection ||
@@ -547,10 +547,10 @@ export function LocalOnDeviceCard({
                       ) : (
                         <span className="text-ui-12p5 text-muted-foreground">
                           {currentVariantState.loading
-                            ? "Loading"
+                            ? t("decisions.modelLoading")
                             : currentVariantState.error
-                              ? "Unavailable"
-                              : "Select quantization"}
+                              ? t("settings.about.desktopAppVersionUnavailable")
+                              : t("hub.selectQuantization")}
                         </span>
                       )}
                       <DotTag
@@ -665,12 +665,12 @@ export function LocalOnDeviceCard({
                       >
                         <span className="cap-centered truncate">
                           {currentVariantState.loading
-                            ? "Loading"
+                            ? t("decisions.modelLoading")
                             : currentVariantState.error
-                              ? "Unavailable"
+                              ? t("settings.about.desktopAppVersionUnavailable")
                               : selectedVariant
                                 ? ggufVariantDisplayLabel(selectedVariant)
-                                : "Select"}
+                                : t("hub.select")}
                         </span>
                         {selectedVariant && (
                           <span className="cap-centered shrink-0 font-sans text-ui-10 text-muted-foreground tabular-nums">
@@ -834,22 +834,20 @@ export function LocalOnDeviceCard({
         onOpenChange={(o) => {
           if (!o && !deleting) setDeleteOpen(false);
         }}
-        title={isCacheRow ? "Delete cached model?" : "Delete local model?"}
+        title={isCacheRow ? t("hub.deleteCachedModel") : t("assistantUi.deleteTextLocalModel")}
         deleting={deleting}
         // Same gate as the row menu: blocked deletes would otherwise just return a 400.
         blocked={(deleteImpact?.blocked_by.length ?? 0) > 0}
         onConfirm={() => void runDelete()}
         description={
           isCacheRow ? (
-            <>
-              This will remove{" "}
+            <>{t("assistantUi.thisTextWillRemove")}{" "}
               <span className="font-medium text-foreground">{repoId}</span> and
               its downloaded files from disk. You can re-download it later.
               <DeleteImpactSummary impact={deleteImpact} />
             </>
           ) : (
-            <>
-              This will permanently remove{" "}
+            <>{t("assistantUi.thisTextWillPermanentlyRemove")}{" "}
               <span className="font-medium text-foreground">{displayName}</span>{" "}
               from{" "}
               <span className="break-all font-mono text-xs">{path}</span>.

@@ -21,6 +21,7 @@ import {
   createModelConfigHandoffRequestId,
 } from "../model-config/model-config-handoff";
 import { isRunConfigLink, runConfigHash, runConfigInbox } from "./inbox";
+import { translate } from "@/i18n";
 
 const acceptNativeIntent = createDeepLinkIntentGate(2_000);
 const nativeScheme = /^unsloth:/i;
@@ -59,7 +60,7 @@ export function subscribeRunConfigSession(onChange: () => void): () => void {
       if (pending) {
         toast.info("Run settings import cancelled", {
           description:
-            "Your session ended before the settings were imported. Reopen the link to try again.",
+            translate("modelPicker.yourSessionEndedBeforeTheSettings"),
         });
       }
     }
@@ -115,7 +116,7 @@ export function cancelEditedRunConfigImport(draftKey: string): void {
     markModelConfigDraftEdited(draftKey);
     toast.info("Run settings import cancelled", {
       description:
-        "Your newer edits were kept. Reopen the link to import its settings.",
+        translate("modelPicker.yourNewerEditsWereKeptReopen"),
     });
   }
 }
@@ -153,7 +154,7 @@ async function receiveRunConfigUrl(
     clearPendingImport();
     acceptNativeIntent.clear();
     toast.error("Could not open shared run settings", {
-      description: "Reopen the link to try again.",
+      description: translate("modelPicker.reopenTheLinkToTryAgain"),
     });
   }
 }

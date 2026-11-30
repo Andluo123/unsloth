@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useHubDownloadQueue, useQueuedHubEntries } from "./use-hub-download-queue";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -114,18 +114,18 @@ function isRequiredAssetJob(job: RowSubject): boolean {
 
 // Only staged media picks set checkpoint=false; other scoped jobs (Decision API model) carry no flag.
 const REQUIRED_ASSET_NOTE =
-  "Required to run this model. Downloaded once, shared across compatible variants.";
+  translate("hub.requiredToRunThisModelDownloaded");
 
 function variantSuffix(job: RowSubject): string {
-  if (isTrainingDownloadVariant(job.variant)) return " · Training model";
+  if (isTrainingDownloadVariant(job.variant)) return translate("hub.trainingModel");
   if (job.variant?.startsWith("@")) {
     return ` · ${
       isRequiredAssetJob(job)
         ? assetLabel(
             { repoId: job.repoId, files: job.scopedFiles, bytes: 0 },
-            "Required assets",
+            translate("hub.requiredAssets"),
           )
-        : "Model file"
+        : translate("hub.modelFile")
     }`;
   }
   return job.variant ? ` · ${job.variant}` : "";
@@ -177,14 +177,14 @@ function PendingStartRow({ start }: { start: PendingStart }) {
 function StatusLine({ job }: { job: ManagedDownload }) {
   const t = useT();
   if (job.state === "complete") {
-    return <span className="text-status-success">Downloaded</span>;
+    return <span className="text-status-success">{t("browser.downloads.downloaded")}</span>;
   }
   if (job.state === "cancelled") {
     return <span>{t("hub.cancelledPartialFilesKept")}</span>;
   }
   if (job.state === "error") {
     return (
-      <span className="text-destructive">{job.error ?? "Download failed"}</span>
+      <span className="text-destructive">{job.error ?? t("browser.downloads.failed")}</span>
     );
   }
   if (job.state === "cancelling") {
@@ -264,7 +264,7 @@ function DownloadRow({
           <TooltipTrigger asChild={true}>
             <button
               type="button"
-              aria-label={active ? "Cancel download" : "Dismiss"}
+              aria-label={active ? t("hub.cancelDownload") : t("settings.resources.gpu.dismissNotice")}
               disabled={job.state === "cancelling" || starting}
               onClick={() =>
                 active
@@ -284,7 +284,7 @@ function DownloadRow({
             </button>
           </TooltipTrigger>
           <TooltipContent side="top" sideOffset={4}>
-            {active ? "Cancel download" : "Dismiss"}
+            {active ? t("hub.cancelDownload") : t("settings.resources.gpu.dismissNotice")}
           </TooltipContent>
         </Tooltip>
       </div>
@@ -360,7 +360,7 @@ export function DownloadManagerPanel({
   const headerLabel =
     activeCount > 0
       ? `Downloading ${activeCount} ${activeCount === 1 ? "item" : "items"}`
-      : "Downloads";
+      : t("browser.agentSettings.downloads");
 
   return (
     <div
@@ -421,8 +421,8 @@ export function DownloadManagerPanel({
               />
             ))}
             {queued.map((entry, i) => <li key={`${entry.planId}:${i}`} className="flex flex-col gap-1.5 py-2.5 pl-4 pr-3">
-              <span className="truncate text-ui-12p5 font-medium">{entry.repoId}<span className="text-muted-foreground"> · {entry.checkpoint !== false ? "Model file" : assetLabel(entry, "Required assets")}</span></span>
-              <span className="text-ui-11 text-muted-foreground">{entry.checkpoint !== false ? "Queued" : `Queued · ${REQUIRED_ASSET_NOTE}`}</span>
+              <span className="truncate text-ui-12p5 font-medium">{entry.repoId}<span className="text-muted-foreground"> · {entry.checkpoint !== false ? t("hub.modelFile") : assetLabel(entry, t("hub.requiredAssets"))}</span></span>
+              <span className="text-ui-11 text-muted-foreground">{entry.checkpoint !== false ? t("components.queued") : `Queued · ${REQUIRED_ASSET_NOTE}`}</span>
             </li>)}
             {unlistedStarts.map((start) => (
               <PendingStartRow key={start.key} start={start} />

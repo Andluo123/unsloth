@@ -18,20 +18,20 @@ export const STEM_ORDER: readonly string[] = [
 ];
 
 const STEM_LABELS: Record<string, string> = {
-  vocals: "Vocals",
-  drums: "Drums",
+  vocals: translate("audio.vocals"),
+  drums: translate("audio.drums"),
   bass: translate("audio.vocals"),
-  guitar: "Guitar",
-  piano: "Piano",
-  other: "Other",
-  instrumental: "Instrumental",
+  guitar: translate("audio.guitar"),
+  piano: translate("audio.piano"),
+  other: translate("settings.resources.storage.segmentOther"),
+  instrumental: translate("audio.instrumental"),
 };
 
 export function stemLabel(id: string): string {
   const known = STEM_LABELS[id];
   if (known) return known;
   const words = id.replace(/[_-]+/g, " ").trim();
-  return words ? words[0].toUpperCase() + words.slice(1) : "Stem";
+  return words ? words[0].toUpperCase() + words.slice(1) : translate("audio.stem");
 }
 
 export const SEPARATION_STEMS_BY_FAMILY: Readonly<
@@ -115,7 +115,7 @@ export function groupSeparationClips(
     );
     return {
       groupId: key,
-      title: first?.prompt || "Separated track",
+      title: first?.prompt || translate("audio.separatedTrack"),
       model: first?.model ?? "",
       durationS: Math.max(0, ...ordered.map((clip) => clip.duration_s || 0)),
       createdAt: first?.created_at ?? "",

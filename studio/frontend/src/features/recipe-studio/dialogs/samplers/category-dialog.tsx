@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -133,7 +133,7 @@ export function CategoryDialog({
         <CollapsibleContent className="mt-2 space-y-3">
             <div className="grid gap-1.5">
               <FieldLabel
-                label="Weights (optional)"
+                label={t("recipeStudio.weightsOptional")}
                 hint={t("recipe-studio.setSelectionProbabilityPerValue")}
               />
               {(config.values ?? []).length === 0 ? (
@@ -151,7 +151,7 @@ export function CategoryDialog({
                       <Input
                         type="number"
                         className="nodrag w-full"
-                        placeholder="Weight"
+                        placeholder={t("images.weight")}
                         value={config.weights?.[index] ?? ""}
                         onChange={(event) => {
                           const weights = [...(config.weights ?? [])];
@@ -183,16 +183,14 @@ export function CategoryDialog({
                 value={conditionDraft}
                 onChange={(event) => setConditionDraft(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter") {
+                  if (event.key === translate("components.enter")) {
                     event.preventDefault();
                     handleAddCondition();
                   }
                 }}
               />
               <Button variant="secondary" type="button" size="sm" onClick={handleAddCondition}>
-                <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-                Add rule
-              </Button>
+                <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("recipeStudio.addRule")}</Button>
             </div>
             {Object.entries(conditional).map(([condition, params]) => (
               <div
@@ -206,9 +204,7 @@ export function CategoryDialog({
                     size="xs"
                     variant="ghost"
                     onClick={() => removeCondition(condition)}
-                  >
-                    Remove
-                  </Button>
+                  >{t("chatBackground.remove")}</Button>
                 </div>
                 <ChipInput
                   values={params.values ?? []}
@@ -243,9 +239,7 @@ export function CategoryDialog({
                   placeholder={t("recipe-studio.typeAConditionalValueAnd")}
                 />
                 <div className="grid gap-1.5">
-                  <p className="text-xs font-semibold uppercase text-muted-foreground">
-                    Rule weights (optional)
-                  </p>
+                  <p className="text-xs font-semibold uppercase text-muted-foreground">{t("recipeStudio.ruleWeightsOptional")}</p>
                   <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                     {(params.values ?? []).map((value, index) => (
                       <div
@@ -261,7 +255,7 @@ export function CategoryDialog({
                         <Input
                           type="number"
                           className="nodrag"
-                          placeholder="Weight"
+                          placeholder={t("images.weight")}
                           value={params.weights?.[index] ?? ""}
                           onChange={(event) => {
                             const weights = [

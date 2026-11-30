@@ -99,7 +99,7 @@ export function MusicEditInputs({
         label={t("audio.clipToEdit")}
         hint={
           rule.max_source_s
-            ? `Up to ${formatEditLimit(rule.max_source_s)} of music.`
+            ? t("audio.upToOfMusic2", { v0: String(formatEditLimit(rule.max_source_s)) })
             : undefined
         }
         value={draft.source}
@@ -153,9 +153,7 @@ export function MusicEditInputs({
 
       {actions.length > 0 ? (
         <div className="grid gap-2">
-          <span className="text-ui-13 font-medium text-foreground">
-            What to do
-          </span>
+          <span className="text-ui-13 font-medium text-foreground">{t("audio.whatToDo")}</span>
           <PillTabs
             ariaLabel={t("audio.whatToDoWithThe")}
             value={action ?? ""}
@@ -186,12 +184,11 @@ export function MusicEditInputs({
           {usesRanges && rangeProblem ? (
             <p className="text-ui-11p5 leading-snug text-foreground">
               {draft.ranges.length === 0
-                ? `${rangeProblem} Drag across it, or use Select a part.`
+                ? t("audio.dragAcrossItOrUseSelect2", { v0: rangeProblem })
                 : rangeProblem}
             </p>
           ) : extendedBy > 0 ? (
-            <p className="text-ui-12 leading-normal text-muted-foreground">
-              Extends the clip by{" "}
+            <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.extendsTextTheClipBy")}{" "}
               <span className="font-mono tabular-nums">
                 {extendedBy.toFixed(1)}
               </span>{" "}
@@ -238,8 +235,8 @@ export function MusicEditInputs({
             className="text-ui-13 font-medium text-foreground"
           >
             {editUsesStrength(action)
-              ? "What should it sound like?"
-              : "What should the new part sound like?"}
+              ? t("audio.whatShouldItSoundLike")
+              : t("audio.whatShouldTheNewPartSound")}
           </FieldLabel>
           <Textarea
             id={PROMPT_ID}

@@ -38,13 +38,13 @@ function formatDate(value: string | undefined): string | null {
 /** Label/value rows for the Model info group; unknown fields are left out, except the license. */
 export function modelInfoFacts(model: HfModelResult): [string, string][] {
   const access = [
-    model.gated ? "Gated" : null,
+    model.gated ? translate("hub.gated") : null,
     model.private ? translate("hub.gated") : null,
   ]
     .filter(Boolean)
     .join(" · ");
   const rows: [string, string | null][] = [
-    ["License", detectLicense(model.tags) ?? "Not specified"],
+    ["License", detectLicense(model.tags) ?? translate("modelPicker.notSpecified")],
     ["Parameters", model.totalParams ? PARAMS.format(model.totalParams) : null],
     // Summed from the stored dtypes, so a quantized checkpoint reports its own size.
     [

@@ -8,6 +8,7 @@ import { markRemoteNetworkOnline } from "@/features/hub/lib/network";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 import type { HubSource } from "@/lib/hf-endpoint";
 import { loadDownloadTransportSettings } from "./download-transport";
+import { translate } from "@/i18n";
 
 export type HubSettings = {
   hfEndpoint: string;
@@ -48,7 +49,7 @@ function fromApi(settings: ApiHubSettings): HubSettings {
 export async function loadHubSettings(): Promise<HubSettings> {
   const res = await authFetch("/api/settings/hub");
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load hub settings"));
+    throw new Error(await readFastApiError(res, translate("settings.failedToLoadHubSettings")));
   }
   return fromApi(await res.json());
 }
@@ -68,7 +69,7 @@ export async function updateHubSource(source: HubSource): Promise<HubSettings> {
     body: JSON.stringify({ source }),
   });
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to switch the model source"));
+    throw new Error(await readFastApiError(res, translate("settings.failedToSwitchTheModelSource")));
   }
   const saved = fromApi(await res.json());
   clearDownloadTransportCapabilitiesCache();
@@ -114,7 +115,7 @@ export async function updateHubSettings(
     }),
   });
   if (!res.ok) {
-    const message = await readFastApiError(res, "Failed to save hub settings");
+    const message = await readFastApiError(res, translate("settings.failedToSaveHubSettings"));
     throw res.status === 400 || res.status === 422
       ? new InvalidHubEndpointError(message)
       : new Error(message);

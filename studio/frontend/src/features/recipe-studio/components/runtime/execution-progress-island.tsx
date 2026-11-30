@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -41,12 +41,12 @@ function statusLabel(input: {
   inProgress: boolean;
 }): string {
   if (input.complete) {
-    return "Run completed";
+    return translate("recipeStudio.runCompleted");
   }
   if (input.inProgress) {
-    return "Run in progress";
+    return translate("recipeStudio.runInProgress");
   }
-  return "Run status";
+  return translate("recipeStudio.runStatus");
 }
 
 function formatSourceResource(value: string | null | undefined): string {
@@ -68,7 +68,7 @@ function formatGitHubSourceSummary(
       typeof source.retry_after_sec === "number" && source.retry_after_sec > 0
         ? ` ~${formatMetricValue(source.retry_after_sec)}s`
         : "";
-    return `Waiting for GitHub rate limit${wait}. Unsloth will resume automatically.`;
+    return translate("recipeStudio.waitingForGithubRateLimitUnsloth5", { v0: wait });
   }
   if (source.status === "retrying") {
     return source.message ?? "GitHub request failed; retrying automatically.";
@@ -90,7 +90,7 @@ function formatGitHubSourceSummary(
   ].filter(Boolean);
 
   if (parts.length === 0) {
-    return source.message ?? "Crawling GitHub source";
+    return source.message ?? translate("recipeStudio.crawlingGithubSource");
   }
   return parts.join(" · ");
 }
@@ -165,8 +165,8 @@ export function ExecutionProgressIsland({
             type="button"
             onClick={() => onMinimizedChange(!minimized)}
             className="btn-fill inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition "
-            aria-label={minimized ? "Expand progress" : "Minimize progress"}
-            title={minimized ? "Expand" : "Minimize"}
+            aria-label={minimized ? t("recipeStudio.expandProgress") : t("recipeStudio.minimizeProgress")}
+            title={minimized ? t("assistantUi.expand") : t("recipeStudio.minimize")}
           >
             <HugeiconsIcon
               icon={minimized ? ChevronDownStandardIcon : ChevronUpStandardIcon}

@@ -12,6 +12,7 @@ import type {
 
 import { skillLoadCardEvent } from "./skill-load-event";
 import { notifyChatImageToolSettled } from "./chat-image-tool-events";
+import { translate } from "@/i18n";
 export type ChatGenerationStatus =
   | "queued"
   | "running"
@@ -117,7 +118,7 @@ const TERMINAL_STATUSES = new Set<ChatGenerationStatus>([
  *  the backend may still be generating, so the reply is incomplete. */
 export class ChatGenerationStalledError extends Error {
   constructor(runId: string) {
-    super(`Chat generation run ${runId} made no progress`);
+    super(translate("chat.chatGenerationRunMadeNoProgress2", { v0: runId }));
     this.name = "ChatGenerationStalledError";
   }
 }
@@ -149,25 +150,25 @@ export function isLegacyFallbackChatGenerationAdmissionError(
     isToolEnabledChatGenerationAdmissionError(error) ||
     (error instanceof ChatGenerationApiError &&
       error.status === 400 &&
-      error.message === "Credentials cannot be persisted") ||
+      error.message === translate("chat.credentialsCannotBePersisted")) ||
     (error instanceof ChatGenerationApiError &&
       error.status === 400 &&
-      error.message === "This connection's chat runs use the legacy streaming path") ||
+      error.message === translate("chat.thisTextConnectionSChatRunsUse")) ||
     // A media payload rejection is a policy signal to use the legacy stream, not an error.
     (error instanceof ChatGenerationApiError &&
       error.status === 400 &&
-      error.message === "Media chat runs use the legacy streaming path") ||
+      error.message === translate("chat.mediaChatRunsUseTheLegacy")) ||
     // A backend older than this UI rejects request fields it does not know yet (#13010); its legacy stream ignores them.
     (error instanceof ChatGenerationApiError &&
       error.status === 400 &&
       error.message.startsWith("Unsupported durable request fields:")) ||
     (error instanceof ChatGenerationApiError &&
       error.status === 404 &&
-      error.message === "Thread not found") ||
+      error.message === translate("chat.threadNotFound")) ||
     (error instanceof ChatGenerationApiError &&
       error.status === 400 &&
       error.message ===
-        "userMessageId must identify a user message in the thread")
+        translate("chat.usermessageidMustIdentifyAUserMessage"))
   );
 }
 
@@ -176,7 +177,7 @@ async function json<T>(response: Response): Promise<T> {
   if (!response.ok) {
     throw new ChatGenerationApiError(
       formatApiErrorBody(body) ??
-        `Chat generation request failed (${response.status})`,
+        translate("chat.chatGenerationRequestFailed2", { v0: response.status }),
       response.status,
     );
   }
@@ -287,7 +288,7 @@ export async function supportsChatGenerationRuns(
         signal,
       );
       if (signal?.aborted) {
-        throw signal.reason ?? new DOMException("Aborted", "AbortError");
+        throw signal.reason ?? new DOMException(translate("audio.aborted"), "AbortError");
       }
     }
   }
@@ -420,7 +421,7 @@ async function* streamChatGenerationEvents(
   );
   if (!response.ok) await json(response);
   if (!response.body)
-    throw new Error("Chat generation event stream returned no body");
+    throw new Error(translate("chat.chatGenerationEventStreamReturnedNo"));
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";

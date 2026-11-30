@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { MenuTickIcon } from "@/lib/tick-icon";
 import { McpServerIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -76,18 +76,18 @@ const MCP_PRESETS: readonly McpPreset[] = [
   },
   {
     id: "unsloth-docs",
-    displayName: "Unsloth Docs",
+    displayName: translate("browser.unslothDocs"),
     url: "https://unsloth.ai/docs/~gitbook/mcp",
   },
   {
     id: "context7",
     displayName: "Context7",
     url: "https://mcp.context7.com/mcp",
-    label: "Context7 (Realtime Docs)",
+    label: translate("chat.context7RealtimeDocs"),
   },
   {
     id: "huggingface",
-    displayName: "Hugging Face",
+    displayName: translate("picker.huggingFace"),
     url: "https://huggingface.co/mcp",
   },
 ] as const;
@@ -221,7 +221,7 @@ export function McpComposerButton({
         ...MCP_PRESETS,
         {
           id: "unsloth-decisions",
-          displayName: "Unsloth Decisions",
+          displayName: t("chat.unslothDecisions"),
           url: decisionsUrl,
         },
       ]
@@ -379,8 +379,8 @@ export function McpComposerButton({
             data-active={active ? "true" : "false"}
             aria-label={
               usable
-                ? "MCP servers"
-                : "MCP servers, unavailable for the loaded model"
+                ? t("settings.keyboardShortcuts.actions.openMcpServers.label")
+                : t("chat.mcpServersUnavailableForTheLoaded")
             }
           >
             <span
@@ -442,7 +442,7 @@ export function McpComposerButton({
             }}
             className={blenderEnabled ? "relative text-primary font-medium" : "relative"}
           >
-            <span className="truncate">Blender</span>
+            <span className="truncate">{t("chat.blender")}</span>
             {blenderEnabled ? (
               <HugeiconsIcon icon={MenuTickIcon} strokeWidth={2} className="ml-auto" />
             ) : null}
@@ -451,7 +451,7 @@ export function McpComposerButton({
             .filter((id) => !EDITOR_MCP[id].more)
             .map(renderEditorRow)}
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger>{t("browser.more")}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="unsloth-plus-menu mcp-menu">
               {(Object.keys(EDITOR_MCP) as EditorMcpId[])
                 .filter((id) => EDITOR_MCP[id].more)
@@ -516,8 +516,7 @@ export function McpComposerButton({
         >
           <DialogHeader>
             <DialogTitle>{EDITOR_MCP[editorShown].name} MCP</DialogTitle>
-            <DialogDescription>
-              Let the model control {EDITOR_MCP[editorShown].name} through MCP.
+            <DialogDescription>{t("chat.letTextTheModelControl")}{EDITOR_MCP[editorShown].name} through MCP.
             </DialogDescription>
           </DialogHeader>
           {editorOpen && (

@@ -139,8 +139,8 @@ export function ModelConfigDialog({
         </div>
         <p className="text-xs text-muted-foreground">
           {providerOptions.length === 0
-            ? "Add a Provider connection step first, then come back here."
-            : "Matching blocks are linked automatically on the canvas."}
+            ? t("recipeStudio.addAProviderConnectionStepFirst")
+            : t("recipeStudio.matchingBlocksAreLinkedAutomaticallyOn")}
         </p>
       </div>
       <div className="grid gap-1.5">
@@ -149,8 +149,8 @@ export function ModelConfigDialog({
           htmlFor={modelId}
           hint={
             isLinkedToLocal
-              ? "Choose the local model Recipes should load before Run or Validate."
-              : "The exact model name sent to the connection."
+              ? t("recipeStudio.chooseTheLocalModelRecipesShould")
+              : t("recipeStudio.theExactModelNameSentTo")
           }
         />
         {isLinkedToLocal ? (
@@ -195,7 +195,7 @@ export function ModelConfigDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Temperature"
+              label={t("settings.resources.liveMonitor.temperature")}
               htmlFor={tempId}
               hint={t("recipe-studio.higherValuesMakeResponsesMore")}
             />
@@ -240,7 +240,7 @@ export function ModelConfigDialog({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Timeout (seconds)"
+              label={t("recipeStudio.timeoutSeconds")}
               htmlFor={timeoutId}
               hint={t("recipe-studio.howLongToWaitBefore")}
             />

@@ -5,6 +5,7 @@ import {
   MAX_OPEN_DOCUMENT_ARCHIVE_BYTES,
   MAX_OPEN_DOCUMENT_XML_BYTES,
 } from "./open-document";
+import { translate } from "@/i18n";
 
 // A call, not a const: an import may still be in its temporal dead zone at module scope.
 function maxTextLength(): number {
@@ -110,11 +111,11 @@ export async function readRtfAttachmentContent(
   filename: string,
 ): Promise<{ label: "RTF"; text: string }> {
   if (file.size > MAX_OPEN_DOCUMENT_ARCHIVE_BYTES) {
-    throw new Error(`RTF file is too large: ${filename}`);
+    throw new Error(translate("chat.rtfFileIsTooLarge2", { v0: filename }));
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (LATIN1.decode(bytes.subarray(0, 5)) !== "{\\rtf") {
-    throw new Error(`Not an RTF file: ${filename}`);
+    throw new Error(translate("chat.notAnRtfFile2", { v0: filename }));
   }
   return { label: "RTF", text: rtfToText(bytes, filename) };
 }
@@ -199,7 +200,7 @@ function rtfToText(bytes: Uint8Array, filename: string): string {
     const byte = bytes[index++];
     if (byte === 0x7b) {
       if (stack.length >= MAX_GROUP_DEPTH) {
-        throw new Error(`RTF groups nest too deeply: ${filename}`);
+        throw new Error(translate("chat.rtfGroupsNestTooDeeply2", { v0: filename }));
       }
       stack.push(group);
       group = { ...group };

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 type PresentableGgufVariant = {
@@ -23,7 +24,7 @@ const PATH_SEPARATOR = /[\\/]/;
 // Matches the backend's _apply_gguf_display_labels wording.
 const H3_WORKFLOW_LABEL = {
   "text-frames": "Text & frames",
-  "reference-media": "References",
+  "reference-media": translate("images.references"),
 } as const;
 
 type H3Presentation = {
@@ -131,13 +132,13 @@ export function groupGgufVariantsForPicker<T extends PresentableGgufVariant>(
       key: "text-frames",
       title: "Text / first and last frames",
       description:
-        "Generate from a prompt, optionally using first and last frame images.",
+        translate("modelPicker.generateFromAPromptOptionallyUsing"),
       variants: textFrames,
     },
     {
       key: "reference-media",
-      title: "Reference media",
-      description: "Generate using reference images, video, or audio.",
+      title: translate("modelPicker.referenceMedia"),
+      description: translate("modelPicker.generateUsingReferenceImagesVideoOr"),
       variants: referenceMedia,
     },
   ].filter((group) => group.variants.length > 0);

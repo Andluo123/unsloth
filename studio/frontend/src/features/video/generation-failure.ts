@@ -1,8 +1,9 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Same text as the backend's VIDEO_GENERATION_FAILED_MSG, so the "View logs" action matches it.
-const VIDEO_GENERATION_FAILED = "Video generation failed.";
+const VIDEO_GENERATION_FAILED = translate("settings.videoGenerationFailed");
 
 export interface VideoFailureToast {
   title: string;

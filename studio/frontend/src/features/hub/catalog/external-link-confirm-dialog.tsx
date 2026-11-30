@@ -69,9 +69,7 @@ export function ExternalLinkConfirmDialog() {
               if (pendingUrl) openLink(pendingUrl);
               dismiss();
             }}
-          >
-            Open link
-          </AlertDialogAction>
+          >{t("hub.openLink")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

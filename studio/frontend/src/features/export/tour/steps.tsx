@@ -8,7 +8,7 @@ export const exportTourSteps: TourStep[] = [
   {
     id: "training-run",
     target: "export-training-run",
-    title: "Pick a run",
+    title: translate("export.pickARun"),
     body: (
       <>{translate("export.startHereEachRunHoldsThe")}</>
     ),
@@ -16,7 +16,7 @@ export const exportTourSteps: TourStep[] = [
   {
     id: "checkpoint",
     target: "export-checkpoint",
-    title: "Pick a checkpoint",
+    title: translate("export.pickACheckpoint"),
     body: (
       <>{translate("export.theLastCheckpointIsNotAlways")}</>
     ),
@@ -24,7 +24,7 @@ export const exportTourSteps: TourStep[] = [
   {
     id: "method",
     target: "export-method",
-    title: "Choose a format",
+    title: translate("export.chooseAFormat"),
     body: (
       <>{translate("export.mergedIsAFull16Bit")}</>
     ),
@@ -32,7 +32,7 @@ export const exportTourSteps: TourStep[] = [
   {
     id: "cta",
     target: "export-cta",
-    title: "Export",
+    title: translate("browser.exportBookmarks"),
     body: (
       <>{translate("export.saveToThisDeviceOrPush")}</>
     ),

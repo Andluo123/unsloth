@@ -16,6 +16,7 @@ import {
   listNpuModels,
 } from "./api";
 import { npuDisplayNameOf } from "./display-name";
+import { translate } from "@/i18n";
 
 interface NpuCatalogState {
   models: NpuModel[] | null;
@@ -182,7 +183,7 @@ export function followNpuDownload(
         await refreshNpuModels();
         // A followed pull can end before its stream opens; the list says how.
         if (completed || listedDownloaded(id)) return true;
-        if (reconnected) fail("The download ended without finishing.");
+        if (reconnected) fail(translate("npu.theDownloadEndedWithoutFinishing"));
         return false;
       } catch (error) {
         if (!(error instanceof NpuDownloadError)) {

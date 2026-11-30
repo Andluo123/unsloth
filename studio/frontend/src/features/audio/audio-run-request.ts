@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // No app imports: the node test runner loads this directly. Clients send ids only, never paths or audio.
@@ -43,7 +44,7 @@ export function clipReference(clip: {
   return {
     kind: "clip",
     id: clip.id,
-    name: clip.prompt || "Generated clip",
+    name: clip.prompt || translate("audio.generatedClip"),
     durationS: clip.duration_s,
     transcript: (spoken && clip.prompt) || null,
     language: null,

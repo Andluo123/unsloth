@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // /api/chat/settings is extra="forbid": one bad field rejects all, so drop it, never requeue.
@@ -26,7 +27,7 @@ export function isAbortOrTimeout(error: unknown): boolean {
 export function asBodyTransportFailure(error: unknown): unknown {
   if (!(error instanceof TypeError)) return error;
   return Object.assign(
-    new Error("The connection closed before the server's reply finished.", {
+    new Error(translate("chat.theConnectionClosedBeforeTheServer"), {
       cause: error,
     }),
     { unslothTransportFailure: true },

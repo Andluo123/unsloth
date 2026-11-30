@@ -3,13 +3,14 @@
 
 import { isTauri } from "@/lib/api-base";
 import { decodeDataUri, isDataUri } from "@/lib/data-uri";
+import { translate } from "@/i18n";
 
 export const NATIVE_FILE_NAME_HEADER = "x-unsloth-default-name";
 const NATIVE_FILE_SAVE_TOKEN_HEADER = "x-unsloth-save-token";
 const NATIVE_FILE_CHUNK_BYTES = 8 * 1024 * 1024;
 export class DownloadCancelledError extends Error {
   constructor() {
-    super("Save cancelled.");
+    super(translate("lib.saveCancelled"));
     this.name = "DownloadCancelledError";
   }
 }
@@ -77,7 +78,7 @@ function browserUrlDownload(url: string, filename: string): void {
 async function fetchDownload(url: string): Promise<Response> {
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Download failed with status ${response.status}.`);
+    throw new Error(translate("lib.downloadFailedWithStatus2", { v0: response.status }));
   }
   return response;
 }

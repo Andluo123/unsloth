@@ -2,17 +2,18 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { CpuFallbackReason, MmprojFallbackReason } from "../types/api";
+import { translate } from "@/i18n";
 
 /** Shared so both load paths describe a CPU fallback identically. */
 export const CPU_FALLBACK_MESSAGE =
-  "The auto-selected Vulkan backend crashed during startup, so GPU acceleration is disabled for this model session.";
+  translate("chat.theAutoSelectedVulkanBackendCrashed");
 
 const CPU_FALLBACK_MESSAGES: Record<CpuFallbackReason, string> = {
   vulkan_startup_crash: CPU_FALLBACK_MESSAGE,
   vulkan_no_device:
-    "No usable Vulkan GPU was found, so this model runs on the CPU. Generation will be slower than on a GPU.",
+    translate("chat.noUsableVulkanGpuWasFound"),
   vulkan_startup_stall:
-    "The auto-selected Vulkan backend stopped responding during startup, so GPU acceleration is disabled for this model session.",
+    translate("chat.theAutoSelectedVulkanBackendStopped"),
 };
 
 /** The sentence for a CPU fallback reason, or null for one this build does not know. */
@@ -27,11 +28,11 @@ export function cpuFallbackMessage(
 const MMPROJ_FALLBACK_MESSAGES: Record<MmprojFallbackReason, string> = {
   // Three causes lead here (predicted no-fit, GPU alloc failure, crash), so name only the outcome.
   cpu_offload:
-    "Unsloth is running the vision projector in system memory rather than on the GPU. Image input remains available, but image processing may be slower.",
+    translate("chat.unslothIsRunningTheVisionProjector"),
   projector_incompatible:
-    "The vision projector is incompatible with the installed llama.cpp build, so Unsloth reloaded this model in text-only mode. Update Unsloth, then reload the model to restore image input.",
+    translate("chat.theVisionProjectorIsIncompatibleWith"),
   projector_startup_failure:
-    "The vision projector could not start on the GPU or CPU, so Unsloth reloaded this model in text-only mode. Free memory or check the GPU logs, then reload the model to restore image input.",
+    translate("chat.theVisionProjectorCouldNotStart"),
 };
 
 export function isTextOnlyMmprojFallback(
@@ -54,7 +55,7 @@ export function mmprojLoadNotice(
   return {
     title:
       reason === "cpu_offload"
-        ? `${modelName} loaded with vision on CPU`
+        ? translate("chat.loadedWithVisionOnCpu2", { v0: modelName })
         : `${modelName} loaded without vision`,
     description: mmprojFallbackMessage(reason),
   };
@@ -74,15 +75,15 @@ export function loadFallbackNotice(
 
   let suffix = "";
   if (cpuFallbackReason && textOnly) {
-    suffix = " on CPU, without vision";
+    suffix = translate("chat.onCpuWithoutVision");
   } else if (cpuFallbackReason) {
-    suffix = " on CPU";
+    suffix = translate("chat.onCpu");
   } else if (offload) {
     suffix = textOnly
       ? `${offload.titleSuffix}, without vision`
       : offload.titleSuffix;
   } else if (mmprojFallbackReason === "cpu_offload") {
-    suffix = " with vision on CPU";
+    suffix = translate("chat.withTextVisionOnCpu");
   } else if (textOnly) {
     suffix = " without vision";
   }

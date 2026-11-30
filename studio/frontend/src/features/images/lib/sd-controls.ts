@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 
@@ -137,11 +138,11 @@ const bakedKey = (b: VaryBuild) => [...new Set(b.baked_loras ?? [])].sort().join
  *  (no engine or no schema_version) is blocked rather than guessed. */
 export function varyBuildMismatch(image: VaryBuild & { schema_version?: number | null }, loaded: VaryBuild): string | null {
   if (!image.schema_version || !image.engine)
-    return "This image does not record which engine and build made it, so Vary cannot check it matches the current load.";
+    return translate("images.thisTextImageDoesNotRecordWhich");
   const differs: string[] = VARY_BUILD_KEYS.filter((k) => (image[k] ?? null) !== (loaded[k] ?? null));
   if (bakedKey(image) !== bakedKey(loaded)) differs.push("baked_loras");
   return differs.length
-    ? `This image came from a different build (${differs.map((k) => k.replace(/_/g, " ")).join(", ")}) than the current load, so the same seed would not give a nearby image. Load that build to vary it.`
+    ? translate("images.thisTextImageCameFromADifferent2", { v0: String(differs.map((k) => k.replace(/_/g, " ")).join(", ")) })
     : null;
 }
 
@@ -163,14 +164,14 @@ export function varyBlockedReason(
   if (build) return build;
   // Its noise was a blend of its seed and its variation seed, which no single seed reproduces.
   if (image.variation_strength)
-    return "This image already used a variation seed, so Vary cannot start from its noise. Restore it and change the variation seed instead.";
+    return translate("images.thisTextImageAlreadyUsedAVariation");
   const missing: string[] = [];
-  if (image.loras?.length && !loraCapable) missing.push("its LoRAs");
+  if (image.loras?.length && !loraCapable) missing.push(translate("images.itsLoras"));
   if (image.prompt_weighting === false && !capability?.prompt_weighting) missing.push("prompt weighting off");
-  if ((image.clip_skip ?? 1) > (capability?.clip_skip?.max ?? 1)) missing.push(`CLIP skip ${image.clip_skip}`);
-  if (image.cfg_rescale && !capability?.cfg_rescale) missing.push(`CFG rescale ${image.cfg_rescale}`);
+  if ((image.clip_skip ?? 1) > (capability?.clip_skip?.max ?? 1)) missing.push(translate("images.clipSkip6", { v0: image.clip_skip }));
+  if (image.cfg_rescale && !capability?.cfg_rescale) missing.push(translate("images.cfgRescale3", { v0: image.cfg_rescale }));
   return missing.length
-    ? `The current load cannot apply ${missing.join(", ")} from this image's recipe, so Vary would not match it.`
+    ? translate("images.theCurrentLoadCannotApplyFrom2", { v0: String(missing.join(", ")) })
     : null;
 }
 
@@ -189,19 +190,19 @@ export function sdControlsNotRestored(
   const clipSkip = image.clip_skip ?? 1;
   const clipMax = capability?.clip_skip?.max;
   if (clipSkip > 1) {
-    if (clipMax === undefined) out.push(`CLIP skip ${clipSkip}`);
-    else if (clipSkip > clipMax) out.push(`CLIP skip ${clipSkip} (clamped to ${clipMax})`);
+    if (clipMax === undefined) out.push(translate("images.clipSkip6", { v0: clipSkip }));
+    else if (clipSkip > clipMax) out.push(translate("images.clipSkipClampedTo4", { v0: clipSkip, v1: clipMax }));
   }
   const rescale = image.cfg_rescale ?? 0;
   if (rescale) {
     const hi = capability?.cfg_rescale ? Math.min(1, capability.cfg_rescale.max) : undefined;
-    if (hi === undefined) out.push(`CFG rescale ${rescale}`);
-    else if (rescale > hi) out.push(`CFG rescale ${rescale} (clamped to ${hi})`);
+    if (hi === undefined) out.push(translate("images.cfgRescale3", { v0: rescale }));
+    else if (rescale > hi) out.push(translate("images.cfgRescaleClampedTo2", { v0: rescale, v1: hi }));
   }
   if (image.variation_strength && !capability?.variation_seed) {
     out.push(
       image.variation_seed != null
-        ? `variation seed ${image.variation_seed} (strength ${image.variation_strength})`
+        ? translate("images.variationSeedStrength2", { v0: image.variation_seed, v1: image.variation_strength })
         : `variation strength ${image.variation_strength}`,
     );
   }
@@ -240,11 +241,11 @@ export function sdControlsRecipeRows(image: {
   variation_strength?: number | null;
 }): [string, string][] {
   const rows: [string, string][] = [];
-  if (image.clip_skip) rows.push(["CLIP skip", String(image.clip_skip)]);
-  if (image.cfg_rescale) rows.push(["CFG rescale", String(image.cfg_rescale)]);
+  if (image.clip_skip) rows.push([translate("images.clipSkip"), String(image.clip_skip)]);
+  if (image.cfg_rescale) rows.push([translate("images.cfgRescale"), String(image.cfg_rescale)]);
   if (image.variation_strength && image.variation_seed != null) {
     rows.push([
-      "Variation",
+      translate("images.variation"),
       `${image.variation_seed} @ ${image.variation_strength}`,
     ]);
   }

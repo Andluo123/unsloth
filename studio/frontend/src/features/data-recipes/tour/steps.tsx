@@ -15,7 +15,7 @@ export function buildDataRecipesTourSteps({
     {
       id: "new",
       target: "recipes-new",
-      title: "Build a dataset",
+      title: translate("dataRecipes.buildADataset"),
       body: (
         <>{translate("data-recipes.aRecipeTurnsRawDocumentsInto")}</>
       ),
@@ -29,7 +29,7 @@ export function buildDataRecipesTourSteps({
       ? {
           id: "list",
           target: "recipes-list",
-          title: "Your recipes",
+          title: translate("dataRecipes.yourRecipes"),
           body: (
             <>{translate("data-recipes.openOneToEditItsSteps")}</>
           ),
@@ -37,7 +37,7 @@ export function buildDataRecipesTourSteps({
       : {
           id: "templates",
           target: "recipes-templates",
-          title: "Learning recipes",
+          title: translate("dataRecipes.learningRecipes"),
           body: (
             <>{translate("data-recipes.workedExamplesYouCanOpenAnd")}</>
           ),

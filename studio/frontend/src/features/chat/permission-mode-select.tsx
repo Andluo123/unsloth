@@ -6,7 +6,7 @@ import type { ComponentType } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useFullAccessAllowed } from "@/features/auth/account-session";
 import { useSettingsDialogStore } from "@/features/settings";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import {
   AlertDialog,
@@ -89,26 +89,26 @@ export const PERMISSION_MODE_OPTIONS: readonly {
 }[] = [
   {
     value: "ask",
-    label: "Ask for approval",
-    description: "Ask before using tools or the internet",
+    label: translate("settings.general.permissions.names.ask"),
+    description: translate("chat.askBeforeUsingToolsOrThe"),
     icon: ApprovalHandIcon,
   },
   {
     value: "auto",
-    label: "Approve for me",
-    description: "Only ask for actions that look risky",
+    label: translate("settings.general.permissions.names.auto"),
+    description: translate("chat.onlyAskForActionsThatLook"),
     icon: ShieldCheckGlyph,
   },
   {
     value: "off",
-    label: "Run automatically",
-    description: "Never ask, but keep code in the sandbox",
+    label: translate("settings.general.permissions.names.off"),
+    description: translate("chat.neverAskButKeepCodeIn"),
     icon: SparklesGlyph,
   },
   {
     value: "full",
-    label: "Full access",
-    description: "Full access to your computer",
+    label: translate("settings.general.permissions.names.full"),
+    description: translate("chat.fullAccessToYourComputer"),
     icon: ShieldAlertGlyph,
   },
 ] as const;
@@ -116,18 +116,18 @@ export const PERMISSION_MODE_OPTIONS: readonly {
 const FULL_ACCESS_SCOPES = [
   {
     icon: Folder01Icon,
-    title: "Files",
-    description: "Read, change or delete any file you can access",
+    title: translate("shell.search.tabs.files"),
+    description: translate("chat.readChangeOrDeleteAnyFile"),
   },
   {
     icon: ComputerTerminal01Icon,
-    title: "Commands",
-    description: "Run terminal and Python code, install packages",
+    title: translate("chat.commands"),
+    description: translate("chat.runTerminalAndPythonCodeInstall"),
   },
   {
     icon: InternetIcon,
-    title: "Internet",
-    description: "Browse, send data and use MCP tools",
+    title: translate("chat.internet"),
+    description: translate("chat.browseSendDataAndUseMcp"),
   },
 ] as const;
 
@@ -494,15 +494,11 @@ export function FullAccessConfirmContent({
               opener: returnFocusRef.current,
             });
           }}
-        >
-          Learn more
-        </button>
+        >{t("browser.siteInfo.learnMore")}</button>
       </p>
       <AlertDialogFooter className="mt-1">
-        <AlertDialogCancel variant="muted">Cancel</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" onClick={onConfirm}>
-          Confirm
-        </AlertDialogAction>
+        <AlertDialogCancel variant="muted">{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+        <AlertDialogAction variant="destructive" onClick={onConfirm}>{t("chat.confirm")}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   );

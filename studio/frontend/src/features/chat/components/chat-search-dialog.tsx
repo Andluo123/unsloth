@@ -17,7 +17,7 @@ import {
   useShortcutLabel,
 } from "@/features/settings/hooks/use-shortcut";
 import type { ShortcutId } from "@/features/settings/lib/keyboard-shortcuts";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { MessageCircleIcon, TestTubeOutlineIcon } from "@/lib/hugeicons-derived";
 import { cn } from "@/lib/utils";
 import {
@@ -157,7 +157,7 @@ const ACTIONS: Action[] = [
   },
 ];
 
-const NAVIGATION_KEYS = new Set(["ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"]);
+const NAVIGATION_KEYS = new Set(["ArrowUp", "ArrowDown", translate("assistantUi.home"), "End", "PageUp", "PageDown"]);
 
 const ROW_CLASS =
   "relative flex cursor-pointer select-none items-center gap-3 rounded-full px-3 py-2.5 text-sm outline-hidden data-selected:bg-muted data-selected:text-foreground";
@@ -442,7 +442,7 @@ export function ChatSearchDialog() {
             type="button"
             onClick={close}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.stopPropagation();
+              if (e.key === translate("components.enter")) e.stopPropagation();
             }}
             className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={t("common.close")}
@@ -469,7 +469,7 @@ export function ChatSearchDialog() {
               onClick={() => switchTab(entry)}
               // cmdk runs the highlighted row on Enter; a focused tab must only switch.
               onKeyDown={(e) => {
-                if (e.key === "Enter") e.stopPropagation();
+                if (e.key === translate("components.enter")) e.stopPropagation();
               }}
               className={cn(
                 "shrink-0 rounded-full px-3 py-1 text-ui-13 font-medium transition-colors",
@@ -553,9 +553,9 @@ export function ChatSearchDialog() {
 
 const FORMAT_LABELS: Partial<Record<ModelInventoryFormat, string>> = {
   gguf: "GGUF",
-  safetensors: "Safetensors",
-  checkpoint: "Safetensors",
-  adapter: "Adapter",
+  safetensors: translate("assistantUi.safetensors"),
+  checkpoint: translate("assistantUi.safetensors"),
+  adapter: translate("chat.adapter"),
 };
 
 function downloadedModelRows(
@@ -573,7 +573,7 @@ function downloadedModelRows(
     )
     .map(
       (row): Row => ({
-        key: `hub-cache:${row.id}`,
+        key: translate("chat.hubCache2", { v0: row.id }),
         kind: "models",
         title: row.repoId,
         time: row.lastModified ?? 0,
@@ -595,7 +595,7 @@ function downloadedModelRows(
     .map((row): Row => {
       const title = row.displayName || row.title;
       return {
-        key: `hub-local:${row.id}`,
+        key: translate("chat.hubLocal2", { v0: row.id }),
         kind: "models",
         title,
         time: row.updatedAt ?? 0,

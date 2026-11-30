@@ -19,6 +19,7 @@ import type {
   Tokenizer,
 } from "micromark-util-types";
 import { openCodeSpanTail } from "./markdown-code-spans.ts";
+import { translate } from "@/i18n";
 
 declare module "micromark-util-types" {
   interface TokenTypeMap {
@@ -379,7 +380,7 @@ const escapedMathFromMarkdown: FromMarkdownExtension = {
       const node = this.stack.at(-1);
       if (node?.type !== "inlineMath") {
         throw new Error(
-          "escaped inline math did not produce an inlineMath node",
+          translate("lib.escapedInlineMathDidNotProduce"),
         );
       }
       this.exit(token);

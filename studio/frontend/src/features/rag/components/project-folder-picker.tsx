@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import {
   pickNativeDocumentFolder,
@@ -66,9 +66,9 @@ export function ProjectFolderPicker({
         onChange((current) => current.filter((f) => !expired.includes(f)));
         toast.info(
           expired.length === 1
-            ? "A picked folder expired"
+            ? translate("rag.aPickedFolderExpired")
             : `${expired.length} picked folders expired`,
-          { description: "Add them again to link them." },
+          { description: translate("rag.addThemAgainToLinkThem") },
         );
       },
       Math.max(0, soonest - EXPIRY_GRACE_MS - Date.now()),
@@ -137,7 +137,7 @@ export function ProjectFolderPicker({
           aria-label={t("rag.addFolder")}
           title={
             supported
-              ? "Choose a local folder"
+              ? t("rag.chooseALocalFolder")
               : sourceFolderUnavailableMessage(isTauri)
           }
           className={cn(

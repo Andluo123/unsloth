@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useIsAccountOwner } from "@/features/auth";
 import {
   type NativeDocumentFolderSelection,
@@ -170,8 +170,8 @@ export function WorkingFolderPicker({
             ) : (
               <span className="truncate text-ui-12 text-muted-foreground">
                 {chosen
-                  ? "Tools read and write files here."
-                  : "Unsloth keeps this project's files in a folder of its own."}
+                  ? t("chat.toolsReadAndWriteFilesHere")
+                  : t("chat.unslothKeepsThisProjectSFiles")}
               </span>
             )}
           </div>
@@ -202,7 +202,7 @@ export function WorkingFolderPicker({
                 const path = detail.path;
                 if (!path) return;
                 void copyToClipboard(path).then((copied) => {
-                  if (copied) toast.success("Folder path copied");
+                  if (copied) toast.success(translate("chat.folderPathCopied"));
                   else toast.error("Could not copy the folder path");
                 });
               }}
@@ -236,7 +236,7 @@ export function WorkingFolderPicker({
             disabled={!available || disabled || picking}
             onClick={() => void change(true)}
           >
-            {picking ? "Choosing…" : value ? "Change folder" : "Choose folder"}
+            {picking ? "Choosing…" : value ? t("chat.changeFolder") : t("chat.chooseFolder")}
           </Button>
         </div>
       </div>
@@ -246,14 +246,14 @@ export function WorkingFolderPicker({
           role={needsReselect ? "alert" : undefined}
         >
           {needsReselect
-            ? "Choose the folder again to retry, or use the managed folder."
+            ? t("chat.chooseTheFolderAgainToRetry")
             : !isTauri
               ? isOwner
-                ? "Choosing a folder here works on this computer with remote access off. Otherwise use Unsloth Desktop, or the managed folder."
-                : "Only the owner can choose a local working folder."
+                ? t("chat.choosingAFolderHereWorksOn")
+                : t("chat.onlyTheOwnerCanChooseA")
               : !isOwner
-                ? "Only the owner can choose a local working folder."
-                : "Folder selection is unavailable with this connection."}
+                ? t("chat.onlyTheOwnerCanChooseA")
+                : t("chat.folderSelectionIsUnavailableWithThis")}
         </p>
       )}
       {browsing && (

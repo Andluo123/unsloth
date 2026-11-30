@@ -6,6 +6,7 @@ import { apiUrl } from "@/lib/api-base";
 import { downloadShortLivedUrl } from "@/lib/native-files";
 
 import { sandboxFilePath, sandboxRoutePrefix } from "./sandbox-files";
+import { translate } from "@/i18n";
 
 // Stream directly to disk: artifacts can be gigabytes.
 export async function saveSandboxFile(
@@ -19,7 +20,7 @@ export async function saveSandboxFile(
     const response = await authFetch(apiUrl(`/api/inference/sandbox-download-link?${query}`), {
       method: "POST",
     });
-    if (!response.ok) throw new Error(`Download refused (${response.status})`);
+    if (!response.ok) throw new Error(translate("assistantUi.downloadRefused2", { v0: response.status }));
     const { token } = (await response.json()) as { token: string };
     const separator = path.includes("?") ? "&" : "?";
     return apiUrl(`${path}${separator}download_token=${encodeURIComponent(token)}`);

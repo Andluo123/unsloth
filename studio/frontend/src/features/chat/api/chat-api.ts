@@ -71,6 +71,7 @@ import {
   lengthStopCause,
   windowEvidenceCount,
 } from "./generation-length.ts";
+import { translate } from "@/i18n";
 
 export const CHAT_HISTORY_UPDATED_EVENT = "unsloth-chat-history-updated";
 // Bumped with that event so other tabs, which never receive it, can drop stale caches.
@@ -174,8 +175,8 @@ async function threadWriteFetch(
 export class StreamInterruptedError extends Error {
   constructor() {
     super(
-      "Response interrupted: the connection dropped before the model finished. " +
-        "Use Retry to regenerate.",
+      translate("chat.responseInterruptedTheConnectionDroppedBefore") +
+        translate("chat.useRetryToRegenerate"),
     );
     this.name = "StreamInterruptedError";
   }
@@ -330,7 +331,7 @@ export function notifyChatProjectsUpdated(): void {
 }
 
 function parseErrorText(status: number, body: unknown): string {
-  return formatApiErrorBody(body) ?? `Request failed (${status})`;
+  return formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: status });
 }
 
 /** `/api/inference/load` and `/unload` pad their body so a proxy cannot time the request out,
@@ -469,11 +470,11 @@ export async function loadModel(
   const preparedToken = await prepareHfTokenForUse(payload.hf_token);
   // Tagged so auto-load can tell a user cancellation from a backend rejection.
   if (!preparedToken.proceed)
-    throw Object.assign(new Error("Model load cancelled."), {
+    throw Object.assign(new Error(translate("chat.modelLoadCancelled")), {
       unslothUserCancelled: true,
     });
   if (options?.signal?.aborted)
-    throw options.signal.reason ?? new DOMException("Aborted", "AbortError");
+    throw options.signal.reason ?? new DOMException(translate("audio.aborted"), "AbortError");
   await options?.beforeRequest?.();
   options?.onRequestStart?.();
   // Announced after the token prompt so a cancelled load never shows a row.
@@ -491,7 +492,7 @@ export async function loadModel(
           body: JSON.stringify(wireLoadRequest(payload, preparedToken.token)),
           signal: options?.signal,
         });
-        const loaded = await parseJsonOrThrow<LoadModelResponse>(response, "Model load");
+        const loaded = await parseJsonOrThrow<LoadModelResponse>(response, translate("chat.modelLoad"));
         // Pass both identities: a cached Hub candidate loads by loadId while the runtime keeps `loaded.model`.
         showCarveoutAdvice(loaded.carveout_advice, loaded.model, payload.model_path);
         showLoadWarning(loaded.memory_warning);
@@ -550,7 +551,7 @@ export async function validateModel(
 ): Promise<ValidateModelResponse> {
   const preparedToken = await prepareHfTokenForUse(payload.hf_token);
   if (!preparedToken.proceed)
-    throw Object.assign(new Error("Model load cancelled."), {
+    throw Object.assign(new Error(translate("chat.modelLoadCancelled")), {
       unslothUserCancelled: true,
     });
   options?.signal?.throwIfAborted();
@@ -623,7 +624,7 @@ export async function unloadModel(payload: UnloadModelRequest): Promise<void> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  await parseJsonOrThrow<unknown>(response, "Model unload");
+  await parseJsonOrThrow<unknown>(response, translate("chat.modelUnload"));
   // Only after a confirmed unload; a rejected one leaves the model resident.
   dismissCarveoutAdviceForModel(payload.model_path);
 }
@@ -984,7 +985,7 @@ export interface SidebarRowsPage {
 export class SidebarCursorRejectedError extends Error {
   readonly cursorRejected = true;
   constructor() {
-    super("Sidebar page cursor rejected");
+    super(translate("chat.sidebarPageCursorRejected"));
     this.name = "SidebarCursorRejectedError";
   }
 }
@@ -1092,7 +1093,7 @@ export async function uploadChatAttachmentOriginal(
   epoch = getAuthSessionEpoch(),
 ): Promise<{ sha256: string; sizeBytes: number }> {
   const sameAccount = () => {
-    if (getAuthSessionEpoch() !== epoch) throw new Error("The account changed during the upload.");
+    if (getAuthSessionEpoch() !== epoch) throw new Error(translate("chat.theAccountChangedDuringTheUpload"));
   };
   sameAccount();
   const form = new FormData();
@@ -1812,7 +1813,7 @@ export async function buildBackendChatExport(
   } catch {
     data = null;
   }
-  if (!data) throw new Error("The chat export did not download completely.");
+  if (!data) throw new Error(translate("chat.theChatExportDidNotDownload"));
   return data;
 }
 
@@ -2207,7 +2208,7 @@ export async function* streamChatCompletions(
   }
 
   if (!response.body) {
-    throw new Error("Stream response missing body");
+    throw new Error(translate("chat.streamResponseMissingBody"));
   }
 
   const reader = response.body.getReader();
@@ -2271,7 +2272,7 @@ export async function* streamChatCompletions(
           | OpenAIChatChunk
           | { type?: string; content?: string; error?: { message?: string } };
         if ("error" in parsed && parsed.error) {
-          throw new Error(parsed.error.message || "Stream error");
+          throw new Error(parsed.error.message || translate("chat.streamError"));
         }
         if ("type" in parsed && parsed.type === "skill_load") {
           yield { _toolEvent: skillLoadCardEvent(parsed) } as unknown as OpenAIChatChunk;

@@ -10,6 +10,7 @@ import {
 import type { PinnedChatsFallbackState } from "./pinned-chats-transport.ts";
 import { PIN_JOURNAL_PREFIX } from "../stores/pinned-chats-store.ts";
 import { createNavigationNonce } from "../../../lib/navigation-nonce.ts";
+import { translate } from "@/i18n";
 
 export { PIN_JOURNAL_PREFIX };
 
@@ -47,7 +48,7 @@ export function createPinnedChatsJournal(storage: Storage, scope: string) {
       }
       const value = JSON.parse(raw) as Entry;
       if (!(value && Number.isFinite(value.order))) {
-        throw new Error("Invalid saved pin change");
+        throw new Error(translate("chat.invalidSavedPinChange"));
       }
       if (kind === "pending" || value.operation !== undefined) {
         value.operation = validatePinOperation(value.operation);
@@ -55,7 +56,7 @@ export function createPinnedChatsJournal(storage: Storage, scope: string) {
       if (kind === "fallback") {
         value.baseIds = validatePinnedIds(value.baseIds);
         if (!value.baseIds) {
-          throw new Error("Invalid saved pin state");
+          throw new Error(translate("chat.invalidSavedPinState"));
         }
       }
       observed[kind].add(key);

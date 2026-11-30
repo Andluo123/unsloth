@@ -21,11 +21,12 @@ import type {
   UploadedDocument,
 } from "../types/rag";
 import { noteRagAvailability, noteRagResponse } from "./rag-availability";
+import { translate } from "@/i18n";
 
 const RAG_BASE = "/api/rag";
 
 export function ragError(status: number, body: unknown): Error & { status: number } {
-  const message = formatApiErrorBody(body) ?? `Request failed (${status})`;
+  const message = formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: status });
   return Object.assign(new Error(message), { status });
 }
 
@@ -729,7 +730,7 @@ async function openEventStream(
     noteRagResponse(response.status, body);
     throw ragError(response.status, body);
   }
-  if (!response.body) throw new Error("Stream response missing body");
+  if (!response.body) throw new Error(translate("chat.streamResponseMissingBody"));
   return response.body;
 }
 
@@ -743,7 +744,7 @@ async function* boundedEventStream<T>(
   stallMs?: number,
 ): AsyncGenerator<T> {
   if (activeRagStreams >= MAX_RAG_STREAMS) {
-    throw new Error("RAG stream capacity reached");
+    throw new Error(translate("rag.ragStreamCapacityReached"));
   }
   activeRagStreams += 1;
   try {

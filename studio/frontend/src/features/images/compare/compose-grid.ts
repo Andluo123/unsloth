@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** The labelled grid image: layout after AUTOMATIC1111's images.draw_grid_annotations (font size (w + h) / 25,
@@ -136,11 +137,11 @@ export function gridLayout(input: GridLayoutInput, measure: MeasureText): GridLa
     );
   }
   // Cannot happen with bounded label bands; refused here rather than failing inside canvas allocation.
-  if (fitScale(layout) < 1) throw new Error(`the grid is too large to draw (${layout.width}x${layout.height})`);
+  if (fitScale(layout) < 1) throw new Error(translate("images.theGridIsTooLargeTo2", { v0: layout.width, v1: layout.height }));
   return layout;
 }
 
-const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const FONT = translate("images.uiSansSerifSystemUiApple");
 
 /** Draw the grid; `images[i]` null = a cell that did not run (stopped or failed), drawn as a grey placeholder. */
 export function drawGrid(
@@ -253,10 +254,10 @@ export function gridInfotext(input: {
   parts.push("Script: X/Y/Z plot");
   for (const axis of input.axes) {
     parts.push(`${axis.name} Type: ${quote(axis.type)}`, `${axis.name} Values: ${quote(axis.text)}`);
-    if (axis.fixed) parts.push(`Fixed ${axis.name} Values: ${quote(axis.fixed.join(", "))}`);
+    if (axis.fixed) parts.push(translate("images.fixedValues2", { v0: axis.name, v1: String(quote(axis.fixed.join(", "))) }));
   }
   const lines = [input.prompt];
-  if (input.negativePrompt) lines.push(`Negative prompt: ${input.negativePrompt}`);
+  if (input.negativePrompt) lines.push(translate("images.negativePrompt2", { v0: input.negativePrompt }));
   lines.push(parts.join(", "));
   return lines.join("\n");
 }

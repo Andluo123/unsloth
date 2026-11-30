@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -42,14 +42,14 @@ function describeOverride(override: ApiModelOverride): string[] {
     parts.push(`${override.engine_parallelism} parallel`);
   }
   if (override.engine_kv_cache_dtype === "fp8") {
-    parts.push("FP8 KV cache");
+    parts.push(translate("apiMonitor.fp8KvCache"));
   }
   if (override.engine_seed != null) {
     parts.push(`seed ${override.engine_seed}`);
   }
   if (override.engine_gpu_memory_utilization != null) {
     parts.push(
-      `${Math.round(override.engine_gpu_memory_utilization * 100)}% GPU memory`,
+      translate("apiMonitor.gpuMemory2", { v0: String(Math.round(override.engine_gpu_memory_utilization * 100)) }),
     );
   }
   if (override.load_in_4bit === false && (override.engine ?? "auto") === "auto") {
@@ -90,14 +90,14 @@ function describeOverride(override: ApiModelOverride): string[] {
     parts.push(`load ${override.load_mode}`);
   }
   if (override.spec_draft_cache_type) {
-    parts.push(`draft KV ${override.spec_draft_cache_type}`);
+    parts.push(translate("apiMonitor.draftKv2", { v0: override.spec_draft_cache_type }));
   }
   // 0 is a valid choice for both, so compare against undefined.
   if (override.ctx_checkpoints !== undefined) {
     parts.push(plural(override.ctx_checkpoints, "checkpoint"));
   }
   if (override.cache_ram !== undefined) {
-    parts.push(`cache RAM ${override.cache_ram} MiB`);
+    parts.push(translate("apiMonitor.cacheRamMib2", { v0: override.cache_ram }));
   }
   if (override.tensor_parallel) {
     parts.push("tensor parallel");
@@ -106,13 +106,13 @@ function describeOverride(override: ApiModelOverride): string[] {
     parts.push("vision off");
   }
   if (override.gpu_memory_mode === "manual") {
-    parts.push("manual GPU memory");
+    parts.push(translate("apiMonitor.manualGpuMemory"));
   }
   if (override.gpu_layers != null) {
-    parts.push(plural(override.gpu_layers, "GPU layer"));
+    parts.push(plural(override.gpu_layers, translate("apiMonitor.gpuLayer")));
   }
   if (override.n_cpu_moe) {
-    parts.push(`${plural(override.n_cpu_moe, "MoE layer")} on CPU`);
+    parts.push(translate("apiMonitor.onCpu2", { v0: String(plural(override.n_cpu_moe, "MoE layer")) }));
   }
   if (override.gpu_ids?.length) {
     parts.push(`GPU ${override.gpu_ids.join(", ")}`);
@@ -154,7 +154,7 @@ export function SavedModelSettingsPanel(): ReactElement {
       setError(
         err instanceof Error
           ? err.message
-          : "Could not load saved model settings",
+          : translate("apiMonitor.couldNotLoadSavedModelSettings"),
       );
     }
   }, []);
@@ -238,7 +238,7 @@ export function SavedModelSettingsPanel(): ReactElement {
                     {modelId}
                   </span>
                   <span className="min-w-0 break-words text-ui-11 text-muted-foreground">
-                    {summary.length > 0 ? summary.join(" · ") : "App defaults"}
+                    {summary.length > 0 ? summary.join(" · ") : translate("apiMonitor.appDefaults")}
                   </span>
                 </div>
                 <Button
@@ -251,7 +251,7 @@ export function SavedModelSettingsPanel(): ReactElement {
                   onClick={() => void forget(modelId)}
                 >
                   {forgetting.has(modelId) ? (
-                    <Spinner label="Forgetting" />
+                    <Spinner label={translate("apiMonitor.forgetting")} />
                   ) : (
                     <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} />
                   )}

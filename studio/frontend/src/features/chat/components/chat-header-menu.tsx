@@ -150,9 +150,10 @@ function TemporaryChatButton({
   temporary: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const label = temporary
-    ? "Turn off temporary chat"
-    : "Turn on temporary chat";
+    ? t("chat.turnOffTemporaryChat")
+    : t("chat.turnOnTemporaryChat");
   return (
     <Tooltip>
       <TooltipTrigger asChild={true}>

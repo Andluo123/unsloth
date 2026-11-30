@@ -3,15 +3,16 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export const EXTERNAL_IMPORT_SOURCES = ["cursor", "claude", "codex"] as const;
 
 export type ExternalImportSource = (typeof EXTERNAL_IMPORT_SOURCES)[number];
 
 export const EXTERNAL_IMPORT_LABELS: Record<ExternalImportSource, string> = {
-  cursor: "Cursor",
-  claude: "Claude Code",
-  codex: "Codex",
+  cursor: translate("settings.cursor"),
+  claude: translate("settings.claudeCode"),
+  codex: translate("settings.codex"),
 };
 
 export type ExternalImportStatus = {
@@ -28,7 +29,7 @@ export type ExternalImportResult = {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await authFetch(path, init);
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "External import failed"));
+    throw new Error(await readFastApiError(res, translate("settings.externalImportFailed")));
   }
   return res.json();
 }

@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export interface YoutubeTranscript {
   videoId: string;
@@ -32,7 +33,7 @@ export async function fetchYoutubeTranscript(
   if (!response.ok) {
     throw new Error(
       formatApiErrorBody(body) ??
-        `Could not fetch the transcript (${response.status})`,
+        translate("chat.couldNotFetchTheTranscript2", { v0: response.status }),
     );
   }
   return body as YoutubeTranscript;

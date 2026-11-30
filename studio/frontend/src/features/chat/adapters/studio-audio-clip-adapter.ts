@@ -18,6 +18,7 @@ import {
   type StudioDictationSession,
   isMissingDeviceError,
 } from "./studio-web-speech-dictation-adapter";
+import { translate } from "@/i18n";
 
 // WAV, not MediaRecorder webm: the attachment path routes webm as video.
 export function listenForAudioClip(
@@ -178,8 +179,8 @@ export function listenForAudioClip(
       console.error("Microphone error:", error);
       toast.error(
         isMissingDeviceError(error)
-          ? "No microphone was found."
-          : "Could not access the microphone.",
+          ? translate("chat.noMicrophoneWasFound")
+          : translate("chat.couldNotAccessTheMicrophone"),
       );
       markDictationFailed();
       finish("error");

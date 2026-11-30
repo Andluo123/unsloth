@@ -132,7 +132,7 @@ export function YoutubeTranscriptPrompt({
           <div className="truncate text-sm">
             {fetching
               ? "Fetching the transcript…"
-              : "Attach this video's transcript?"}
+              : t("chat.attachThisVideoSTranscript")}
           </div>
         </div>
         {fetching ? (
@@ -145,9 +145,7 @@ export function YoutubeTranscriptPrompt({
               size="sm"
               className="h-7 px-2 text-xs text-muted-foreground"
               onClick={onClose}
-            >
-              Dismiss
-            </Button>
+            >{t("settings.resources.gpu.dismissNotice")}</Button>
             <Button
               type="button"
               size="sm"

@@ -16,26 +16,27 @@ import {
   diffWords,
 } from "./edit-diff";
 import type { AudioModelContext } from "./tools/types";
+import { translate } from "@/i18n";
 
 export const FIRERED_MAX_CHANGES = 5;
 /** The route's limit on one FireRedAudio instruction. */
 const FIRERED_INSTRUCTION_MAX_CHARS = 300;
 
-export const EDIT_TOO_LONG = `Keep the transcript under ${EDIT_DIFF_MAX_WORDS} words.`;
-export const FIRERED_TOO_MANY_CHANGES = `FireRedAudio applies at most ${FIRERED_MAX_CHANGES} changes. Make fewer changes, or use DotTTS Edit.`;
+export const EDIT_TOO_LONG = translate("audio.keepTheTranscriptUnderWords2", { v0: EDIT_DIFF_MAX_WORDS });
+export const FIRERED_TOO_MANY_CHANGES = translate("audio.fireredaudioAppliesAtMostChangesMake2", { v0: FIRERED_MAX_CHANGES });
 export const FIRERED_INSERT_AT_END =
-  "FireRedAudio can only insert before another word. Move the new words, or use DotTTS Edit.";
+  translate("audio.fireredaudioCanOnlyInsertBeforeAnother");
 export const FIRERED_CHANGE_TOO_LONG =
-  "Make each change shorter for FireRedAudio, or use DotTTS Edit.";
+  translate("audio.makeEachChangeShorterForFireredaudio");
 export const DOTS_BAD_CHARACTERS =
-  "Remove quotes and angle brackets from the changed words for DotTTS Edit.";
+  translate("audio.removeQuotesAndAngleBracketsFrom");
 export const DOTS_ANGLE_BRACKETS =
-  "Remove angle brackets from the transcript for DotTTS Edit.";
+  translate("audio.removeAngleBracketsFromTheTranscript");
 /** Mirrors `AudioRunEdit.markup` (max_length = 8000) so the cap is a hint here, not a 422. */
 export const DOTS_MARKUP_MAX_CHARS = 8000;
 export const DOTS_MARKUP_TOO_LONG =
-  "Make fewer changes at once for DotTTS Edit, or shorten the transcript.";
-export const DELIVERY_NEEDS_FIRERED = "Delivery changes need FireRedAudio.";
+  translate("audio.makeFewerChangesAtOnceFor");
+export const DELIVERY_NEEDS_FIRERED = translate("audio.deliveryChangesNeedFireredaudio");
 
 export type EditMode = "words" | "delivery";
 
@@ -152,7 +153,7 @@ const plural = (count: number, word: string) =>
 export const EDIT_ADAPTERS: Readonly<Record<string, EditAdapter>> = {
   dots_tts: {
     family: "dots_tts",
-    label: "DotTTS Edit",
+    label: translate("audio.dotttsEdit"),
     style: "markup",
     claims: STRUCTURAL_CLAIMS,
     maxChanges: null,
@@ -190,7 +191,7 @@ export const EDIT_ADAPTERS: Readonly<Record<string, EditAdapter>> = {
     maxChanges: null,
     delivery: null,
     howItEdits: () =>
-      "Speaks the whole edited sentence again in the recording's voice, in one pass.",
+      translate("audio.speaksTheWholeEditedSentenceAgain"),
     validateWords: (original, edited) =>
       changesBetween(original, edited) === null ? EDIT_TOO_LONG : null,
     // Vevo2 reads the edited `text` itself.
@@ -205,8 +206,8 @@ export const EDIT_ADAPTERS: Readonly<Record<string, EditAdapter>> = {
     delivery: { speed: [0.5, 2, 0.1], pitchSteps: [1, 6] },
     howItEdits: (changes) =>
       changes > 1
-        ? `Applies ${plural(changes, "change")}, one pass each, every pass editing the last one's result.`
-        : "Applies each change in its own pass, every pass editing the last one's result.",
+        ? translate("audio.appliesOnePassEachEveryPass2", { v0: String(plural(changes, "change")) })
+        : translate("audio.appliesEachChangeInItsOwn"),
     validateWords: (original, edited) => {
       const changes = changesBetween(original, edited);
       if (changes === null) return EDIT_TOO_LONG;
@@ -259,7 +260,7 @@ export function buildEditRun(
   const transcript = input.transcript.trim();
   const text =
     mode === "delivery"
-      ? transcript || input.sourceName?.trim() || "Recording"
+      ? transcript || input.sourceName?.trim() || translate("audio.recording")
       : input.edited.trim();
   const inputs: NonNullable<AudioTextRunRequest["inputs"]> = {};
   if (input.source) inputs.source = { ...input.source };
@@ -295,6 +296,6 @@ export function editPhaseLabel(
     : (run.edit?.instructions?.length ?? 0);
   if (passes <= 1) return null;
   return delivery
-    ? `Applying ${passes} delivery changes, one pass each`
-    : `Applying ${passes} changes, one pass each`;
+    ? translate("audio.applyingDeliveryChangesOnePassEach2", { v0: passes })
+    : translate("audio.applyingChangesOnePassEach2", { v0: passes });
 }

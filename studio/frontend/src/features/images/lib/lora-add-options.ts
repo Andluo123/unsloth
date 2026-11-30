@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { DiffusionLoraInfo } from "../api.ts";
+import { translate } from "@/i18n";
 
 export interface LoraAddOption {
   lora: DiffusionLoraInfo;
@@ -17,11 +18,11 @@ const GROUPS: { heading: string; match: (l: DiffusionLoraInfo) => boolean }[] =
   [
     { heading: "Fine-tuned in Unsloth", match: (l) => Boolean(l.fine_tuned) },
     {
-      heading: "On this device",
+      heading: translate("settings.appearance.custom.fontDeviceGroup"),
       match: (l) => !l.fine_tuned && l.source === "local",
     },
     {
-      heading: "From Hugging Face",
+      heading: translate("images.fromHuggingFace"),
       match: (l) => !l.fine_tuned && l.source !== "local",
     },
   ];

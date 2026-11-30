@@ -55,7 +55,7 @@ import {
   useHubModelSearch,
 } from "@/features/hub";
 import { useDebouncedValue, useWheelScrollRef } from "@/hooks";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { MicIcon } from "@/lib/mic-icon";
@@ -136,7 +136,7 @@ const DICTATION_LANGUAGES: { value: string; label: string }[] = [
 
 // Independent of UI locale: the voice or model may not support that language.
 const TTS_PREVIEW_TEXT =
-  "Hello from Unsloth! This is a preview of the selected voice.";
+  translate("settings.helloFromUnslothThisIsA");
 
 /** Curated Whisper models come from the Unsloth GGUF repos (stt_ggml_sidecar.py). */
 function sttModelSource(model: SttModel): string {
@@ -310,7 +310,7 @@ function SttModelPicker({
             className="h-8 pl-8 text-sm"
             autoFocus={true}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && items.length > 0) {
+              if (event.key === translate("components.enter") && items.length > 0) {
                 event.preventDefault();
                 void selectModel(items[0]);
               }

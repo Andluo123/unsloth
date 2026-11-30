@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -19,18 +19,18 @@ const OPTIONS: { value: "auto" | "http" | "xet"; label: string; hint: string }[]
   [
     {
       value: "auto",
-      label: "Auto",
-      hint: "Picks the transport for this machine and switches to HTTP if Xet stalls or fails.",
+      label: translate("settings.sandbox.memoryAuto"),
+      hint: translate("hub.picksTheTransportForThisMachine"),
     },
     {
       value: "http",
       label: "HTTP",
-      hint: "Resumes from where it stopped if you cancel.",
+      hint: translate("hub.resumesFromWhereItStoppedIf"),
     },
     {
       value: "xet",
       label: "Xet",
-      hint: "Usually faster on a fresh download, but starts over if you cancel.",
+      hint: translate("hub.usuallyFasterOnAFreshDownload"),
     },
   ];
 

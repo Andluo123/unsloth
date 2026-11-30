@@ -55,6 +55,7 @@ import {
   createPortWakeSignal,
   waitForManagedServerPort,
 } from "./managed-server-port";
+import { translate } from "@/i18n";
 
 export type BackendStatus =
   | "checking"
@@ -102,12 +103,12 @@ type TauriInvoke = typeof import("@tauri-apps/api/core").invoke;
 function externalConflictMessage(preflight: DesktopPreflightResult) {
   if (preflight.reason === "desktop_owned_backend_active") {
     return preflight.port
-      ? `A desktop-owned Unsloth server for this install is already running on port ${preflight.port}. Quit the other desktop app instance, then try again.`
-      : "A desktop-owned Unsloth server for this install is already running. Quit the other desktop app instance, then try again.";
+      ? translate("lib.aDesktopOwnedUnslothServerFor3", { v0: preflight.port })
+      : translate("lib.aDesktopOwnedUnslothServerFor2");
   }
 
   if (preflight.reason === "desktop_owned_backend_starting") {
-    return "The desktop-owned Unsloth backend is still starting. Wait a moment, then try again.";
+    return translate("lib.theDesktopOwnedUnslothBackendIs");
   }
 
   // Unattributable backends are stepped over at launch; only a mutation refuses, with
@@ -115,8 +116,8 @@ function externalConflictMessage(preflight: DesktopPreflightResult) {
 
   if (preflight.reason?.startsWith("desktop_owned_backend_unmanageable:")) {
     return preflight.port
-      ? `A desktop-owned Unsloth backend on port ${preflight.port} cannot be safely controlled by this desktop app. Stop that backend, then reopen Unsloth.`
-      : "A desktop-owned Unsloth backend cannot be safely controlled by this desktop app. Stop that backend, then reopen Unsloth.";
+      ? translate("lib.aDesktopOwnedUnslothBackendOn2", { v0: preflight.port })
+      : translate("lib.aDesktopOwnedUnslothBackendCannot");
   }
 
   return preflight.port
@@ -246,7 +247,7 @@ export function useTauriBackend() {
       if (failures >= 3) {
         stopExternalServerPoll();
         setExternalServerPort(null);
-        setBackendError("External server is no longer responding");
+        setBackendError(translate("lib.externalServerIsNoLongerResponding"));
       }
     }, 15_000);
   }
@@ -309,7 +310,7 @@ export function useTauriBackend() {
       switch (preflight.disposition) {
         case "attached_ready": {
           if (!preflight.port) {
-            setBackendError("Desktop preflight found a backend without a port.");
+            setBackendError(translate("lib.desktopPreflightFoundABackendWithout"));
             return;
           }
           setApiBase(preflight.port);
@@ -322,7 +323,7 @@ export function useTauriBackend() {
         }
         case "owned_ready":
           if (!preflight.port) {
-            setBackendError("Desktop preflight found an owned backend without a port.");
+            setBackendError(translate("lib.desktopPreflightFoundAnOwnedBackend"));
             return;
           }
           setApiBase(preflight.port);
@@ -417,7 +418,7 @@ export function useTauriBackend() {
       if (msg.includes("already running")) {
         startingRef.current = false;
         setBackendError(
-          "Managed server is already running but did not report a port. Restart Unsloth and try again.",
+          translate("lib.managedServerIsAlreadyRunningBut"),
         );
         return;
       }
@@ -599,7 +600,7 @@ export function useTauriBackend() {
     setLogs([]);
     setElevationPackages([]);
     if (resume === "repair") {
-      setBackendError("Repair canceled before system packages were installed.", "repair-error");
+      setBackendError(translate("lib.repairCanceledBeforeSystemPackagesWere"), "repair-error");
       return;
     }
     setBackendStatus("not-installed");
@@ -728,7 +729,7 @@ export function useTauriBackend() {
 
       register<void>("repair-complete", () => {
         if (statusRef.current !== "repairing") return;
-        setProgressDetail("Repair complete");
+        setProgressDetail(translate("lib.repairComplete"));
       });
 
       register<string>("repair-failed", (e) => {
@@ -753,14 +754,14 @@ export function useTauriBackend() {
         startingRef.current = false;
         // The timeout message with the backend's output is more actionable than this one.
         if (startTimedOutRef.current) return;
-        setBackendError("Server stopped unexpectedly");
+        setBackendError(translate("lib.serverStoppedUnexpectedly"));
       });
 
       // A hung backend never closes stdout, so server-crashed never fires; payload carries its tail.
       register<string>("server-start-timeout", (e) => {
         startingRef.current = false;
         startTimedOutRef.current = true;
-        setBackendError(e.payload || "The Unsloth backend did not start in time");
+        setBackendError(e.payload || translate("lib.theUnslothBackendDidNotStart"));
       });
 
       register<string>("server-log", (e) => {
@@ -805,7 +806,7 @@ export function useTauriBackend() {
       const detail =
         event instanceof CustomEvent && typeof event.detail === "string"
           ? event.detail
-          : "Desktop authentication failed. Update or repair the managed Unsloth install, then restart Unsloth.";
+          : translate("auth.desktopAuthenticationFailedUpdateOrRepair");
       setAuthFailure(detail);
     };
     window.addEventListener("tauri-auth-failed", onAuthFailed);

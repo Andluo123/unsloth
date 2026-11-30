@@ -7,18 +7,19 @@ import type {
   TrainingMethod,
 } from "@/types/training";
 import type { LoraVariant } from "../types/config";
+import { translate } from "@/i18n";
 
 const BACKEND_TRAINING_TYPE: Record<TrainingMethod, string> = {
   qlora: "LoRA/QLoRA",
   lora: "LoRA/QLoRA",
-  full: "Full Finetuning",
-  cpt: "Continued Pretraining",
+  full: translate("training.fullFinetuning"),
+  cpt: translate("export.continuedPretraining"),
 };
 
 const TRAINING_METHOD_LABELS: Record<TrainingMethod, string> = {
   qlora: "QLoRA",
   lora: "LoRA",
-  full: "Full",
+  full: translate("audio.full"),
   cpt: "CPT",
 };
 
@@ -63,7 +64,7 @@ export function parseBackendTrainingMethod(
   trainingType: unknown,
   loadIn4Bit: unknown,
 ): TrainingMethod {
-  if (trainingType === "Continued Pretraining") {
+  if (trainingType === translate("export.continuedPretraining")) {
     return "cpt";
   }
   if (trainingType === "LoRA/QLoRA") {

@@ -17,6 +17,7 @@ import type {
   TrainingSeriesPoint,
   TrainingStatusResponse,
 } from "../types/runtime";
+import { translate } from "@/i18n";
 
 const ACTIVE_TRAINING_PHASES = new Set<TrainingPhase>([
   "downloading_model",
@@ -68,7 +69,7 @@ const initialState: TrainingRuntimeState = {
   phase: "idle",
   isTrainingRunning: false,
   evalEnabled: false,
-  message: "Ready to train",
+  message: translate("training.readyToTrain"),
   error: null,
   warnings: [],
   parallel: null,

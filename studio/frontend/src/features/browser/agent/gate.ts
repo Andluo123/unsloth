@@ -7,6 +7,7 @@
 
 import type { ElementInfo } from "./page-agent";
 import { type AgentPermissions, ruleCovers, ruleFor } from "./permissions";
+import { translate } from "@/i18n";
 
 /** `prompt` is for the model; `ask`, `host` and `name` let the panel say it in the reader's language. */
 export type Question = {
@@ -79,7 +80,7 @@ export function navigationBlocks(url: string, policy: SitePolicy, permissions: A
   const { rule, site } = ruleFor(url, permissions);
   if (rule.browsing !== "block") return null;
   return site
-    ? `the user blocked ${site} in the agent's site permissions`
+    ? translate("browser.theUserBlockedInTheAgent2", { v0: site })
     : "the user only lets the agent open the sites they allowed in Settings";
 }
 
@@ -234,10 +235,10 @@ export function gateElement(
   if (ruleFor(pageUrl, permissions).rule.actions === "allow") return ALLOW;
   // Only a filled password makes it a sign-in; with the field empty, it still asks as any form send.
   if (submits && info.formHasPassword && info.formPasswordFilled) {
-    return { kind: "ask", ask: "signIn", host, name: "", prompt: `Sign in on ${host}?`, detail: describe(info) };
+    return { kind: "ask", ask: "signIn", host, name: "", prompt: translate("browser.signInOn2", { v0: host }), detail: describe(info) };
   }
   if (submits && (info.formHasPassword || info.formMethod === "post")) {
-    return { kind: "ask", ask: "submit", host, name: "", prompt: `Submit this form on ${host}?`, detail: describe(info) };
+    return { kind: "ask", ask: "submit", host, name: "", prompt: translate("browser.submitThisFormOn2", { v0: host }), detail: describe(info) };
   }
   // Links count fewer verbs; Enter in a field counts the form's default button as a click.
   const label = action === "submit" && info.submitter ? info.submitter : info.name;

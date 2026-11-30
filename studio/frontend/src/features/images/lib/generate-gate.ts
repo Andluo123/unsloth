@@ -1,10 +1,11 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 
 export const SWITCHING_MODEL_NOTICE =
-  "Switching models. Generate turns back on once the new model has loaded.";
-export const RELOAD_AND_GENERATE_LABEL = "Reload and generate";
+  translate("images.switchingModelsGenerateTurnsBackOn");
+export const RELOAD_AND_GENERATE_LABEL = translate("images.reloadAndGenerate");
 
 export interface GenerateGateInput {
   busy: string | null;
@@ -44,7 +45,7 @@ export function generateGate(input: GenerateGateInput): GenerateGate {
   return {
     disabled,
     action,
-    label: action === "reload" ? RELOAD_AND_GENERATE_LABEL : action === "queue" ? "Queue" : "Generate",
+    label: action === "reload" ? RELOAD_AND_GENERATE_LABEL : action === "queue" ? translate("composerSettings.queue") : translate("settings.mcp.tools.groups.generate"),
     notice: input.busy !== null ? null : switching ? SWITCHING_MODEL_NOTICE : reload,
   };
 }

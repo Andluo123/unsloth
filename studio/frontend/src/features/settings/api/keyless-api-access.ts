@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export type KeylessApiAccessScope = "off" | "inference" | "full";
 export type KeylessApiAccessExposure =
@@ -42,7 +43,7 @@ export async function loadKeylessApiAccess(): Promise<KeylessApiAccessSettings> 
   const res = await authFetch("/api/settings/keyless-api-access");
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to load keyless API access settings"),
+      await readFastApiError(res, translate("settings.failedToLoadKeylessApiAccess")),
     );
   }
   return fromApi(await res.json());
@@ -61,7 +62,7 @@ export async function updateKeylessApiAccess(
     throw new Error(
       await readFastApiError(
         res,
-        "Failed to update keyless API access settings",
+        translate("settings.failedToUpdateKeylessApiAccess"),
       ),
     );
   }
@@ -73,13 +74,13 @@ export function keylessAudience(
 ): string {
   switch (exposure) {
     case "public_url":
-      return "Anyone with your public URL";
+      return translate("settings.anyoneWithYourPublicUrl");
     case "network":
     case "private_lan":
-      return "Anyone on your network";
+      return translate("settings.anyoneOnYourNetwork");
     case "colab":
-      return "Anyone who can reach this Colab runtime";
+      return translate("settings.anyoneWhoCanReachThisColab");
     default:
-      return "Anything running on this computer";
+      return translate("settings.anythingRunningOnThisComputer");
   }
 }

@@ -13,6 +13,7 @@ import type {
   ResearchRun,
   ResearchSource,
 } from "../types/research";
+import { translate } from "@/i18n";
 
 export type ResearchConnectionState =
   | "idle"
@@ -107,7 +108,7 @@ function statusActivity(event: ResearchEvent): ResearchActivity | null {
   };
   switch (event.event) {
     case "run.created":
-      return { ...base, title: "Research requested", state: "complete" };
+      return { ...base, title: translate("chat.researchRequested"), state: "complete" };
     case "run.started":
       return event.data.status === "planning"
         ? null
@@ -115,36 +116,36 @@ function statusActivity(event: ResearchEvent): ResearchActivity | null {
             ...base,
             title:
               event.data.resumed || attempt > 0
-                ? "Research resumed"
-                : "Research started",
+                ? translate("chat.researchResumed")
+                : translate("chat.researchStarted"),
             state: "complete",
           };
     case "run.approved":
-      return { ...base, title: "Plan approved", state: "complete" };
+      return { ...base, title: translate("chat.planApproved"), state: "complete" };
     case "run.cancelRequested":
-      return { ...base, title: "Stopping research safely", state: "running" };
+      return { ...base, title: translate("chat.stoppingResearchSafely"), state: "running" };
     case "run.cancelled":
-      return { ...base, title: "Research cancelled", state: "cancelled" };
+      return { ...base, title: translate("chat.researchCancelled"), state: "cancelled" };
     case "run.retried":
       return {
         ...base,
-        title: `Started attempt ${attempt + 1}`,
-        detail: "Previous activity is preserved below.",
+        title: translate("chat.startedAttempt2", { v0: String(attempt + 1) }),
+        detail: translate("chat.previousActivityIsPreservedBelow"),
         state: "complete",
       };
     case "run.rebound":
       return {
         ...base,
-        title: "Moved to a new question",
-        detail: "Activity from the stopped question is preserved below.",
+        title: translate("chat.movedToANewQuestion"),
+        detail: translate("chat.activityFromTheStoppedQuestionIs"),
         state: "complete",
       };
     case "run.completed":
-      return { ...base, title: "Research completed", state: "complete" };
+      return { ...base, title: translate("chat.researchCompleted"), state: "complete" };
     case "run.failed":
       return {
         ...base,
-        title: "Research failed",
+        title: translate("chat.researchFailed"),
         detail: event.data.error ?? undefined,
         state: "failed",
       };
@@ -166,16 +167,16 @@ function findLastActivityIndex(
 export function researchPhaseTitle(phase: ResearchPhase | undefined): string {
   switch (phase) {
     case "planning":
-      return "Planning an approach";
+      return translate("chat.planningAnApproach");
     case "synthesis_audit":
-      return "Checking the evidence";
+      return translate("chat.checkingTheEvidence");
     case "synthesis":
     case "synthesis_recovery":
-      return "Writing the report";
+      return translate("chat.writingTheReport");
     case "decision":
-      return "Choosing the next step";
+      return translate("chat.choosingTheNextStep");
     default:
-      return "Working";
+      return translate("chat.working");
   }
 }
 
@@ -202,7 +203,7 @@ export function stepResultDetail(sourceCount: number, action?: string): string {
     return `${sourceCount} ${sourceCount === 1 ? "source" : "sources"} found`;
   }
   // A fetch never collects sources, so a count would read as a failure.
-  return action === "fetch" ? "Page read" : "No usable results";
+  return action === "fetch" ? translate("chat.pageRead") : translate("chat.noUsableResults");
 }
 
 export function researchProgressSummary(
@@ -379,7 +380,7 @@ function reduceActivity(
       attempt,
       kind: "plan",
       createdAt: event.createdAt,
-      title: "Research plan ready",
+      title: translate("chat.researchPlanReady"),
       plan: event.data.plan ?? event.run.plan ?? undefined,
       state: "action",
     });
@@ -413,8 +414,8 @@ function reduceActivity(
       createdAt: event.createdAt,
       title:
         event.data.title ??
-        (action === "fetch" ? "Reading a page" : "Searching the web"),
-      detail: action === "fetch" ? "Reading page" : "Web search",
+        (action === "fetch" ? translate("chat.readingAPage") : translate("chat.searchingTheWeb")),
+      detail: action === "fetch" ? translate("chat.readingPage") : translate("settings.chat.menu.webSearch"),
       state: "running",
       stepPosition: event.data.stepPosition ?? event.data.position,
       action,
@@ -474,7 +475,7 @@ function reduceActivity(
         state: event.event === "step.failed" ? "failed" : "complete",
         detail:
           event.event === "step.failed"
-            ? (event.data.error ?? "The tool could not complete this action.")
+            ? (event.data.error ?? translate("chat.theToolCouldNotCompleteThis"))
             : stepResultDetail(
                 event.data.sourceCount ?? activity.sources?.length ?? 0,
                 event.data.action ?? activity.action,
@@ -515,7 +516,7 @@ function reduceActivity(
         attempt,
         kind: "report",
         createdAt: event.createdAt,
-        title: "Writing the report",
+        title: translate("chat.writingTheReport"),
         state: "running",
       });
     }
@@ -1071,7 +1072,7 @@ export function ensureResearchRunFollowed(
             runId,
             error instanceof Error
               ? error.message
-              : "Research activity disconnected",
+              : translate("chat.researchActivityDisconnected"),
           );
       }
     } finally {

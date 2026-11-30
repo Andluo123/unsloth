@@ -15,6 +15,7 @@ import {
 import { type RunConfigRequest, runConfigInbox } from "./inbox";
 import { cancelEditedRunConfigImport } from "./receive-link";
 import { resolveRunConfigTarget } from "./target";
+import { translate } from "@/i18n";
 
 export type RunConfigNavigation = {
   id: string;
@@ -203,7 +204,7 @@ export function openRunConfigTarget(
       toast.error(
         error instanceof RunConfigResolutionError
           ? error.message
-          : "Could not resolve the shared model. Reopen the link to try again.",
+          : translate("modelPicker.couldNotResolveTheSharedModel"),
       );
     })
     .finally(() => toast.dismiss(loadingToast));

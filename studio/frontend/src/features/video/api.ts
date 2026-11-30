@@ -11,6 +11,7 @@ import { readFastApiError } from "@/lib/format-fastapi-error";
 import { parseLoadJson } from "@/lib/multi-model-refusal";
 import { withAllowOversizedLoad } from "@/lib/unified-memory-load-refusal";
 import type { RestyleStatusLike } from "./restyle-setup";
+import { translate } from "@/i18n";
 
 // `requested` null = left to the backend; `source` is "auto" or "explicit"; `reason` is the tooltip.
 export interface VideoResolvedControl {
@@ -482,7 +483,7 @@ export async function fetchGalleryVideoSignedUrl(id: string): Promise<string> {
   );
   if (!res.ok) throw new Error(await readFastApiError(res));
   const body = (await res.json()) as { url?: string };
-  if (!body.url) throw new Error("The server returned no video link.");
+  if (!body.url) throw new Error(translate("video.theServerReturnedNoVideoLink"));
   // Absolute because consumers bypass authFetch and Tauri resolves relative paths to the webview.
   return apiUrl(body.url);
 }
@@ -497,7 +498,7 @@ export async function fetchGalleryVideoThumbnail(
   if (!res.ok) throw new Error(await readFastApiError(res));
   const blob = await res.blob();
   // An empty 200 would cache a card that never renders and end every retry.
-  if (blob.size === 0) throw new Error("The thumbnail response was empty.");
+  if (blob.size === 0) throw new Error(translate("video.theThumbnailResponseWasEmpty"));
   return { url: URL.createObjectURL(blob), bytes: blob.size };
 }
 

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Measured preset (FLUX.3 Klein base, 50 steps): ~10% faster, LPIPS 0.016; 0.7 visibly drifted. */
@@ -7,7 +8,7 @@ export const FAST_CFG_INTERVAL_END = 0.8;
 export const FAST_CFG_STORAGE_KEY = "unsloth_images_fast_cfg";
 
 export const FAST_CFG_HINT =
-  "Lossy speed-up: skips the unconditional (negative prompt) pass for the last 20% of the steps, about 10% faster " +
+  translate("images.lossySpeedUpSkipsTheUnconditional") +
   "on FLUX.3 Klein base. Images change slightly; off keeps full CFG.";
 
 export function fastCfgAvailable(
@@ -42,10 +43,10 @@ export function fastCfgEndFromRecipe(r: { cfg_interval_end?: unknown }): number 
 
 export function fastCfgNotApplied(value: unknown, supported: boolean): string[] {
   const end = intervalOf(value);
-  return end !== undefined && !supported ? [`Fast CFG ${end} (not available for this model)`] : [];
+  return end !== undefined && !supported ? [translate("images.fastCfgNotAvailableForThis2", { v0: end })] : [];
 }
 
 export function fastCfgLabel(end: number | null | undefined): string | null {
   const value = intervalOf(end);
-  return value === undefined ? null : `On (CFG for the first ${Math.round(value * 100)}% of steps)`;
+  return value === undefined ? null : translate("images.onCfgForTheFirstOf2", { v0: String(Math.round(value * 100)) });
 }

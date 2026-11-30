@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { BackgroundEffect } from "./model.ts";
+import { translate } from "@/i18n";
 
 // Recursive ordered dither: low coordinate bits give the most significant rank bits.
 function orderedRank(column: number, row: number): number {
@@ -62,12 +63,12 @@ export function renderEffect(
 		![width, height].every((n) => Number.isSafeInteger(n) && n > 0) ||
 		source.length / 4 !== width * height
 	) {
-		throw new Error("Invalid image dimensions");
+		throw new Error(translate("chatBackground.invalidImageDimensions"));
 	}
 	const pixels = source.slice();
-	if (effect === "None") return pixels;
+	if (effect === translate("chatBackground.none")) return pixels;
 
-	if (effect === "Scanlines") {
+	if (effect === translate("chatBackground.scanlines")) {
 		for (let row = 0; row < height; row += 3) {
 			const end = (row + 1) * width * 4;
 			for (let offset = row * width * 4; offset < end; offset += 4) {
@@ -82,7 +83,7 @@ export function renderEffect(
 		return pixels;
 	}
 
-	const tileWidth = effect === "ASCII" ? 6 : effect === "Dither" ? 2 : 4;
+	const tileWidth = effect === "ASCII" ? 6 : effect === translate("chatBackground.dither") ? 2 : 4;
 	const tileHeight = effect === "ASCII" ? 8 : tileWidth;
 	const paper = light ? 255 : 0;
 	const index = (x: number, y: number) =>
@@ -99,7 +100,7 @@ export function renderEffect(
 			const center = index(left + tileWidth / 2, top + tileHeight / 2);
 			const color = source.subarray(center, center + 3);
 			const level = brightness(
-				effect === "Halftone" ? index(left, top) : center,
+				effect === translate("chatBackground.halftone") ? index(left, top) : center,
 			);
 			const density = Math.sqrt(light ? 1 - level : level);
 			const glyph = Math.min(9, Math.floor(density * 9));
@@ -122,7 +123,7 @@ export function renderEffect(
 									Math.min(1, radius + 0.5 - Math.hypot(dx - 1.5, dy - 1.5)),
 								);
 					for (let channel = 0; channel < 3; channel++) {
-						if (effect === "Dither") {
+						if (effect === translate("chatBackground.dither")) {
 							pixels[offset + channel] = dot[channel];
 						} else {
 							const texture =

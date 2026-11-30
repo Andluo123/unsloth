@@ -9,6 +9,7 @@ import {
   invalidateProjectSources,
   uploadProjectDocument,
 } from "./rag-api";
+import { translate } from "@/i18n";
 
 // Windows reserves these device names with any extension; ISO-8859-1 superscripts count as digits.
 const RESERVED_DEVICE_NAME =
@@ -79,7 +80,7 @@ export async function watchIngestion(
     if (terminal === "failed") {
       // The panel hides failed documents, so the source would silently never appear.
       toast.error(`Couldn't index ${filename}`, {
-        description: job.error ?? "Indexing failed",
+        description: job.error ?? translate("rag.indexingFailed"),
       });
     }
     announceProjectSourcesUpdated(projectId);
@@ -99,7 +100,7 @@ export async function saveMarkdownAsProjectSource(
   invalidateProjectSources(projectId);
   try {
     const result = await uploadProjectDocument(projectId, file);
-    if (!options.quiet) toast.success("Saved to project sources.");
+    if (!options.quiet) toast.success(translate("chat.savedToProjectSources"));
     void watchIngestion(projectId, result.jobId, result.filename || filename);
     return true;
   } catch (error) {

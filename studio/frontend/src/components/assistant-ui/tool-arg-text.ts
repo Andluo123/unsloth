@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ToolCallMessagePartStatus } from "@assistant-ui/react";
+import { translate } from "@/i18n";
 
 /** Caps the JSON branch: engines' max string lengths differ wildly (V8 throws, Safari balloons). */
 const MAX_SERIALISED_LENGTH = 100_000;
@@ -37,8 +38,8 @@ export const isToolCallCancelled = (
 ): boolean => status?.type === "incomplete" && status.reason === "cancelled";
 
 export function toolFallbackLabel(status?: ToolCallMessagePartStatus): string {
-  if (isToolCallCancelled(status)) return "Cancelled tool";
-  return isToolCallRunning(status) ? "Using tool" : "Used tool";
+  if (isToolCallCancelled(status)) return translate("assistantUi.cancelledTool");
+  return isToolCallRunning(status) ? translate("assistantUi.usingTool") : translate("assistantUi.usedTool");
 }
 
 export interface WebSearchToolNameState {
@@ -76,23 +77,23 @@ export function webSearchToolName(state: WebSearchToolNameState): string {
     }
     // Neutral: the action carries no match status, so finishing is no evidence of a match.
     return pattern
-      ? `Searched for "${pattern}" in ${page}`
+      ? translate("assistantUi.searchedForIn2", { v0: pattern, v1: page })
       : `Searched ${page}`;
   }
   if (isUrlFetch) {
     if (isRunning) return `Reading ${displayDomain || "page"}…`;
-    return displayDomain ? `Read ${displayDomain}` : "Read page";
+    return displayDomain ? `Read ${displayDomain}` : translate("assistantUi.readPage");
   }
   if (isImageOnly) {
-    if (isRunning) return `Finding images for “${imageLabel}”`;
+    if (isRunning) return translate("assistantUi.findingImagesFor3", { v0: imageLabel });
     return foundImages
-      ? `Found images for “${imageLabel}”`
-      : `No images for “${imageLabel}”`;
+      ? translate("assistantUi.foundImagesFor2", { v0: imageLabel })
+      : translate("assistantUi.noImagesFor2", { v0: imageLabel });
   }
-  if (!query) return isRunning ? "Searching…" : "Web Search";
+  if (!query) return isRunning ? "Searching…" : translate("assistantUi.webSearch");
   if (isRunning) return `Searching for "${query}"…`;
   return imageLabel && foundImages
-    ? `Searched "${query}" · images for ${imageLabel}`
+    ? translate("assistantUi.searchedImagesFor2", { v0: query, v1: imageLabel })
     : `Searched "${query}"`;
 }
 
@@ -110,7 +111,7 @@ export function knowledgeBaseToolName(
       ? `Searching documents for "${query}"…`
       : "Searching documents…";
   }
-  return query ? `Searched documents for "${query}"` : "Knowledge search";
+  return query ? translate("assistantUi.searchedDocumentsFor2", { v0: query }) : translate("assistantUi.knowledgeSearch");
 }
 
 // Strip the fence core/inference/browser_agent.py puts around page text: the card shows the page.

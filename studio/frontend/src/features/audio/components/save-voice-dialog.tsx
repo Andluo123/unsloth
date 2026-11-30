@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -100,7 +100,7 @@ function SaveVoiceForm({
       await onSubmit({ name: clean, transcript: transcript.trim(), language });
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : "Could not save the voice.",
+        reason instanceof Error ? reason.message : translate("audio.couldNotSaveTheVoice"),
       );
       setSaving(false);
     }
@@ -116,15 +116,15 @@ function SaveVoiceForm({
     >
       <DialogHeader>
         <DialogTitle className="text-ui-21">
-          {mode === "create" ? "Save voice" : "Edit voice"}
+          {mode === "create" ? t("audio.saveVoice") : t("audio.editVoice")}
         </DialogTitle>
         <DialogDescription>
           {mode === "create"
-            ? "Keep this reference to use again on Clone and Speak. Its first 30 seconds are saved."
+            ? t("audio.keepThisReferenceToUseAgain")
             : "Change how this voice is listed and what its clip says."}
         </DialogDescription>
       </DialogHeader>
-      <Field label="Name" htmlFor="save-voice-name">
+      <Field label={t("browser.bookmarks.name")} htmlFor="save-voice-name">
         <Input
           id="save-voice-name"
           value={name}
@@ -133,7 +133,7 @@ function SaveVoiceForm({
           autoFocus={true}
           onFocus={(event) => event.currentTarget.select()}
           onChange={(event) => setName(event.target.value)}
-          placeholder="Narrator"
+          placeholder={t("audio.narrator")}
         />
       </Field>
       <Field
@@ -151,14 +151,13 @@ function SaveVoiceForm({
       </Field>
       <LanguageSelect
         id="save-voice-language"
-        label="Language"
+        label={t("settings.appearance.language.title")}
         value={language}
         onChange={setLanguage}
-        emptyLabel="Not set"
+        emptyLabel={t("picker.hfToken.add")}
       />
       {taken ? (
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          You already have a voice named {clean}. Pick another name.
+        <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.youAlreadyHaveAVoiceNamed")}{clean}. Pick another name.
         </p>
       ) : null}
       {error ? (
@@ -167,11 +166,9 @@ function SaveVoiceForm({
         </p>
       ) : null}
       <DialogFooter className="flex-wrap gap-2 sm:justify-end">
-        <Button type="button" variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>{t("browser.agentSettings.cancel")}</Button>
         <Button type="submit" disabled={!clean || taken || saving}>
-          {saving ? "Saving…" : mode === "create" ? "Save voice" : "Save"}
+          {saving ? "Saving…" : mode === "create" ? t("audio.saveVoice") : t("browser.downloadPrompt.save")}
         </Button>
       </DialogFooter>
     </form>

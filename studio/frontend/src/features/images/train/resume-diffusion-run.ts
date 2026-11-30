@@ -6,9 +6,10 @@ import type {
   DiffusionTrainingRunSummary,
   DiffusionTrainingStartRequest,
 } from "../api";
+import { translate } from "@/i18n";
 
 export const RESUME_UNAVAILABLE_MESSAGE =
-  "This run has no checkpoint to continue from. Start a new run instead.";
+  translate("images.thisTextRunHasNoCheckpointTo2");
 
 
 /**
@@ -27,7 +28,7 @@ export function buildDiffusionResumePayload(
   if (!config.base_model || !config.data_dir || !config.output_dir) {
     // Without a stored path the replay would train the wrong thing.
     throw new Error(
-      "This run's saved settings are incomplete, so it cannot be resumed automatically.",
+      translate("images.thisTextRunSSavedSettingsAre"),
     );
   }
 
@@ -54,6 +55,6 @@ export function resumeActionLabel(
   run: Pick<DiffusionTrainingRunSummary, "checkpoint_step">,
 ): string {
   return run.checkpoint_step != null
-    ? `Resume from step ${run.checkpoint_step}`
-    : "Resume training";
+    ? translate("images.resumeFromStep2", { v0: run.checkpoint_step })
+    : translate("studio.history.resumeTraining");
 }

@@ -12,7 +12,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -134,7 +134,7 @@ export function ReferenceImageEditor({
       if (size.width <= 0 || size.height <= 0) {
         setLoadError({
           dataUrl,
-          message: "The picture has no readable pixels.",
+          message: translate("components.thePictureHasNoReadablePixels"),
         });
         return;
       }
@@ -150,7 +150,7 @@ export function ReferenceImageEditor({
       if (loadClaim.isCurrent()) {
         setLoadError({
           dataUrl,
-          message: "Could not open this picture for cropping.",
+          message: translate("components.couldNotOpenThisPictureFor"),
         });
       }
     };
@@ -287,7 +287,7 @@ export function ReferenceImageEditor({
         message:
           error instanceof Error
             ? error.message
-            : "Could not crop this picture.",
+            : translate("components.couldNotCropThisPicture"),
       });
     } finally {
       setApplying(false);
@@ -307,7 +307,7 @@ export function ReferenceImageEditor({
     >
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Crop {name}</DialogTitle>
+          <DialogTitle>{t("components.crop")}{name}</DialogTitle>
           <DialogDescription>{t("components.dragOverThePictureToChoose")}</DialogDescription>
         </DialogHeader>
 
@@ -317,7 +317,7 @@ export function ReferenceImageEditor({
               <div className="relative inline-block max-h-full max-w-full shrink-0">
                 <img
                   src={picture.originalDataUrl}
-                  alt={subject ? `Crop source for ${lowerName}` : `Crop source ${pictureNumber}`}
+                  alt={subject ? t("components.cropSourceFor2", { v0: lowerName }) : t("components.cropSource2", { v0: pictureNumber })}
                   draggable={false}
                   className="block max-h-[48vh] max-w-full select-none object-contain"
                 />
@@ -383,8 +383,8 @@ export function ReferenceImageEditor({
 
             <p className="text-ui-11 text-muted-foreground">
               {selection
-                ? "Drag inside the selection to move it, or drag a corner to resize it."
-                : "No crop selected. Drag over the picture to create one."}
+                ? t("components.dragInsideTheSelectionToMove")
+                : t("components.noCropSelectedDragOverThe")}
             </p>
             {visibleLoadError && (
               <p className="text-sm text-destructive">{visibleLoadError}</p>
@@ -399,23 +399,19 @@ export function ReferenceImageEditor({
               variant="ghost"
               className="sm:mr-auto"
               onClick={() => editorActions.apply(picture.originalDataUrl, null)}
-            >
-              Use full image
-            </Button>
+            >{t("components.useFullImage")}</Button>
           )}
           <Button
             type="button"
             variant="outline"
             onClick={editorActions.cancel}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
           <Button
             type="button"
             disabled={!validSelection || applying}
             onClick={apply}
           >
-            {applying ? "Applying..." : "Apply crop"}
+            {applying ? "Applying..." : t("components.applyCrop")}
           </Button>
         </DialogFooter>
       </DialogContent>

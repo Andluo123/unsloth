@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { createNavigationNonce } from "../../../lib/navigation-nonce.ts";
+import { translate } from "@/i18n";
 
 export type PinOperation = {
   operationId: string;
@@ -65,18 +66,18 @@ export function validatePinnedIds(value: unknown): string[] | undefined {
     !value.every(isValidPinId) ||
     new Set(value).size !== value.length
   ) {
-    throw new PinnedChatsValidationError("Invalid pinned chats response");
+    throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
   }
   return value.slice();
 }
 
 export function validatePinOperation(value: unknown): PinOperation {
   if (!value || typeof value !== "object") {
-    throw new PinnedChatsValidationError("Invalid pending pin operation");
+    throw new PinnedChatsValidationError(translate("chat.invalidPendingPinOperation"));
   }
   const operation = value as Partial<PinOperation>;
   if (!isValidPinId(operation.operationId)) {
-    throw new PinnedChatsValidationError("Invalid pending pin operation");
+    throw new PinnedChatsValidationError(translate("chat.invalidPendingPinOperation"));
   }
   if (operation.kind === "pin" && typeof operation.pinned === "boolean") {
     const ids = validatePinnedIds(operation.ids);
@@ -96,7 +97,7 @@ export function validatePinOperation(value: unknown): PinOperation {
       };
     }
   }
-  throw new PinnedChatsValidationError("Invalid pending pin operation");
+  throw new PinnedChatsValidationError(translate("chat.invalidPendingPinOperation"));
 }
 
 /** Apply relative intent to the latest state, without reviving missing rows. */
@@ -147,7 +148,7 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
     }
     const saved = options.readPending();
     if (!Array.isArray(saved) || saved.length > 10_000) {
-      throw new PinnedChatsValidationError("Invalid pending pin operations");
+      throw new PinnedChatsValidationError(translate("chat.invalidPendingPinOperations"));
     }
     const operations = saved.map(validatePinOperation);
     // The journal is the queue, in its order: a missing intent was acknowledged/cancelled elsewhere.
@@ -267,11 +268,11 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
         return;
       }
       if (!result || typeof result.applied !== "boolean") {
-        throw new PinnedChatsValidationError("Invalid pinned chats response");
+        throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
       }
       const ids = validatePinnedIds(result.pinnedIds);
       if (result.applied && ids === undefined) {
-        throw new PinnedChatsValidationError("Invalid pinned chats response");
+        throw new PinnedChatsValidationError(translate("chat.invalidPinnedChatsResponse"));
       }
       confirmed = ids;
       if (result.applied) {
@@ -282,7 +283,7 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
       publish();
     }
     throw new Error(
-      "Pinned chats changed in another browser. Please try again.",
+      translate("chat.pinnedChatsChangedInAnotherBrowser"),
     );
   }
 
@@ -332,7 +333,7 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
     const head = pending[0]?.operationId;
     if (head !== operation.operationId) {
       throw new PinnedChatsBlockedError(
-        "An earlier pin change is still waiting to save.",
+        translate("chat.anEarlierPinChangeIsStill"),
         { cause: lastFailure?.operationId === head ? lastFailure.error : undefined },
       );
     }
@@ -399,7 +400,7 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
       }
       const next = [...kept, operation];
       if (next.length > 10_000) {
-        throw new PinnedChatsValidationError("Too many pending pin changes");
+        throw new PinnedChatsValidationError(translate("chat.tooManyPendingPinChanges"));
       }
       // Persist before presenting success in the UI; navigation may happen immediately.
       persist(next);
@@ -408,7 +409,7 @@ export function createPinnedChatsSync(options: PinnedChatsSyncOptions) {
       schedulePending();
       const result = scheduled.get(operation.operationId);
       if (!result) {
-        throw new Error("Pin operation was not scheduled");
+        throw new Error(translate("chat.pinOperationWasNotScheduled"));
       }
       return result;
     } catch (error) {

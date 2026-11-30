@@ -158,7 +158,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
             <Spinner className="size-3.5" />
             <span>
               {query ? (
-                <>Searching documents for &ldquo;{query}&rdquo;&hellip;</>
+                <>{t("assistantUi.searchingDocumentsFor")}{query}&rdquo;&hellip;</>
               ) : (
                 <>{t("components.searchingDocuments")}</>
               )}
@@ -169,8 +169,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             {citations.length > 0 ? (
               <>
-                <div>
-                  Retrieved {citations.length} passage
+                <div>{t("assistantUi.retrieved")}{citations.length} passage
                   {citations.length === 1 ? "" : "s"} from {docCount} document
                   {docCount === 1 ? "" : "s"}.
                 </div>
@@ -189,8 +188,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
                     type="button"
                     onClick={() => setShowAll(true)}
                     className="self-start text-xs underline-offset-2 hover:text-foreground hover:underline"
-                  >
-                    Show {documents.length - shown.length} more
+                  >{t("browser.agent.show")}{documents.length - shown.length} more
                   </button>
                 ) : null}
                 {passageCount > 0 ? (
@@ -201,8 +199,8 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
                     className="self-start text-xs underline-offset-2 hover:text-foreground hover:underline"
                   >
                     {showPassages
-                      ? "Hide passages"
-                      : `Show passages (${passageCount})`}
+                      ? t("assistantUi.hidePassages")
+                      : t("assistantUi.showPassages2", { v0: passageCount })}
                   </button>
                 ) : null}
                 {showPassages ? (

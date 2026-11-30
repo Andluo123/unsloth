@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { formatBytes } from "@/features/hub";
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
@@ -155,14 +155,13 @@ function StatusRow({
 }
 
 function RetryButton({ onClick }: { onClick: () => void }): ReactElement {
+  const t = useT();
   return (
     <button
       type="button"
       onClick={onClick}
       className="rounded-full px-2 py-0.5 text-ui-12 font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      Retry
-    </button>
+    >{t("sandboxSetup.retry")}</button>
   );
 }
 
@@ -355,14 +354,14 @@ export function ProjectFilesPanel({
 
   const copyPath = useCallback((path: string) => {
     void copyToClipboard(path).then((copied) => {
-      if (copied) toast.success("Path copied");
+      if (copied) toast.success(translate("linkMenu.pathCopied"));
       else toast.error("Could not copy the path");
     });
   }, []);
 
   const addToChat = useCallback((path: string) => {
     useChatArtifactsStore.getState().stageFixPrompt(addToChatText(path));
-    toast.success("Added to the message");
+    toast.success(translate("chat.addedToTheMessage"));
   }, []);
 
   const rows = useMemo(() => flattenFileTree(dirs, open), [dirs, open]);
@@ -427,7 +426,7 @@ export function ProjectFilesPanel({
           ))
         )}
         {changes.data.truncated && (
-          <StatusRow>Showing the first {list.length} changes</StatusRow>
+          <StatusRow>{t("chat.showingTheFirst")}{list.length} changes</StatusRow>
         )}
       </>
     );
@@ -444,15 +443,12 @@ export function ProjectFilesPanel({
       }
       if (row.type === "empty") {
         return (
-          <StatusRow key={key} depth={row.depth}>
-            Empty
-          </StatusRow>
+          <StatusRow key={key} depth={row.depth}>{translate("chat.empty")}</StatusRow>
         );
       }
       if (row.type === "truncated") {
         return (
-          <StatusRow key={key} depth={row.depth}>
-            Showing the first {row.count} items
+          <StatusRow key={key} depth={row.depth}>{translate("chat.showingTheFirst")}{row.count} items
           </StatusRow>
         );
       }
@@ -559,7 +555,7 @@ export function ProjectFilesPanel({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Escape" && query) {
+              if (event.key === translate("components.escape") && query) {
                 event.preventDefault();
                 setQuery("");
               }
@@ -578,7 +574,7 @@ export function ProjectFilesPanel({
                 onClick={() => setMode(value)}
                 className="flex h-8 items-center gap-1.5 rounded-full px-3 text-ui-13 font-medium transition-colors data-[active=false]:text-muted-foreground data-[active=false]:hover:text-foreground data-[active=true]:bg-background data-[active=true]:text-foreground data-[active=true]:shadow-sm"
               >
-                {value === "all" ? "All files" : "Changes"}
+                {value === "all" ? t("chat.allFiles") : t("chat.changes")}
                 {value === "changes" && changeCount > 0 && (
                   <span className="rounded-full bg-wash-10 px-1.5 text-ui-11 tabular-nums">
                     {changes.status === "ready" && changes.data.truncated
@@ -591,7 +587,7 @@ export function ProjectFilesPanel({
           </div>
         )}
         <IconButton
-          label="Refresh"
+          label={t("settings.library.storageRefresh")}
           icon={Refresh01Icon}
           onClick={refresh}
           className="size-9 rounded-full"

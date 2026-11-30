@@ -7,9 +7,11 @@ import {
   useSelectedModelMetadata,
 } from "@/features/hub";
 import { modelInfoFacts } from "./model-info-facts";
+import { useT } from "@/i18n";
 
 /** Hub facts for a repo; mounted only while its section is open, so a closed one fetches nothing. */
 export function ModelInfo({ repoId }: { repoId: string }) {
+  const t = useT();
   const online = useOnlineStatus();
   const hfToken = useHfTokenStore((s) => s.token);
   const { result, error } = useSelectedModelMetadata(repoId, {
@@ -22,10 +24,10 @@ export function ModelInfo({ repoId }: { repoId: string }) {
     return (
       <p className="text-ui-11 text-muted-foreground">
         {!online
-          ? "Connect to the internet to look up model details."
+          ? t("modelPicker.connectToTheInternetToLook")
           : error
-            ? "Could not reach Hugging Face for this model."
-            : "Loading details..."}
+            ? t("modelPicker.couldNotReachHuggingFaceFor")
+            : t("modelPicker.loadingDetails")}
       </p>
     );
   }

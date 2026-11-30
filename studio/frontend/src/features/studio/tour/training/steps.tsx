@@ -8,7 +8,7 @@ export const studioTrainingTourSteps: TourStep[] = [
   {
     id: "progress",
     target: "studio-training-progress",
-    title: "Progress and ETA",
+    title: translate("studio.progressAndEta"),
     body: (
       <>{translate("studio.phaseSaysWhatIsHappeningRight")}</>
     ),
@@ -16,7 +16,7 @@ export const studioTrainingTourSteps: TourStep[] = [
   {
     id: "train-loss",
     target: "studio-training-loss",
-    title: "Training loss",
+    title: translate("studio.trainingLoss"),
     body: (
       <>{translate("studio.watchTheDirectionNotTheNumber")}</>
     ),
@@ -24,7 +24,7 @@ export const studioTrainingTourSteps: TourStep[] = [
   {
     id: "eval-loss",
     target: "studio-eval-loss",
-    title: "Eval loss",
+    title: translate("studio.evalTextLoss"),
     body: (
       <>{translate("studio.yourSanityCheckTrainingLossFalling")}</>
     ),
@@ -32,7 +32,7 @@ export const studioTrainingTourSteps: TourStep[] = [
   {
     id: "stop",
     target: "studio-training-stop",
-    title: "Stop and save",
+    title: translate("images.stopAndSave"),
     body: (
       <>{translate("studio.stopAnyTimeStopAndSave")}</>
     ),

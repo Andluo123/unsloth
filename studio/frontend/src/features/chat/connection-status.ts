@@ -6,6 +6,7 @@ import type {
   ProviderAuthStatus,
   ProviderTestErrorKind,
 } from "./api/providers-api";
+import { translate } from "@/i18n";
 
 export interface ConnectionCheck {
   ok: boolean;
@@ -25,24 +26,24 @@ export interface ConnectionStatus {
 }
 
 const FAILED_CHECK_LABELS: Record<ProviderTestErrorKind, string> = {
-  auth: "Key rejected",
-  billing: "No credit",
-  rate_limit: "Rate limited",
-  not_found: "No models endpoint",
-  unreachable: "Unreachable",
-  timeout: "Timed out",
-  invalid_url: "Invalid base URL",
-  other: "Check failed",
+  auth: translate("chat.keyRejected"),
+  billing: translate("chat.noCredit"),
+  rate_limit: translate("chat.rateLimited"),
+  not_found: translate("chat.noModelsEndpoint"),
+  unreachable: translate("chat.unreachable"),
+  timeout: translate("chat.timedOut"),
+  invalid_url: translate("chat.invalidBaseUrl"),
+  other: translate("chat.checkFailed"),
 };
 
 const FAILED_CHECK_HINTS: Partial<Record<ProviderTestErrorKind, string>> = {
-  auth: "Check the API key.",
-  billing: "Add credit to the account.",
-  rate_limit: "Try again shortly.",
-  not_found: "Check the base URL.",
-  unreachable: "Is the server running?",
-  timeout: "The server took too long.",
-  invalid_url: "Check the base URL.",
+  auth: translate("chat.checkTheApiKey"),
+  billing: translate("chat.addCreditToTheAccount"),
+  rate_limit: translate("chat.tryTextAgainShortly"),
+  not_found: translate("chat.checkTheBaseUrl"),
+  unreachable: translate("chat.isTheServerRunning"),
+  timeout: translate("chat.theServerTookTooLong"),
+  invalid_url: translate("chat.checkTheBaseUrl"),
 };
 
 const FAILED_CHECK_PREFIX = /^Connection failed[:.]\s*/;
@@ -77,28 +78,28 @@ export function connectionStatus(
     now?: number;
   },
 ): ConnectionStatus {
-  if (!options.enabled) return { tone: "muted", label: "Off" };
-  if (options.checking) return { tone: "muted", label: "Checking" };
+  if (!options.enabled) return { tone: "muted", label: translate("chatBackground.materialSolid") };
+  if (options.checking) return { tone: "muted", label: translate("chat.checking") };
   if (provider.authKind === "chatgpt_oauth") {
     if (provider.authStatus === "reauthorization_required") {
       return {
         tone: "warn",
-        label: "Sign in again",
-        detail: "The sign-in expired.",
+        label: translate("chat.signInAgain"),
+        detail: translate("chat.theSignInExpired"),
       };
     }
     if (provider.authStatus !== "connected") {
       return {
         tone: "warn",
-        label: "Not signed in",
-        detail: "Sign in with ChatGPT.",
+        label: translate("chat.notSignedIn"),
+        detail: translate("chat.signInWithChatgpt"),
       };
     }
   } else if (!provider.hasApiKey && !options.keyOptional) {
     return {
       tone: "warn",
-      label: "Needs API key",
-      detail: "Add a key.",
+      label: translate("chat.needsApiKey"),
+      detail: translate("chat.addAKey"),
     };
   }
   const check = options.check;
@@ -116,20 +117,20 @@ export function connectionStatus(
   if (provider.models.length === 0) {
     return {
       tone: "warn",
-      label: "No models enabled",
-      detail: "Choose models.",
+      label: translate("chat.noModelsEnabled"),
+      detail: translate("chat.chooseModels"),
     };
   }
   if (check) {
     return {
       tone: "ok",
-      label: "Connected",
+      label: translate("onboarding.connect.connected"),
       detail: `Checked ${formatCheckedAgo(check.checkedAt, options.now ?? Date.now())}`,
     };
   }
   return {
     tone: "muted",
-    label: provider.authKind === "chatgpt_oauth" ? "Signed in" : "Ready",
+    label: provider.authKind === "chatgpt_oauth" ? translate("chat.signedIn") : translate("studio.preview.ready"),
   };
 }
 

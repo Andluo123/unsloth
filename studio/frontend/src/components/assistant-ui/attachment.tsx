@@ -158,12 +158,13 @@ const CardImageOrBody: FC<{
   /** Width over height, once the image has decoded. */
   onRatio?: (ratio: number) => void;
 }> = ({ name, kind, src, onRatio }) => {
+  const t = useT();
   const file = useAuiState(({ attachment }) => (attachment as { file?: File }).file);
   if (src) {
     return (
       <img
         src={src}
-        alt={name || "Attachment preview"}
+        alt={name || t("assistantUi.attachmentPreview")}
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
           if (naturalWidth > 0 && naturalHeight > 0) onRatio?.(naturalWidth / naturalHeight);
@@ -345,6 +346,7 @@ const PastedTextAttachmentUI: FC<{
   name: string;
   variant: PastedTextVariant;
 }> = ({ attachment, isComposer, name, variant }) => {
+  const t = useT();
   const aui = useAui();
   const attachmentId = useAuiState(({ attachment: state }) => state.id);
   const [inlining, setInlining] = useState(false);
@@ -385,10 +387,10 @@ const PastedTextAttachmentUI: FC<{
       });
   }, [attachment, attachmentId, aui, inlining]);
 
-  const sizeLabel = bytes === undefined ? "Pasted text" : formatBytes(bytes);
+  const sizeLabel = bytes === undefined ? t("assistantUi.pastedText") : formatBytes(bytes);
   const ariaLabel = canInline
-    ? `Pasted text: ${name}. Show in text field`
-    : `Pasted text: ${name}. Show contents`;
+    ? t("assistantUi.pastedTextShowInTextField2", { v0: name })
+    : t("assistantUi.pastedTextShowContents2", { v0: name });
   const textIcon = (className: string) => (
     <HugeiconsIcon
       icon={TextAlignLeft01Icon}
@@ -421,9 +423,7 @@ const PastedTextAttachmentUI: FC<{
                 {sizeLabel}
               </span>
               {canInline ? (
-                <span className="hidden items-center gap-0.5 underline underline-offset-2 group-hover:inline-flex">
-                  Show in text field
-                  <HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
+                <span className="hidden items-center gap-0.5 underline underline-offset-2 group-hover:inline-flex">{t("assistantUi.showInTextField")}<HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
                 </span>
               ) : null}
             </span>
@@ -502,6 +502,7 @@ const AttachmentCardRemove: FC = () => {
 };
 
 const ComposerAttachmentCard: FC = () => {
+  const t = useT();
   const pastedText = usePastedTextAttachment();
   const annotations = useAnnotationsAttachment();
   const src = useAttachmentImageSrc();
@@ -523,7 +524,7 @@ const ComposerAttachmentCard: FC = () => {
         key={attachmentId}
         attachment={pastedText}
         isComposer={true}
-        name={name || "Pasted text"}
+        name={name || t("assistantUi.pastedText")}
         variant="card"
       />
     );
@@ -570,6 +571,7 @@ const SentAttachmentLayoutContext = createContext<SentAttachmentLayout>("list");
 const NoAttachment: FC = () => null;
 
 const SentImageTile: FC = () => {
+  const t = useT();
   const layout = useContext(SentAttachmentLayoutContext);
   const attachmentId = useAuiState(({ attachment }) => attachment.id);
   const { name, kind } = useAttachmentKind();
@@ -584,7 +586,7 @@ const SentImageTile: FC = () => {
           )}
           type="button"
           title={name}
-          aria-label={name ? `Image attachment: ${name}` : "Image attachment"}
+          aria-label={name ? t("assistantUi.imageAttachment3", { v0: name }) : t("assistantUi.imageAttachment")}
         >
           <SentImageThumb name={name} kind={kind} />
         </button>
@@ -597,12 +599,13 @@ const SentImageThumb: FC<{ name: string; kind: AttachmentFileKind }> = ({
   name,
   kind,
 }) => {
+  const t = useT();
   const src = useAttachmentImageSrc();
   if (src) {
     return (
       <img
         src={src}
-        alt={name || "Attachment preview"}
+        alt={name || t("assistantUi.attachmentPreview")}
         className="h-full w-full object-cover"
       />
     );
@@ -615,6 +618,7 @@ const SentImageThumb: FC<{ name: string; kind: AttachmentFileKind }> = ({
 };
 
 const SentFileItem: FC = () => {
+  const t = useT();
   const layout = useContext(SentAttachmentLayoutContext);
   const pastedText = usePastedTextAttachment();
   const annotations = useAnnotationsAttachment();
@@ -631,7 +635,7 @@ const SentFileItem: FC = () => {
         key={attachmentId}
         attachment={pastedText}
         isComposer={false}
-        name={name || "Pasted text"}
+        name={name || t("assistantUi.pastedText")}
         variant={layout === "list" ? "row" : "pill"}
       />
     );

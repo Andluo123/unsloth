@@ -305,6 +305,7 @@ import {
 import { isAssistantLocalThreadId } from "./utils/thread-ids";
 import { sanitizeThreadScopedSettings } from "./utils/thread-scoped-settings";
 import { VideoAttachmentAdapter } from "./video-attachment-adapter";
+import { translate } from "@/i18n";
 
 const pendingHistoryAppendByMessageId = new Map<string, Promise<void>>();
 const pendingRunStartReadyByMessageId = new Map<
@@ -326,7 +327,7 @@ function matchesAccept(file: { name: string; type: string }, accept: string): bo
 }
 
 const UNSUPPORTED_ATTACHMENT_HINT =
-  "Attach images, audio, video, PDFs, Office and OpenDocument files, e-books, email, or text and code files.";
+  translate("chat.attachImagesAudioVideoPdfsOffice");
 
 class PreStreamAwareAttachmentAdapter implements AttachmentAdapter {
   private readonly delegate: AttachmentAdapter;
@@ -352,7 +353,7 @@ class PreStreamAwareAttachmentAdapter implements AttachmentAdapter {
       });
     }
     if (!matchesAccept(file, this.delegate.accept)) {
-      const reason = `${file.name} can't be attached`;
+      const reason = translate("chat.canTBeAttached2", { v0: file.name });
       toast.error(reason, { description: UNSUPPORTED_ATTACHMENT_HINT });
       throw new Error(reason);
     }
@@ -374,7 +375,7 @@ class PreStreamAwareAttachmentAdapter implements AttachmentAdapter {
     if (Symbol.asyncIterator in added) {
       let last: PendingAttachment | undefined;
       for await (const value of added) last = value;
-      if (!last) throw new Error("The attachment adapter yielded nothing.");
+      if (!last) throw new Error(translate("chat.theAttachmentAdapterYieldedNothing"));
       return last;
     }
     return added;
@@ -412,7 +413,7 @@ class PreStreamAwareAttachmentAdapter implements AttachmentAdapter {
 const MCP_TOOL_IMAGE_MIMES = ["image/png", "image/jpeg", "image/webp"];
 
 const MCP_LOOKUP_FAILED =
-  "Could not read your MCP servers, so the image was not attached. Try again.";
+  translate("chat.couldNotReadYourMcpServers");
 
 async function mcpToolOnlyEnabled(): Promise<boolean | null> {
   const state = useChatRuntimeStore.getState();
@@ -504,13 +505,13 @@ class VisionImageAdapter implements AttachmentAdapter {
           convertedImageType(picked) === null))
     ) {
       const reason =
-        "Images for MCP tools must be PNG, JPEG or WebP and at most 10 MB.";
+        translate("chat.imagesForMcpToolsMustBe");
       toast.error(reason);
       throw new Error(reason);
     }
 
     if (mcpToolOnly && this.toolOnlyIds.size > 0) {
-      const reason = "Only one image per message can go to MCP tools.";
+      const reason = translate("chat.onlyOneImagePerMessageCan");
       toast.error(reason);
       throw new Error(reason);
     }
@@ -556,7 +557,7 @@ class VisionImageAdapter implements AttachmentAdapter {
     }
     if (mcpToolOnly && file.size > 10 * 1024 * 1024) {
       const reason =
-        "The converted image is over the 10 MB limit for MCP tools.";
+        translate("chat.theConvertedImageIsOverThe");
       this.toolOnlyIds.delete(attachment.id);
       toast.error(reason);
       throw new Error(reason);
@@ -578,7 +579,7 @@ class VisionImageAdapter implements AttachmentAdapter {
       const reason =
         current === null
           ? MCP_LOOKUP_FAILED
-          : "MCP image settings changed since this image was attached. Remove it and attach it again.";
+          : translate("chat.mcpImageSettingsChangedSinceThis");
       toast.error(reason);
       throw new Error(reason);
     }
@@ -612,7 +613,7 @@ class VisionImageAdapter implements AttachmentAdapter {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result as string);
-      reader.onerror = () => reject(new Error("Failed to read image file"));
+      reader.onerror = () => reject(new Error(translate("chat.failedToReadImageFile")));
       reader.readAsDataURL(file);
     });
   }
@@ -696,39 +697,37 @@ class TextAttachmentAdapter implements AttachmentAdapter {
   async add({ file }: { file: File }): Promise<PendingAttachment> {
     // Check size before reading to avoid holding huge bytes and decoded text.
     if (file.size > MAX_TEXT_ATTACHMENT_BYTES) {
-      const reason = `Text attachments are limited to ${
-        MAX_TEXT_ATTACHMENT_BYTES / (1024 * 1024)
-      } MB.`;
+      const reason = translate("chat.textAttachmentsAreLimitedToMb2", { v0: String(MAX_TEXT_ATTACHMENT_BYTES / (1024 * 1024)) });
       toast.error(reason);
       throw new Error(reason);
     }
     if (await isBinaryPropertyList(file)) {
       const reason =
-        "Binary property-list files aren't supported. Convert the file to text before attaching it.";
+        translate("chat.binaryPropertyListFilesArenT");
       toast.error(reason);
       throw new Error(reason);
     }
     if (await isBinaryVobSubSubtitle(file)) {
       const reason =
-        "VobSub bitmap subtitles aren't supported. Convert the .sub file to SRT or VTT before attaching it.";
+        translate("chat.vobsubBitmapSubtitlesArenTSupported");
       toast.error(reason);
       throw new Error(reason);
     }
     if (await isBinaryTrackerModule(file)) {
       const reason =
-        "Tracker .mod audio files aren't supported as text attachments.";
+        translate("chat.trackerModAudioFilesArenT");
       toast.error(reason);
       throw new Error(reason);
     }
     if (await isCompiledFortranModule(file)) {
       const reason =
-        "Compiled Fortran .mod modules aren't supported as text attachments.";
+        translate("chat.compiledFortranModModulesArenT");
       toast.error(reason);
       throw new Error(reason);
     }
     if (await isBinaryOfficeTemplate(file)) {
       const reason =
-        "Legacy Word and PowerPoint templates aren't supported as text attachments.";
+        translate("chat.legacyWordAndPowerpointTemplatesAren");
       toast.error(reason);
       throw new Error(reason);
     }
@@ -866,7 +865,7 @@ class OfficeAttachmentAdapter implements AttachmentAdapter {
       const message = (cause as Error | undefined)?.message;
       const tooLarge = `${label} file is too large: ${file.name}`;
       const error =
-        message === tooLarge || message === "File is too large to preview."
+        message === tooLarge || message === translate("fileViewer.fileIsTooLargeToPreview")
           ? tooLarge
           : `${label} file could not be read: ${file.name}`;
       toast.error(error);
@@ -913,7 +912,7 @@ class RtfAttachmentAdapter implements AttachmentAdapter {
     try {
       ({ text } = await readRtfAttachmentContent(file, file.name));
     } catch (cause) {
-      const error = `RTF file could not be read: ${file.name}: ${(cause as Error).message}`;
+      const error = translate("chat.rtfFileCouldNotBeRead2", { v0: file.name, v1: String((cause as Error).message) });
       toast.error(error);
       throw new Error(error);
     }
@@ -1023,7 +1022,7 @@ class ServerDocumentAttachmentAdapter implements AttachmentAdapter {
     }
     // Rechecked: without the python tool no original is kept, leaving the model only the placeholder.
     if (text === null && !pythonToolOpensAttachments()) {
-      const error = `${attachment.name} has no text to read. Turn on Tools so the python tool can open it.`;
+      const error = translate("chat.hasNoTextToReadTurn2", { v0: attachment.name });
       toast.error(error);
       throw new Error(error);
     }
@@ -1251,7 +1250,7 @@ function pythonToolOpensAttachments(): boolean {
 
 function pdfAttachmentError(name: string, text: string | null): string | null {
   return text === null
-    ? `PDF file could not be read: ${name}`
+    ? translate("chat.pdfFileCouldNotBeRead2", { v0: name })
     : getPdfAttachmentTextError(name, text, pythonToolOpensAttachments());
 }
 
@@ -1273,11 +1272,11 @@ class ToolOnlyAttachmentAdapter implements AttachmentAdapter {
     file: File;
   }): AsyncGenerator<PendingAttachment, void> {
     const refusal = !pythonToolRunsInStudio()
-      ? `Turn on Tools with a model that runs the python tool to attach ${file.name}.`
+      ? translate("chat.turnOnToolsWithAModel2", { v0: file.name })
       : useChatRuntimeStore.getState().incognito
-        ? `Temporary chats save no files, so the python tool cannot open ${file.name}.`
+        ? translate("chat.temporaryChatsSaveNoFilesSo2", { v0: file.name })
         : file.size > MAX_TOOL_ONLY_ATTACHMENT_BYTES
-          ? `File is too large: ${file.name}`
+          ? translate("chat.fileIsTooLarge2", { v0: file.name })
           : null;
     if (refusal) {
       toast.error(refusal);
@@ -2041,7 +2040,7 @@ export async function ensureThreadRecord({
 
   const record: ThreadRecord = {
     id: threadId,
-    title: "New Chat",
+    title: translate("chat.newChat2"),
     modelType,
     modelId: modelIdAtInit,
     modelGgufVariant: modelGgufVariantAtInit,
@@ -2143,7 +2142,7 @@ function createStudioDbAdapter(
     async fetch(remoteId: string) {
       const thread = await getStoredChatThread(remoteId);
       if (!thread) {
-        throw new Error(`Thread ${remoteId} not found`);
+        throw new Error(translate("chat.threadNotFound3", { v0: remoteId }));
       }
       return {
         remoteId: thread.id,
@@ -2241,7 +2240,7 @@ function createStudioDbAdapter(
       const thread = await ensureStoredChatThread(remoteId).catch(
         () => undefined,
       );
-      const defaultTitle = "New Chat";
+      const defaultTitle = translate("chat.newChat2");
 
       function streamTitle(title: string) {
         return createAssistantStream((c) => {
@@ -2267,7 +2266,7 @@ function createStudioDbAdapter(
         return streamTitle(defaultTitle);
       }
 
-      if (thread.title && thread.title !== "New Chat") {
+      if (thread.title && thread.title !== translate("chat.newChat2")) {
         return streamTitle(thread.title);
       }
 
@@ -2462,7 +2461,7 @@ function createPersistedRunAdapter(
           isPreStreamRunReservationCancelled(reservationToken)
         ) {
           releasePreStreamRunReservation(reservationToken);
-          throw new DOMException("The send was cancelled", "AbortError");
+          throw new DOMException(translate("chat.theSendWasCancelled"), "AbortError");
         }
       };
       throwIfReservationCancelled();
@@ -3018,7 +3017,7 @@ function useStudioRuntimeAdapters(
           }
           markChatThreadDeleted(remoteId);
           await deleteStoredChatThreads([remoteId]);
-          throw new DOMException("Chat history was cleared", "AbortError");
+          throw new DOMException(translate("chat.chatHistoryWasCleared"), "AbortError");
         };
         const initializeThread = aui
           .threadListItem()
@@ -3780,7 +3779,7 @@ function ThreadScopedSettingsSync({
         releaseHeldThreadScopedEdits();
         toast.error("Could not load this chat's settings", {
           description:
-            "It is using the default settings. Reopen the chat to try again.",
+            translate("chat.itIsUsingTheDefaultSettings"),
         });
         return;
       }
@@ -4457,7 +4456,7 @@ function ThreadBackendAutosave({
         return;
       }
       const { status, remoteId, title } = item.getState();
-      if (status !== "regular" || !remoteId || title !== "New Chat") return;
+      if (status !== "regular" || !remoteId || title !== translate("chat.newChat2")) return;
       const record = await getStoredChatThread(remoteId).catch(() => undefined);
       if (!claimUntitledForkTitle(record)) return;
       await item.generateTitle().catch(() => undefined);

@@ -26,7 +26,7 @@ export function LlmCompressorConsentDialog() {
   const blocked = Boolean(probe?.blocked_reason);
   const summary =
     probe?.install_summary ??
-    "This export needs llm-compressor, which is not installed in this environment.";
+    t("export.thisTextExportNeedsLlmCompressorWhich");
 
   return (
     <AlertDialog
@@ -44,7 +44,7 @@ export function LlmCompressorConsentDialog() {
             <div className="min-w-0 flex-1 space-y-3">
               <div className="space-y-1">
                 <AlertDialogTitle>
-                  {blocked ? "Cannot install llm-compressor" : "Install llm-compressor?"}
+                  {blocked ? "Cannot install llm-compressor" : t("export.installLlmCompressor")}
                 </AlertDialogTitle>
                 <AlertDialogDescription asChild>
                   <div className="space-y-2 text-sm text-muted-foreground">
@@ -82,7 +82,7 @@ export function LlmCompressorConsentDialog() {
           </div>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           {!blocked ? (
             <AlertDialogAction variant="dark" onClick={() => resolve(true)}>{t("export.installAndContinue")}</AlertDialogAction>
           ) : null}

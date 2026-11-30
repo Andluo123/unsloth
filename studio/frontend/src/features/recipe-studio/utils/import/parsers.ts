@@ -5,6 +5,7 @@ import type { NodeConfig } from "../../types";
 import { readString } from "./helpers";
 import { parseExpression } from "./parsers/expression-parser";
 import { parseLlm } from "./parsers/llm-parser";
+import { translate } from "@/i18n";
 export { parseModelConfig, parseModelProvider } from "./parsers/model-parser";
 import { parseSampler } from "./parsers/sampler-parser";
 import { parseValidator } from "./parsers/validator-parser";
@@ -34,7 +35,7 @@ export function parseColumn(
 ): NodeConfig | null {
   const name = readString(column.name);
   if (!name) {
-    errors.push("Column missing name.");
+    errors.push(translate("recipeStudio.columnMissingName"));
     return null;
   }
   const columnType = readString(column.column_type);

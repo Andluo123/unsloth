@@ -160,6 +160,7 @@ import {
   DEFAULT_ENGINE_LAUNCH_FIELDS,
   type EngineLaunchFields,
 } from "../lib/engine-launch-fields";
+import { translate } from "@/i18n";
 
 export {
   CHAT_GPU_MEMORY_MODE_KEY,
@@ -512,8 +513,8 @@ function warnSettingsPersistenceFailure(): void {
     return;
   }
   hasShownSettingsPersistenceWarning = true;
-  toast.warning("Chat settings could not be persisted", {
-    description: "Your changes apply now, but may reset after refresh.",
+  toast.warning(translate("chat.chatSettingsCouldNotBePersisted"), {
+    description: translate("chat.yourChangesApplyNowButMay"),
   });
 }
 
@@ -1772,7 +1773,7 @@ export async function settleThreadScopedSettingsForCopy(
     await commitHeldThreadScopedEditsToTheirThread();
   }
   if (!(await awaitThreadScopedSettingsWrite(threadId))) {
-    throw new Error("This chat's settings could not be saved before copying it");
+    throw new Error(translate("chat.thisTextChatSSettingsCouldNot2"));
   }
 }
 
@@ -2357,7 +2358,7 @@ export function normalizeSpeculativeType(
   if (s === "ngram" || s === "ngram-mod" || s === "ngram-simple") {
     return "ngram";
   }
-  if (s === "mtp+ngram") return "mtp+ngram";
+  if (s === translate("chat.mtpNgram")) return translate("chat.mtpNgram");
   if (s === "eagle3") return s;
   // Comma-chained legacy values (e.g. from older backend echoes).
   const parts = s
@@ -2368,7 +2369,7 @@ export function normalizeSpeculativeType(
   const hasNgram = parts.some(
     (p) => p === "ngram" || p === "ngram-mod" || p === "ngram-simple",
   );
-  if (hasMtp && hasNgram) return "mtp+ngram";
+  if (hasMtp && hasNgram) return translate("chat.mtpNgram");
   if (hasMtp) return "mtp";
   if (hasNgram) return "ngram";
   return "auto";
@@ -4637,8 +4638,8 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   paramsByModel: {},
   rememberParamsPerModel: true,
   customPresets: [],
-  activePreset: "Default",
-  activePresetSource: getPresetSource("Default"),
+  activePreset: translate("browser.agentSettings.default"),
+  activePresetSource: getPresetSource(translate("browser.agentSettings.default")),
   presetEditedKeys: [],
   models: [],
   loras: [],

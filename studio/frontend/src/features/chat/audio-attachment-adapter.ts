@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { micClipRecording } from "./adapters/mic-clip-state";
 import { externalModelLabel } from "./lib/external-model-label";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
+import { translate } from "@/i18n";
 
 // crypto.randomUUID is undefined in non-secure contexts (HTTP over a LAN IP).
 export function newAttachmentId(): string {
@@ -47,7 +48,7 @@ export class AudioAttachmentAdapter implements AttachmentAdapter {
         activeModel?.name ||
         externalModelLabel(checkpoint) ||
         checkpoint ||
-        "Current model";
+        translate("chat.currentModel");
       unavailableReason = `${label} cannot accept audio. Load an audio-input model before attaching audio files.`;
     }
     if (unavailableReason) {
@@ -62,7 +63,7 @@ export class AudioAttachmentAdapter implements AttachmentAdapter {
       throw new Error(stagedReason);
     }
     if (micClipRecording()) {
-      const recordingReason = "Stop the recording before attaching more audio.";
+      const recordingReason = translate("chat.stopTheRecordingBeforeAttachingMore");
       toast.error(recordingReason, { id: AUDIO_ADD_TOAST_ID });
       throw new Error(recordingReason);
     }

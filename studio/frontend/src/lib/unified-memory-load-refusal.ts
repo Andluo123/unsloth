@@ -5,17 +5,18 @@
 // X-Unsloth-Refusal header on a 400; lifted by `allow_oversized_load`.
 
 import { REFUSAL_HEADER, refusalHeadersOf } from "@/lib/multi-model-refusal";
+import { translate } from "@/i18n";
 
 /** Backend: diffusion_memory.UNIFIED_OVERSIZE_REFUSAL_CODE. */
 export const UNIFIED_MEMORY_LOAD_REFUSAL = "unified-memory-load";
 export const ALLOW_OVERSIZED_LOAD_STORAGE_KEY = "unsloth_allow_oversized_load";
 /** Quoted by the backend refusal text; keep identical. */
-export const ALLOW_OVERSIZED_LOAD_LABEL = "Allow oversized model loads";
-export const UNIFIED_MEMORY_LOAD_TITLE = "Not enough memory to load this model";
-export const LOAD_ANYWAY_LABEL = "Load anyway";
-export const LOAD_ANYWAY_CONFIRM_TITLE = "Load this model anyway?";
+export const ALLOW_OVERSIZED_LOAD_LABEL = translate("settings.resources.modelMemory.allowOversizedLoad");
+export const UNIFIED_MEMORY_LOAD_TITLE = translate("lib.notEnoughMemoryToLoadThis");
+export const LOAD_ANYWAY_LABEL = translate("lib.loadAnyway");
+export const LOAD_ANYWAY_CONFIRM_TITLE = translate("lib.loadThisModelAnyway");
 export const LOAD_ANYWAY_WARNING =
-  "Unsloth estimated that this model's weights do not fit the memory this device can safely give it after reserving room for the operating system. The check is an estimate and can be wrong, but loading past it can fail, use up all memory, make the computer swap heavily or stop responding, or stop Unsloth outright. Save your work in other applications first.";
+  translate("lib.unslothEstimatedThatThisModelS");
 
 export function readAllowOversizedLoad(): boolean {
   try {

@@ -72,16 +72,16 @@ function DownloadChoice({
   const assets = additionalAssetDownloads(entries);
   const checkpoints = entries.filter((e) => e.checkpoint !== false);
   const modelSize = checkpoints.some((e) => e.bytes <= 0)
-    ? "Size unknown"
+    ? t("hub.sizeUnknown")
     : formatDownloadBytes(downloadBytes(checkpoints));
   const fullSize = entries.some((e) => e.bytes <= 0)
-    ? "Size unknown"
+    ? t("hub.sizeUnknown")
     : formatDownloadBytes(downloadBytes(entries));
   const displayName = modelLabel
     ?.replace(/^[^/]+\//, "")
     .replace(/-GGUF(?=\s|$)/i, "");
   const assetSize = assets.some((e) => e.bytes <= 0)
-    ? "Size unknown"
+    ? t("hub.sizeUnknown")
     : formatDownloadBytes(downloadBytes(assets));
   const total = includeAssets ? fullSize : modelSize;
   return (
@@ -89,7 +89,7 @@ function DownloadChoice({
       <AlertDialogHeader className="flex flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 text-left sm:group-data-[size=default]/alert-dialog-content:place-items-center">
         <AlertDialogTitle className="shrink-0">{t("hub.downloadModel")}</AlertDialogTitle>
         <AlertDialogDescription className="min-w-0 text-xs break-words sm:ml-auto sm:text-right">
-          {displayName ?? "Choose which files to download."}
+          {displayName ?? t("hub.chooseWhichFilesToDownload")}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <div
@@ -167,7 +167,7 @@ function DownloadChoice({
         </div>
       </div>
       <AlertDialogFooter>
-        <AlertDialogCancel>Cancel</AlertDialogCancel>
+        <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
         <AlertDialogAction
           variant="dark"
           disabled={checking}
@@ -176,9 +176,7 @@ function DownloadChoice({
             e.preventDefault();
             onConfirm(includeAssets);
           }}
-        >
-          Download
-        </AlertDialogAction>
+        >{t("imageViewer.download")}</AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   );

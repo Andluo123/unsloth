@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 const MCP_ACCESS_PATH = "/api/settings/mcp-access";
 
@@ -68,11 +69,11 @@ function request(
 }
 
 export function loadMcpAccess(): Promise<McpAccessSettings> {
-  return request("Failed to load agent access settings");
+  return request(translate("settings.failedToLoadAgentAccessSettings"));
 }
 
 export function updateMcpAccess(enabled: boolean): Promise<McpAccessSettings> {
-  return request("Failed to update agent access settings", {
+  return request(translate("settings.failedToUpdateAgentAccessSettings"), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ enabled }),
@@ -83,7 +84,7 @@ export function updateMcpAccess(enabled: boolean): Promise<McpAccessSettings> {
 export function updateMcpTools(
   states: Readonly<Record<string, boolean>>,
 ): Promise<McpAccessSettings> {
-  return request("Failed to update agent access tools", {
+  return request(translate("settings.failedToUpdateAgentAccessTools"), {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ tool_states: states }),

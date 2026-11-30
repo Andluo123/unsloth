@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { EMBEDDING_TAGS } from "./hf-model-meta";
+import { translate } from "@/i18n";
 
 export type CapabilityKey =
   | "vision"
@@ -263,7 +264,7 @@ export function detectCapabilities(
       lowerId,
     )
   ) {
-    out.push({ key: "vision", label: "Vision" });
+    out.push({ key: "vision", label: translate("assistantUi.vision") });
   }
   if (
     hasAny(AUDIO_TAGS) ||
@@ -271,10 +272,10 @@ export function detectCapabilities(
       lowerId,
     )
   ) {
-    out.push({ key: "audio", label: "Audio" });
+    out.push({ key: "audio", label: translate("shell.navigation.audio") });
   }
   if (hasAny(TOOL_TAGS) || /tool[-_]use|function[-_]call/.test(lowerId)) {
-    out.push({ key: "tools", label: "Tool use" });
+    out.push({ key: "tools", label: translate("hub.toolUse") });
   }
   if (
     hasAny(REASONING_TAGS) ||
@@ -282,7 +283,7 @@ export function detectCapabilities(
       lowerId,
     )
   ) {
-    out.push({ key: "reasoning", label: "Reasoning" });
+    out.push({ key: "reasoning", label: translate("assistantUi.reasoning") });
   }
   if (
     hasAny(CODE_TAGS) ||
@@ -290,10 +291,10 @@ export function detectCapabilities(
       lowerId,
     )
   ) {
-    out.push({ key: "code", label: "Code" });
+    out.push({ key: "code", label: translate("settings.appearance.code.title") });
   }
   if (hasAny(CONVERSATIONAL_TAGS) || CONVERSATIONAL_ID_RE.test(lowerId)) {
-    out.push({ key: "conversational", label: "Conversational" });
+    out.push({ key: "conversational", label: translate("hub.conversational") });
   }
   if (
     hasAny(EMBEDDING_TAGS) ||
@@ -301,7 +302,7 @@ export function detectCapabilities(
       lowerId,
     )
   ) {
-    out.push({ key: "embedding", label: "Embeddings" });
+    out.push({ key: "embedding", label: translate("hub.embeddings") });
   }
   const imageGenName =
     /stable[-_]?diffusion|\bsdxl\b|\bflux\b|qwen[-_]?image|hunyuan[-_]?(?:video|image)|(?:^|[-_/.])wan2|latent[-_]?consistency|[-_]lcm\b|dreamshaper/.test(
@@ -320,7 +321,7 @@ export function detectCapabilities(
   if ((imageGenTagged || imageGenName) && (kinds.image || kinds.video)) {
     out.push({
       key: "diffusion",
-      label: kinds.video ? "Video gen" : "Image gen",
+      label: kinds.video ? translate("onboarding.device.video") : translate("onboarding.device.image"),
     });
   }
   const languageCodes = new Set<string>();
@@ -332,7 +333,7 @@ export function detectCapabilities(
     if (COMMON_LANGUAGE_TAGS.has(code)) languageCodes.add(code);
   }
   if (tagSet.has("multilingual") || languageCodes.size >= 3) {
-    out.push({ key: "multilingual", label: "Multilingual" });
+    out.push({ key: "multilingual", label: translate("settings.apiKeys.decisionApi.modelMultilingual") });
   }
   return out;
 }

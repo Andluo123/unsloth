@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type DocumentAnnotation = { quote: string; request: string };
@@ -40,7 +41,7 @@ export function annotationsContentText({
       ? `<${TAG} file="${quoteAttr(file)}" url="${quoteAttr(url)}">`
       : `<${TAG} file="${quoteAttr(file)}">`,
     url
-      ? `The user selected parts of the web page ${quoteAttr(file)} (${quoteAttr(url)}) and asked a question or made a request about each. Answer each request about its selection.`
+      ? translate("chat.theUserSelectedPartsOfThe2", { v0: String(quoteAttr(file)), v1: String(quoteAttr(url)) })
       : `The user selected parts of ${quoteAttr(file)} and asked for a change or a question on each. Apply each request to its selection.`,
     JSON.stringify(
       items.map((item) => ({ selection: item.quote, request: item.request })),

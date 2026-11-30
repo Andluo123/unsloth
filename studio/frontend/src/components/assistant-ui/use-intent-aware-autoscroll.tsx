@@ -16,6 +16,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { translate } from "@/i18n";
 
 /**
  * Replaces assistant-ui's autoscroll, whose observers write `isAtBottom` on every layout change
@@ -446,7 +447,7 @@ export function useIntentAwareAutoScroll(): {
           !(
             e.key === "ArrowUp" ||
             e.key === "PageUp" ||
-            e.key === "Home" ||
+            e.key === translate("assistantUi.home") ||
             (e.key === " " && e.shiftKey)
           )
         ) {
@@ -455,7 +456,7 @@ export function useIntentAwareAutoScroll(): {
         const target = e.target instanceof HTMLElement ? e.target : null;
         if (
           target?.isContentEditable ||
-          target?.closest("input, textarea, select")
+          target?.closest(translate("assistantUi.inputTextareaSelect"))
         ) {
           return;
         }

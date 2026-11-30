@@ -25,6 +25,7 @@ import {
   micAudioConstraints,
   micErrorMessage,
 } from "./audio-source-state";
+import { translate } from "@/i18n";
 
 // A reference only needs seconds; a long take is still usable, the server keeps the first 30 s.
 const DEFAULT_RECORD_MAX_SECONDS = 5 * 60;
@@ -172,8 +173,8 @@ export function useAudioSource({
               type: "fail",
               message:
                 value.kind === "voice"
-                  ? "This saved voice was deleted. Pick another one."
-                  : "This clip was deleted. Pick another one.",
+                  ? translate("audio.thisTextSavedVoiceWasDeletedPick")
+                  : translate("audio.thisTextClipWasDeletedPickAnother"),
             });
           }
           return;
@@ -201,7 +202,7 @@ export function useAudioSource({
   const pickFile = useCallback(
     async (file: File | Blob, name?: string) => {
       const fileName =
-        name ?? ("name" in file && file.name ? file.name : "Recording");
+        name ?? ("name" in file && file.name ? file.name : translate("audio.recording"));
       // The server's cap follows the upload setting; the floor stands in until it answers.
       const maxBytes = await loadUploadLimitSettings().then(
         (settings) =>
@@ -249,7 +250,7 @@ export function useAudioSource({
         if (controller.signal.aborted) return;
         dispatch({
           type: "fail",
-          message: errorText(error, "The upload failed. Try another file."),
+          message: errorText(error, translate("audio.theUploadFailedTryAnotherFile")),
         });
       } finally {
         if (uploadAbort.current === controller) uploadAbort.current = null;
@@ -293,7 +294,7 @@ export function useAudioSource({
       dispatch({
         type: "fail",
         message:
-          "This browser cannot record audio here. Upload a file instead.",
+          translate("audio.thisTextBrowserCannotRecordAudioHere"),
       });
       return;
     }

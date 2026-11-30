@@ -17,6 +17,7 @@ import {
   buildVoiceCreateBody,
   transcribeUrl,
 } from "./audio-run-request";
+import { translate } from "@/i18n";
 
 async function parseJson<T>(response: Response): Promise<T> {
   if (!response.ok) {
@@ -291,7 +292,7 @@ export async function fetchGalleryAudioSignedUrl(id: string): Promise<string> {
     `/api/inference/audio/gallery/${encodeURIComponent(id)}/signed-url`,
   );
   const body = await parseJson<{ url?: string }>(response);
-  if (!body.url) throw new Error("The server returned no audio link.");
+  if (!body.url) throw new Error(translate("audio.theServerReturnedNoAudioLink"));
   // Media elements bypass authFetch; desktop URLs need the backend origin.
   return apiUrl(body.url);
 }
@@ -398,7 +399,7 @@ function uploadWithProgress(
     const xhr = new XMLHttpRequest();
     xhr.open("POST", apiUrl(url));
     const token = getAuthToken();
-    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    if (token) xhr.setRequestHeader(translate("audio.authorization"), `Bearer ${token}`);
     xhr.setRequestHeader(
       "Content-Type",
       blob.type || "application/octet-stream",
@@ -409,12 +410,12 @@ function uploadWithProgress(
     xhr.onload = () => resolve({ status: xhr.status, body: xhr.response });
     xhr.onerror = () =>
       reject(
-        new Error("The upload failed. Check the connection and try again."),
+        new Error(translate("audio.theUploadFailedCheckTheConnection")),
       );
-    xhr.onabort = () => reject(new DOMException("Aborted", "AbortError"));
+    xhr.onabort = () => reject(new DOMException(translate("audio.aborted"), "AbortError"));
     if (signal) {
       if (signal.aborted) {
-        reject(new DOMException("Aborted", "AbortError"));
+        reject(new DOMException(translate("audio.aborted"), "AbortError"));
         return;
       }
       signal.addEventListener("abort", () => xhr.abort(), { once: true });
@@ -442,7 +443,7 @@ export async function uploadAudioInput(
     if (status >= 200 && status < 300) return body as AudioInputRecord;
     if (status !== 401) {
       throw new AudioApiError(
-        formatApiErrorBody(body) ?? `Upload failed (${status})`,
+        formatApiErrorBody(body) ?? translate("audio.uploadFailed2", { v0: status }),
         status,
       );
     }

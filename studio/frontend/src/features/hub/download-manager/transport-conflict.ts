@@ -39,6 +39,7 @@ import {
 import { runtimeRegistry } from "./runtime-registry";
 import { resolveTransportMode } from "./transport-preference";
 import { ACTIVE_STATES, TRANSPORT_STATUS_TIMEOUT_MS } from "./download-manager-config";
+import { translate } from "@/i18n";
 
 function reportConflictStartError(error: unknown): void {
   const description =
@@ -220,8 +221,8 @@ export async function requestStart(
         toast.info("Another variant is already downloading", {
           description:
             siblingTransport === TRANSPORT.XET
-              ? "This repository is currently downloading with Xet. Switch to Xet or wait for it to finish."
-              : "This repository is currently downloading with HTTP. Switch to HTTP or wait for it to finish.",
+              ? translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith")
+              : translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith2"),
         });
         return "busy";
       }
@@ -270,9 +271,9 @@ export async function requestStart(
       // Xet purges partials unconditionally, so an unverifiable partial downgrades this start to HTTP,
       // but only once no sibling variant is live (it may be on Xet).
       if (mode === TRANSPORT.XET && siblingProbed && !siblingTransport) {
-        toast.warning("Couldn't verify existing partial download", {
+        toast.warning(translate("hub.couldnTVerifyExistingPartialDownload"), {
           description:
-            "Starting with HTTP so an existing partial is not discarded. Switch transport to retry with Xet.",
+            translate("hub.startingWithHttpSoAnExisting"),
         });
         await startJob(req, {
           useXet: false,
@@ -282,17 +283,17 @@ export async function requestStart(
         });
         return isJobActiveFor(req) ? "started" : "error";
       }
-      toast.warning("Couldn't verify existing partial download", {
+      toast.warning(translate("hub.couldnTVerifyExistingPartialDownload"), {
         description:
-          "Starting with the selected transport. If a partial from another transport exists, it may be restarted from the beginning.",
+          translate("hub.startingWithTheSelectedTransportIf"),
       });
     }
     if (siblingProbed && siblingTransport && siblingTransport !== mode) {
       toast.info("Another variant is already downloading", {
         description:
           siblingTransport === TRANSPORT.XET
-            ? "This repository is currently downloading with Xet. Switch to Xet or wait for it to finish."
-            : "This repository is currently downloading with HTTP. Switch to HTTP or wait for it to finish.",
+            ? translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith")
+            : translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith2"),
       });
       return "busy";
     }

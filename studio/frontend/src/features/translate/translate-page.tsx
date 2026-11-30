@@ -1778,7 +1778,7 @@ export function TranslatePage() {
                   onChange={(event) => setSource(event.target.value)}
                   onKeyDown={(event) => {
                     if (
-                      event.key === translate("components.enter") &&
+                      event.key === "Enter" &&
                       (event.metaKey || event.ctrlKey) &&
                       !busy
                     ) {
@@ -1881,7 +1881,7 @@ export function TranslatePage() {
                   variant={busy ? "outline" : "primary"}
                   disabled={!busy && !canTranslate}
                   onClick={busy ? stop : () => void startTranslate()}
-                  aria-keyshortcuts="Control+Enter Meta+Enter"
+                  aria-keyshortcuts={t("audio.controlEnterMetaEnter")}
                   title={
                     busy
                       ? undefined

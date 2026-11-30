@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -42,20 +42,20 @@ import { UrlPill } from "./url-pill";
 type RemoteAccessOperation = "start" | "stop" | "auto";
 
 const STATE_LABEL: Record<RemoteAccessStatus["state"], string> = {
-  off: "Off",
-  starting: "Starting",
-  online: "Online",
-  stopping: "Stopping",
-  error: "Error",
+  off: translate("chatBackground.materialSolid"),
+  starting: translate("images.starting"),
+  online: translate("settings.online"),
+  stopping: translate("chat.stopping"),
+  error: translate("common.error"),
 };
 
 const OWNER_LABEL: Record<
   Exclude<RemoteAccessStatus["managedBy"], null>,
   string
 > = {
-  launch: "Launch managed",
-  settings: "Settings managed",
-  colab: "Colab managed",
+  launch: translate("settings.launchManaged"),
+  settings: translate("settings.settingsManaged"),
+  colab: translate("settings.colabManaged"),
 };
 
 function stateDotClass(state?: RemoteAccessStatus["state"]): string {
@@ -69,6 +69,7 @@ function stateDotClass(state?: RemoteAccessStatus["state"]): string {
 }
 
 function AccessStatus({ status }: { status: RemoteAccessStatus | null }) {
+  const t = useT();
   const owner = status?.managedBy ? OWNER_LABEL[status.managedBy] : null;
   return (
     <output
@@ -78,7 +79,7 @@ function AccessStatus({ status }: { status: RemoteAccessStatus | null }) {
       <span
         className={cn("size-2 rounded-full", stateDotClass(status?.state))}
       />
-      {status ? STATE_LABEL[status.state] : "Unavailable"}
+      {status ? STATE_LABEL[status.state] : t("settings.about.desktopAppVersionUnavailable")}
       {owner ? ` · ${owner}` : ""}
     </output>
   );
@@ -147,8 +148,8 @@ function RemoteUrlPanel({ url }: { url: string | null }) {
       <UrlPill url={url} />
       <span className="text-xs text-muted-foreground leading-snug">
         {multi
-          ? "Anyone with this URL reaches the sign-in page, and every account and API key works here. Signing in as the owner gives full control, including running code on this computer through tools."
-          : "Anyone with this URL reaches the sign-in page. Signing in gives full control, including running code on this computer through tools. API keys also work here."}
+          ? t("settings.anyoneWithThisUrlReachesThe")
+          : t("settings.anyoneWithThisUrlReachesThe2")}
       </span>
       <span className="text-xs text-muted-foreground leading-snug">{t("settings.whileRemoteAccessIsOnMcp")}</span>
     </div>
@@ -173,8 +174,8 @@ function RemotePasswordRow({
       label={t("settings.remotePassword")}
       description={
         multi
-          ? "This changes the installation owner's password. Every other account signs in with its own."
-          : "Remote browsers sign in as unsloth. The Unsloth Desktop App keeps signing in automatically."
+          ? t("settings.thisTextChangesTheInstallationOwnerS")
+          : t("settings.remoteBrowsersSignInAsUnsloth")
       }
     >
       <ChangePasswordDialog initial={status.passwordPending} onDone={onDone} />
@@ -317,8 +318,8 @@ export function RemoteAccessSection() {
       : busy === "stop"
         ? "Stopping…"
         : stopAction
-          ? "Stop"
-          : "Start";
+          ? t("browser.agent.stop")
+          : t("audio.start");
 
   return (
     <section

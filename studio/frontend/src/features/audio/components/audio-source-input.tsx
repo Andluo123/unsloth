@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Progress } from "@/components/ui/progress";
 import { InfoHint } from "@/components/ui/info-hint";
 import {
@@ -59,9 +59,9 @@ const AUDIO_EXTS = "wav mp3 flac ogg oga opus m4a aac webm mp4".split(" ");
 const AUDIO_ACCEPT = `audio/*,${AUDIO_EXTS.map((ext) => `.${ext}`).join(",")}`;
 
 const SOURCE_LABEL: Record<AudioSourceSelection["kind"], string> = {
-  input: "Upload",
-  clip: "From history",
-  voice: "Saved voice",
+  input: translate("settings.appearance.custom.importFont.upload"),
+  clip: translate("audio.fromHistory"),
+  voice: translate("settings.voice.readAloud.studioVoiceSaved"),
 };
 
 export interface AudioSourcePreviewView {
@@ -215,22 +215,22 @@ export function AudioSourceInput({
       const extension = path.split(".").pop()?.toLowerCase() ?? "";
       if (!AUDIO_EXTS.includes(extension)) {
         source.fail(
-          "This is not an audio file. Pick a WAV, MP3, FLAC, OGG or M4A file.",
+          translate("audio.thisTextIsNotAnAudioFile"),
         );
         return;
       }
       void registerNativeAttachmentPath(path)
         .then(nativeAttachmentIntentToFile)
         .then((file) => source.pickFile(file))
-        .catch(() => source.fail("Could not read the dropped file."));
+        .catch(() => source.fail(translate("audio.couldNotReadTheDroppedFile")));
     },
   });
 
   const tabs = [
-    { value: "upload", label: "Upload" },
-    ...(recordingSupported() ? [{ value: "record", label: "Record" }] : []),
-    ...(allowHistory ? [{ value: "history", label: "From history" }] : []),
-    ...(allowSavedVoice ? [{ value: "voice", label: "Saved voice" }] : []),
+    { value: "upload", label: t("settings.appearance.custom.importFont.upload") },
+    ...(recordingSupported() ? [{ value: "record", label: t("audio.record") }] : []),
+    ...(allowHistory ? [{ value: "history", label: t("audio.fromHistory") }] : []),
+    ...(allowSavedVoice ? [{ value: "voice", label: t("settings.voice.readAloud.studioVoiceSaved") }] : []),
   ];
 
   const durationS = preview.durationS ?? value?.durationS ?? null;
@@ -250,7 +250,7 @@ export function AudioSourceInput({
       aria-labelledby={`${id}-label`}
       aria-busy={uploading || status.phase === "loading"}
       onDragOver={(event) => {
-        if (disabled || !event.dataTransfer.types.includes("Files")) return;
+        if (disabled || !event.dataTransfer.types.includes(translate("shell.search.tabs.files"))) return;
         event.preventDefault();
         setDragging(true);
       }}
@@ -288,9 +288,7 @@ export function AudioSourceInput({
               disabled={disabled}
               onClick={source.clear}
             >
-              <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
-              Remove
-            </Button>
+              <HugeiconsIcon icon={Cancel01Icon} className="size-3" />{t("chatBackground.remove")}</Button>
           ) : null}
         </span>
       </div>
@@ -321,9 +319,7 @@ export function AudioSourceInput({
               fileRef.current?.click();
             }}
           >
-            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-            Add it again
-          </Button>
+            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("audio.addItAgain")}</Button>
         </div>
       ) : showSelected && status.phase !== "error" ? (
         <div className="grid gap-2">
@@ -389,8 +385,8 @@ export function AudioSourceInput({
             durationS > usesFirstSeconds ? (
             <p className="text-ui-12 leading-normal text-muted-foreground">
               {usesFirstSeconds % 60 === 0 && usesFirstSeconds >= 60
-                ? `Uses the first ${usesFirstSeconds / 60} min.`
-                : `Uses the first ${usesFirstSeconds} s.`}
+                ? t("audio.usesTheFirstMin2", { v0: String(usesFirstSeconds / 60) })
+                : t("audio.usesTheFirstS2", { v0: usesFirstSeconds })}
             </p>
           ) : lengthHint ? (
             <p className="text-ui-12 leading-normal text-muted-foreground">
@@ -413,16 +409,14 @@ export function AudioSourceInput({
                     fileRef.current?.click();
                   }}
                 >
-                  {tab === "record" ? "Upload a file" : "Try another file"}
+                  {tab === "record" ? t("audio.uploadAFile") : t("audio.tryTextAnotherFile")}
                 </Button>
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={source.dismissError}
-                >
-                  Dismiss
-                </Button>
+                >{t("settings.resources.gpu.dismissNotice")}</Button>
               </div>
             </div>
           ) : null}
@@ -455,7 +449,7 @@ export function AudioSourceInput({
             <button
               type="button"
               disabled={disabled}
-              aria-label={recording ? "Stop recording" : "Start recording"}
+              aria-label={recording ? t("assistantUi.stopRecording") : t("audio.startRecording")}
               aria-describedby={`${id}-record-status`}
               onClick={() =>
                 recording
@@ -474,8 +468,7 @@ export function AudioSourceInput({
               )}
               <span id={`${id}-record-status`} className="text-pretty leading-snug">
                 {recording ? (
-                  <>
-                    Recording{" "}
+                  <>{t("audio.recording")}{" "}
                     <span className="font-mono tabular-nums">
                       {formatSeconds(source.elapsed)}
                     </span>
@@ -488,7 +481,7 @@ export function AudioSourceInput({
             </button>
             {/* Outside the button, whose children are not announced. No timer: it would speak every second. */}
             <output aria-live="polite" className="sr-only">
-              {recording ? "Recording" : ""}
+              {recording ? t("audio.recording") : ""}
             </output>
             </>
           ) : null}

@@ -9,6 +9,7 @@ import {
   notifyModelLifecycle,
 } from "@/lib/model-lifecycle-events";
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 export type EvictedKind = "chat" | "audio" | "image" | "video";
 export type EvictedSlot = { kind: EvictedKind; model: string };
@@ -74,7 +75,7 @@ export function evictedNotice(
     kinds.length > 1
       ? "Load them again where you use them."
       : DESCRIPTIONS[kinds[0]][models.length > 1 ? 1 : 0];
-  return { title: `Unloaded ${models.join(", ")} to make room`, description };
+  return { title: translate("lib.unloadedToMakeRoom2", { v0: String(models.join(", ")) }), description };
 }
 
 /** For the Images and Video "Model loaded" toast: the notice as its description, or nothing. */

@@ -41,7 +41,7 @@ export function isGuardRetiringKey(event: {
   if (event.key === translate("components.enter") || event.key === translate("components.escape") || event.key === "Tab") {
     return false;
   }
-  return ![translate("app.shift"), translate("computerUse.settings.control"), "Alt", translate("chat.meta"), "CapsLock"].includes(event.key);
+  return ![translate("app.shift"), translate("computerUse.settings.control"), "Alt", "Meta", "CapsLock"].includes(event.key);
 }
 
 /** The send's queued writes drain before a keydown or compositionstart, so either proves it. */

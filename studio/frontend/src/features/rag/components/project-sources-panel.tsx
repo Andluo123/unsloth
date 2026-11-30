@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useNativeFileDrop } from "@/features/native-intents";
 import type { NativeIntent } from "@/features/native-intents";
 import { isTauri } from "@/lib/api-base";
@@ -96,7 +96,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
       if (truncated > 0) {
         toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
           description:
-            "The rest were left out. Pick a smaller folder for them.",
+            translate("rag.theRestWereLeftOutPick"),
         });
       }
       handleItems(fileItems(supported));
@@ -217,7 +217,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
             {addFolderButton}
           </div>
           <p className="text-ui-11 text-muted-foreground">
-            {isTauri ? "Or drop files here" : "Or drop files or a folder here"}
+            {isTauri ? t("rag.orDropFilesHere") : t("rag.orDropFilesOrAFolder")}
           </p>
         </div>
       ) : (
@@ -257,7 +257,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
               const indexing = docs.filter(
                 (doc) => doc.status === "pending" || doc.status === "running",
               ).length;
-              const name = folderNames.get(folderId) ?? "Linked folder";
+              const name = folderNames.get(folderId) ?? translate("rag.linkedFolder");
               return (
                 <DocumentStatusChip
                   key={`folder:${folderId}`}

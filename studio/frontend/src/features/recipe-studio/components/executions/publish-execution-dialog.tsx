@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import {
   CheckmarkCircle02Icon,
@@ -59,13 +59,13 @@ function buildDefaultDescription(execution: RecipeExecutionRecord | null): strin
   if (!execution) {
     return "";
   }
-  const runName = execution.run_name?.trim() || "This dataset";
+  const runName = execution.run_name?.trim() || translate("recipeStudio.thisTextDataset");
   const records = getExecutionRecordCount(execution);
   const recordPart =
     typeof records === "number" && records > 0
-      ? ` It contains ${records.toLocaleString()} generated records.`
+      ? translate("recipeStudio.itContainsGeneratedRecords2", { v0: String(records.toLocaleString()) })
       : "";
-  return `${runName} was generated with Unsloth Recipe Studio.${recordPart}`;
+  return translate("recipeStudio.wasGeneratedWithUnslothRecipeStudio2", { v0: runName, v1: recordPart });
 }
 
 export function PublishExecutionDialog({
@@ -87,7 +87,7 @@ export function PublishExecutionDialog({
     () => buildDefaultDescription(execution),
     [execution],
   );
-  const runLabel = execution?.run_name?.trim() || "Completed run";
+  const runLabel = execution?.run_name?.trim() || t("recipeStudio.completedRun");
   const recordCount = getExecutionRecordCount(execution);
   const recordLabel =
     typeof recordCount === "number" ? recordCount.toLocaleString() : "--";
@@ -121,15 +121,15 @@ export function PublishExecutionDialog({
     }
     const ok = await copyToClipboard(publishedUrl);
     if (ok) {
-      toastSuccess("Dataset link copied");
+      toastSuccess(translate("recipeStudio.datasetLinkCopied"));
       return;
     }
-    toastError("Copy failed", "Could not copy the dataset link.");
+    toastError(translate("recipeStudio.copyFailed"), translate("recipeStudio.couldNotCopyTheDatasetLink"));
   };
 
   const handlePublish = async (): Promise<void> => {
     if (!execution?.jobId) {
-      setPublishError("This run is missing a job id, so it cannot be published.");
+      setPublishError(translate("recipeStudio.thisTextRunIsMissingAJob2"));
       return;
     }
     setPublishing(true);
@@ -143,12 +143,12 @@ export function PublishExecutionDialog({
         artifact_path: execution.artifact_path,
       });
       setPublishedUrl(result.url);
-      toastSuccess("Dataset published");
+      toastSuccess(translate("recipeStudio.datasetPublished"));
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Could not publish this dataset.";
+        error instanceof Error ? error.message : translate("recipeStudio.couldNotPublishThisDataset");
       setPublishError(message);
-      toastError("Publish failed", message);
+      toastError(translate("recipeStudio.publishFailed"), message);
     } finally {
       setPublishing(false);
     }
@@ -183,7 +183,7 @@ export function PublishExecutionDialog({
                 />
               </div>
               <div className="space-y-1 text-center">
-                <DialogTitle>Published</DialogTitle>
+                <DialogTitle>{t("recipeStudio.published")}</DialogTitle>
                 <DialogDescription>{t("recipe-studio.yourDatasetIsLiveOnHugging")}</DialogDescription>
               </div>
             </div>
@@ -193,18 +193,12 @@ export function PublishExecutionDialog({
             </div>
             <DialogFooter>
               <Button variant="outline" onClick={handleCopyUrl}>
-                <HugeiconsIcon icon={Copy01Icon} className="mr-2 size-4" />
-                Copy link
-              </Button>
+                <HugeiconsIcon icon={Copy01Icon} className="mr-2 size-4" />{t("linkMenu.copyLink")}</Button>
               <Button asChild={true}>
-                <a href={publishedUrl} target="_blank" rel="noreferrer">
-                  Open repo
-                  <HugeiconsIcon icon={ChevronRightStandardIcon} className="size-4" />
+                <a href={publishedUrl} target="_blank" rel="noreferrer">{t("recipeStudio.openRepo")}<HugeiconsIcon icon={ChevronRightStandardIcon} className="size-4" />
                 </a>
               </Button>
-              <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                Done
-              </Button>
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>{t("common.done")}</Button>
             </DialogFooter>
           </>
         ) : (
@@ -229,9 +223,7 @@ export function PublishExecutionDialog({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground" htmlFor="publish-repo-id">
-                  Repository
-                </label>
+                <label className="text-sm font-medium text-foreground" htmlFor="publish-repo-id">{t("recipeStudio.repository")}</label>
                 <Input
                   id="publish-repo-id"
                   placeholder="your-name/customer-support-synth"
@@ -239,8 +231,7 @@ export function PublishExecutionDialog({
                   onChange={(event) => setRepoId(event.target.value)}
                   disabled={publishing}
                 />
-                <p className="text-xs text-muted-foreground">
-                  Use the format <span className="font-mono">username-or-org/dataset-name</span>.
+                <p className="text-xs text-muted-foreground">{t("recipeStudio.useTheFormat")}<span className="font-mono">username-or-org/dataset-name</span>.
                 </p>
               </div>
 
@@ -253,24 +244,20 @@ export function PublishExecutionDialog({
                   onChange={(event) => setDescription(event.target.value)}
                   disabled={publishing}
                   rows={4}
-                  placeholder={defaultDescription || "What is this dataset for?"}
+                  placeholder={defaultDescription || t("recipeStudio.whatIsThisDatasetFor")}
                 />
                 <p className="text-xs text-muted-foreground">{t("recipe-studio.thisShortSummaryIsUsedIn")}</p>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3">
-                  <label className="text-sm font-medium text-foreground" htmlFor="publish-hf-token">
-                    HF write token
-                  </label>
+                  <label className="text-sm font-medium text-foreground" htmlFor="publish-hf-token">{t("recipeStudio.hfWriteToken")}</label>
                   <a
                     href="https://huggingface.co/settings/tokens"
                     target="_blank"
                     rel="noreferrer"
                     className="text-xs text-muted-foreground underline underline-offset-3 hover:text-foreground"
-                  >
-                    Manage tokens
-                  </a>
+                  >{t("recipeStudio.manageTokens")}</a>
                 </div>
                 <div className="relative">
                   <HugeiconsIcon
@@ -320,11 +307,9 @@ export function PublishExecutionDialog({
                 variant="outline"
                 onClick={() => onOpenChange(false)}
                 disabled={publishing}
-              >
-                Cancel
-              </Button>
+              >{t("browser.agentSettings.cancel")}</Button>
               <Button variant="dark" onClick={() => void handlePublish()} disabled={!canSubmit}>
-                {publishing ? "Publishing..." : "Publish to Hugging Face"}
+                {publishing ? "Publishing..." : t("recipe-studio.publishToHuggingFace")}
               </Button>
             </DialogFooter>
           </>

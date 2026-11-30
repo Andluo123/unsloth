@@ -32,6 +32,7 @@ import {
   terminalJobStatus,
 } from "../types/rag";
 import { resolveVisionOverrides } from "./vision-overrides";
+import { translate } from "@/i18n";
 
 export interface TrackedDocument extends RagDocument {
   progress?: number | null;
@@ -196,11 +197,11 @@ export function useRagDocuments(
           sigByDocId.current.delete(documentId);
           patchDoc(documentId, {
             status: "failed",
-            error: error ?? "Indexing failed",
+            error: error ?? translate("rag.indexingFailed"),
             progress: null,
           });
           toast.error(`Couldn't index ${filename}`, {
-            description: error ?? "Indexing failed",
+            description: error ?? translate("rag.indexingFailed"),
           });
         } else {
           patchDoc(documentId, {
@@ -230,7 +231,7 @@ export function useRagDocuments(
             } else if (ev.type === "error") {
               finish(
                 ev.stage === "cancelled" ? "cancelled" : "failed",
-                ev.error ?? "Indexing failed",
+                ev.error ?? translate("rag.indexingFailed"),
               );
               return;
             }
@@ -257,7 +258,7 @@ export function useRagDocuments(
               return finish(
                 terminal,
                 terminal === "failed"
-                  ? (job.error ?? "Indexing failed")
+                  ? (job.error ?? translate("rag.indexingFailed"))
                   : job.error,
                 job.numChunks,
               );
@@ -615,7 +616,7 @@ export function useRagDocuments(
                 ? await overrideScope()
                 : await overrideScope;
           if (!activeScope) {
-            throw new Error("Could not start a chat to attach them to.");
+            throw new Error(translate("rag.couldNotStartAChatTo"));
           }
         } catch (err) {
           if (generation !== uploadGenerationRef.current) return;

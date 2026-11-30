@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -126,7 +126,7 @@ async function copyMarkdown(markdown: string): Promise<void> {
     toast.info("No exportable content.");
     return;
   }
-  if (await copyToClipboard(markdown)) toast.success("Chat copied as Markdown");
+  if (await copyToClipboard(markdown)) toast.success(translate("components.chatCopiedAsMarkdown"));
   else toast.error("Could not copy this chat.");
 }
 
@@ -147,7 +147,7 @@ export function SaveTemporaryChatMenu({
   if (!target) return null;
   const canSave =
     target.hasMessages && !target.running && !target.queued && !saving;
-  const label = "Save chat to history";
+  const label = t("chat.saveChatToHistory");
 
   const save = async () => {
     setSaving(true);
@@ -155,7 +155,7 @@ export function SaveTemporaryChatMenu({
       await target.save();
       if (dontShowAgain) rememberSkipConfirm();
       setOpen(false);
-      toast.success("Chat saved to history");
+      toast.success(translate("chat.chatSavedToHistory"));
     } catch (error) {
       toast.error("Could not save chat", {
         description: error instanceof Error ? error.message : String(error),
@@ -189,9 +189,7 @@ export function SaveTemporaryChatMenu({
               side="bottom"
               sideOffset={6}
               className="tooltip-compact"
-            >
-              Chat options
-            </TooltipContent>
+            >{t("browser.fullView.options")}</TooltipContent>
           </Tooltip>
           <DropdownMenuContent
             align="end"
@@ -227,9 +225,7 @@ export function SaveTemporaryChatMenu({
                 icon={TrashIcon}
                 strokeWidth={1.75}
                 className="size-icon"
-              />
-              Delete
-            </DropdownMenuItem>
+              />{t("common.delete")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
@@ -265,24 +261,20 @@ export function SaveTemporaryChatMenu({
                   setDontShowAgain(checked === true)
                 }
                 disabled={saving}
-              />
-              Don&apos;t show again
-            </label>
+              />{t("chat.donTShowAgain")}</label>
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="ghost"
                 onClick={() => setOpen(false)}
                 disabled={saving}
-              >
-                Keep temporary
-              </Button>
+              >{t("chat.keepTemporary")}</Button>
               <Button
                 type="button"
                 onClick={() => void save()}
                 disabled={saving}
               >
-                {saving ? "Saving…" : "Save chat"}
+                {saving ? "Saving…" : t("chat.saveChat")}
               </Button>
             </div>
           </DialogFooter>

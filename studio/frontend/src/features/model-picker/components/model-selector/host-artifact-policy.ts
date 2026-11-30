@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { normalizeDenseQuantSchemes } from "../../../../lib/dense-quant-schemes.ts";
+import { translate } from "@/i18n";
 
 /** Backend reports dense quant; its name alone cannot distinguish unsupported accelerators. */
 /** "cpu-only": a "gguf-only" host with backend cpu; families with a GGUF row offer only GGUF rows. */
@@ -92,14 +93,14 @@ export function densePerfSuffix(
   denseQuantSchemes?: readonly string[] | null,
 ): string {
   const scheme = normalizeDenseQuantSchemes(denseQuantSchemes)[0];
-  if (!scheme) return "Fast";
+  if (!scheme) return translate("translate.model.fast");
   // Names the fast tier, not the scheme: 8-bit schemes all render as FP8 so reordering does not rename.
-  return DENSE_EIGHT_BIT.has(scheme) ? "Fast FP8" : `Fast ${scheme.toUpperCase()}`;
+  return DENSE_EIGHT_BIT.has(scheme) ? translate("modelPicker.fastFp8") : `Fast ${scheme.toUpperCase()}`;
 }
 
 /** A GGUF runs the native engine and is the slow row beside a dense one; null off an accelerator. */
 export function ggufPerfSuffix(host: HostClass): string | null {
-  return hostIsAccelerated(host) ? "Slow" : null;
+  return hostIsAccelerated(host) ? translate("modelPicker.slow") : null;
 }
 
 /** An "unknown" host keeps the full list so an older backend does not lose controls. */
@@ -115,7 +116,7 @@ export function h3PerfSuffix(
   if (!hostIsAccelerated(host)) return null;
   const id = repoId.trim().toLowerCase();
   if (id === H3_PIPELINE_ID) return densePerfSuffix(denseQuantSchemes);
-  if (id === H3_GGUF_ID) return "Slow";
+  if (id === H3_GGUF_ID) return translate("modelPicker.slow");
   return null;
 }
 

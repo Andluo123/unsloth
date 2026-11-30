@@ -7,6 +7,7 @@ import { formatApiErrorBody, readFastApiError } from "@/lib/format-fastapi-error
 import type { ModelCatalogSnapshotEntry } from "../model-catalog-snapshot";
 import type { CustomReasoningConfig } from "../custom-reasoning";
 import type { ProviderCompactionMode } from "../utils/auto-compaction";
+import { translate } from "@/i18n";
 
 
 export type ProviderAuthKind = "api_key" | "chatgpt_oauth";
@@ -120,7 +121,7 @@ export interface ProviderTestResult {
 async function parseJsonOrThrow<T>(response: Response): Promise<T> {
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(formatApiErrorBody(body) ?? `Request failed (${response.status})`);
+    throw new Error(formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: response.status }));
   }
   return body as T;
 }
@@ -157,7 +158,7 @@ async function importProviderPublicKey(
   const body = await parseJsonOrThrow<{ public_key: string }>(response);
   const publicKeyPem = body.public_key?.trim();
   if (!publicKeyPem) {
-    throw new Error("Provider public key is missing.");
+    throw new Error(translate("chat.providerPublicKeyIsMissing"));
   }
   if (!forceRefresh && cachedPublicKeyPem === publicKeyPem && cachedForgeKey) {
     return cachedForgeKey;
@@ -195,7 +196,7 @@ export async function encryptProviderApiKey(
   // forge ciphers take bytes: without encodeUtf8 a non-ASCII key loses all but each low byte.
   cipher.update(forge.util.createBuffer(forge.util.encodeUtf8(plaintextApiKey)));
   if (!cipher.finish()) {
-    throw new Error("Failed to encrypt API key.");
+    throw new Error(translate("chat.failedToEncryptApiKey"));
   }
 
   const wrappedKey = key.encrypt(aesKey, "RSA-OAEP", {

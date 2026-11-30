@@ -43,6 +43,7 @@ import {
 import { ThreadRecordWriteCoordinator } from "./thread-record-write-coordinator";
 // eslint-disable-next-line no-restricted-imports -- this file is in the startup cycle; the chat barrel closes it.
 import { setForkBoundary } from "../stores/fork-boundary-store";
+import { translate } from "@/i18n";
 
 // Incognito is tagged per thread at creation, never read from the live toggle, so mid-stream
 // toggling is safe.
@@ -99,7 +100,7 @@ let legacyChatImportGeneration = 0;
 const threadRecordWrites = new ThreadRecordWriteCoordinator(
   (threadId) =>
     new Error(
-      `Chat history was cleared before thread ${threadId} could be persisted`,
+      translate("chat.chatHistoryWasClearedBeforeThread2", { v0: threadId }),
     ),
   (error) => error instanceof ChatThreadDeletedError,
 );
@@ -278,9 +279,9 @@ export function isExpectedBackgroundChatStorageError(error: unknown): boolean {
   }
   return (
     error instanceof Error &&
-    (error.message === "Invalid or expired token" ||
-      error.message === "Not authenticated" ||
-      error.message === "Request failed (401)")
+    (error.message === translate("chat.invalidOrExpiredToken") ||
+      error.message === translate("chat.notAuthenticated") ||
+      error.message === translate("chat.requestFailed401"))
   );
 }
 
@@ -963,7 +964,7 @@ export async function createStoredChatProject(
 ): Promise<ProjectRecord> {
   const trimmed = name.trim();
   if (!trimmed) {
-    throw new Error("Project name is required.");
+    throw new Error(translate("chat.projectNameIsRequired"));
   }
   const now = Date.now();
   return saveChatProject({
@@ -1089,7 +1090,7 @@ export async function saveStoredChatMessage(
 ): Promise<MessageRecord> {
   if (isThreadIncognito(message.threadId)) return message;
   if (isChatThreadDeleted(message.threadId)) {
-    throw new Error(`Thread ${message.threadId} was deleted`);
+    throw new Error(translate("chat.threadWasDeleted2", { v0: message.threadId }));
   }
   const payload = stableStringify(message);
   if (rejectedChatMessagePayloads.get(message.threadId)?.get(message.id) === payload) {
@@ -1136,7 +1137,7 @@ export async function saveStoredChatThread(
 ): Promise<ThreadRecord> {
   if (isThreadIncognito(thread.id)) return thread;
   if (isChatThreadDeleted(thread.id)) {
-    throw new Error(`Thread ${thread.id} was deleted`);
+    throw new Error(translate("chat.threadWasDeleted2", { v0: thread.id }));
   }
   try {
     return await writeChatThreadRecord(thread);

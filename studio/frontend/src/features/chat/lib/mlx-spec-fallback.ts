@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 const MLX_DRAFTER_LABELS: Record<string, string> = {
@@ -23,15 +24,15 @@ export function mlxSpecFallbackMessage(
         : `so it is drafting with ${MLX_DRAFTER_LABELS[drafterKind] ?? drafterKind} instead`;
   switch (reason) {
     case "drafter_not_found":
-      return `A drafter this load asked for was not found locally, or is not a drafter, ${outcome}. Download it, or check the drafter named in this model's settings, then reload.`;
+      return translate("chat.aDrafterThisLoadAskedFor2", { v0: outcome });
     case "drafter_incompatible":
-      return `A drafter was found but could not be used with this model or mode, ${outcome}. Try a drafter made for this model and mode, then reload.`;
+      return translate("chat.aDrafterWasFoundButCould2", { v0: outcome });
     case "drafter_no_memory":
-      return `The drafter could not be confirmed to fit in memory beside this model, ${outcome}. When memory is the limit, a shorter context window or a smaller drafter can help.`;
+      return translate("chat.theDrafterCouldNotBeConfirmed2", { v0: outcome });
     case "runtime_error":
-      return `Speculative decoding could not start for this load, ${outcome}.`;
+      return translate("chat.speculativeDecodingCouldNotStartFor2", { v0: outcome });
     case "auto_context_cost":
-      return `Auto left out a drafter that does not fit beside this model at its full context window, ${outcome}. To try it anyway, choose its mode in this model's settings, with a shorter or automatic context window.`;
+      return translate("chat.autoLeftOutADrafterThat2", { v0: outcome });
     default:
       return null;
   }

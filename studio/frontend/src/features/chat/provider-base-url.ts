@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 const SCHEMELESS_HOST = /^(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(:\d+)?([/?#].*)?$/i;
@@ -30,10 +31,10 @@ export function normalizeProviderBaseUrl(
   try {
     parsed = new URL(trimmed);
   } catch {
-    throw new Error("Base URL must be a valid URL.");
+    throw new Error(translate("chat.baseUrlMustBeAValid"));
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("Base URL must use http or https.");
+    throw new Error(translate("chat.baseUrlMustUseHttpOr"));
   }
   parsed.pathname = parsed.pathname.replace(ENDPOINT_SUFFIX, "");
   if (options.appendOpenAiVersionPath) {

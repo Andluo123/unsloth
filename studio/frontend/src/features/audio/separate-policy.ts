@@ -7,8 +7,9 @@ import type { SeparationGoal } from "./audio-cpp-catalog";
 import type { AudioGenerationPresentation } from "./audio-page-policy";
 import type { AudioSourceSelection } from "./audio-run-request";
 import type { AudioToolPanel } from "./tools/types";
+import { translate } from "@/i18n";
 
-export const SEPARATE_EXPIRED_MESSAGE = "This recording expired. Add it again.";
+export const SEPARATE_EXPIRED_MESSAGE = translate("audio.thisRecordingExpiredAddIt");
 
 /** Mirrors SEPARATE_MAX_SECONDS in studio/backend/routes/inference.py. */
 export const SEPARATE_MAX_SECONDS = 600;
@@ -49,11 +50,11 @@ export function separateBlocker({
   if (sourceBusy) {
     return {
       kind: "source-busy",
-      reason: "Waiting for the track to finish uploading.",
+      reason: translate("audio.waitingForTheTrackToFinish"),
     };
   }
   if (sourceError) return { kind: "source-error", reason: sourceError };
-  if (!source) return { kind: "source", reason: "Add a recording." };
+  if (!source) return { kind: "source", reason: translate("audio.addARecording2") };
   if (sourceExpired) {
     return {
       kind: "source-expired",
@@ -66,7 +67,7 @@ export function separateBlocker({
   ) {
     return {
       kind: "too-long",
-      reason: `Separate takes recordings up to 10 minutes long. This one is ${clock(source.durationS)}.`,
+      reason: translate("audio.separateTakesRecordingsUpTo102", { v0: String(clock(source.durationS)) }),
     };
   }
   return null;
@@ -102,11 +103,11 @@ export function separateCpuWarning(
 ): string | null {
   if (device !== "cpu" || !family) return null;
   if (ROFORMER_FAMILIES.has(family)) {
-    return "RoFormer models are very slow on the CPU: expect minutes for a short clip. Load into GPU when you can.";
+    return translate("audio.roformerModelsAreVerySlowOn");
   }
   return Object.hasOwn(GPU_SECONDS_PER_SECOND, family)
     ? "Separating on the CPU is slower; expect about a second per second of audio."
-    : "This model is slower on the CPU. Load into GPU when you can.";
+    : translate("audio.thisTextModelIsSlowerOnThe");
 }
 
 export interface OverlapValue {
@@ -130,20 +131,20 @@ const GOAL_COPY: Record<
   SeparationGoal,
   { verb: string; emptyTitle: string; oneFile: boolean }
 > = {
-  stems: { verb: "Separating", emptyTitle: "Stems will appear here", oneFile: false },
+  stems: { verb: translate("audio.separating"), emptyTitle: translate("audio.stemsWillAppearHere"), oneFile: false },
   voice: {
-    verb: "Isolating the voice",
-    emptyTitle: "The clean voice will appear here",
+    verb: translate("audio.isolatingTheVoice"),
+    emptyTitle: translate("audio.theCleanVoiceWillAppearHere"),
     oneFile: true,
   },
   restore: {
-    verb: "Restoring",
-    emptyTitle: "The restored audio will appear here",
+    verb: translate("audio.restoring"),
+    emptyTitle: translate("audio.theRestoredAudioWillAppearHere"),
     oneFile: true,
   },
   speakers: {
-    verb: "Separating",
-    emptyTitle: "Each speaker will appear here",
+    verb: translate("audio.separating"),
+    emptyTitle: translate("audio.eachSpeakerWillAppearHere"),
     oneFile: false,
   },
 };
@@ -171,8 +172,8 @@ export function separateRunOptions<T>(
 }
 
 export function separateAnnouncement(files: number): string {
-  if (files === 1) return "Saved the result.";
-  return `Separated into ${files} stems.`;
+  if (files === 1) return translate("audio.savedTheResult");
+  return translate("audio.separatedIntoStems2", { v0: files });
 }
 
 export function separatePresentation(
@@ -213,7 +214,7 @@ export const roformerOverlapLogic: Omit<
   id: "roformer-overlap",
   families: [...ROFORMER_FAMILIES],
   workflows: ["separate"],
-  title: "Overlap",
+  title: translate("audio.overlap"),
   claims: [],
   initial: () => ({ overlap: true }),
   toRequest: (value) => overlapRequest(value),

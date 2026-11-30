@@ -223,10 +223,10 @@ export function TranscriptView({
   );
   // Without segments the tabs explain themselves on hover, so the note doesn't sit between them and the text.
   const noSegmentsHint =
-    "No timestamps in this transcript. Turn on Timestamps with a model that supports them and transcribe again.";
+    t("audio.noTimestampsInThisTranscriptTurn");
   const tabsHint =
     hasSegments && shown === "segments" && player
-      ? "Select a time to play from there."
+      ? t("audio.selectATimeToPlayFrom")
       : null;
   const activeRow = useRef<HTMLLIElement | null>(null);
 
@@ -258,8 +258,8 @@ export function TranscriptView({
             variant="ghost"
             size="icon"
             className={cn(CLIP_PLAY_BUTTON, CLIP_ICON_COLUMN)}
-            title={playing ? "Pause" : "Play"}
-            aria-label={playing ? "Pause the audio" : "Play the audio"}
+            title={playing ? t("browser.video.pause") : t("browser.video.play")}
+            aria-label={playing ? t("audio.pauseTheAudio") : t("audio.playTheAudio")}
             disabled={!ready}
             onClick={() => control.current?.toggle()}
           >
@@ -288,7 +288,7 @@ export function TranscriptView({
           peaks={ready?.peaks ?? null}
           durationS={ready?.durationS ?? durationS}
           src={ready?.url ?? null}
-          label={source.name || "Transcript audio"}
+          label={source.name || t("audio.transcriptAudio")}
           size="lg"
           hidePlay={true}
           controlRef={control}

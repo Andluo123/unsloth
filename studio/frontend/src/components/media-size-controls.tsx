@@ -119,7 +119,7 @@ export function AspectRatioSelect({
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          {portrait ? "Switch to landscape" : "Switch to portrait"}
+          {portrait ? t("components.switchTextToLandscape") : t("components.switchTextToPortrait")}
         </TooltipContent>
       </Tooltip>
     </div>
@@ -179,7 +179,7 @@ export function DimensionSelect({
         onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === "Enter") {
+          if (e.key === translate("components.enter")) {
             e.preventDefault();
             commit();
           }

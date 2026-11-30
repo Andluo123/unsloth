@@ -8,6 +8,7 @@ import type {
   ConvertStyle,
 } from "./audio-run-request";
 import type { AudioModelContext } from "./tools/types";
+import { translate } from "@/i18n";
 
 export const CONVERT_MODEL_ORDER: string[] = [
   "SeedVC-MLX-GGUF",
@@ -90,14 +91,14 @@ export interface ConvertBlockerInput {
   panelError: string | null;
 }
 
-export const CONVERT_SOURCE_MISSING = "Add the recording to convert.";
-export const CONVERT_TARGET_MISSING = "Add the target voice.";
-export const CONVERT_BUILTIN_MISSING = "Pick a built-in voice.";
+export const CONVERT_SOURCE_MISSING = translate("audio.addTheRecordingToConvert");
+export const CONVERT_TARGET_MISSING = translate("audio.addTheTargetVoice");
+export const CONVERT_BUILTIN_MISSING = translate("audio.pickABuiltInVoice");
 export const CONVERT_SINGING_UNSUPPORTED =
-  "This model does not convert singing. Switch to Speech.";
-export const CONVERT_SOURCE_TEXT_MISSING = "Add what's said in the recording.";
+  translate("audio.thisTextModelDoesNotConvertSinging");
+export const CONVERT_SOURCE_TEXT_MISSING = translate("audio.addWhatSSaidInThe");
 export const CONVERT_INPUTS_MISSING =
-  "Add the recording to convert and the target voice.";
+  translate("audio.addTheRecordingToConvertAnd");
 
 type ConvertBlocker = { kind: ConvertBlockerKind; reason: string };
 
@@ -112,13 +113,13 @@ function inputBlocker(
   if (expired) {
     return {
       kind: `${side}-expired`,
-      reason: `The ${what} is no longer on the server.`,
+      reason: translate("audio.theIsNoLongerOnThe2", { v0: what }),
     };
   }
   if (busy) {
     return {
       kind: side,
-      reason: `Waiting for the ${what} to finish uploading.`,
+      reason: translate("audio.waitingForTheToFinishUploading2", { v0: what }),
     };
   }
   if (error && !selection) return { kind: `${side}-error`, reason: error };
@@ -224,7 +225,7 @@ export function convertSwitchNotice(
     ? "the new engine"
     : input.nextTask === "svc"
       ? "singing"
-      : "Convert";
+      : translate("settings.apiKeys.audioApi.convert");
   const seconds = input.family
     ? CONVERT_RELOAD_SECONDS[input.family]
     : undefined;

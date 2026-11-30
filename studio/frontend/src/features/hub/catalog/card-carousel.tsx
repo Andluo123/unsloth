@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useT } from "@/i18n";
 
 export const CARD_GAP_PX = 16;
 const CAROUSEL_TOP_PADDING_PX = 8;
@@ -29,10 +30,11 @@ export function CarouselArrow({
   centerPx: number;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label={side === "left" ? "Scroll left" : "Scroll right"}
+      aria-label={side === "left" ? t("hub.scrollLeft") : t("hub.scrollRight")}
       aria-hidden={!visible}
       tabIndex={visible ? 0 : -1}
       onClick={onClick}

@@ -3,6 +3,7 @@
 
 import { authFetch, getAuthSessionEpoch } from "@/features/auth";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export const RECIPES_API = "/api/data-recipe/recipes";
 
@@ -17,7 +18,7 @@ export class RecipeApiError extends Error {
 
 function assertSameSession(epoch: number): void {
   if (getAuthSessionEpoch() !== epoch) {
-    throw new Error("Signed out before the recipe was saved.");
+    throw new Error(translate("dataRecipes.signedOutBeforeTheRecipeWas"));
   }
 }
 
@@ -39,7 +40,7 @@ export async function recipeRequest<T>(
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     throw new RecipeApiError(
-      formatApiErrorBody(body) ?? `Request failed (${res.status})`,
+      formatApiErrorBody(body) ?? translate("chat.requestFailed2", { v0: res.status }),
       res.status,
     );
   }

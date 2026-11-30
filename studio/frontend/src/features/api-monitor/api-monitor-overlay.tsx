@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { getApiMonitor } from "@/features/chat/api/chat-api";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
 // eslint-disable-next-line no-restricted-imports -- Leaf module; the npu index pulls in its React views.
 import { useNpuDisplayNames } from "@/features/npu/use-npu-display-name";
@@ -94,9 +94,9 @@ const SERVER_STATUS: Record<
   ApiMonitorResponse["status"],
   { label: string; dot: string }
 > = {
-  generating: { label: "Serving", dot: "animate-pulse bg-blue-500" },
-  ready: { label: "Ready", dot: "bg-emerald-500" },
-  idle: { label: "No model", dot: "bg-muted-foreground" },
+  generating: { label: translate("apiMonitor.serving"), dot: "animate-pulse bg-blue-500" },
+  ready: { label: translate("studio.preview.ready"), dot: "bg-emerald-500" },
+  idle: { label: translate("apiMonitor.noModel"), dot: "bg-muted-foreground" },
 };
 
 function statusDotClass(status: ApiMonitorEntry["status"]): string {
@@ -435,9 +435,7 @@ function ApiMonitorPanel({
               strokeWidth={1.75}
               className="size-icon shrink-0 text-nav-fg"
             />
-            <span className="truncate text-ui-13p5 font-semibold tracking-[0.025em] text-nav-fg dark:tracking-[0.04em]">
-              API monitor
-            </span>
+            <span className="truncate text-ui-13p5 font-semibold tracking-[0.025em] text-nav-fg dark:tracking-[0.04em]">{t("settings.resources.liveMonitor.apiTitle")}</span>
             <span className="flex shrink-0 items-center gap-1.5 text-ui-11 tracking-nav text-muted-foreground">
               <span
                 className={cn(
@@ -446,7 +444,7 @@ function ApiMonitorPanel({
                 )}
                 aria-hidden={true}
               />
-              {unreachable ? "Offline" : serverStatus.label}
+              {unreachable ? t("apiMonitor.offline") : serverStatus.label}
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-0.5">
@@ -468,7 +466,7 @@ function ApiMonitorPanel({
             <button
               type="button"
               onClick={close}
-              title="Close"
+              title={t("imageViewer.close")}
               aria-label={t("api-monitor.closeApiMonitor")}
               className="flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
@@ -491,7 +489,7 @@ function ApiMonitorPanel({
               <span className="min-w-0 truncate">
                 {unreachable
                   ? "Can't reach Unsloth. Retrying…"
-                  : (servedNames[0] ?? "No model loaded")}
+                  : (servedNames[0] ?? t("settings.resources.liveMonitor.noModelLoaded"))}
               </span>
               {!unreachable && servedNames.length > 1 ? (
                 <span className="shrink-0 rounded-full bg-muted/60 px-1.5 text-ui-10 tabular-nums dark:bg-background/50">
@@ -507,9 +505,9 @@ function ApiMonitorPanel({
                 value={stats.active.toLocaleString()}
                 tone={stats.active > 0 ? "active" : undefined}
               />
-              <StatCell label="Requests" value={stats.total.toLocaleString()} />
+              <StatCell label={t("apiMonitor.requests")} value={stats.total.toLocaleString()} />
               <StatCell
-                label="Errors"
+                label={t("apiMonitor.errors")}
                 value={stats.errors.toLocaleString()}
                 tone={stats.errors > 0 ? "error" : undefined}
               />
@@ -599,9 +597,7 @@ function ApiMonitorPanel({
             icon={ExpandArrowsIcon}
             strokeWidth={1.75}
             className="size-icon shrink-0"
-          />
-          Open API page
-        </button>
+          />{t("apiMonitor.openApiPage")}</button>
 
         {/* Closing silences this burst; this is the permanent off. */}
         <button

@@ -18,6 +18,7 @@ import {
 } from "@/features/chat/artifacts/html-fences";
 import { useAuiState } from "@assistant-ui/react";
 import { type FC, useMemo } from "react";
+import { useT } from "@/i18n";
 
 // Cannot occur in chat text; keeps a fence from being stitched across non-text parts.
 const PART_SEPARATOR = "\u0000";
@@ -31,6 +32,7 @@ const visibleTextBlob = memoOnArray(
 );
 
 export const MessageHtmlArtifacts: FC = () => {
+  const t = useT();
   const isRunning = useAuiState(
     ({ message }) => message.status?.type === "running",
   );
@@ -81,7 +83,7 @@ export const MessageHtmlArtifacts: FC = () => {
         <ArtifactCard
           key={i}
           code={fence.source}
-          title={i === 0 ? "HTML preview" : `HTML preview ${i + 1}`}
+          title={i === 0 ? t("components.htmlPreview") : t("assistantUi.htmlPreview2", { v0: String(i + 1) })}
           source="fence"
         />
       ))}
@@ -91,7 +93,7 @@ export const MessageHtmlArtifacts: FC = () => {
           kind="react"
           lang={fence.lang}
           code={fence.source}
-          title={i === 0 ? "React preview" : `React preview ${i + 1}`}
+          title={i === 0 ? t("assistantUi.reactPreview") : t("assistantUi.reactPreview3", { v0: String(i + 1) })}
           source="fence"
         />
       ))}

@@ -109,9 +109,7 @@ export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
             <label
               htmlFor="image-lora-id"
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
-            >
-              Image LoRA
-            </label>
+            >{t("export.imageLora")}</label>
             <Select value={loraId} onValueChange={setLoraId}>
               <SelectTrigger id="image-lora-id" className="w-full">
                 <SelectValue
@@ -119,7 +117,7 @@ export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
                     loras === null
                       ? "Loading…"
                       : loras.length === 0
-                        ? "No image LoRAs found"
+                        ? t("export.noImageLorasFound")
                         : "Select an image LoRA…"
                   }
                 />
@@ -143,9 +141,7 @@ export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
             <label
               htmlFor="image-lora-save"
               className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
-            >
-              Save directory
-            </label>
+            >{t("export.saveDirectory")}</label>
             <Input
               id="image-lora-save"
               value={saveDirectory}
@@ -161,12 +157,10 @@ export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
                 : "text-xs text-muted-foreground"
             }
           >
-            {result?.text ?? "A plain file copy: no model load or GPU needed."}
+            {result?.text ?? t("export.aPlainFileCopyNoModel")}
           </p>
           <Button variant="dark" disabled={!canExport} onClick={handleExport}>
-            {running && <Spinner />}
-            Export
-          </Button>
+            {running && <Spinner />}{t("browser.exportBookmarks")}</Button>
         </div>
       </div>
     </SectionBox>

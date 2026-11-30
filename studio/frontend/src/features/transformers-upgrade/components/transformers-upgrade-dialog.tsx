@@ -108,7 +108,7 @@ export function TransformersUpgradeDialog() {
                     <>, which no transformers version supports yet.</>
                   )}
                   {customCode && !installable
-                    ? " You can still load it with the model's own code."
+                    ? t("transformersUpgrade.youCanStillLoadItWith")
                     : null}
                 </AlertDialogDescription>
               </div>
@@ -127,8 +127,7 @@ export function TransformersUpgradeDialog() {
 
               {installing ? (
                 <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <Spinner className="size-3.5" />
-                  Updating transformers to {version}...
+                  <Spinner className="size-3.5" />{t("transformersUpgrade.updatingTransformersTo")}{version}...
                 </p>
               ) : null}
             </div>
@@ -171,7 +170,7 @@ export function TransformersUpgradeDialog() {
                 ) : phase === "error" ? (
                   t("desktopUpdate.banner.retry")
                 ) : (
-                  `Update transformers to ${version}`
+                  t("transformersUpgrade.updateTransformersTo2", { v0: version })
                 )}
               </AlertDialogAction>
             </>

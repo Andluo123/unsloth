@@ -20,6 +20,7 @@ import {
 } from "./tool-fallback";
 import { useToolActivityOpen } from "./use-tool-activity-open";
 import { ScrollPane } from "./scroll-pane";
+import { useT } from "@/i18n";
 
 // `strokeWidth` is dropped: SVG types it `string | number`, HugeiconsIcon wants a number.
 function SkillIcon({
@@ -35,19 +36,20 @@ const ReadSkillToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const name = toolArgText((args as { name?: unknown })?.name) || "skill";
   const resource =
     toolArgText((args as { resource?: unknown })?.resource) || "SKILL.md";
   const isRunning = status?.type === "running";
   const resultText = result == null ? "" : stringifyToolResult(result);
   const isPreload = (args as { _studio_skill_load?: unknown })?._studio_skill_load === true;
-  const preloadLoaded = resultText.startsWith("Complete SKILL.md read");
+  const preloadLoaded = resultText.startsWith(t("assistantUi.completeSkillMdRead"));
   const label = isPreload
     ? isRunning
       ? `Loading ${name}…`
       : preloadLoaded
         ? `Loaded ${name} · ${resource}`
-        : `Skill not loaded · ${name}`
+        : t("assistantUi.skillNotLoaded2", { v0: name })
     : isRunning
       ? `Reading ${name}…`
       : `Read ${name} · ${resource}`;
@@ -72,7 +74,7 @@ const ReadSkillToolUIImpl: ToolCallMessagePartComponent = ({
         {isRunning ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner className="size-3.5" />
-            <span>Reading {name}&hellip;</span>
+            <span>{t("assistantUi.reading")}{name}&hellip;</span>
           </div>
         ) : resultText ? (
           <ScrollPane
@@ -82,8 +84,7 @@ const ReadSkillToolUIImpl: ToolCallMessagePartComponent = ({
             {resultText}
           </ScrollPane>
         ) : (
-          <div className="text-sm text-muted-foreground">
-            Loaded {resource}.
+          <div className="text-sm text-muted-foreground">{t("settings.voice.dictation.sttLoaded")}{resource}.
           </div>
         )}
       </ToolFallbackContent>

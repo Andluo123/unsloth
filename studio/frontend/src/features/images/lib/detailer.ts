@@ -1,13 +1,14 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Detailer (face fix) logic. No "@/" imports so node:test can load it directly.
 
-export const DETAILER_LABEL = "Detailer (face fix)";
+export const DETAILER_LABEL = translate("images.detailerFaceFix");
 export const DETAILER_HINT =
-  "After each image, finds every face (or what you name) with SAM 3, redraws it at a higher resolution and pastes it back, like ADetailer or ComfyUI's FaceDetailer. Nothing outside the found areas changes. Each face costs one extra inpaint.";
+  translate("images.afterEachImageFindsEveryFace");
 export const DETAILER_TARGETS_HINT =
-  "What to fix, separated by commas, as in Mask from text: face, hand, eyes. Add :N to cap a target (up to 8 each by default).";
+  translate("images.whatToFixSeparatedByCommas");
 export const DETAILER_PROMPT_HINT =
   "Prompt for the redraw. Empty uses the image's prompt; [PROMPT] inserts it; [SEP] gives the next faces their own text.";
 
@@ -241,7 +242,7 @@ export function restoredDetailer(image: { detailer?: unknown }): {
 export function detailerFromInfotext(fields: Record<string, string>): DetailerRecord | null {
   const get = (key: string): string | undefined => fields[`adetailer ${key}`];
   const model = get("model");
-  if (model === undefined || model === "None") return null;
+  if (model === undefined || model === translate("chatBackground.none")) return null;
   const n = (key: string): number | undefined => {
     const raw = get(key);
     if (raw === undefined || raw === "") return undefined;
@@ -298,19 +299,19 @@ export function detailerInfotextNotApplied(fields: Record<string, string>): stri
   const restored = detailerFromInfotext(fields) !== null;
   return Object.keys(fields).filter((key) => {
     if (key === "adetailer version" || !fields[key]) return false;
-    if (key === "adetailer model") return !restored && fields[key] !== "None";
+    if (key === "adetailer model") return !restored && fields[key] !== translate("chatBackground.none");
     if (key === "adetailer inpaint only masked") return !(restored && /^true$/i.test(fields[key] ?? ""));
     return !(restored && INFOTEXT_RESTORED.has(key));
   });
 }
 
 export function detailerNotApplied(recorded: boolean, ready: boolean): string[] {
-  return recorded && !ready ? ["Detailer (face fix)"] : [];
+  return recorded && !ready ? [translate("images.detailerFaceFix")] : [];
 }
 
 export function detailerSummary(record: DetailerRecord | null | undefined): string | null {
   if (!record) return null;
-  if (record.error) return `not applied (${record.error})`;
+  if (record.error) return translate("images.notApplied4", { v0: record.error });
   const count = record.detections?.length ?? 0;
   const targets = record.targets ?? "face";
   return `${targets}: ${count} fixed, denoise ${record.denoise ?? DETAILER_DEFAULTS.denoise}`;

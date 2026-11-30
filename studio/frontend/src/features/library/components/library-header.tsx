@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
   type MouseEvent as ReactMouseEvent,
@@ -24,9 +24,9 @@ export interface HeaderTab {
 
 function fadeMask(left: boolean, right: boolean): string | undefined {
   if (!left && !right) return undefined;
-  const start = left ? `transparent 0, black ${FADE_PX}px` : "black 0";
-  const end = right ? `black calc(100% - ${FADE_PX}px), transparent 100%` : "black 100%";
-  return `linear-gradient(to right, ${start}, ${end})`;
+  const start = left ? translate("library.transparent0BlackPx2", { v0: FADE_PX }) : "black 0";
+  const end = right ? translate("library.blackCalc100PxTransparent1002", { v0: FADE_PX }) : "black 100%";
+  return translate("library.linearGradientToRight2", { v0: start, v1: end });
 }
 
 function TabStrip({

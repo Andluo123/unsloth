@@ -16,6 +16,7 @@ import {
 import { RequiredAssetsDownloadDialog } from "../download-manager/required-assets-dialog";
 import { enqueueHubDownload } from "../download-manager/use-hub-download-queue";
 import type { StagedDownloadEntry } from "../download-manager/use-staged-download";
+import { translate } from "@/i18n";
 export type AssetRuntime = "images" | "video" | "audio";
 
 export function useRequiredAssetsDownload({
@@ -53,7 +54,7 @@ export function useRequiredAssetsDownload({
     const resultPlan: DiffusionDownloadPlan = result;
     if (resultPlan.plan_failed)
       throw new Error(
-        "Required file information is incomplete. Please try again.",
+        translate("hub.requiredFileInformationIsIncompletePlease"),
       );
     if (resultPlan.incompatible_reason)
       throw new Error(resultPlan.incompatible_reason);
@@ -143,7 +144,7 @@ export function useRequiredAssetsDownload({
     } catch (e) {
       if (sequence.current !== id) return;
       toast.error("Could not check required files", {
-        description: e instanceof Error ? e.message : "Please try again.",
+        description: e instanceof Error ? e.message : translate("assistantUi.pleaseTryAgain"),
       });
     } finally {
       if (sequence.current === id) {

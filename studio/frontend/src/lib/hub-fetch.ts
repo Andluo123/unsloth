@@ -18,6 +18,7 @@ import {
   isHfTokenRejected,
   noteHfTokenRejected,
 } from "@/lib/hf-token-rejection";
+import { translate } from "@/i18n";
 
 // Set by the relay on the endpoint's own answers, whose 401 is about the HF token.
 const UPSTREAM_HEADER = "X-Hub-Upstream";
@@ -49,7 +50,7 @@ function withHubAuth(
   const url = requestUrl(input);
   if (!takesSession(url)) return init;
   const headers = requestHeaders(input, init);
-  const hfToken = headers.get("Authorization");
+  const hfToken = headers.get(translate("audio.authorization"));
   if (hfToken && isProxiedHubUrl(url)) headers.set("X-HF-Authorization", hfToken);
   let token: string | null = null;
   try {
@@ -57,8 +58,8 @@ function withHubAuth(
   } catch {
     token = null;
   }
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  else headers.delete("Authorization");
+  if (token) headers.set(translate("audio.authorization"), `Bearer ${token}`);
+  else headers.delete(translate("audio.authorization"));
   return { ...init, headers };
 }
 
@@ -69,7 +70,7 @@ function sentHfToken(
   url: string,
 ): string | null {
   if (isModelScopeHubUrl(url)) return null;
-  const header = requestHeaders(input, init).get("Authorization");
+  const header = requestHeaders(input, init).get(translate("audio.authorization"));
   const token = header?.replace(/^Bearer\s+/i, "").trim();
   return token || null;
 }
@@ -77,7 +78,7 @@ function sentHfToken(
 /** Explicit headers, so a Request input's Authorization cannot come back later. */
 function withoutHfToken(input: Parameters<typeof fetch>[0], init: RequestInit): RequestInit {
   const headers = requestHeaders(input, init);
-  headers.delete("Authorization");
+  headers.delete(translate("audio.authorization"));
   return { ...init, headers };
 }
 
@@ -230,7 +231,7 @@ export async function fetchHub(
     if (left > 0) {
       const local = new Response(null, {
         status: 429,
-        statusText: "Too Many Requests",
+        statusText: translate("lib.tooManyRequests"),
         headers: { "Retry-After": String(Math.ceil(left / 1000)) },
       });
       // Errors built from response.url read as the Hub's own 429.
@@ -282,7 +283,7 @@ async function fetchHubOnce(
   }
   // The relay's own 502 means it could not reach the endpoint.
   if (response.status === 502 && !response.headers.has(UPSTREAM_HEADER) && isProxiedHubUrl(url)) {
-    throw new TypeError("The Hub endpoint could not be reached.");
+    throw new TypeError(translate("lib.theHubEndpointCouldNotBe"));
   }
   return response;
 }

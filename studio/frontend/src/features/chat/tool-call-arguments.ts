@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 function isSingleJsonObject(text: string): boolean {
@@ -200,7 +201,7 @@ class JsonTextParser {
     const value = this.parseValue();
     this.skipWhitespace();
     if (this.offset !== this.text.length) {
-      throw new Error("Trailing JSON text");
+      throw new Error(translate("chat.trailingJsonText"));
     }
     return value;
   }
@@ -226,7 +227,7 @@ class JsonTextParser {
         return { raw, value: JSON.parse(raw) as string };
       }
     }
-    throw new Error("Unterminated JSON string");
+    throw new Error(translate("chat.unterminatedJsonString"));
   }
 
   private parseValue(): JsonTextNode {
@@ -252,7 +253,7 @@ class JsonTextParser {
     }
     const raw = this.text.slice(start, this.offset);
     if (!raw) {
-      throw new Error("Missing JSON value");
+      throw new Error(translate("chat.missingJsonValue"));
     }
     return { kind: "scalar", raw, value: JSON.parse(raw) as unknown };
   }
@@ -268,12 +269,12 @@ class JsonTextParser {
     while (this.offset < this.text.length) {
       this.skipWhitespace();
       if (this.text[this.offset] !== '"') {
-        throw new Error("Invalid JSON key");
+        throw new Error(translate("chat.invalidJsonKey"));
       }
       const key = this.parseString().value;
       this.skipWhitespace();
       if (this.text[this.offset++] !== ":") {
-        throw new Error("Missing JSON colon");
+        throw new Error(translate("chat.missingJsonColon"));
       }
       entries.push({ key, value: this.parseValue() });
       this.skipWhitespace();
@@ -282,10 +283,10 @@ class JsonTextParser {
         return { kind: "object", entries };
       }
       if (separator !== ",") {
-        throw new Error("Invalid JSON object separator");
+        throw new Error(translate("chat.invalidJsonObjectSeparator"));
       }
     }
-    throw new Error("Unterminated JSON object");
+    throw new Error(translate("chat.unterminatedJsonObject"));
   }
 
   private parseArray(): JsonTextNode {
@@ -304,10 +305,10 @@ class JsonTextParser {
         return { kind: "array", items };
       }
       if (separator !== ",") {
-        throw new Error("Invalid JSON array separator");
+        throw new Error(translate("chat.invalidJsonArraySeparator"));
       }
     }
-    throw new Error("Unterminated JSON array");
+    throw new Error(translate("chat.unterminatedJsonArray"));
   }
 }
 

@@ -11,6 +11,7 @@ import {
   importConversationsFromSource,
   nativeImportSource,
 } from "./chat-import";
+import { translate } from "@/i18n";
 
 export const CHAT_IMPORT_ACCEPT = ".json,.jsonl,.ndjson,.csv,.md,.markdown";
 
@@ -24,7 +25,7 @@ let running = false;
 
 export async function runChatImport(source: ImportSource, target: ChatImportTarget): Promise<void> {
   running = true;
-  const toastId = toast.loading("Importing chats...");
+  const toastId = toast.loading(translate("chat.importingChats"));
   try {
     const threadIds: string[] = [];
     const { imported, failed } = await importConversationsFromSource(
@@ -36,7 +37,7 @@ export async function runChatImport(source: ImportSource, target: ChatImportTarg
           const percent = totalBytes
             ? Math.min(100, Math.round((bytesRead / totalBytes) * 100))
             : 0;
-          toast.loading(`Importing chats: ${done} so far (${percent}%)...`, { id: toastId });
+          toast.loading(translate("chat.importingChatsSoFar2", { v0: done, v1: percent }), { id: toastId });
         },
       },
     );
@@ -54,11 +55,11 @@ export async function runChatImport(source: ImportSource, target: ChatImportTarg
     if (target.sectionId) {
       useSidebarOrganizationStore.getState().setChatsSection([...new Set(threadIds)], target.sectionId);
     }
-    const dest = target.name ?? "Recents";
+    const dest = target.name ?? translate("browser.recents");
     toast.success(
       failed > 0
         ? `Imported ${imported} conversation${imported === 1 ? "" : "s"} to ${dest}; ${failed} could not be saved.`
-        : `Imported ${imported} conversation${imported === 1 ? "" : "s"} to ${dest}.`,
+        : translate("chat.importedConversationTo2", { v0: imported, v1: String(imported === 1 ? "" : "s"), v2: dest }),
       { id: toastId },
     );
   } catch (error) {

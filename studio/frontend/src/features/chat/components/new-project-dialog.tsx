@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useNavigate } from "@tanstack/react-router";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -124,7 +124,7 @@ export function NewProjectDialog({
         if (sentLeases.current.has(token)) return;
         setWorkingFolder((current) => (current?.token === token ? null : current));
         toast.info("The chosen working folder expired", {
-          description: "Choose it again to use it.",
+          description: translate("chat.chooseItAgainToUseIt"),
         });
       },
       Math.max(0, expiresAt - EXPIRY_GRACE_MS - Date.now()),
@@ -275,7 +275,7 @@ export function NewProjectDialog({
                 })
               )
                 return;
-              if (e.key === "Enter") {
+              if (e.key === translate("components.enter")) {
                 e.preventDefault();
                 void commitCreate();
               }
@@ -319,9 +319,7 @@ export function NewProjectDialog({
             variant="ghost"
             disabled={busy || pickingWorkingFolder}
             onClick={close}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
           <Button
             variant="dark"
             type="button"

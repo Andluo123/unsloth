@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export const DEFAULT_UPLOAD_LIMIT_MB = 500;
 export const DEFAULT_UPLOAD_LIMIT_BYTES = DEFAULT_UPLOAD_LIMIT_MB * 1024 * 1024;
@@ -87,7 +88,7 @@ function cacheUploadLimit(settings: UploadLimitSettings) {
 async function fetchUploadLimitSettings(): Promise<UploadLimitSettings> {
   const res = await authFetch("/api/settings/upload-limit");
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load upload limit"));
+    throw new Error(await readFastApiError(res, translate("settings.failedToLoadUploadLimit")));
   }
   return fromApi(await res.json());
 }
@@ -116,7 +117,7 @@ export async function updateUploadLimitSettings(
   });
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to update upload limit"),
+      await readFastApiError(res, translate("settings.failedToUpdateUploadLimit")),
     );
   }
   return cacheUploadLimit(fromApi(await res.json()));

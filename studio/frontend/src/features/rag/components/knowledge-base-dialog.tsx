@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronLeftStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   Edit03Icon,
@@ -203,7 +203,7 @@ export function KnowledgeBaseManager({
       if (!kb) {
         if (uploads.length && rows) {
           toast.error("Knowledge base not found", {
-            description: "Open or create one below and the files go there.",
+            description: translate("rag.openOrCreateOneBelowAnd"),
           });
         }
         return;
@@ -276,7 +276,7 @@ export function KnowledgeBaseManager({
           name: trimmed,
           description: description.trim(),
         });
-        toast.success("Knowledge base updated");
+        toast.success(translate("rag.knowledgeBaseUpdated"));
       } else {
         createdId = (
           await createKnowledgeBase({
@@ -284,7 +284,7 @@ export function KnowledgeBaseManager({
             description: description.trim() || undefined,
           })
         ).id;
-        toast.success("Knowledge base created");
+        toast.success(translate("rag.knowledgeBaseCreated"));
       }
       const created = (await refresh())?.find((row) => row.id === createdId);
       if (created) openDocuments(created);
@@ -335,7 +335,7 @@ export function KnowledgeBaseManager({
           ) : showForm ? (
             <div className="flex flex-col gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="kb-name">Name</Label>
+                <Label htmlFor="kb-name">{t("browser.bookmarks.name")}</Label>
                 <Input
                   id="kb-name"
                   value={name}
@@ -344,7 +344,7 @@ export function KnowledgeBaseManager({
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="kb-description">Description</Label>
+                <Label htmlFor="kb-description">{t("skills.descriptionLabel")}</Label>
                 <Textarea
                   id="kb-description"
                   value={description}
@@ -354,12 +354,10 @@ export function KnowledgeBaseManager({
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="ghost" onClick={backToList} disabled={saving}>
-                  Cancel
-                </Button>
+                <Button variant="ghost" onClick={backToList} disabled={saving}>{t("browser.agentSettings.cancel")}</Button>
                 <Button onClick={submitForm} disabled={saving || ragUnavailable}>
                   {saving ? <Spinner /> : null}
-                  {view.kind === "edit" ? "Save changes" : "Create"}
+                  {view.kind === "edit" ? t("common.saveChanges") : t("scheduledTasks.form.create")}
                 </Button>
               </div>
             </div>
@@ -382,7 +380,7 @@ export function KnowledgeBaseManager({
               ) : ragUnavailable ? (
                 // An empty list on this host is not an empty store, so say which one it is.
                 <div className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                  {ragUnavailableReason ?? "Knowledge bases are unavailable."}
+                  {ragUnavailableReason ?? t("rag.knowledgeBasesAreUnavailable")}
                 </div>
               ) : kbs.length === 0 ? (
                 <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{t("rag.noKnowledgeBasesYet")}</div>
@@ -453,8 +451,7 @@ export function KnowledgeBaseManager({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("rag.deleteKnowledgeBase")}</AlertDialogTitle>
-            <AlertDialogDescription>
-              Delete{" "}
+            <AlertDialogDescription>{t("common.delete")}{" "}
               <span className="font-medium text-foreground">
                 &quot;{confirmingDelete?.name}&quot;
               </span>{" "}
@@ -462,7 +459,7 @@ export function KnowledgeBaseManager({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -470,9 +467,7 @@ export function KnowledgeBaseManager({
                 setConfirmingDelete(null);
                 if (kb) void removeKb(kb);
               }}
-            >
-              Delete
-            </AlertDialogAction>
+            >{t("common.delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -528,9 +523,7 @@ function KnowledgeBaseDocuments({
         <Button variant="ghost" size="sm" onClick={onBack}>
           <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />{t("rag.allKnowledgeBases")}</Button>
         <Button size="sm" onClick={() => fileInputRef.current?.click()}>
-          {uploading ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
-          Upload
-        </Button>
+          {uploading ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}{t("settings.appearance.custom.importFont.upload")}</Button>
         <input
           ref={fileInputRef}
           type="file"

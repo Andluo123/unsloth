@@ -14,6 +14,7 @@ import { BrowserIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { memo } from "react";
 import { isToolCallRunning } from "./tool-arg-text";
+import { useT } from "@/i18n";
 
 type RenderHtmlArgs = Record<string, unknown> & {
   code?: string;
@@ -26,12 +27,13 @@ const RenderHtmlToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const { propStatus } = useToolArgsStatus<RenderHtmlArgs>();
   const parsedArgs = (args as RenderHtmlArgs) ?? {};
   const code = typeof parsedArgs.code === "string" ? parsedArgs.code : "";
   const hasCode = code.trim().length > 0;
   const title =
-    typeof parsedArgs.title === "string" ? parsedArgs.title : "HTML preview";
+    typeof parsedArgs.title === "string" ? parsedArgs.title : t("components.htmlPreview");
   const isRunning = isToolCallRunning(status);
   const codeIsStreaming = propStatus.code === "streaming";
 
@@ -84,16 +86,16 @@ const RenderHtmlToolUIImpl: ToolCallMessagePartComponent = ({
         <span className="grid min-w-0 flex-1 gap-1">
           <span className="truncate text-sm font-medium leading-tight text-foreground">
             {errorText
-              ? "HTML preview error"
+              ? t("assistantUi.htmlPreviewError")
               : isStaleGeneratingArtifact
-                ? "HTML preview interrupted"
-                : "HTML preview unavailable"}
+                ? t("assistantUi.htmlPreviewInterrupted")
+                : t("assistantUi.htmlPreviewUnavailable")}
           </span>
           <span className="truncate text-ui-11 leading-none text-muted-foreground">
             {errorText ??
               (isStaleGeneratingArtifact
-                ? "Refresh stopped this preview"
-                : "HTML preview")}
+                ? t("assistantUi.refreshStoppedThisPreview")
+                : t("components.htmlPreview"))}
           </span>
         </span>
       </div>

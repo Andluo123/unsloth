@@ -49,6 +49,7 @@ import {
   pullBatch,
   useHubPaginatedSearch,
 } from "./use-hub-paginated-search";
+import { translate } from "@/i18n";
 
 // "gguf" is not in the SDK's expandable-key type, but listModels passes it through at runtime;
 // it fills m.gguf.total for repos whose id has no "<n>B" token.
@@ -1349,7 +1350,7 @@ export function useHubModelSearch(
         if ([401, 403].includes(response.status)) return null;
         if (!response.ok && response.status !== 404) {
           throw new Error(
-            `Model filter metadata request failed (HTTP ${response.status})`,
+            translate("hub.modelFilterMetadataRequestFailedHttp2", { v0: response.status }),
           );
         }
         try {

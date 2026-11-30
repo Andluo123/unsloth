@@ -2,11 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ReadMore, type TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export const studioMethodStep: TourStep = {
   id: "method",
   target: "studio-method",
-  title: "Training method",
+  title: translate("studio.trainingMethod"),
   body: (
     <>
       QLoRA trains adapters on a 4-bit base and needs the least VRAM. LoRA does

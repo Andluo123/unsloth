@@ -37,6 +37,7 @@ import { useExternalProvidersStore } from "../stores/external-providers-store";
 import { startDictationLevelMeter } from "./dictation-level";
 import { type SegmentRecorder, createAudioRecorder } from "./pcm-recorder";
 import { SttModelNotDownloadedError, sttRequestError } from "./stt-errors";
+import { translate } from "@/i18n";
 // re-export preserves the public dictation entry point
 export { SttModelNotDownloadedError } from "./stt-errors";
 import {
@@ -123,7 +124,7 @@ async function sttErrorDetail(response: Response): Promise<string> {
   const body = await response.json().catch(() => null);
   if (body?.detail?.error === "download_busy") {
     const seconds = Number(body.detail.retry_after) || 1;
-    return `Another speech-to-text download is running. Try again in ${seconds} ${seconds === 1 ? "second" : "seconds"}.`;
+    return translate("chat.anotherSpeechToTextDownloadIs2", { v0: seconds, v1: String(seconds === 1 ? "second" : "seconds") });
   }
   return formatApiErrorBody(body) ?? `HTTP ${response.status}`;
 }
@@ -159,7 +160,7 @@ export async function transcribeAudioBlob(
     const providersState = useExternalProvidersStore.getState();
     if (!providersState.connectionsEnabled) {
       throw new Error(
-        "Connections are disabled. Enable connections before using custom transcription.",
+        translate("chat.connectionsAreDisabledEnableConnectionsBefore"),
       );
     }
     if (!providerId || !model) {
@@ -198,7 +199,7 @@ export async function transcribeAudioBlob(
     }
     const data = (await response.json()) as { text?: string };
     if (typeof data.text !== "string") {
-      throw new Error("The transcription endpoint returned no text.");
+      throw new Error(translate("chat.theTranscriptionEndpointReturnedNoText"));
     }
     return data.text.trim();
   }
@@ -487,7 +488,7 @@ export async function cancelSttDownload(
     throw new Error(formatApiErrorBody(body) ?? `HTTP ${response.status}`);
   }
   if (body?.downloading && body.cancelled === false) {
-    throw new Error("The download changed before cancellation completed.");
+    throw new Error(translate("chat.theDownloadChangedBeforeCancellationCompleted"));
   }
 }
 
@@ -569,7 +570,7 @@ export class StudioModelDictationAdapter implements DictationAdapter {
 
   listen(): DictationAdapter.Session {
     if (!StudioModelDictationAdapter.isSupported()) {
-      throw new Error("Recording is not supported in this browser.");
+      throw new Error(translate("chat.recordingIsNotSupportedInThis"));
     }
 
     // Pin model, language and chat at start so mid-session changes cannot affect later segments.
@@ -664,10 +665,10 @@ export class StudioModelDictationAdapter implements DictationAdapter {
       const message =
         error instanceof Error && error.message
           ? error.message
-          : "A recorded segment could not be transcribed.";
+          : translate("chat.aRecordedSegmentCouldNotBe");
       toast.error(message, {
         action: {
-          label: "Open Voice settings",
+          label: translate("settings.voice.dictation.sttOpenVoiceSettings"),
           onClick: () => useSettingsDialogStore.getState().openDialog("voice"),
         },
       });
@@ -961,8 +962,8 @@ export class StudioModelDictationAdapter implements DictationAdapter {
         for (const callback of speechStartCallbacks) callback();
       } catch (error) {
         const message = isMissingDeviceError(error)
-          ? "No microphone was found for dictation."
-          : "Dictation could not access the microphone.";
+          ? translate("chat.noMicrophoneWasFoundForDictation")
+          : translate("chat.dictationCouldNotAccessTheMicrophone");
         console.error("STT microphone error:", error);
         toast.error(message);
         finishSession("error");

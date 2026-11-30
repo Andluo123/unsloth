@@ -7,6 +7,7 @@ import { formatSeconds } from "../audio/components/waveform-peaks";
 import { orderStems, stemLabel } from "../audio/separation-stems";
 import { AUDIO_WORKFLOWS } from "../audio/workflows";
 import type { LibraryItem } from "./api";
+import { translate } from "@/i18n";
 
 export type LibraryAudioWorkflow = (typeof AUDIO_WORKFLOWS)[number];
 
@@ -15,14 +16,14 @@ export function audioWorkflow(item: LibraryItem): LibraryAudioWorkflow | null {
   return AUDIO_WORKFLOWS.find((workflow) => workflow.id === id) ?? null;
 }
 
-const MUSIC_MODES: Record<string, string> = { sfx: "Sound effect", edit: "Edit" };
+const MUSIC_MODES: Record<string, string> = { sfx: translate("audio.soundEffect"), edit: translate("shell.sections.edit") };
 
 export function audioDetail(item: LibraryItem): string | null {
   const audio = item.audio;
   if (!audio) return null;
   if (audio.workflow === "separate") return audio.role ? stemLabel(audio.role) : null;
   if (audio.workflow !== "music") return null;
-  const kind = MUSIC_MODES[audio.role === "edit" ? "edit" : (audio.mode ?? "")] ?? "Song";
+  const kind = MUSIC_MODES[audio.role === "edit" ? "edit" : (audio.mode ?? "")] ?? translate("audio.song");
   return audio.variation ? `${kind} ${audio.variation}` : kind;
 }
 

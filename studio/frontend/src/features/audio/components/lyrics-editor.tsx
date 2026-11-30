@@ -15,6 +15,7 @@ import { useRef } from "react";
 import { insertSectionTag, sectionTags } from "../music/music-policy";
 import type { MusicModeRule } from "../music/music-types";
 import { FieldLabel, FieldTag } from "./field";
+import { useT } from "@/i18n";
 
 export function LyricsEditor({
   id,
@@ -37,6 +38,7 @@ export function LyricsEditor({
   placeholder?: string;
   describedBy?: string;
 }) {
+  const t = useT();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const inserted = useRef(false);
   const tags = sectionTags(sectionCase);
@@ -62,7 +64,7 @@ export function LyricsEditor({
           className="text-ui-13 font-medium text-foreground"
         >
           {label}
-          {optional ? <FieldTag>Optional</FieldTag> : null}
+          {optional ? <FieldTag>{t("studio.params.optional")}</FieldTag> : null}
         </FieldLabel>
         <DropdownMenu>
           <DropdownMenuTrigger asChild={true}>
@@ -73,9 +75,7 @@ export function LyricsEditor({
               disabled={disabled}
               className="h-auto gap-1 px-0 py-0 text-ui-12 text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent"
             >
-              <HugeiconsIcon icon={PlusSignIcon} className="size-3" />
-              Add section
-            </Button>
+              <HugeiconsIcon icon={PlusSignIcon} className="size-3" />{t("audio.addSection")}</Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"

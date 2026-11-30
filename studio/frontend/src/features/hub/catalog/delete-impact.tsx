@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { formatBytes } from "@/features/hub/lib/format";
 import { fetchDeleteImpact, type DeleteImpact } from "../inventory";
 import { useHfTokenStore } from "../stores/hf-token-store";
+import { useT } from "@/i18n";
 
 /** preview reclaimed and shared companion bytes; return `null` so confirmation stays available. */
 export function useDeleteImpact(
@@ -43,11 +44,11 @@ function joinNames(names: string[]): string {
 
 /** report reclaimed and retained bytes, but render nothing when the preview is unavailable. */
 export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null }) {
+  const t = useT();
   if (!impact) return null;
   if (impact.blocked_by.length > 0) {
     return (
-      <span className="mt-2 block text-ui-12p5 text-destructive">
-        These are shared assets that {joinNames(impact.blocked_by)} still needs, so they cannot
+      <span className="mt-2 block text-ui-12p5 text-destructive">{t("hub.theseAreSharedAssetsThat")}{joinNames(impact.blocked_by)} still needs, so they cannot
         be removed yet. Delete those models first.
       </span>
     );
@@ -61,8 +62,7 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
           Folder: {impact.cache_path}
         </span>
       )}
-      <span className="block text-foreground" data-testid="delete-impact-reclaimed">
-        Frees {formatBytes(impact.reclaimed_bytes)} of disk space.
+      <span className="block text-foreground" data-testid="delete-impact-reclaimed">{t("hub.frees")}{formatBytes(impact.reclaimed_bytes)} of disk space.
       </span>
       {retained > 0 ? (
         <span className="block text-muted-foreground" data-testid="delete-impact-retained">
@@ -75,8 +75,7 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
         </span>
       ) : null}
       {freeable > 0 ? (
-        <span className="block text-muted-foreground" data-testid="delete-impact-freeable">
-          This also leaves {formatBytes(freeable)} of shared assets (
+        <span className="block text-muted-foreground" data-testid="delete-impact-freeable">{t("hub.thisTextAlsoLeaves")}{formatBytes(freeable)} of shared assets (
           {joinNames(impact.freeable_companions.map((c) => c.repo_id))}) that nothing else
           needs. Remove them with Free up space on the On Device tab.
         </span>

@@ -107,11 +107,11 @@ export function ConnectedModelInfoDialog({
         .map((modality) => MODALITY_LABELS[modality] ?? modality)
         .join(" · ")
     : marks.vision
-      ? "Text · Images"
-      : "Text";
+      ? t("modelPicker.textImages")
+      : t("assistantUi.text");
   const generates = [
-    marks.capabilities.imageGen ? "Images" : null,
-    marks.capabilities.videoGen ? "Video" : null,
+    marks.capabilities.imageGen ? t("shell.navigation.images") : null,
+    marks.capabilities.videoGen ? t("shell.navigation.video") : null,
   ].filter(Boolean);
 
   return (
@@ -126,15 +126,15 @@ export function ConnectedModelInfoDialog({
             {/* break-all, not break-words: an id has no spaces to break at. */}
             <span className="break-all font-mono">{modelId}</span>
           </Field>
-          <Field label="Connection">{providerName}</Field>
+          <Field label={t("settings.voice.dictation.connectionLabel")}>{providerName}</Field>
           {baseUrl ? (
-            <Field label="Endpoint">
+            <Field label={t("modelPicker.endpoint")}>
               <span className="break-all font-mono">{baseUrl}</span>
             </Field>
           ) : null}
-          <Field label="Accepts">{inputs}</Field>
+          <Field label={t("modelPicker.accepts")}>{inputs}</Field>
           {generates.length > 0 ? (
-            <Field label="Generates">{generates.join(" · ")}</Field>
+            <Field label={t("modelPicker.generates")}>{generates.join(" · ")}</Field>
           ) : null}
           <Field label={t("model-picker.contextWindow")}>
             {entry?.contextLength ? (
@@ -152,14 +152,14 @@ export function ConnectedModelInfoDialog({
               <Unset>{t("model-picker.followsTheConnection")}</Unset>
             )}
           </Field>
-          <Field label="Reasoning">{t("assistantUi.reasoning")}{reasoning.supportsReasoning ? (
+          <Field label={t("assistantUi.reasoning")}>{t("assistantUi.reasoning")}{reasoning.supportsReasoning ? (
               <>
                 {effortLevels.length > 0
                   ? effortLevels.join(" · ")
-                  : "Supported"}{t("modelPicker.supported")}{reasoning.reasoningAlwaysOn ? " (always on)" : null}
+                  : t("modelPicker.supported")}{t("modelPicker.supported")}{reasoning.reasoningAlwaysOn ? " (always on)" : null}
               </>
             ) : (
-              <Unset>No</Unset>
+              <Unset>{t("decisions.no")}</Unset>
             )}
           </Field>
         </div>

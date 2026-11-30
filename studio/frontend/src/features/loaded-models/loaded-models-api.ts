@@ -40,6 +40,7 @@ import {
   verifyResident,
   withServingResident,
 } from "./loaded-models-sources";
+import { translate } from "@/i18n";
 
 type InferenceStatus = NonNullable<
   Parameters<typeof describeInferenceStatus>[0]
@@ -173,7 +174,7 @@ export async function readLoadedModels(
 async function ejectChatRow(entry: LoadedModelEntry): Promise<EjectOutcome> {
   if (entry.servingCheckpoint) return ejectServingRow(entry);
   const decision = await confirmStopRunningChatsIfNeeded(
-    "Unloading this model",
+    translate("chat.unloadingThisModel"),
     "unloadOne",
     entry.label ?? entry.name,
   );
@@ -216,7 +217,7 @@ async function ejectChatRow(entry: LoadedModelEntry): Promise<EjectOutcome> {
 async function ejectServingRow(entry: LoadedModelEntry): Promise<EjectOutcome> {
   const checkpoint = entry.servingCheckpoint ?? entry.name;
   const decision = await confirmStopRunningChatsIfNeeded(
-    "Unloading this model",
+    translate("chat.unloadingThisModel"),
     "unloadOne",
     checkpoint,
   );
@@ -320,7 +321,7 @@ export async function ejectLoadedModel(
       const before = await bounded(readEmbeddingStatus);
       if (!before) {
         throw new Error(
-          "Could not read the embedding model status, so nothing was ejected.",
+          translate("loadedModels.couldNotReadTheEmbeddingModel"),
         );
       }
       if (!(before.backend_loaded ?? before.loaded))
@@ -339,12 +340,12 @@ export async function ejectLoadedModel(
     }
     case "stt": {
       const engine = entry.sttEngine;
-      if (!engine) throw new Error("This row names no dictation engine.");
+      if (!engine) throw new Error(translate("loadedModels.thisTextRowNamesNoDictationEngine"));
       // Dictation loads and releases on its own, so the resident model can change unprompted.
       const before = await bounded(readSttStatus);
       if (!before) {
         throw new Error(
-          "Could not read dictation status, so nothing was ejected.",
+          translate("loadedModels.couldNotReadDictationStatusSo"),
         );
       }
       const resident = sttEngineStatus(before, engine);

@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import {
   Alert02Icon,
@@ -21,18 +21,18 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 const ROLE_LABELS: Record<string, string> = {
-  system: "System",
-  user: "User",
-  assistant: "Assistant",
-  human: "Human",
+  system: translate("context.system"),
+  user: translate("chat.user"),
+  assistant: translate("chat.assistant"),
+  human: translate("studio.human"),
   gpt: "GPT",
-  instruction: "Instruction",
-  input: "Input",
-  output: "Output",
-  image: "Image",
-  text: "Text",
-  audio: "Audio",
-  speaker_id: "Speaker ID",
+  instruction: translate("audio.instruction"),
+  input: translate("recipeStudio.input"),
+  output: translate("generationStats.timing.output"),
+  image: translate("imageViewer.title"),
+  text: translate("assistantUi.text"),
+  audio: translate("shell.navigation.audio"),
+  speaker_id: translate("studio.speakerId"),
 };
 
 export function HeaderRolePicker({
@@ -44,6 +44,7 @@ export function HeaderRolePicker({
   onRoleChange: (role: string | undefined) => void;
   availableRoles: readonly string[];
 }) {
+  const t = useT();
   return (
     <Select
       value={currentRole ?? "_none"}
@@ -53,9 +54,7 @@ export function HeaderRolePicker({
         <SelectValue placeholder="Role..." />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="_none" className="text-ui-11">
-          None
-        </SelectItem>
+        <SelectItem value="_none" className="text-ui-11">{t("chatBackground.none")}</SelectItem>
         {availableRoles.map((role) => (
           <SelectItem key={role} value={role} className="text-ui-11">
             {ROLE_LABELS[role] ?? role}
@@ -185,14 +184,10 @@ export function DatasetMappingCard({
                     <Spinner className="mr-1.5 size-3.5" />{t("studio.analyzingDataset")}</>
                 ) : (
                   <>
-                    <HugeiconsIcon icon={SparklesIcon} className="mr-1.5 h-3.5 w-3.5" />
-                    AI Assist
-                    <Badge
+                    <HugeiconsIcon icon={SparklesIcon} className="mr-1.5 h-3.5 w-3.5" />{t("studio.aiAssist")}<Badge
                       variant="outline"
                       className="ml-1.5 text-ui-9 px-1 py-0 h-4 font-medium"
-                    >
-                      Beta
-                    </Badge>
+                    >{t("modelPicker.beta")}</Badge>
                   </>
                 )}
               </Button>
@@ -252,9 +247,7 @@ export function DatasetMappingFooter({
             size="sm"
             className="cursor-pointer"
             onClick={onCancel}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
           <Button
             size="sm"
             className="cursor-pointer"
@@ -265,7 +258,7 @@ export function DatasetMappingFooter({
               ? t("studio.training.stopping")
               : startBlocked
                 ? "Starting..."
-                : "Continue"}
+                : t("onboarding.continue")}
           </Button>
         </div>
       </div>

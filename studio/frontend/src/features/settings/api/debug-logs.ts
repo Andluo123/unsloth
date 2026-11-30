@@ -6,6 +6,7 @@ import { apiUrl, isTauri } from "@/lib/api-base";
 import { readFastApiError } from "@/lib/format-fastapi-error";
 import { browserDownload } from "@/lib/native-files";
 import { DebugLogRequestError } from "../lib/debug-log-error";
+import { translate } from "@/i18n";
 
 export { DebugLogRequestError } from "../lib/debug-log-error";
 
@@ -62,7 +63,7 @@ export async function loadDebugLogSources(
   });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, "Could not list the log files."),
+      await readFastApiError(response, translate("settings.couldNotListTheLogFiles")),
     );
   }
   const body = await response.json();
@@ -102,7 +103,7 @@ export async function loadDebugLog(
   );
   if (!response.ok) {
     throw new DebugLogRequestError(
-      await readFastApiError(response, "Could not read the log."),
+      await readFastApiError(response, translate("settings.couldNotReadTheLog")),
       response.status,
     );
   }
@@ -150,7 +151,7 @@ const DESKTOP_STATUS_PATTERN = /^Download failed with status (\d{3})\./;
 
 // Must match LOGIN_REQUIRED in native_file_dialogs.rs.
 const DESKTOP_LOGIN_REQUIRED =
-  "Log export requires a signed-in Unsloth session.";
+  translate("settings.logExportRequiresASignedIn");
 
 function desktopExportError(error: unknown): LogExportError {
   const message =
@@ -179,7 +180,7 @@ function pad2(value: number): string {
 export function logArchiveFilename(now: Date = new Date()): string {
   const day = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
   const time = `${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
-  return `unsloth-logs-${day}-${time}.zip`;
+  return translate("settings.unslothLogsZip2", { v0: day, v1: time });
 }
 
 /** Returns the saved path on desktop; null in a browser, which alone knows its downloads. */
@@ -221,7 +222,7 @@ export async function exportAllLogs(): Promise<string | null> {
   if (!response.ok) {
     throw new LogExportError(
       failureForStatus(response.status),
-      await readFastApiError(response, "Could not export the logs."),
+      await readFastApiError(response, translate("settings.couldNotExportTheLogs")),
     );
   }
   browserDownload(await response.blob(), filename);

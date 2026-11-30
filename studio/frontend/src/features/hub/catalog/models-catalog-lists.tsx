@@ -72,20 +72,18 @@ export function InventoryWarningRow({
   isDataset: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="mx-5 mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-ui-12p5 text-muted-foreground">
       <div className="flex items-center justify-between gap-3">
-        <span>
-          Some on-device sources couldn't be scanned. Showing available{" "}
+        <span>{t("hub.someOnDeviceSourcesCouldnT")}{" "}
           {isDataset ? "datasets" : "models"}.
         </span>
         <button
           type="button"
           className="shrink-0 text-ui-12 font-medium text-foreground transition-colors hover:text-primary"
           onClick={onRetry}
-        >
-          Retry
-        </button>
+        >{t("sandboxSetup.retry")}</button>
       </div>
     </div>
   );
@@ -144,6 +142,7 @@ export function DiscoverList({
   columns: number;
   showFormatDots?: boolean;
 }) {
+  const t = useT();
   const isSplit = view === "split";
   const isMobile = useIsMobile();
   const rowHeight = isSplit
@@ -230,13 +229,13 @@ export function DiscoverList({
             icon={query.trim() ? Search01Icon : CubeIcon}
             title={
               query.trim()
-                ? `No matching ${isDataset ? "datasets" : "models"}`
-                : `No ${isDataset ? "datasets" : "models"} available`
+                ? t("hub.noMatching2", { v0: String(isDataset ? "datasets" : "models") })
+                : t("hub.noAvailable2", { v0: String(isDataset ? "datasets" : "models") })
             }
             body={
               query.trim()
-                ? "Try a broader search or remove some filters."
-                : "The current filters are excluding every result."
+                ? t("hub.tryTextABroaderSearchOrRemove")
+                : t("hub.theCurrentFiltersAreExcludingEvery")
             }
           />
         )
@@ -444,9 +443,7 @@ export function DownloadedList({
                 type="button"
                 onClick={onClearFilters}
                 className="inline-flex h-8 items-center gap-1.5 rounded-full bg-transparent px-3 text-ui-12 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(4%*var(--contrast-wash-gain,1)),transparent)] dark:hover:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]"
-              >
-                Show all types
-              </button>
+              >{t("hub.showAllTypes")}</button>
             )
           }
         />
@@ -455,13 +452,13 @@ export function DownloadedList({
     return (
       <EmptyState
         icon={query.trim() ? Search01Icon : Download01Icon}
-        title={query.trim() ? "No matches on device" : "Nothing on device yet"}
+        title={query.trim() ? t("hub.noMatchesOnDevice") : t("hub.nothingOnDeviceYet")}
         body={
           query.trim()
-            ? `Clear the search or try a different query. No cached or local ${isDataset ? "dataset" : "model"} matches it.`
+            ? t("hub.clearTheSearchOrTryA2", { v0: String(isDataset ? "dataset" : "model") })
             : isDataset
-              ? "Downloaded datasets, recipe outputs, and uploaded files will appear here."
-              : "Downloaded repositories and indexed local folders will appear here."
+              ? t("hub.downloadedDatasetsRecipeOutputsAndUploaded")
+              : t("hub.downloadedRepositoriesAndIndexedLocalFolders")
         }
       />
     );
@@ -476,9 +473,7 @@ export function DownloadedList({
               icon={PinIcon}
               strokeWidth={1.75}
               className="size-3.5"
-            />
-            Pinned
-          </div>
+            />{t("library.chats.toolbar.pinned")}</div>
           {/* Pinned rows are few, so render them as a plain grid matching the
               virtualized list's lane count and row spacing. */}
           <div
@@ -547,8 +542,7 @@ export function DownloadedList({
             })}
           </div>
           {unpinnedItems.length > 0 && (
-            <div className="px-1 pb-2 pt-2 text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground">
-              All {isDataset ? "datasets" : "models"}
+            <div className="px-1 pb-2 pt-2 text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground">{t("shell.search.tabs.all")}{isDataset ? "datasets" : "models"}
             </div>
           )}
         </>

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -106,9 +106,9 @@ const B = 1e9;
 const K = 1024;
 const RANGES: readonly RangeSpec[] = [
   {
-    label: "Parameters",
+    label: translate("studio.wizard.paramsTitle"),
     about:
-      "Both limits are included. Models that don't publish a parameter count are left out.",
+      translate("hub.bothLimitsAreIncludedModelsThat"),
     min: "minParams",
     max: "maxParams",
     // Labelled stops sit evenly with one step between each pair, as on the Hugging Face Hub.
@@ -129,7 +129,7 @@ const RANGES: readonly RangeSpec[] = [
     format: (n) => `${n / B}B`,
   },
   {
-    label: "Context window",
+    label: translate("model-picker.contextWindow"),
     about:
       "In tokens. The model's published limit, not what your device can fit. Both limits are included; models that don't publish one are left out.",
     min: "minContext",
@@ -159,9 +159,9 @@ const ROW_UNITS: readonly [number, string][] = [
   [1e3, "K"],
 ];
 const DATASET_ROWS: RangeSpec = {
-  label: "Size (rows)",
+  label: translate("hub.sizeRows"),
   about:
-    "The Hub's size category for the dataset. Datasets that don't publish one are left out.",
+    translate("hub.theHubSSizeCategoryFor"),
   min: "minRows",
   max: "maxRows",
   stops: DATASET_ROW_STOPS,
@@ -174,14 +174,14 @@ const DATASET_ROWS: RangeSpec = {
 
 const MODALITY_LABELS: Record<DatasetModality, string> = {
   "3d": "3D",
-  audio: "Audio",
-  document: "Document",
-  geospatial: "Geospatial",
-  image: "Image",
-  tabular: "Tabular",
-  text: "Text",
+  audio: translate("shell.navigation.audio"),
+  document: translate("hub.document"),
+  geospatial: translate("hub.geospatial"),
+  image: translate("imageViewer.title"),
+  tabular: translate("hub.tabular"),
+  text: translate("assistantUi.text"),
   timeseries: "Time-series",
-  video: "Video",
+  video: translate("shell.navigation.video"),
 };
 
 const MODALITY_ICONS: Record<DatasetModality, IconSvgElement> = {
@@ -229,6 +229,7 @@ function RangeStops({
   value: ModelSearchFilters;
   onChange: (value: ModelSearchFilters) => void;
 }) {
+  const t = useT();
   const last = spec.stops.length - 1;
   const committed: [number, number] = [
     stopIndex(spec.stops, value[spec.min], 0),
@@ -271,9 +272,7 @@ function RangeStops({
               icon={UndoIcon}
               strokeWidth={1.75}
               className="size-3"
-            />
-            Reset
-          </button>
+            />{t("chatBackground.adjustReset")}</button>
         )}
       </legend>
       {/* Inset by an end pill's overhang, so the pills line up with the labels above. */}
@@ -339,7 +338,7 @@ function RangeStops({
           {([lo, hi] as const).map((index, thumb) => (
             <SliderPrimitive.Thumb
               key={thumb === 0 ? "min" : "max"}
-              aria-label={`${thumb === 0 ? "Minimum" : "Maximum"} ${spec.label.toLowerCase()}`}
+              aria-label={`${thumb === 0 ? t("hub.minimum") : t("hub.maximum")} ${spec.label.toLowerCase()}`}
               aria-valuetext={chip(index)}
               className={cn(
                 "relative block size-(--hub-range-thumb) cursor-grab rounded-full ring-(--hub-slider-fg)/20 outline-none focus-visible:ring-4 active:cursor-grabbing",
@@ -536,18 +535,15 @@ function CapabilityTiles({
   /** The first pick from the defaults keeps just that one. */
   isolateFirst: boolean;
 }) {
+  const t = useT();
   return (
     <fieldset>
-      <legend className={SECTION_LABEL}>
-        Capabilities
-        {capabilities.length > 0 && (
+      <legend className={SECTION_LABEL}>{t("hub.capabilities")}{capabilities.length > 0 && (
           <button
             type="button"
             onClick={() => onChange([])}
             className="cursor-pointer transition-colors hover:text-foreground"
-          >
-            Select all
-          </button>
+          >{t("settings.mcp.tools.selectAll")}</button>
         )}
       </legend>
       <div className="grid grid-cols-2 gap-1.5 px-3">
@@ -659,7 +655,7 @@ export function ModelSearchFiltersControl({
       <Tooltip>
         <TooltipTrigger asChild={true}>
           <PopoverTrigger asChild={true}>
-            <button type="button" className={className} aria-label="Filters">
+            <button type="button" className={className} aria-label={t("hub.filters")}>
               <HugeiconsIcon
                 icon={FilterMailIcon}
                 strokeWidth={1.75}
@@ -675,9 +671,7 @@ export function ModelSearchFiltersControl({
             </button>
           </PopoverTrigger>
         </TooltipTrigger>
-        <TooltipContent side="bottom" sideOffset={6}>
-          Filters
-        </TooltipContent>
+        <TooltipContent side="bottom" sideOffset={6}>{t("hub.filters")}</TooltipContent>
       </Tooltip>
       <PopoverContent
         align="end"
@@ -717,16 +711,12 @@ export function ModelSearchFiltersControl({
           {datasetSections && (
             <>
               <fieldset>
-                <legend className={SECTION_LABEL}>
-                  Modalities
-                  {modalities.length > 0 && (
+                <legend className={SECTION_LABEL}>{t("hub.modalities")}{modalities.length > 0 && (
                     <button
                       type="button"
                       onClick={() => onModalitiesChange([])}
                       className="cursor-pointer transition-colors hover:text-foreground"
-                    >
-                      Select all
-                    </button>
+                    >{t("settings.mcp.tools.selectAll")}</button>
                   )}
                 </legend>
                 <div className="grid grid-cols-2 gap-1.5 px-3">
@@ -775,12 +765,12 @@ export function ModelSearchFiltersControl({
           {/* The Hub search's own scope, so it stays on ModelScope too; datasets take none. */}
           {modelSections && (
             <SegmentedRow
-              label="Uploader"
+              label={t("hub.uploader")}
               about={t("hub.unslothListsUnslothSOwn")}
               value={unslothOnly ? "unsloth" : "all"}
               options={[
                 ["unsloth", "Unsloth"],
-                ["all", "All uploaders"],
+                ["all", t("hub.allUploaders")],
               ]}
               onChange={(next) =>
                 onUploadersChange(
@@ -806,9 +796,7 @@ export function ModelSearchFiltersControl({
             className={cn(TEXT_BOX, "-my-[0.25em]")}
             disabled={!filtered}
             onClick={onDevice ? onDevice.onReset : onReset}
-          >
-            Reset all
-          </Button>
+          >{t("export.resetAll")}</Button>
         </div>
       </PopoverContent>
     </Popover>

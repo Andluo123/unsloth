@@ -26,6 +26,7 @@ interface UpdateScreenProps {
 const EASE_OUT_QUART: [number, number, number, number] = [0.165, 0.84, 0.44, 1];
 
 function Logo() {
+  const t = useT();
   return (
     <div className="flex items-center justify-center gap-3">
       <img
@@ -36,7 +37,7 @@ function Logo() {
       />
       <span
         className="text-ui-50 font-semibold leading-none tracking-[-0.02em] text-foreground"
-        style={{ fontFamily: '"Hellix", sans-serif' }}
+        style={{ fontFamily: t("tauri.hellixSansSerif") }}
       >
         unsloth
       </span>

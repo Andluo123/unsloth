@@ -7,7 +7,7 @@ import { translate } from "@/i18n";
 export const studioPreviewStep: TourStep = {
   id: "preview",
   target: "studio-run-preview",
-  title: "Check, then start",
+  title: translate("studio.checkThenStart"),
   body: (
     <>{translate("studio.stepCountBatchSizeContextAnd")}</>
   ),

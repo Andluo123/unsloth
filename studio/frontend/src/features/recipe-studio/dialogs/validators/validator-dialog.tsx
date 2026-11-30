@@ -122,15 +122,15 @@ export function ValidatorDialog({
       <div className="grid gap-1.5">
         <FieldLabel
           label={config.validator_type === "json" || config.validator_type === "markdown"
-            ? "Field to check"
-            : "Code to check"}
+            ? t("recipeStudio.fieldToCheck")
+            : t("recipeStudio.codeToCheck")}
           htmlFor={targetColumnId}
           hint={
             config.validator_type === "json"
-              ? "Choose the column that should contain valid JSON."
+              ? t("recipeStudio.chooseTheColumnThatShouldContain")
               : config.validator_type === "markdown"
-                ? "Choose the column that should contain valid markdown."
-                : "Choose the AI code step this check should review."
+                ? t("recipeStudio.chooseTheColumnThatShouldContain2")
+                : t("recipeStudio.chooseTheAiCodeStepThis")
           }
         />
         <Select
@@ -160,7 +160,7 @@ export function ValidatorDialog({
             <SelectValue placeholder={t("recipe-studio.selectCodeColumn")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE_VALUE}>None</SelectItem>
+            <SelectItem value={NONE_VALUE}>{t("chatBackground.none")}</SelectItem>
             {targetOptions.map((item) => (
               <SelectItem key={item.name} value={item.name}>
                 {item.name}
@@ -171,12 +171,12 @@ export function ValidatorDialog({
         {targetOptions.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 {config.validator_type === "json"
-                  ? "Add a generation step that outputs JSON first."
+                  ? t("recipeStudio.addAGenerationStepThatOutputs")
                   : config.validator_type === "markdown"
-                    ? "Add a generation step that outputs markdown first."
+                    ? t("recipeStudio.addAGenerationStepThatOutputs2")
                     : config.validator_type === "oxc"
-                  ? "Add an AI code step that generates JavaScript or TypeScript first."
-                  : "Add an AI code step first."}
+                  ? t("recipeStudio.addAnAiCodeStepThat")
+                  : t("recipeStudio.addAnAiCodeStepFirst")}
               </p>
         )}
       </div>

@@ -15,6 +15,7 @@ import {
   matchSourceSize,
   snapDim,
 } from "./image-size.ts";
+import { translate } from "@/i18n";
 
 export const ANNOTATION_COLORS: ReadonlyArray<{ name: string; value: string }> =
   [
@@ -179,13 +180,13 @@ export function familyPresetsCopy(family: string | null | undefined): {
 } {
   if (isMinimaxH3Image(family)) {
     return {
-      label: "Model sizes",
+      label: translate("images.modelSizes"),
       hint: "MiniMax-H3-Image's native sizes. Its model card gives 4 to 20 MP as the working range, best around 16 MP; the 16 MP sizes take about four times the memory and time.",
     };
   }
   return {
     label: "2K presets",
-    hint: "The model's native 2K sizes. They take several times the memory and time of a 1 megapixel image.",
+    hint: translate("images.theModelSNative2kSizes"),
   };
 }
 
@@ -193,7 +194,7 @@ export function familyPresetsCopy(family: string | null | undefined): {
 export function inputImageWord(
   family: string | null | undefined,
 ): "Picture" | "Image" {
-  return isMinimaxH3Image(family) ? "Picture" : "Image";
+  return isMinimaxH3Image(family) ? "Image" : "Image";
 }
 
 export function inputImageReference(
@@ -203,9 +204,9 @@ export function inputImageReference(
   return isMinimaxH3Image(family) ? `<Picture ${n}>` : `Image ${n}`;
 }
 
-export const TRANSPARENCY_PREFIX = "This is an RGBA image with transparency.";
+export const TRANSPARENCY_PREFIX = translate("images.thisTextIsAnRgbaImageWith");
 export const TRANSPARENCY_SUFFIX =
-  "The image has alpha channel and the background is transparent.";
+  translate("images.theImageHasAlphaChannelAnd");
 
 export function withTransparencyPrompt(prompt: string): string {
   let body = prompt.trim();
@@ -228,13 +229,13 @@ export function withLocalizedHint(
   const body = prompt.trim();
   if (mode === "annotate") {
     const named = colors.length ? joinWords(colors) : "annotation";
-    const suffix = `Do not render the ${named} annotation lines in the image.`;
+    const suffix = translate("images.doTextNotRenderTheAnnotationLines2", { v0: named });
     return body.endsWith(suffix) ? body : `${body} ${suffix}`.trim();
   }
   const prefix =
     mode === "paint"
-      ? "In the area marked with white paint,"
-      : "In the area marked by the mask,";
+      ? translate("images.inTextTheAreaMarkedWithWhite")
+      : translate("images.inTextTheAreaMarkedByThe");
   return body.startsWith(prefix) ? body : `${prefix} ${body}`.trim();
 }
 

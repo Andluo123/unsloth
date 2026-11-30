@@ -16,6 +16,7 @@ import { IconActionButton } from "./icon-action-button";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Streamdown } from "streamdown";
 import { codePlugin } from "./shared-code-plugin";
+import { useT } from "@/i18n";
 
 const COPY_RESET_MS = 2000;
 const SHIKI_THEME = ["github-light", "github-dark"] as [
@@ -29,6 +30,7 @@ const STREAMDOWN_PLUGINS = { code: codePlugin };
 const STREAMDOWN_CONTROLS = { code: false };
 
 export function CopyBtn({ text }: { text: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -51,7 +53,7 @@ export function CopyBtn({ text }: { text: string }) {
   }, [text]);
 
   return (
-    <IconActionButton label={copied ? "Copied" : "Copy to clipboard"} onClick={copy}>
+    <IconActionButton label={copied ? t("browser.file.copied") : t("assistantUi.copyToClipboard")} onClick={copy}>
       {copied ? (
         <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3" />
       ) : (
@@ -62,6 +64,7 @@ export function CopyBtn({ text }: { text: string }) {
 }
 
 function DownloadBtn({ code, name }: { code: string; name: string }) {
+  const t = useT();
   // A bare blob anchor is silently dropped by WebView2; the shared boundary gives Tauri a save chooser.
   const download = useCallback(() => {
     void downloadFile(code, name, "text/plain;charset=utf-8").catch((error) => {
@@ -72,7 +75,7 @@ function DownloadBtn({ code, name }: { code: string; name: string }) {
   }, [code, name]);
 
   return (
-    <IconActionButton label="Download" onClick={download}>
+    <IconActionButton label={t("imageViewer.download")} onClick={download}>
       <HugeiconsIcon icon={Download01Icon} className="size-3" />
     </IconActionButton>
   );

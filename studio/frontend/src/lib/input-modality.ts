@@ -13,7 +13,7 @@ export function watchInputModality(win: Window): void {
   win.addEventListener(
     "keydown",
     (event) => {
-      if (![translate("app.shift"), translate("computerUse.settings.control"), "Alt", translate("chat.meta")].includes(event.key)) set("keyboard");
+      if (![translate("app.shift"), translate("computerUse.settings.control"), "Alt", "Meta"].includes(event.key)) set("keyboard");
     },
     { capture: true },
   );

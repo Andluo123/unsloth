@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 export async function renderConversationPdf(
   title: string,
@@ -15,7 +16,7 @@ export async function renderConversationPdf(
     body: JSON.stringify({ title, html, model }),
   });
   if (!response.ok) {
-    throw new Error(await readFastApiError(response, "PDF export failed"));
+    throw new Error(await readFastApiError(response, translate("chat.pdfExportFailed")));
   }
   return new Uint8Array(await response.arrayBuffer());
 }

@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { hubTokenHeader } from "@/features/hub/lib/hub-token-header";
+import { translate } from "@/i18n";
 
 interface VisionCheckResponse {
   model_name: string;
@@ -144,7 +145,7 @@ export async function checkVisionModel(
   });
   if (!response.ok) {
     throw new Error(
-      `Failed to check model vision support (${response.status})`,
+      translate("training.failedToCheckModelVisionSupport2", { v0: response.status }),
     );
   }
   const data = (await response.json()) as VisionCheckResponse;
@@ -192,7 +193,7 @@ export async function getModelConfig(
     },
   );
   if (!response.ok) {
-    throw new Error(`Failed to fetch model config (${response.status})`);
+    throw new Error(translate("training.failedToFetchModelConfig2", { v0: response.status }));
   }
   return (await response.json()) as ModelConfigResponse;
 }
@@ -202,7 +203,7 @@ export async function listLocalModels(
 ): Promise<LocalModelInfo[]> {
   const response = await authFetch("/api/models/local", { signal });
   if (!response.ok) {
-    throw new Error(`Failed to fetch local models (${response.status})`);
+    throw new Error(translate("training.failedToFetchLocalModels2", { v0: response.status }));
   }
   const data = (await response.json()) as LocalModelListResponse;
   return data.models;

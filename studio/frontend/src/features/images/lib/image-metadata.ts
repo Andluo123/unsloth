@@ -10,6 +10,7 @@ import { xyGridCellSize } from "../image-size.ts";
 import { parseHiresInfotext } from "./hires-choice.ts";
 import { SAMPLER_LABELS, SCHEDULE_LABELS } from "./sampler-choice.ts";
 import type { SdControlsCapability } from "./sd-controls.ts";
+import { translate } from "@/i18n";
 
 /** Generation settings in exported images, read back from dropped ones. PNG: `unsloth` + `parameters` text chunks;
  *  JPEG / WebP: EXIF UserComment (`parameters`, read by AUTOMATIC1111 / Forge / Civitai) + MakerNote (recipe). */
@@ -1083,11 +1084,11 @@ export function unknownRecipeKeys(r: ImportedRecipe): string[] {
 
 // STEPS_REQUEST_MAX in image-generation-defaults): recipeSettings clamps, importNotApplied says so.
 const RECIPE_BOUNDS = {
-  steps: { lo: 1, hi: 100, label: "Steps", integer: true },
-  guidance: { lo: 0, hi: 20, label: "CFG scale", integer: false },
+  steps: { lo: 1, hi: 100, label: translate("settings.profile.stats.trainingSteps"), integer: true },
+  guidance: { lo: 0, hi: 20, label: translate("images.cfgScale"), integer: false },
   batch_size: { lo: 1, hi: 32, label: "batch size", integer: true },
   strength: { lo: 0, hi: 1, label: "denoising strength", integer: false },
-  mask_blur: { lo: 0, hi: 64, label: "Mask blur", integer: true },
+  mask_blur: { lo: 0, hi: 64, label: translate("images.maskBlur"), integer: true },
   inpaint_padding: { lo: 0, hi: 256, label: "masked area padding", integer: true },
 } as const;
 const bounded = (r: ImportedRecipe, key: keyof typeof RECIPE_BOUNDS): number | undefined => {
@@ -1112,7 +1113,7 @@ export function importNotApplied(
   if (!parsesEmphasis && Array.isArray(r.prompt_emphasis) && r.prompt_emphasis.length > 0) {
     const groups = r.prompt_emphasis.filter((g): g is string => typeof g === "string");
     const shown = groups.slice(0, 3).join(", ") + (groups.length > 3 ? ", ..." : "");
-    out.push(`prompt emphasis (${shown}) is passed as plain text`);
+    out.push(translate("images.promptEmphasisIsPassedAsPlain2", { v0: shown }));
   } else if (!parsesEmphasis && r.prompt_weighting) out.push("prompt weighting");
   if (
     !parsesEmphasis &&
@@ -1120,7 +1121,7 @@ export function importNotApplied(
     r.prompt_escaped_brackets.length > 0
   ) {
     const tokens = r.prompt_escaped_brackets.filter((t): t is string => typeof t === "string");
-    out.push(`escaped brackets (${tokens.join(" ")}) are passed with their backslashes`);
+    out.push(translate("images.escapedBracketsArePassedWithTheir2", { v0: String(tokens.join(" ")) }));
   }
   for (const key of Object.keys(RECIPE_BOUNDS) as (keyof typeof RECIPE_BOUNDS)[]) {
     const b = RECIPE_BOUNDS[key];
@@ -1135,16 +1136,16 @@ export function importNotApplied(
   // Elsewhere Studio applies no clip skip, so anything past A1111's default 1 is not applied.
   const clipMax = sdControls?.clip_skip?.max;
   if (clipSkip !== undefined && clipSkip > (family === "sdxl" ? 2 : 1)) {
-    if (clipMax === undefined) out.push(`Clip skip ${clipSkip}`);
-    else if (clipSkip > clipMax) out.push(`Clip skip ${clipSkip} (clamped to ${clipMax})`);
+    if (clipMax === undefined) out.push(translate("images.clipSkip5", { v0: clipSkip }));
+    else if (clipSkip > clipMax) out.push(translate("images.clipSkipClampedTo3", { v0: clipSkip, v1: clipMax }));
   }
   const rescale = num(r.cfg_rescale);
   if (rescale !== undefined && rescale !== 0) {
     // recipeSettings clamps to the request's [0, 1], the request to the model's max.
     const hi = sdControls?.cfg_rescale ? Math.min(1, sdControls.cfg_rescale.max) : undefined;
     const sent = hi === undefined ? undefined : clamp(rescale, 0, hi);
-    if (sent === undefined) out.push(`CFG rescale ${rescale}`);
-    else if (sent !== rescale) out.push(`CFG rescale ${rescale} (clamped to ${sent})`);
+    if (sent === undefined) out.push(translate("images.cfgRescale3", { v0: rescale }));
+    else if (sent !== rescale) out.push(translate("images.cfgRescaleClampedTo2", { v0: rescale, v1: sent }));
   }
   const variation = num(r.variation_seed);
   const variationStrength = num(r.variation_strength);
@@ -1161,7 +1162,7 @@ export function importNotApplied(
     const parts = Object.entries(r.hires as Record<string, unknown>)
       .filter(([, v]) => typeof v === "string" && v !== "")
       .map(([k, v]) => `${k}: ${String(v)}`);
-    if (parts.length > 0) out.push(`hires fix (${parts.join(", ")})`);
+    if (parts.length > 0) out.push(translate("images.hiresFix5", { v0: String(parts.join(", ")) }));
   }
   if (Array.isArray(r.textual_inversions)) {
     for (const name of r.textual_inversions)
@@ -1407,7 +1408,7 @@ export function matchLoraTags(
               loraKey(a.display_name) === key,
           );
     if (candidates.length > 1) {
-      notes.push(`LoRA ${name} (ambiguous: ${candidates.length} adapters named ${key})`);
+      notes.push(translate("images.loraAmbiguousAdaptersNamed2", { v0: name, v1: candidates.length, v2: key }));
       continue;
     }
     const hit = candidates[0];
@@ -1418,11 +1419,11 @@ export function matchLoraTags(
     const w = Math.min(2, Math.max(0, weight));
     loras.push(`${hit.id}:${w}`);
     if (w !== weight)
-      notes.push(`LoRA ${name} weight ${weight} (clamped to ${w})`);
+      notes.push(translate("images.loraWeightClampedTo2", { v0: name, v1: weight, v2: w }));
     if (typeof unet_weight === "number")
       notes.push(`LoRA ${name} U-Net weight ${unet_weight}`);
     if (typeof dyn_dim === "number")
-      notes.push(`LoRA ${name} dynamic dim ${dyn_dim}`);
+      notes.push(translate("images.loraDynamicDim2", { v0: name, v1: dyn_dim }));
   }
   return { loras, unmatched, notes };
 }
@@ -1453,7 +1454,7 @@ export async function matchLoraTagsForImport<
     return {
       loras: [],
       unmatched: [],
-      notes: loraTagNames(tags).map((n) => `LoRA ${n} (the installed LoRAs could not be listed)`),
+      notes: loraTagNames(tags).map((n) => translate("images.loraTheInstalledLorasCouldNot2", { v0: n })),
     };
   }
 }

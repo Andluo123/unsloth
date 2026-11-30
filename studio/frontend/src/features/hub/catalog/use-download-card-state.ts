@@ -4,18 +4,19 @@
 import type { DownloadJob, DownloadPresentation } from "../download-manager";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DownloadStopMode } from "./download-cancel-indicator";
+import { translate } from "@/i18n";
 
 /** Never "Redownload": finished files are kept. `partialResumable` is the backend's verdict
  * on THIS partial, not on the installed writer. */
 export function partialResumeLabel(partialResumable = false): string {
-  return partialResumable ? "Resume" : "Continue";
+  return partialResumable ? translate("scheduledTasks.resume") : translate("onboarding.continue");
 }
 
 /** Leads with the restart because the unit is the file: one-file quants keep nothing. */
 export function partialDownloadHint(partialResumable = false): string {
   const label = partialResumeLabel(partialResumable);
   return partialResumable
-    ? `Partial download. Click ${label} to pick up where it stopped.`
+    ? translate("hub.partialDownloadClickToPickUp2", { v0: label })
     : `Partial download. Click ${label} to finish it. The interrupted file starts over; other files already on disk are kept.`;
 }
 
@@ -47,14 +48,14 @@ export function downloadActionAriaLabel(
 ): string | undefined {
   if (cancelling) return "Cancelling…";
   if (!downloading) return undefined;
-  return stopMode === "pause" ? "Pause download" : "Cancel download";
+  return stopMode === "pause" ? translate("hub.pauseDownload") : translate("hub.cancelDownload");
 }
 
 export function downloadActionLabel(
   isPartial: boolean,
   partialResumable = false,
 ): string {
-  return isPartial ? partialResumeLabel(partialResumable) : "Download";
+  return isPartial ? partialResumeLabel(partialResumable) : translate("imageViewer.download");
 }
 
 export function useDownloadCardState({

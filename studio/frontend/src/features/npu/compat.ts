@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // No path aliases here, so node:test can import it directly.
@@ -33,10 +34,10 @@ export interface NpuCompat {
 export type NpuTag = "runs" | "convertRuns" | "convertOnly" | "unsupported";
 
 export const NPU_TAG_TEXT: Record<NpuTag, string> = {
-  runs: "Runs on NPU",
-  convertRuns: "Convert, then runs",
-  convertOnly: "Converts, won't run",
-  unsupported: "Not supported",
+  runs: translate("npu.runsOnNpu"),
+  convertRuns: translate("npu.convertThenRuns"),
+  convertOnly: translate("npu.convertsWonTRun"),
+  unsupported: translate("npu.notSupported"),
 };
 
 /** A FastFlowLM catalog model: FastFlowLM ships it. */
@@ -108,7 +109,7 @@ export function npuFit(
   if (shapes.length > 0 && !sized) {
     // No size in the name: only the converter's size check after download settles it.
     return converts
-      ? { tag: "convertRuns", note: `Only these ${arch} sizes run on the NPU: ${list(runNames)}.` }
+      ? { tag: "convertRuns", note: translate("npu.onlyTheseSizesRunOnThe2", { v0: arch, v1: String(list(runNames)) }) }
       : {
           tag: "unsupported",
           note: `The Q4NX converter does not convert ${arch} models; FastFlowLM ships ${list(runNames)}.`,
@@ -118,12 +119,12 @@ export function npuFit(
     return {
       tag: "convertOnly",
       note: shapes.length
-        ? `FastFlowLM has no NPU kernels for this size. The ${arch} sizes it runs: ${list(runNames)}.`
-        : `FastFlowLM has no NPU kernels for the ${arch} architecture.`,
+        ? translate("npu.fastflowlmHasNoNpuKernelsFor3", { v0: arch, v1: String(list(runNames)) })
+        : translate("npu.fastflowlmHasNoNpuKernelsFor4", { v0: arch }),
     };
   }
   return {
     tag: "unsupported",
-    note: `Neither FastFlowLM nor the Q4NX converter supports the ${arch} architecture.`,
+    note: translate("npu.neitherFastflowlmNorTheQ4nxConverter2", { v0: arch }),
   };
 }

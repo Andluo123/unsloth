@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /**
@@ -110,7 +111,7 @@ export function parseAutoCompactPercent(input: string): number | null {
   const value = /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
   if (!(value >= AUTO_COMPACT_PERCENT_MIN && value <= AUTO_COMPACT_PERCENT_MAX)) {
     throw new Error(
-      `Auto-compact at must be a whole percent from ${AUTO_COMPACT_PERCENT_MIN}% to ${AUTO_COMPACT_PERCENT_MAX}%.`,
+      translate("chat.autoCompactAtMustBeA2", { v0: AUTO_COMPACT_PERCENT_MIN, v1: AUTO_COMPACT_PERCENT_MAX }),
     );
   }
   return value;
@@ -153,12 +154,12 @@ export function parseAutoCompactTokens(input: string): number | null {
   const trimmed = input.trim().replace(/[,_\s]/g, "");
   if (!trimmed) return null;
   if (!/^\d+$/.test(trimmed)) {
-    throw new Error("Auto-compact after must be a whole number of tokens.");
+    throw new Error(translate("chat.autoCompactAfterMustBeA"));
   }
   const value = Number(trimmed);
   if (value < AUTO_COMPACT_TOKENS_MIN || value > AUTO_COMPACT_TOKENS_MAX) {
     throw new Error(
-      `Auto-compact after must be between ${AUTO_COMPACT_TOKENS_MIN.toLocaleString()} and ${AUTO_COMPACT_TOKENS_MAX.toLocaleString()} tokens.`,
+      translate("chat.autoCompactAfterMustBeBetween2", { v0: String(AUTO_COMPACT_TOKENS_MIN.toLocaleString()), v1: String(AUTO_COMPACT_TOKENS_MAX.toLocaleString()) }),
     );
   }
   return value;

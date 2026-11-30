@@ -68,7 +68,7 @@ function PassageItem({
               type="button"
               className="shrink-0 underline-offset-2 hover:text-foreground hover:underline"
             >
-              {location ? `Open at ${location}` : "Open document"}
+              {location ? t("assistantUi.openAt2", { v0: location }) : t("assistantUi.openDocument")}
             </button>
           </RagDocumentTrigger>
         ) : location ? (
@@ -89,7 +89,7 @@ function PassageItem({
           onClick={() => setExpanded((v) => !v)}
           className="self-start text-xs underline-offset-2 hover:text-foreground hover:underline"
         >
-          {expanded ? "Show less" : "Show more"}
+          {expanded ? t("shell.navigation.showLess") : t("browser.pages.showMore")}
         </button>
       ) : null}
     </li>
@@ -101,6 +101,7 @@ export function KnowledgeBasePassages({
 }: {
   citations: readonly Citation[];
 }) {
+  const t = useT();
   const total = useMemo(() => citations.filter(isPassage).length, [citations]);
   const [showAll, setShowAll] = useState(false);
   const shown = useMemo(
@@ -133,8 +134,7 @@ export function KnowledgeBasePassages({
           type="button"
           onClick={() => setShowAll(true)}
           className="self-start text-xs underline-offset-2 hover:text-foreground hover:underline"
-        >
-          Show {total - shownCount} more passage
+        >{t("browser.agent.show")}{total - shownCount} more passage
           {total - shownCount === 1 ? "" : "s"}
         </button>
       ) : null}

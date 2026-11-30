@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** A computer call in words for its card: the user approves what they can read, not JSON. */
@@ -50,22 +51,22 @@ function one(raw: Raw): string {
   const action = text(raw.action || raw.type).toLowerCase();
   switch (action) {
     case "screenshot":
-      return "Look at the screen";
+      return translate("computerUse.lookAtTheScreen");
     case "zoom":
-      return "Look closer at part of the screen";
+      return translate("computerUse.lookCloserAtPartOfThe");
     case "click":
     case "left_click":
-      return `Click at ${point(raw)}`;
+      return translate("computerUse.clickAt2", { v0: String(point(raw)) });
     case "double_click":
       return `Double-click at ${point(raw)}`;
     case "right_click":
       return `Right-click at ${point(raw)}`;
     case "move":
     case "mouse_move":
-      return `Move the pointer to ${point(raw)}`;
+      return translate("computerUse.moveThePointerTo2", { v0: String(point(raw)) });
     case "drag":
     case "left_click_drag":
-      return `Drag from ${point(raw)} to ${point(raw, "to_")}`;
+      return translate("computerUse.dragFromTo2", { v0: String(point(raw)), v1: String(point(raw, "to_")) });
     case "scroll": {
       const direction = text(raw.direction || raw.scroll_direction) || "down";
       return `Scroll ${direction}${"x" in raw || "coordinate" in raw ? ` at ${point(raw)}` : ""}`;
@@ -78,17 +79,17 @@ function one(raw: Raw): string {
         typed = typed.slice(0, -1);
         submit = true;
       }
-      return `Type "${typed}"${submit ? " and press Enter" : ""}`;
+      return `Type "${typed}"${submit ? translate("computerUse.andPressEnter") : ""}`;
     }
     case "key":
     case "keypress":
       return `Press ${keysText(raw.keys ?? raw.key ?? raw.text)}`;
     case "wait":
-      return "Wait";
+      return translate("computerUse.wait");
     case "open_app":
       return `Open ${text(raw.name) || "an application"}`;
     default:
-      return action ? `Do: ${action}` : "Use the computer";
+      return action ? `Do: ${action}` : translate("computerUse.useTheComputer");
   }
 }
 

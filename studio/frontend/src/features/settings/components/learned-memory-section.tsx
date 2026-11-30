@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -69,7 +69,7 @@ function parseMemory(body: unknown): Memory {
     typeof body.entries !== "object" ||
     body.entries === null
   ) {
-    throw new Error("Invalid memory response.");
+    throw new Error(translate("settings.invalidMemoryResponse"));
   }
   const entries: Memory["entries"] = {};
   for (const [key, entry] of Object.entries(body.entries)) {
@@ -79,7 +79,7 @@ function parseMemory(body: unknown): Memory {
       !("value" in entry) ||
       typeof entry.value !== "string"
     )
-      throw new Error("Invalid memory fact.");
+      throw new Error(translate("settings.invalidMemoryFact"));
     entries[key] = { value: entry.value };
   }
   return {
@@ -105,7 +105,7 @@ async function requestMemory(query: string, patch?: object): Promise<Memory> {
   );
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
-    throw new Error(formatApiErrorBody(body) ?? "Could not save memory.");
+    throw new Error(formatApiErrorBody(body) ?? translate("settings.couldNotSaveMemory"));
   }
   return parseMemory(await response.json());
 }
@@ -144,7 +144,7 @@ export function LearnedMemorySection() {
   return (
     <div ref={ref}>
       <SettingsSection
-        title="Memory"
+        title={t("settings.resources.liveMonitor.memory")}
         description={t("settings.rememberYourPreferencesAndProject")}
       >
         <MemoryEditor
@@ -162,7 +162,7 @@ export function LearnedMemorySection() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
-                <SelectItem value="personal">Personal</SelectItem>
+                <SelectItem value="personal">{t("settings.personal")}</SelectItem>
                 {projects.map((project) => (
                   <SelectItem key={project.id} value={project.id}>
                     {project.name}
@@ -329,17 +329,13 @@ function MemoryEditor({
                 setDraft({ kind: "edit", key: entryKey, value: entry.value });
                 document.getElementById(factId)?.focus();
               }}
-            >
-              Edit
-            </Button>
+            >{t("shell.sections.edit")}</Button>
             <Button
               variant="ghost"
               size="sm"
               disabled={busy}
               onClick={() => void deleteMemory(entryKey)}
-            >
-              Delete
-            </Button>
+            >{t("common.delete")}</Button>
           </div>
         ))}
       {memory && count === 0 && (
@@ -376,9 +372,7 @@ function MemoryEditor({
                 variant="ghost"
                 disabled={busy}
                 onClick={() => setDraft(newMemoryDraft())}
-              >
-                Cancel
-              </Button>
+              >{t("browser.agentSettings.cancel")}</Button>
             )}
             <Button
               variant="outline"
@@ -418,18 +412,16 @@ function MemoryEditor({
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete all {projectId ? "project" : "personal"} memories?
+            <AlertDialogTitle>{t("settings.data.deleteAllAction")}{projectId ? "project" : "personal"} memories?
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              This removes all saved memories{" "}
+            <AlertDialogDescription>{t("settings.thisTextRemovesAllSavedMemories")}{" "}
               {projectId ? "for this project" : "from your personal memory"}.
               Your chats and custom instructions will stay. This can't be
               undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {

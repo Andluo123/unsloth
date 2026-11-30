@@ -139,13 +139,11 @@ export function GalleryItemMenu({
         {project.submenu}
         <DropdownMenuItem onClick={onToggleArchive}>
           <HugeiconsIcon icon={archived ? ArchiveRestoreIcon : ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-          {archived ? "Restore from archive" : "Archive"}
+          {archived ? t("components.restoreFromArchive") : t("settings.data.library.archive")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
-          <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-          Delete
-        </DropdownMenuItem>
+          <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />{t("common.delete")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -184,12 +182,13 @@ export function GalleryPinBadge({
   onUnpin: () => void;
   className?: string;
 }) {
+  const t = useT();
   return (
     <Tooltip>
       <TooltipTrigger asChild={true}>
         <button
           type="button"
-          title="Unpin"
+          title={t("settings.data.library.unpin")}
           aria-label={`Unpin this ${noun}`}
           onClick={onUnpin}
           className={cn(
@@ -207,7 +206,7 @@ export function GalleryPinBadge({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent>Unpin</TooltipContent>
+      <TooltipContent>{t("settings.data.library.unpin")}</TooltipContent>
     </Tooltip>
   );
 }

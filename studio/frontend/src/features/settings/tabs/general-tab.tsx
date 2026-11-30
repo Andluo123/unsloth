@@ -406,7 +406,7 @@ export function GeneralTab() {
         setUploadLimitError(
           error instanceof Error
             ? error.message
-            : "Failed to load upload limit.",
+            : translate("settings.failedToLoadUploadLimit2"),
         );
       });
     return () => {
@@ -515,13 +515,13 @@ export function GeneralTab() {
   const saveUploadLimit = async () => {
     const parsed = Number(draftUploadLimit);
     if (!Number.isInteger(parsed)) {
-      setUploadLimitError("Enter a whole number of MB.");
+      setUploadLimitError(translate("settings.enterAWholeNumberOfMb"));
       return;
     }
     const min = uploadLimit?.minUploadSizeMb ?? 1;
     const max = uploadLimit?.maxAllowedUploadSizeMb ?? 8192;
     if (parsed < min || parsed > max) {
-      setUploadLimitError(`Enter a value from ${min} to ${max} MB.`);
+      setUploadLimitError(translate("settings.enterAValueFromToMb2", { v0: min, v1: max }));
       return;
     }
     setIsSavingUploadLimit(true);
@@ -532,7 +532,7 @@ export function GeneralTab() {
       setDraftUploadLimit(String(settings.maxUploadSizeMb));
     } catch (error) {
       setUploadLimitError(
-        error instanceof Error ? error.message : "Failed to save upload limit.",
+        error instanceof Error ? error.message : translate("settings.failedToSaveUploadLimit"),
       );
     } finally {
       setIsSavingUploadLimit(false);

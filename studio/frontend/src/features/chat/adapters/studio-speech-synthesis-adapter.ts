@@ -18,6 +18,7 @@ import { useExternalProvidersStore } from "../stores/external-providers-store";
 import { markdownToSpeechText } from "../utils/speech-text";
 import { splitIntoSentences } from "../voice/speech-text";
 import { planTtsChunk } from "../voice/tts-chunk-plan";
+import { translate } from "@/i18n";
 
 /** "default" resolves to the platform's default voice; undefined lets the browser pick. */
 export function findTtsVoice(
@@ -283,7 +284,7 @@ function readAloudError(
   if (voiceId && /saved voice no longer exists/i.test(detail)) {
     useVoiceSettingsStore.getState().setTtsStudioVoiceId("");
     return new Error(
-      "The saved voice for read aloud no longer exists. Read aloud now uses the model's own voice.",
+      translate("chat.theSavedVoiceForReadAloud"),
     );
   }
   if (voiceId && /can clone a voice/i.test(detail)) {
@@ -328,11 +329,11 @@ export async function generateStudioTtsAudio(
     choices?: { finish_reason?: string }[];
   };
   if (!data.audio?.data) {
-    throw new Error("The TTS model returned no audio.");
+    throw new Error(translate("chat.theTtsModelReturnedNoAudio"));
   }
   if (data.choices?.[0]?.finish_reason === "length") {
     toast.warning(
-      "Read aloud stopped at the speech model's length limit before the end of the reply.",
+      translate("chat.readAloudStoppedAtTheSpeech"),
     );
   }
   return `data:audio/wav;base64,${data.audio.data}`;
@@ -400,7 +401,7 @@ export async function generateCustomTtsAudio(
       currentProvider.updatedAt !== provider.updatedAt
     ) {
       throw new Error(
-        "The custom TTS connection changed while the request was starting. Try again.",
+        translate("chat.theCustomTtsConnectionChangedWhile"),
       );
     }
   };
@@ -509,7 +510,7 @@ function speakWithBackendAudio(
       });
       audio.addEventListener("error", () => {
         cleanup();
-        reject(new Error("Audio playback failed."));
+        reject(new Error(translate("chat.audioPlaybackFailed")));
       });
       audio.play().catch(reject);
     });
@@ -596,7 +597,7 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
         error !== "canceled"
       ) {
         toast.error(
-          error instanceof Error ? error.message : "Read aloud failed.",
+          error instanceof Error ? error.message : translate("chat.readAloudFailed"),
         );
       }
       res.status = { type: "ended", reason, error };

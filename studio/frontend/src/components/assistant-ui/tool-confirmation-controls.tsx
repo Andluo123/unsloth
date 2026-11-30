@@ -197,8 +197,7 @@ export function ToolConfirmationControls({
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
       {disclosure ? (
-        <p className="w-full text-xs text-muted-foreground">
-          Send your attached image ({formatBytes(disclosure.size_bytes)}) to{" "}
+        <p className="w-full text-xs text-muted-foreground">{t("assistantUi.sendYourAttachedImage")}{formatBytes(disclosure.size_bytes)}) to{" "}
           {disclosure.server} ({disclosure.tool}) at {disclosure.destination}?
           The server may keep it.
         </p>
@@ -215,7 +214,7 @@ export function ToolConfirmationControls({
         disabled={pending !== null || failure === "gone"}
         onClick={() => void resolve("allow")}
       >
-        {disclosure ? "Share image once" : "Allow"}
+        {disclosure ? t("assistantUi.shareImageOnce") : t("browser.agent.allow")}
       </Button>
       {alwaysApp && !disclosure ? (
         <Button
@@ -233,18 +232,14 @@ export function ToolConfirmationControls({
           variant="outline"
           disabled={pending !== null || failure === "gone"}
           onClick={() => void resolve("allow", true)}
-        >
-          Always allow
-        </Button>
+        >{t("browser.agentSettings.alwaysAllow")}</Button>
       )}
       <Button
         size="xs"
         variant="destructive"
         disabled={pending !== null || failure === "gone"}
         onClick={() => void resolve("deny")}
-      >
-        Deny
-      </Button>
+      >{t("browser.agent.deny")}</Button>
       {!disclosure && fullAccessAllowed && permissionMode !== "full" && confirmation?.sessionId && confirmation?.runId ? (
         <>
           <Button
@@ -252,9 +247,7 @@ export function ToolConfirmationControls({
             variant="destructive"
             disabled={pending !== null || failure === "gone"}
             onClick={() => setFullAccessOpen(true)}
-          >
-            Full Access
-          </Button>
+          >{t("assistantUi.fullAccess")}</Button>
           <AlertDialog open={fullAccessOpen} onOpenChange={setFullAccessOpen}>
             <FullAccessConfirmContent
               onConfirm={() => {
@@ -269,8 +262,8 @@ export function ToolConfirmationControls({
       {failure !== null ? (
         <span className="text-xs text-destructive">
           {failure === "gone"
-            ? "This request is no longer waiting for an answer."
-            : "Could not send your decision. Try again."}
+            ? t("assistantUi.thisTextRequestIsNoLongerWaiting")
+            : t("assistantUi.couldNotSendYourDecisionTry")}
         </span>
       ) : null}
     </div>

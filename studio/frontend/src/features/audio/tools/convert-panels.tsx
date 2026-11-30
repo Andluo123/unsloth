@@ -79,9 +79,7 @@ function MoreSettings({
         aria-expanded={open}
         onClick={() => onOpenChange(!open)}
         className="flex w-fit items-center gap-1 rounded-full text-ui-11p5 font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        More settings
-        <HugeiconsIcon
+      >{t("audio.moreSettings")}<HugeiconsIcon
           icon={ChevronDownStandardIcon}
           className={cn(
             "size-3 transition-transform duration-150 motion-reduce:transition-none",
@@ -97,21 +95,20 @@ function MoreSettings({
 export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
   ...seedVcLogic,
   Component: ({ value, onChange, disabled, ctx }) => {
+    const t = useT();
     const singing = ctx.convertMode === "singing";
     const v2 = seedVcRoute(value, ctx) === "v2_vc";
     return (
       <PanelSection
         title="Seed-VC"
-        hint={singing ? "Singing uses the V1 singing engine." : undefined}
+        hint={singing ? t("audio.singingUsesTheV1SingingEngine") : undefined}
       >
         {singing ? null : (
           <div className="grid gap-2">
             <FieldLabel
               htmlFor="convert-seed-vc-engine"
               className="text-ui-13 font-medium text-foreground"
-            >
-              Engine
-            </FieldLabel>
+            >{t("audio.engine")}</FieldLabel>
             <Select
               value={value.engine}
               onValueChange={(engine) =>
@@ -163,7 +160,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
           </>
         ) : (
           <ParamSlider
-            label="Guidance"
+            label={t("audio.guidance")}
             value={value.guidance}
             min={SEED_VC_GUIDANCE_RANGE.min}
             max={SEED_VC_GUIDANCE_RANGE.max}
@@ -178,7 +175,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
           onOpenChange={(more) => onChange({ ...value, more })}
         >
           <ParamSlider
-            label="Length"
+            label={t("studio.preview.length")}
             value={value.length}
             min={SEED_VC_LENGTH_RANGE.min}
             max={SEED_VC_LENGTH_RANGE.max}
@@ -189,7 +186,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
             onChange={(length) => onChange({ ...value, length })}
           />
           <ParamSlider
-            label="Steps"
+            label={t("settings.profile.stats.trainingSteps")}
             value={value.steps}
             min={SEED_VC_STEPS_RANGE.min}
             max={SEED_VC_STEPS_RANGE.max}
@@ -203,9 +200,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
               <FieldLabel
                 htmlFor="convert-seed-vc-anonymize"
                 className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-              >
-                Anonymize
-                <Switch
+              >{t("audio.anonymize")}<Switch
                   id="convert-seed-vc-anonymize"
                   checked={value.anonymize}
                   disabled={disabled}
@@ -266,7 +261,7 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
   Component: ({ value, onChange, disabled }) => (
     <PanelSection title="Chatterbox">
       <ParamSlider
-        label="Guidance"
+        label={translate("audio.guidance")}
         value={value.guidance}
         min={CHATTERBOX_CONVERT_GUIDANCE_RANGE.min}
         max={CHATTERBOX_CONVERT_GUIDANCE_RANGE.max}
@@ -280,7 +275,7 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
         onOpenChange={(more) => onChange({ ...value, more })}
       >
         <ParamSlider
-          label="Steps"
+          label={translate("settings.profile.stats.trainingSteps")}
           value={value.steps}
           min={CHATTERBOX_CONVERT_STEPS_RANGE.min}
           max={CHATTERBOX_CONVERT_STEPS_RANGE.max}
@@ -296,9 +291,9 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
 
 // ---- Vevo2 -----------------------------------------------------------------------------------
 const VEVO2_HINTS = {
-  singing: "Singing keeps the recording's own style.",
+  singing: translate("audio.singingKeepsTheRecordingSOwn"),
   target:
-    "Takes the target's accent and delivery too. Needs what's said in the recording.",
+    translate("audio.takesTheTargetSAccentAnd"),
   source: "Changes only the voice; the recording's delivery stays.",
 } as const;
 
@@ -313,7 +308,7 @@ export const vevo2StylePanel: AudioToolPanel<Vevo2StyleValue> = {
     >
       {ctx.convertMode === "singing" ? null : (
         <PillTabs
-          ariaLabel="Style"
+          ariaLabel={translate("chatBackground.materialStyle")}
           value={value.style}
           onValueChange={(style) =>
             onChange({ style: style === "target" ? "target" : "source" })
@@ -323,8 +318,8 @@ export const vevo2StylePanel: AudioToolPanel<Vevo2StyleValue> = {
           compact={true}
           className="[&>button]:px-3"
           tabs={[
-            { value: "source", label: "Keep source style" },
-            { value: "target", label: "Take target style" },
+            { value: "source", label: translate("audio.keepSourceStyle") },
+            { value: "target", label: translate("audio.takeTargetStyle") },
           ]}
         />
       )}

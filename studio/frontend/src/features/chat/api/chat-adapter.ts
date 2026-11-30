@@ -63,6 +63,7 @@ import { fetchDeviceType, usePlatformStore } from "@/config/env";
 import { resolveSpeculativeType } from "@/lib/speculative-modes";
 
 import { getSkillsSnapshot, settleSkillsForText } from "./skills-api";
+import { translate } from "@/i18n";
 
 const skillsForTools = () =>
   useSkillsSwitchStore.getState().on === false ? [] : getSkillsSnapshot().skills;
@@ -529,20 +530,20 @@ const EXTERNAL_ROUTING_REFUSALS: Record<
   { title: string; description: string; error: string }
 > = {
   "connections-disabled": {
-    title: "Connections are disabled.",
+    title: translate("chat.connectionsAreDisabled"),
     description:
       "Turn on Enable connections in Settings → Connections to use hosted models.",
-    error: "Connections disabled.",
+    error: translate("chat.connectionsDisabled"),
   },
   "connection-missing": {
-    title: "Connection not found.",
+    title: translate("chat.connectionNotFound"),
     description: "Open Settings → Connections and add it again.",
-    error: "Connection not found.",
+    error: translate("chat.connectionNotFound"),
   },
   "missing-api-key": {
-    title: "Missing API key for selected connection.",
+    title: translate("chat.missingApiKeyForSelectedConnection"),
     description: "Open Settings → Connections and set the API key again.",
-    error: "Missing connection API key.",
+    error: translate("chat.missingConnectionApiKey"),
   },
 };
 
@@ -2675,7 +2676,7 @@ function waitForModelReady(abortSignal?: AbortSignal): Promise<void> {
     const check = () => {
       if (abortSignal?.aborted) {
         // Uncaught in the adapter, and a Stop that is not an AbortError files as a failure (#10428).
-        reject(abortSignal.reason ?? new DOMException("Aborted", "AbortError"));
+        reject(abortSignal.reason ?? new DOMException(translate("audio.aborted"), "AbortError"));
         return;
       }
       if (!useChatRuntimeStore.getState().modelLoading) {
@@ -3290,7 +3291,7 @@ async function resolveAutoLoadCandidate(
 // Fetched only when the device genuinely has nothing on it.
 const DEFAULT_CHAT_MODEL_REPO = "unsloth/gemma-4-E2B-it-GGUF";
 const DEFAULT_CHAT_MODEL_VARIANT = "UD-Q4_K_XL";
-const DEFAULT_CHAT_MODEL_LABEL = "Gemma 4 E2B";
+const DEFAULT_CHAT_MODEL_LABEL = translate("chat.gemma4E2b");
 
 function formatDownloadBytes(bytes: number): string {
   if (!(bytes > 0)) return "";
@@ -3361,11 +3362,11 @@ async function ensureDefaultModelDownloaded(
   };
   const totalLabel = formatDownloadBytes(expectedBytes);
   const description =
-    `Unsloth couldn’t find an existing model. Unsloth is now getting ` +
-    `${DEFAULT_CHAT_MODEL_LABEL} ready for use. You can stop the download or ` +
-    `manage models later in the 'Model hub'`;
+    translate("chat.unslothCouldnTFindAnExisting") +
+    translate("chat.readyForUseYouCanStop2", { v0: DEFAULT_CHAT_MODEL_LABEL }) +
+    translate("chat.manageModelsLaterInTheModel");
   setToast(
-    `Getting ${DEFAULT_CHAT_MODEL_LABEL} ready`,
+    translate("chat.gettingReady2", { v0: DEFAULT_CHAT_MODEL_LABEL }),
     description,
     cancelDownload,
   );
@@ -3408,7 +3409,7 @@ async function ensureDefaultModelDownloaded(
         const total = formatDownloadBytes(job.expectedBytes) || totalLabel;
         if (!done || !total) return;
         setToast(
-          `Getting ${DEFAULT_CHAT_MODEL_LABEL} ready (${done} of ${total})`,
+          translate("chat.gettingReadyOf2", { v0: DEFAULT_CHAT_MODEL_LABEL, v1: done, v2: total }),
           description,
           cancelDownload,
         );
@@ -3513,11 +3514,11 @@ async function waitForSettledServerStatus(options?: {
 function reportBlockedServerLoad(outcome: ServerLoadBlocked): void {
   const stillLoading = outcome === "still-loading";
   toast.error(
-    stillLoading ? "A model is still loading" : "Could not reach the model server",
+    stillLoading ? translate("chat.aModelIsStillLoading") : translate("chat.couldNotReachTheModelServer"),
     {
       description: stillLoading
-        ? "Send again once it finishes, or pick a model in the top bar."
-        : "Check that the server is running, then send again.",
+        ? translate("chat.sendAgainOnceItFinishesOr")
+        : translate("chat.checkThatTheServerIsRunning"),
     },
   );
 }
@@ -3613,8 +3614,8 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
   let autoLoadToastDismissed = false;
   const toastId = toast.message("Loading a model…", {
     description: lastLoaded
-      ? "Loading last used model."
-      : "Auto-selecting the smallest downloaded model.",
+      ? translate("chat.loadingLastUsedModel")
+      : translate("chat.autoSelectingTheSmallestDownloadedModel"),
     duration: Number.POSITIVE_INFINITY,
     closeButton: true,
     icon: createLoadingToastIcon(),
@@ -3633,7 +3634,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       description,
       duration: Number.POSITIVE_INFINITY,
       action: onCancel
-        ? { label: "Cancel", onClick: () => onCancel() }
+        ? { label: translate("browser.agentSettings.cancel"), onClick: () => onCancel() }
         : undefined,
     });
   };
@@ -3703,7 +3704,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       label,
       // Older backends and non-Error throws carry no detail; still name the model that failed.
       detail:
-        detail || "The server did not report a reason. Check the Unsloth logs.",
+        detail || translate("chat.theServerDidNotReportA"),
       blamesModel,
     };
   }
@@ -3816,7 +3817,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       const preparedToken = await prepareHfTokenForUse(hfToken);
       if (!preparedToken.proceed) {
         // Raised before loadModel, so route it through the same helper or every later candidate reopens the dialog.
-        const cancelled = Object.assign(new Error("Model load cancelled."), {
+        const cancelled = Object.assign(new Error(translate("chat.modelLoadCancelled")), {
           unslothUserCancelled: true,
         });
         recordCandidateFailure(failureLabel, cancelled);
@@ -4358,12 +4359,12 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       if (loadFailure.current) {
         toast.error(
           loadFailure.current.blamesModel
-            ? `Could not load ${loadFailure.current.label}`
+            ? translate("chat.couldNotLoad2", { v0: loadFailure.current.label })
             : loadFailure.current.detail,
           {
             description: loadFailure.current.blamesModel
               ? loadFailure.current.detail
-              : `Stopped before loading ${loadFailure.current.label}.`,
+              : translate("chat.stoppedBeforeLoading2", { v0: loadFailure.current.label }),
             duration: 10000,
             closeButton: true,
           },
@@ -4430,7 +4431,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
         if (download === "cancelled") {
           toast.message(`${DEFAULT_CHAT_MODEL_LABEL} download stopped`, {
             description:
-              "No model is loaded. Pick one from the top bar, or download another from the Hub, then send again.",
+              translate("chat.noModelIsLoadedPickOne"),
             duration: 8000,
             closeButton: true,
           });
@@ -4727,7 +4728,7 @@ export function createOpenAIStreamAdapter(
       // Refuse rather than send with another chat's tools, which is unrecoverable.
       if (!(await awaitThreadScopedPairing(runThreadId))) {
         throw new Error(
-          "This chat's settings could not be loaded, so the message was not sent. Reopen the chat and try again.",
+          translate("chat.thisTextChatSSettingsCouldNot"),
         );
       }
       await prepareComparePaneRun(
@@ -4826,16 +4827,16 @@ export function createOpenAIStreamAdapter(
             if (!resolution.loadFailureReported) {
               toast.error(
                 resolution.blockedByTrustRemoteCode
-                  ? "This model needs custom code approval"
-                  : "No model loaded",
+                  ? translate("chat.thisTextModelNeedsCustomCodeApproval")
+                  : translate("settings.resources.liveMonitor.noModelLoaded"),
                 {
                   description: resolution.blockedByTrustRemoteCode
-                    ? "Select it from the top bar to review and approve its custom code, or pick another model."
-                    : "Pick a model in the top bar, then retry.",
+                    ? translate("chat.selectItFromTheTopBar")
+                    : translate("chat.pickAModelInTheTop"),
                 },
               );
             }
-            throw new Error("Load a model first.");
+            throw new Error(translate("chat.loadAModelFirst"));
           }
         }
         // Use the turn's runtime: the model selector stays usable while a turn streams.
@@ -4881,16 +4882,16 @@ export function createOpenAIStreamAdapter(
                 },
               })
           : withResolvedModel(sendTimeRuntime);
-        if (!resolvedThreadId) throw new Error("Research requires a saved chat.");
+        if (!resolvedThreadId) throw new Error(translate("chat.researchRequiresASavedChat"));
         if (!unstable_assistantMessageId) {
           throw new Error(
-            "Deep research could not bind its assistant message. Please retry the send.",
+            translate("chat.deepResearchCouldNotBindIts"),
           );
         }
         const userMessage = [...messages]
           .reverse()
           .find((m) => m.role === "user");
-        if (!userMessage) throw new Error("Research requires a user message.");
+        if (!userMessage) throw new Error(translate("chat.researchRequiresAUserMessage"));
         const userMessageIndex = rawMessages.indexOf(userMessage);
         const userMessageParentId =
           userMessageIndex > 0 ? rawMessages[userMessageIndex - 1]!.id : null;
@@ -4913,7 +4914,7 @@ export function createOpenAIStreamAdapter(
             ) !== true)
         ) {
           throw new Error(
-            "Deep research requires a selected local model or a connection whose provider supports Unsloth tools.",
+            translate("chat.deepResearchRequiresASelectedLocal"),
           );
         }
         const reasoningRequested =
@@ -5202,17 +5203,17 @@ export function createOpenAIStreamAdapter(
           if (!resolution.loadFailureReported) {
             toast.error(
               resolution.blockedByTrustRemoteCode
-                ? "This model needs custom code approval"
-                : "No model loaded",
+                ? translate("chat.thisTextModelNeedsCustomCodeApproval")
+                : translate("settings.resources.liveMonitor.noModelLoaded"),
               {
                 description: resolution.blockedByTrustRemoteCode
-                  ? "Select it from the top bar to review and approve its custom code, or pick another model."
-                  : "Pick a model in the top bar, then retry.",
+                  ? translate("chat.selectItFromTheTopBar")
+                  : translate("chat.pickAModelInTheTop"),
               },
             );
           }
           clearSelectedImageEditReference();
-          throw new Error("Load a model first.");
+          throw new Error(translate("chat.loadAModelFirst"));
         }
       }
 
@@ -5451,9 +5452,9 @@ export function createOpenAIStreamAdapter(
         clearSelectedImageEditReference();
         toast.error("Image editing is unavailable", {
           description:
-            "Select an OpenAI image-generation model, then retry the edit.",
+            translate("chat.selectAnOpenaiImageGenerationModel"),
         });
-        throw new Error("Image generation edit unavailable.");
+        throw new Error(translate("chat.imageGenerationEditUnavailable"));
       }
 
       // Match backend gates and local vision flags so targets that strip MCP images never upload them.
@@ -5542,9 +5543,9 @@ export function createOpenAIStreamAdapter(
           clearSelectedImageEditReference();
           toast.error("This generated image cannot be edited", {
             description:
-              "The original image reference is missing. Generate the image again, then retry the edit.",
+              translate("assistantUi.theOriginalImageReferenceIsMissing"),
           });
-          throw new Error("Generated image edit reference missing.");
+          throw new Error(translate("chat.generatedImageEditReferenceMissing"));
         }
         let insertAt = outboundMessages.length;
         for (let i = outboundMessages.length - 1; i >= 0; i -= 1) {
@@ -5591,9 +5592,9 @@ export function createOpenAIStreamAdapter(
       ) {
         toast.error("This response cannot be resumed", {
           description:
-            "It stopped mid-thought, and only GGUF and MLX models can resume a thought. Use Retry instead.",
+            translate("chat.itStoppedMidThoughtAndOnly"),
         });
-        throw new Error("A response that stopped mid-thought cannot be resumed here.");
+        throw new Error(translate("chat.aResponseThatStoppedMidThought"));
       }
       const continuationCompaction = continuation
         ? providerCompactionForTarget(
@@ -5677,42 +5678,42 @@ export function createOpenAIStreamAdapter(
           !imageGenerationEnabledForThisTurn
         ) {
           disabledToolGuard =
-            `You do not have ${webLabel}, code execution, or image generation tools in this conversation. ` +
-            "Answer from your own knowledge. " +
-            "If a request genuinely requires tool use, live data fetch, running code, or image generation, " +
+            translate("chat.youDoNotHaveCodeExecution3", { v0: webLabel }) +
+            translate("chat.answerFromYourOwnKnowledge") +
+            translate("chat.ifTextARequestGenuinelyRequiresTool") +
             "inform the user that you do not have access to these capabilities. " +
-            "Do not return tool-call syntax inside your response.";
+            translate("chat.doTextNotReturnToolCallSyntax");
         } else if (!anyWebEnabledForThisTurn && !codeExecEnabledForThisTurn) {
           disabledToolGuard =
             `You do not have ${webLabel} or code execution tools in this conversation. ` +
             "You may still use image generation tools when they are available and useful. " +
-            "If a request genuinely requires live data fetch or running code, " +
+            translate("chat.ifTextARequestGenuinelyRequiresLive") +
             "inform the user that you do not have access to these capabilities. " +
-            "Do not return tool-call syntax inside your response.";
+            translate("chat.doTextNotReturnToolCallSyntax");
         } else if (!anyWebEnabledForThisTurn) {
           const availableTools = [
             codeExecEnabledForThisTurn ? "code execution" : null,
             imageGenerationEnabledForThisTurn ? "image generation" : null,
           ].filter(Boolean);
           disabledToolGuard =
-            `You do not have ${webLabel} tools in this conversation. ` +
+            translate("chat.youDoNotHaveToolsIn2", { v0: webLabel }) +
             (availableTools.length > 0
               ? `You may still use ${availableTools.join(" and ")} tools when they are available and useful. `
               : "") +
-            "If a request genuinely requires live data fetch or web search tool use, " +
+            translate("chat.ifTextARequestGenuinelyRequiresLive2") +
             "inform the user that you do not have access to these capabilities. " +
-            "Do not return tool-call syntax inside your response.";
+            translate("chat.doTextNotReturnToolCallSyntax");
         } else if (!codeExecEnabledForThisTurn) {
           const availableTools = [
             webLabel,
             imageGenerationEnabledForThisTurn ? "image generation" : null,
           ].filter(Boolean);
           disabledToolGuard =
-            "You do not have code execution tools in this conversation. " +
+            translate("chat.youDoNotHaveCodeExecution2") +
             `You may still use ${availableTools.join(" and ")} tools when they are available and useful. ` +
-            "If a request genuinely requires running code or code execution tool use, " +
+            translate("chat.ifTextARequestGenuinelyRequiresRunning") +
             "inform the user that you do not have access to these capabilities. " +
-            "Do not return tool-call syntax inside your response.";
+            translate("chat.doTextNotReturnToolCallSyntax");
         }
       }
       type OutboundMessage = (typeof outboundMessages)[number];
@@ -5885,7 +5886,7 @@ export function createOpenAIStreamAdapter(
         generationUserMessage,
       );
       if (extraToolImages.length > 0) {
-        throw new Error("Attach only one image for MCP tools per message.");
+        throw new Error(translate("chat.attachOnlyOneImageForMcp"));
       }
       const currentTurnCarriesMedia = Boolean(
         // A tool-only image needs the live stream to ask before it is sent.
@@ -5950,7 +5951,7 @@ export function createOpenAIStreamAdapter(
         runtime.setThreadRunning(threadKey, true, { owner: audioCancel });
         try {
           yield {
-            content: [{ type: "text" as const, text: "Generating audio..." }],
+            content: [{ type: "text" as const, text: translate("chat.generatingAudio") }],
           };
 
           const result = await generateAudio(
@@ -5984,7 +5985,7 @@ export function createOpenAIStreamAdapter(
         } catch (err) {
           if (!runSignal.aborted) {
             toast.error("Audio generation failed", {
-              description: err instanceof Error ? err.message : "Unknown error",
+              description: err instanceof Error ? err.message : translate("studio.dataset.unknownError"),
             });
           }
           throw err;
@@ -6819,13 +6820,13 @@ export function createOpenAIStreamAdapter(
               ? responseModelId
               : selectedModelSummary?.name || responseModelId) ||
             params.checkpoint ||
-            "Unknown model",
+            translate("chat.unknownModel"),
           responseModelId:
             responseModelId || externalSelection?.modelId || params.checkpoint,
           ...(externalProvider?.id ? { providerId: externalProvider.id } : {}),
           providerName:
             externalProvider?.name ??
-            (isExternalRequest ? "External provider" : "Local model"),
+            (isExternalRequest ? translate("chat.externalProvider") : translate("settings.general.rag.localModel")),
           providerType: externalProvider?.providerType ?? "local",
           startedAt: priorTiming?.startedAt ?? streamStartTime,
           finishedAt,
@@ -7417,10 +7418,10 @@ export function createOpenAIStreamAdapter(
                     if (generationDecision === "durable") {
                       if (runSignal.aborted) {
                         throw runSignal.reason ??
-                          new DOMException("Aborted", "AbortError");
+                          new DOMException(translate("audio.aborted"), "AbortError");
                       }
                       throw new Error(
-                        "The server accepted the request without starting a generation run",
+                        translate("chat.theServerAcceptedTheRequestWithout"),
                       );
                     }
                   } else {
@@ -7484,13 +7485,13 @@ export function createOpenAIStreamAdapter(
                 throw new ChatGenerationTerminalError(
                   "failed",
                   generationRun?.error ||
-                    "The Unsloth backend restarted during generation.",
+                    translate("chat.theUnslothBackendRestartedDuringGeneration"),
                 );
               }
               if (generationStatus === "cancelled" && !runSignal.aborted) {
                 throw new ChatGenerationTerminalError(
                   "cancelled",
-                  "Generation was cancelled.",
+                  translate("chat.generationWasCancelled"),
                 );
               }
               if (generationStatus === "completed") {
@@ -7589,7 +7590,7 @@ export function createOpenAIStreamAdapter(
                   toast.warning(COMPACTION_NOTICE_LABEL[noticeKind], {
                     description:
                       `${COMPACTION_NOTICE_TEXT[noticeKind]} ` +
-                      "The full conversation is still visible and saved.",
+                      translate("chat.theFullConversationIsStillVisible"),
                     duration: 8000,
                   });
                 }
@@ -9133,19 +9134,19 @@ export function createOpenAIStreamAdapter(
           )
         ) {
           if (compactionFailure) {
-            toast.warning("This chat was not compacted", {
-              description: `${COMPACTION_FAILURE_TEXT[compactionFailure]} Your message was sent with the full conversation. Try Compact again, or pick another compaction mode for this connection.`,
+            toast.warning(translate("chat.thisTextChatWasNotCompacted"), {
+              description: translate("chat.yourMessageWasSentWithThe2", { v0: String(COMPACTION_FAILURE_TEXT[compactionFailure]) }),
               duration: 8000,
             });
           } else {
             toast.info("This chat was not compacted", {
               description: !isCloudForCompaction
-                ? "Compaction needs the conversation archive and the default checkpoint policy."
+                ? translate("chat.compactionNeedsTheConversationArchiveAnd")
                 : externalProvider?.compactionMode === "rolling"
-                  ? "Drop oldest turns only drops turns once the chat is full. Pick Reset to latest turn or Summarize older turns for this connection to compact on demand."
+                  ? translate("chat.dropOldestTurnsOnlyDropsTurns")
                   : externalProvider?.compactionMode === "checkpoint"
-                    ? "Compaction needs the conversation archive and a model that can use Studio's tools."
-                    : "There was nothing before your latest message to summarize.",
+                    ? translate("chat.compactionNeedsTheConversationArchiveAnd2")
+                    : translate("chat.thereWasNothingBeforeYourLatest"),
             });
           }
         }
@@ -9176,8 +9177,8 @@ export function createOpenAIStreamAdapter(
           // An empty clean stop would otherwise save as a blank complete bubble with no way out.
           (hasRenderableContent(finalContent) ? null : "empty");
         if (continuation && !producedReplyText && !finalIncompleteReason) {
-          toast("The model had nothing to add", {
-            description: "It ended the reply where it already stopped.",
+          toast(translate("chat.theModelHadNothingToAdd"), {
+            description: translate("chat.itEndedTheReplyWhereIt"),
           });
         }
         yield {
@@ -9232,7 +9233,7 @@ export function createOpenAIStreamAdapter(
         };
       } catch (err) {
         settleFirstTokenErr(
-          err instanceof Error ? err : new Error("Generation failed"),
+          err instanceof Error ? err : new Error(translate("chat.generationFailed")),
         );
         if (!runSignal.aborted) {
           const msg = err instanceof Error ? err.message : String(err);
@@ -9250,10 +9251,10 @@ export function createOpenAIStreamAdapter(
               minPRecoveryGuard.dispose();
             };
             toast.error("Min P is incompatible with speculative decoding", {
-              description: `This server requires Min P to be disabled. Set it to 0, then retry. ${msg}`,
+              description: translate("chat.thisTextServerRequiresMinPTo2", { v0: msg }),
               duration: 8000,
               action: {
-                label: "Set Min P to 0",
+                label: translate("chat.setMinPTo0"),
                 onClick: () => {
                   const valid = minPRecoveryGuard.isValid();
                   disposeRecovery();
@@ -9274,9 +9275,9 @@ export function createOpenAIStreamAdapter(
               // The error already picked Max Tokens vs Context Length advice; do not override it here.
               description:
                 msg ||
-                "The model used the full Max Tokens budget while thinking " +
-                  "and did not produce a final answer. Increase Max Tokens in " +
-                  "chat Settings or turn off thinking, then retry.",
+                translate("chat.theModelUsedTheFullMax") +
+                  translate("chat.andDidNotProduceAFinal") +
+                  translate("chat.chatSettingsOrTurnOffThinking"),
               duration: 8000,
             });
           } else if (err instanceof ChatGenerationTerminalError) {
@@ -9284,7 +9285,7 @@ export function createOpenAIStreamAdapter(
               toast.error("Response interrupted", {
                 description:
                   err.message ||
-                  "The Unsloth backend stopped during generation.",
+                  translate("chat.theUnslothBackendStoppedDuringGeneration"),
                 duration: 8000,
               });
             }
@@ -9292,8 +9293,8 @@ export function createOpenAIStreamAdapter(
             // Connection dropped mid-turn: surface it explicitly (the rethrow also marks the message).
             toast.error("Response interrupted", {
               description:
-                "The connection dropped before the model finished. " +
-                "The partial answer is kept. Use Retry to regenerate.",
+                translate("chat.theConnectionDroppedBeforeTheModel") +
+                translate("chat.thePartialAnswerIsKeptUse"),
               duration: 8000,
             });
           } else if (isContextLimitError(msg)) {
@@ -9312,37 +9313,37 @@ export function createOpenAIStreamAdapter(
             const userCanShortenIt =
               (irreducible?.latest_turn_role ?? "user") === "user";
             const tooLong =
-              `${latestTurnOwnTokens(irreducible).toLocaleString()} tokens on its own, ` +
+              translate("chat.tokensOnItsOwn2", { v0: String(latestTurnOwnTokens(irreducible).toLocaleString()) }) +
               `against the ${budget.toLocaleString()} tokens this ` +
               `${irreducible?.context_length?.toLocaleString()}-token window leaves for the prompt. ` +
-              "The earlier turns were already removed and it still does not fit, so " +
+              translate("chat.theEarlierTurnsWereAlreadyRemoved") +
               "shortening the conversation will not help. ";
             toast.error("Context limit reached", {
               description: oneTurnIsTheProblem
                 ? userCanShortenIt
-                  ? `This message is ${tooLong}` +
-                    'Shorten this message, or raise "Context" ' +
+                  ? translate("chat.thisTextMessageIs2", { v0: tooLong }) +
+                    translate("chat.shortenThisMessageOrRaiseContext") +
                     "in the chat Settings panel (⚙ in the top-right)."
-                  : `The last tool result is ${tooLong}` +
+                  : translate("chat.theLastToolResultIs2", { v0: tooLong }) +
                     'Raise "Context" in the chat Settings panel (⚙ in the top-right), ' +
                     "or ask for less output from that tool."
                 : historyCannotHelp(irreducible)
                   ?
-                    "Even with every earlier turn dropped, this prompt would still be " +
-                    "too long, so shortening the conversation will not help. " +
+                    translate("chat.evenWithEveryEarlierTurnDropped") +
+                    translate("chat.tooLongSoShorteningTheConversation") +
                     'Raise "Context" in the chat Settings panel (⚙ in the top-right), ' +
                     "or reduce what every request carries: the system prompt and any " +
                     "tools that are enabled."
                   // llama-server runs with --no-context-shift, so point at the control that raises the ceiling.
                   :
-                    "The conversation has filled the model's context window. " +
+                    translate("chat.theConversationHasFilledTheModel") +
                     'Increase "Context" in the chat Settings panel (⚙ in the top-right), ' +
                     "or start a new chat.",
               duration: 8000,
             });
           } else {
             toast.error("Generation failed", {
-              description: msg || "Unknown error",
+              description: msg || translate("studio.dataset.unknownError"),
             });
           }
           // Only a status read shows a killed worker's model is gone; quiet, the failure has its toast.
@@ -9449,9 +9450,9 @@ export function createOpenAIStreamAdapter(
           if (firstTokenSettled) {
             settleFirstTokenOk();
           } else if (runSignal.aborted) {
-            settleFirstTokenErr(new Error("Cancelled"));
+            settleFirstTokenErr(new Error(translate("assistantUi.cancelled")));
           } else {
-            settleFirstTokenErr(new Error("No tokens received"));
+            settleFirstTokenErr(new Error(translate("chat.noTokensReceived")));
           }
         }
         // serverCancel narrows both clears: runs with no resolved thread id share the "__default" key.

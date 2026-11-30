@@ -21,6 +21,7 @@ import type {
 import type { AudioApiModel } from "../api/openai-model-catalog";
 import { psSingle, shSingle } from "./agent-command";
 import { keylessBaseEligible } from "./keyless-example-eligibility";
+import { translate } from "@/i18n";
 
 export type AudioApiTab = "speak" | "clone" | "transcribe" | "workflows";
 export type AudioRunWorkflow = "separate" | "convert" | "music" | "edit";
@@ -95,10 +96,10 @@ const folder = (name: string) => `${AUDIO_CPP_REPO}/${name}`;
 export const AUDIO_API_PLACEHOLDER_MODELS: Record<AudioApiExample, string> = {
   speak: folder("Kokoro-82M-GGUF"),
   clone: folder("VoxCPM2-GGUF"),
-  transcribe: folder("Parakeet-TDT-0.6B-v3-GGUF"),
+  transcribe: folder(translate("audio.parakeetTdt06bV3Gguf")),
   separate: folder("HTDemucs-GGUF"),
   convert: folder("Chatterbox-GGUF"),
-  music: folder("ACE-Step1.5-GGUF"),
+  music: folder(translate("audio.aceStep15Gguf")),
   edit: folder("DotTTS-Edit-GGUF"),
 };
 
@@ -178,11 +179,11 @@ export interface AudioApiSnippetInput {
   os: AudioApiOs;
 }
 
-const SPEAK_TEXT = "Hello from Unsloth.";
-const CLONE_TEXT = "This is my voice, speaking text I never recorded.";
+const SPEAK_TEXT = translate("settings.helloFromUnsloth");
+const CLONE_TEXT = translate("settings.thisTextIsMyVoiceSpeakingText");
 const CLONE_TRANSCRIPT = "The words spoken in me.wav.";
-const EDIT_FROM = "The quick brown fox jumps over the lazy dog.";
-const EDIT_TO = "The quick red fox jumps over the lazy dog.";
+const EDIT_FROM = translate("settings.theQuickBrownFoxJumpsOver");
+const EDIT_TO = translate("settings.theQuickRedFoxJumpsOver");
 
 type Ref = { upload: string };
 type Json = string | number | boolean | Ref | Json[] | { [key: string]: Json };
@@ -208,7 +209,7 @@ function refExpr(name: string, style: Style): string {
 
 function scalar(value: string | number | boolean, style: Style): string {
   if (typeof value === "boolean" && style === "python") {
-    return value ? "True" : "False";
+    return value ? translate("settings.trueText") : translate("settings.falseText");
   }
   const text = JSON.stringify(value);
   // An expandable here-string reads ` and $ as escapes.
@@ -294,7 +295,7 @@ function runPlan(workflow: AudioRunWorkflow, model: string): RunPlan {
             workflow,
             model,
             mode: "sfx",
-            text: "Rain on a tin roof with distant thunder",
+            text: translate("settings.rainOnATinRoofWith"),
           },
         };
       }
@@ -304,7 +305,7 @@ function runPlan(workflow: AudioRunWorkflow, model: string): RunPlan {
           workflow,
           model,
           mode: "song",
-          text: "Upbeat synth pop with a catchy chorus",
+          text: translate("settings.upbeatSynthPopWithACatchy"),
           lyrics:
             "[verse]\nCity lights are calling me\n[chorus]\nWe dance until the morning",
         },
@@ -397,7 +398,7 @@ function pythonClient(
 ): string {
   const imports = [
     ...(studio ? ["import httpx"] : []),
-    ...(sdk ? ["from openai import OpenAI"] : []),
+    ...(sdk ? [translate("apiMonitor.fromOpenaiImportOpenai")] : []),
   ];
   let out = `${imports.join("\n")}
 
@@ -551,7 +552,7 @@ function cloneSnippet({
     response_format: "mp3",
   };
   const steps =
-    "Upload a short recording of the voice, save it as a voice, then speak in it.";
+    translate("settings.uploadAShortRecordingOfThe");
   const transcriptNote =
     "transcript: what me.wav says. Some models need it to clone.";
   if (lang === "python") {

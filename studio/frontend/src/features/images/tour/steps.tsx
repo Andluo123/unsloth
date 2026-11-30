@@ -8,7 +8,7 @@ import { ReadMore, type TourStep } from "@/features/tour";
 const modeStep: TourStep = {
   id: "mode",
   target: "images-mode",
-  title: "Create or Train",
+  title: translate("images.createOrTrain"),
   body: (
     <>{translate("images.createGeneratesImagesTrainFineTunes")}</>
   ),
@@ -27,7 +27,7 @@ export function buildImagesTourSteps({
       {
         id: "train-dataset",
         target: "images-train-dataset",
-        title: "Your images",
+        title: translate("images.yourImages"),
         body: (
           <>{translate("images.dropInAFolderPickA")}</>
         ),
@@ -35,7 +35,7 @@ export function buildImagesTourSteps({
       {
         id: "train-start",
         target: "images-train-start",
-        title: "Start training",
+        title: translate("settings.mcp.toolLabels.startTraining"),
         body: (
           <>
             Runs a LoRA on the base model above. Progress and samples appear on
@@ -52,7 +52,7 @@ export function buildImagesTourSteps({
     {
       id: "model",
       target: "images-model",
-      title: "Pick a model",
+      title: translate("audio.pickAModel"),
       body: (
         <>{translate("images.imageModelsYouHaveDownloadedPlus")}</>
       ),
@@ -60,7 +60,7 @@ export function buildImagesTourSteps({
     {
       id: "settings",
       target: "images-settings",
-      title: "Settings",
+      title: translate("shell.navigation.settings"),
       body: (
         <>{translate("images.promptAspectRatioStepsGuidanceBatch")}</>
       ),
@@ -68,7 +68,7 @@ export function buildImagesTourSteps({
     {
       id: "preview",
       target: "images-preview",
-      title: "Results",
+      title: translate("images.results"),
       body: (
         <>{translate("images.theSelectedImageFillsThisPane")}</>
       ),

@@ -14,6 +14,7 @@ import {
   isAudioCppFolderId,
 } from "../../audio/audio-cpp-catalog.ts";
 import { formatBytes } from "../../hub/lib/format.ts";
+import { translate } from "@/i18n";
 
 /** Mirrored by the backend sidecars; picker order, recommended first. */
 export const STT_MODELS = [
@@ -109,13 +110,13 @@ export function migrateVoiceSettings(
 
 // Separate name and size so lists can right-align the size.
 export const STT_MODEL_NAMES: Record<DefaultSttModel, string> = {
-  tiny: "Whisper Tiny",
-  base: "Whisper Base",
-  small: "Whisper Small",
-  "large-v3-turbo": "Whisper Large v3 Turbo",
-  "large-v3": "Whisper Large v3",
-  "qwen3-asr-0.6b": "Qwen3-ASR 0.6B",
-  "qwen3-asr-1.7b": "Qwen3-ASR 1.7B",
+  tiny: translate("modelPicker.whisperTiny"),
+  base: translate("modelPicker.whisperBase"),
+  small: translate("modelPicker.whisperSmall"),
+  "large-v3-turbo": translate("modelPicker.whisperLargeV3Turbo"),
+  "large-v3": translate("modelPicker.whisperLargeV3"),
+  "qwen3-asr-0.6b": translate("audio.qwen3Asr06b"),
+  "qwen3-asr-1.7b": translate("modelPicker.qwen3Asr17b"),
   ...(Object.fromEntries(
     AUDIO_CPP_DICTATION_MODELS.map((model) => [
       model.key,

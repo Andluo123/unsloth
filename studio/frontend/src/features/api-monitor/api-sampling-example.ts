@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { psSingle, shSingle } from "../settings/components/agent-command.ts";
+import { translate } from "@/i18n";
 
 export type ApiSamplingDefaults = Partial<{
   temperature: number;
@@ -80,7 +81,7 @@ export function buildApiSamplingExample({
     (field) => `        "${field}": ${sampling[field]},`,
   );
   return [
-    "from openai import OpenAI",
+    translate("apiMonitor.fromOpenaiImportOpenai"),
     "",
     "client = OpenAI(",
     `    base_url=${JSON.stringify(baseUrl)},`,

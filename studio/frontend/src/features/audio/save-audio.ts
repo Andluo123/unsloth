@@ -9,6 +9,7 @@ import {
   isDownloadCancelled,
 } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
+import { translate } from "@/i18n";
 
 /** desktop reloads blob: URLs because the page CSP blocks fetch() and the native save dialog needs bytes. */
 export async function saveAudio(
@@ -26,7 +27,7 @@ export async function saveAudio(
     } else if (url) {
       savedFileName = await downloadUrl(url, filename);
     }
-    if (savedFileName !== undefined) toast.success("Audio saved", { description: savedFileName });
+    if (savedFileName !== undefined) toast.success(translate("audio.audioSaved"), { description: savedFileName });
   } catch (error) {
     if (isDownloadCancelled(error)) return;
     toast.error("Could not save audio", {

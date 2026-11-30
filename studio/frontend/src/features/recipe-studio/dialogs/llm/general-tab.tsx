@@ -435,7 +435,7 @@ export function LlmGeneralTab({
         <CollapsibleContent className="mt-3 space-y-4">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Instructions (optional)"
+              label={t("recipeStudio.instructionsOptional")}
               htmlFor={systemPromptId}
               hint={t("recipe-studio.addExtraGuidanceThatShould")}
             />

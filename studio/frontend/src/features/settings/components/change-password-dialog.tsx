@@ -21,14 +21,14 @@ import {
   storeAuthTokens,
   useIsAccountOwner,
 } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { formatApiErrorBody } from "@/lib/format-fastapi-error";
 import { toast } from "@/lib/toast";
 import { type FormEvent, useEffect, useState } from "react";
 
 const MIN_PASSWORD_LENGTH = 8;
-const WRONG_CURRENT_PASSWORD_DETAIL = "Current password is incorrect";
+const WRONG_CURRENT_PASSWORD_DETAIL = translate("settings.currentPasswordIsIncorrect");
 
 type T = ReturnType<typeof useT>;
 
@@ -144,7 +144,7 @@ function postChangePassword(
   const headers = new Headers({ "Content-Type": "application/json" });
   const token = getAuthToken();
   if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set(translate("audio.authorization"), `Bearer ${token}`);
   }
   return fetch(
     apiUrl(

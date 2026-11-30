@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Kept out of api.ts, which imports the auth barrel the test runner cannot load.
@@ -23,7 +24,7 @@ export const DOWNLOAD_TRANSPORT_CAPABILITIES_FALLBACK: DownloadTransportCapabili
   http: { available: true, reason: null },
   xet: {
     available: null,
-    reason: "Couldn't verify Xet support with the Unsloth backend.",
+    reason: translate("hub.couldnTVerifyXetSupportWith"),
   },
   // Unknown backend state: stay on Xet; the download-time ladder still falls back to HTTP.
   auto_resolves_to: "xet",

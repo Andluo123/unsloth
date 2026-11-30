@@ -30,6 +30,7 @@ import {
 } from "./host-artifact-policy.ts";
 import type { ModelCapabilities } from "./model-capabilities";
 import type { ModelOption } from "./types";
+import { translate } from "@/i18n";
 
 export type ArtifactFormat = "gguf" | "fp8" | "bnb-4bit" | "bf16";
 /** The dense torchao schemes a host reports in `/api/system.dense_quant_schemes`. */
@@ -194,9 +195,9 @@ function audioGgufDescription(model: AudioCppModel): string {
   }
   const clones = workflows.includes("clone");
   const converts = workflows.includes("convert");
-  if (clones && converts) return "Voice cloning and conversion";
-  if (converts) return "Voice conversion";
-  if (clones) return "Voice cloning";
+  if (clones && converts) return translate("modelPicker.voiceCloningAndConversion");
+  if (converts) return translate("audio.voiceConversion");
+  if (clones) return translate("audio.voiceCloning");
   return AUDIO_GGUF_DESCRIPTIONS[model.task];
 }
 
@@ -286,7 +287,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // byte-identical beside the FP8 / INT8 checkpoints. The GGUFs pair with the same repo for the Qwen3-VL
     // text encoder and the FLUX.2 VAE.
     canonicalId: "black-forest-labs/flux-3-image-klein",
-    displayName: "FLUX.3 Image Klein",
+    displayName: translate("modelPicker.flux3ImageKlein"),
     description: "Text-to-image and image editing",
     scope: "image",
     // Same reason as Qwen-Image 2.1's alias: the int8 half of the prequant repo has no artifact row.
@@ -310,7 +311,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // The undistilled checkpoint (CFG, more steps), laid out the same way from its own FP8 repo. Not pinned:
     // it sorts with the other models.
     canonicalId: "black-forest-labs/flux-3-image-klein-base",
-    displayName: "FLUX.3 Image Klein Base",
+    displayName: translate("modelPicker.flux3ImageKleinBase"),
     description: "Text-to-image and image editing",
     scope: "image",
     aliases: ["unsloth/flux-3-image-klein-base-FP8"],
@@ -364,7 +365,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/Qwen-Image-2.1",
-    displayName: "Qwen-Image 2.1",
+    displayName: translate("modelPicker.qwenImage212"),
     description: "Text-to-image and image editing",
     scope: "image",
     // The int8 half has no artifact row, so alias it for pasted ids.
@@ -384,7 +385,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
     // A different denoiser with its own FP8/INT8 checkpoints. The bf16 row keeps the vendor id; the backend fetches
     // it from unsloth/Qwen-Image-2.1-Turbo-FP8, which carries the official diffusers folders byte-identical.
     canonicalId: "Qwen/Qwen-Image-2.1-Turbo",
-    displayName: "Qwen-Image 2.1 Turbo",
+    displayName: translate("modelPicker.qwenImage21Turbo"),
     description: "Text-to-image and image editing in 8 steps",
     scope: "image",
     // Same reason as 2.1's alias: the int8 half of the prequant repo has no artifact row.
@@ -436,7 +437,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/FLUX.1-schnell",
-    displayName: "FLUX.1 schnell",
+    displayName: translate("modelPicker.flux1Schnell"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
@@ -450,7 +451,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/FLUX.1-dev",
-    displayName: "FLUX.1 dev",
+    displayName: translate("modelPicker.flux1Dev"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
@@ -461,7 +462,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     // Krea finetune of FLUX.1-dev, same layout, so it runs under the flux.1 family.
     canonicalId: "black-forest-labs/FLUX.1-Krea-dev",
-    displayName: "FLUX.1 Krea dev",
+    displayName: translate("modelPicker.flux1KreaDev"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
@@ -471,14 +472,14 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/FLUX.2-klein-4B",
-    displayName: "FLUX.2 klein 4B",
+    displayName: translate("modelPicker.flux2Klein4b"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-4B-GGUF")],
   },
   {
     canonicalId: "unsloth/FLUX.2-klein-9B",
-    displayName: "FLUX.2 klein 9B",
+    displayName: translate("modelPicker.flux2Klein9b"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [gguf("unsloth/FLUX.2-klein-9B-GGUF")],
@@ -486,7 +487,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/Qwen-Image-Edit-2511",
     displayName: "Qwen-Image-Edit 2511",
-    description: "Image editing",
+    description: translate("modelPicker.imageEditing"),
     scope: "image",
     artifacts: [
       bf16Mirror("Qwen/Qwen-Image-Edit-2511", 54, { totalParams: 20430401088 }),
@@ -495,8 +496,8 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/FLUX.1-Kontext-dev",
-    displayName: "FLUX.1 Kontext dev",
-    description: "Image editing",
+    displayName: translate("modelPicker.flux1KontextDev"),
+    description: translate("modelPicker.imageEditing"),
     scope: "image",
     artifacts: [
       bf16Mirror("black-forest-labs/FLUX.1-Kontext-dev", 32, {
@@ -508,7 +509,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "krea/Krea-2-Turbo",
-    displayName: "Krea 2 Turbo",
+    displayName: translate("modelPicker.krea2Turbo"),
     description: "Text-to-image",
     scope: "image",
     nativeGgufRoute: true,
@@ -523,7 +524,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     // Ships fp32, cast on load; no upstream GGUF, so the pipeline is the only artifact.
     canonicalId: "Alpha-VLLM/Lumina-Image-2.0",
-    displayName: "Lumina Image 2.0",
+    displayName: translate("modelPicker.luminaImage20"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [bf16Mirror("Alpha-VLLM/Lumina-Image-2.0", 11, { totalParams: 2609769152 })],
@@ -541,7 +542,7 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   {
     // The MIT repos lack text_encoder_4; the backend assembles it from the unsloth mirror (+16 GB).
     canonicalId: "HiDream-ai/HiDream-I1-Full",
-    displayName: "HiDream I1",
+    displayName: translate("modelPicker.hidreamI1"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
@@ -572,12 +573,12 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "stabilityai/sdxl-turbo",
-    displayName: "SDXL Turbo",
+    displayName: translate("modelPicker.sdxlTurbo"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
       bf16Mirror("stabilityai/sdxl-turbo", 8, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
         totalParams: 2567463684,
         denseQuantable: false,
       }),
@@ -585,12 +586,12 @@ export const IMAGE_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "stabilityai/stable-diffusion-xl-base-1.0",
-    displayName: "SDXL Base 1.0",
+    displayName: translate("modelPicker.sdxlBase10"),
     description: "Text-to-image",
     scope: "image",
     artifacts: [
       bf16Mirror("stabilityai/stable-diffusion-xl-base-1.0", 8, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
         totalParams: 2567463684,
         denseQuantable: false,
       }),
@@ -615,8 +616,8 @@ const LTX25_SINGLE_FILE_OFFLOAD_TIERS: readonly OffloadFitTier[] = [{ gpuGb: 24,
 export const VIDEO_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "MiniMaxAI/MiniMax-H3",
-    displayName: "MiniMax H3",
-    description: "Text, image and reference to video with synchronized audio",
+    displayName: translate("modelPicker.minimaxH3"),
+    description: translate("modelPicker.textImageAndReferenceToVideo"),
     scope: "video",
     aliases: ["Comfy-Org/MiniMax-H3"],
     capabilities: { audio: true },
@@ -648,7 +649,7 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   {
     // Keyed on an existing artifact: unsloth/LTX-2.3 was never published and would bypass owner guards.
     canonicalId: "Lightricks/LTX-2.3",
-    displayName: "LTX 2.3 distilled",
+    displayName: translate("modelPicker.ltx23Distilled"),
     description: "Text-to-video with audio",
     scope: "video",
     capabilities: { audio: true },
@@ -669,7 +670,7 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
     // pack's fp8 / int8 loads seed the hosted unsloth/LTX-2.5-FP8 DiT (backend prequant_variant_repos); the alias
     // keeps a pasted prequant repo id finding this group. Video rows carry no prequantRepo (image-only field).
     canonicalId: "Lightricks/LTX-2.5-Diffusers",
-    displayName: "LTX 2.5 distilled",
+    displayName: translate("modelPicker.ltx25Distilled"),
     description: "Text- and image-to-video with audio",
     scope: "video",
     aliases: ["unsloth/LTX-2.5-FP8"],
@@ -695,7 +696,7 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "Lightricks/LTX-2",
-    displayName: "LTX 2 (base)",
+    displayName: translate("modelPicker.ltx2Base"),
     description: "Text-to-video with audio",
     scope: "video",
     capabilities: { audio: true },
@@ -721,7 +722,7 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "Wan-AI/Wan2.2-T2V-A14B",
     displayName: "Wan 2.2 T2V A14B (MoE)",
-    description: "Text-to-video, dual-expert",
+    description: translate("modelPicker.textToVideoDualExpert"),
     scope: "video",
     artifacts: [
       bf16Pipeline("Wan-AI/Wan2.2-T2V-A14B-Diffusers", 114, {
@@ -733,7 +734,7 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "Wan-AI/Wan2.1-T2V-1.3B",
     displayName: "Wan 2.1 T2V 1.3B",
-    description: "Text-to-video 480p, small",
+    description: translate("modelPicker.textToVideo480pSmall"),
     scope: "video",
     artifacts: [bf16Pipeline("Wan-AI/Wan2.1-T2V-1.3B-Diffusers", 15, { totalParams: 1418996800 })],
   },
@@ -765,8 +766,8 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "nvidia/Cosmos3-Nano",
-    displayName: "Cosmos3 Nano",
-    description: "Text and image to video up to 720p",
+    displayName: translate("modelPicker.cosmos3Nano"),
+    description: translate("modelPicker.textAndImageToVideoUp"),
     scope: "video",
     artifacts: [
       bf16Pipeline("nvidia/Cosmos3-Nano", 32, { totalParams: 15750057456 }),
@@ -776,8 +777,8 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "nvidia/Cosmos3-Edge",
-    displayName: "Cosmos3 Edge",
-    description: "Text and image to video up to 480p, small",
+    displayName: translate("modelPicker.cosmos3Edge"),
+    description: translate("modelPicker.textAndImageToVideoUp2"),
     scope: "video",
     artifacts: [
       bf16Pipeline("nvidia/Cosmos3-Edge", 9, { totalParams: 3858999728 }),
@@ -790,99 +791,99 @@ export const VIDEO_CATALOG: CatalogGroup[] = [
 export const AUDIO_CATALOG: CatalogGroup[] = [
   {
     canonicalId: "unsloth/orpheus-3b-0.1-ft",
-    displayName: "Orpheus TTS 3B",
+    displayName: translate("modelPicker.orpheusTts3b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
-      bf16Pipeline("unsloth/orpheus-3b-0.1-ft", 7, { label: "Safetensors" }),
+      bf16Pipeline("unsloth/orpheus-3b-0.1-ft", 7, { label: translate("assistantUi.safetensors") }),
       gguf("unsloth/orpheus-3b-0.1-ft-GGUF"),
     ],
   },
   {
     canonicalId: "unsloth/csm-1b",
-    displayName: "Sesame CSM 1B",
+    displayName: translate("modelPicker.sesameCsm1b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
     // No GGUF: the llama.cpp TTS path has no CSM decoder.
-    artifacts: [bf16Pipeline("unsloth/csm-1b", 6, { label: "Safetensors" })],
+    artifacts: [bf16Pipeline("unsloth/csm-1b", 6, { label: translate("assistantUi.safetensors") })],
   },
   {
     canonicalId: "unsloth/Spark-TTS-0.5B",
-    displayName: "Spark TTS 0.5B",
+    displayName: translate("modelPicker.sparkTts05b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
-    artifacts: [bf16Pipeline("unsloth/Spark-TTS-0.5B", 3, { label: "Safetensors" })],
+    artifacts: [bf16Pipeline("unsloth/Spark-TTS-0.5B", 3, { label: translate("assistantUi.safetensors") })],
   },
   {
     canonicalId: "unsloth/Llama-OuteTTS-1.0-1B",
-    displayName: "Oute TTS 1B",
+    displayName: translate("modelPicker.outeTts1b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
-      bf16Pipeline("unsloth/Llama-OuteTTS-1.0-1B", 4, { label: "Safetensors" }),
+      bf16Pipeline("unsloth/Llama-OuteTTS-1.0-1B", 4, { label: translate("assistantUi.safetensors") }),
     ],
   },
   {
     canonicalId: "bosonai/higgs-tts-2-3b-base",
-    displayName: "Higgs TTS 2 3B",
+    displayName: translate("modelPicker.higgsTts23b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
       bf16Pipeline("bosonai/higgs-tts-2-3b-base", 12, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
       }),
     ],
   },
   {
     canonicalId: "OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5",
-    displayName: "MOSS TTS Local v1.5",
+    displayName: translate("modelPicker.mossTtsLocalV15"),
     description: "48 kHz stereo text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
       bf16Pipeline("OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5", 10, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
       }),
     ],
   },
   {
     canonicalId: "OpenMOSS-Team/MOSS-TTS-Nano-100M",
-    displayName: "MOSS TTS Nano 100M",
+    displayName: translate("modelPicker.mossTtsNano100m"),
     description: "CPU-friendly text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
       bf16Pipeline("OpenMOSS-Team/MOSS-TTS-Nano-100M", 1, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
       }),
     ],
   },
   {
     canonicalId: "multimodalart/higgs-audio-v3-tts-4b-transformers",
-    displayName: "Higgs Audio v3 TTS 4B",
+    displayName: translate("modelPicker.higgsAudioV3Tts4b"),
     description: "Text-to-speech",
     scope: "audio",
     task: "tts",
     artifacts: [
       bf16Pipeline("multimodalart/higgs-audio-v3-tts-4b-transformers", 10, {
-        label: "Safetensors",
+        label: translate("assistantUi.safetensors"),
       }),
     ],
   },
   {
     canonicalId: "MiniMaxAI/MiniMax-Music3",
-    displayName: "MiniMax Music 3",
+    displayName: translate("modelPicker.minimaxMusic3"),
     description: "Lyrics-to-music · NVIDIA CUDA",
     scope: "audio",
     task: "tts",
     artifacts: [
       bf16Pipeline("MiniMaxAI/MiniMax-Music3", 67, {
-        label: "Diffusers",
+        label: translate("modelPicker.diffusers"),
         // 67 GB is the download footprint; the BF16 ModularPipeline fits a 24 GB GPU.
         offloadFitTiers: [{ gpuGb: 24, systemRamGb: 0 }],
       }),
@@ -892,7 +893,7 @@ export const AUDIO_CATALOG: CatalogGroup[] = [
   // Llasa is deliberately absent: XCodec2 is not decodable here. Re-add with an xcodec2 decoder.
   {
     canonicalId: "unslothai/Qwen3-ASR-0.6B-GGUF",
-    displayName: "Qwen3-ASR 0.6B",
+    displayName: translate("audio.qwen3Asr06b"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
@@ -902,7 +903,7 @@ export const AUDIO_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unslothai/Qwen3-ASR-1.7B-GGUF",
-    displayName: "Qwen3-ASR 1.7B",
+    displayName: translate("modelPicker.qwen3Asr17b"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
@@ -912,47 +913,47 @@ export const AUDIO_CATALOG: CatalogGroup[] = [
   },
   {
     canonicalId: "unsloth/whisper-large-v3-turbo",
-    displayName: "Whisper Large v3 Turbo",
+    displayName: translate("modelPicker.whisperLargeV3Turbo"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
     artifacts: [
-      bf16Pipeline("unsloth/whisper-large-v3-turbo", 2, { label: "Safetensors" }),
+      bf16Pipeline("unsloth/whisper-large-v3-turbo", 2, { label: translate("assistantUi.safetensors") }),
     ],
   },
   {
     canonicalId: "unsloth/whisper-large-v3",
-    displayName: "Whisper Large v3",
+    displayName: translate("modelPicker.whisperLargeV3"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
     artifacts: [
-      bf16Pipeline("unsloth/whisper-large-v3", 4, { label: "Safetensors" }),
+      bf16Pipeline("unsloth/whisper-large-v3", 4, { label: translate("assistantUi.safetensors") }),
     ],
   },
   {
     canonicalId: "unsloth/whisper-small",
-    displayName: "Whisper Small",
+    displayName: translate("modelPicker.whisperSmall"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
-    artifacts: [bf16Pipeline("unsloth/whisper-small", 1, { label: "Safetensors" })],
+    artifacts: [bf16Pipeline("unsloth/whisper-small", 1, { label: translate("assistantUi.safetensors") })],
   },
   {
     canonicalId: "unsloth/whisper-base",
-    displayName: "Whisper Base",
+    displayName: translate("modelPicker.whisperBase"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
-    artifacts: [bf16Pipeline("unsloth/whisper-base", 1, { label: "Safetensors" })],
+    artifacts: [bf16Pipeline("unsloth/whisper-base", 1, { label: translate("assistantUi.safetensors") })],
   },
   {
     canonicalId: "unsloth/whisper-tiny",
-    displayName: "Whisper Tiny",
+    displayName: translate("modelPicker.whisperTiny"),
     description: "Speech-to-text",
     scope: "audio",
     task: "stt",
-    artifacts: [bf16Pipeline("unsloth/whisper-tiny", 1, { label: "Safetensors" })],
+    artifacts: [bf16Pipeline("unsloth/whisper-tiny", 1, { label: translate("assistantUi.safetensors") })],
   },
   ...audioGgufGroups(["asr"]),
 ];
@@ -1229,7 +1230,7 @@ export function videoRecommendedTierFor(
   return (row) => {
     const hit = artifactForRepoId(row.id, catalog);
     if (row.isGguf || hit?.artifact.format === "gguf") return "trail";
-    return hit && curatedPerfSuffix(hit, host, denseQuantSchemes)?.startsWith("Fast")
+    return hit && curatedPerfSuffix(hit, host, denseQuantSchemes)?.startsWith(translate("translate.model.fast"))
       ? "lead"
       : undefined;
   };

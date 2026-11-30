@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { useAppliedMaterial, useGlassStrength, useMaterialStore } from "./material";
 import { GLASS_MOVING_ATTR, GLASS_SETTLING_ATTR } from "./glass-motion";
 import { LENS_CLEAR_HOSTS, LENS_HOSTS, LENS_SCALE, lensDrawn } from "./model";
+import { translate } from "@/i18n";
 
 const HOST_FLAG = "data-glass-lens-host";
 
@@ -198,7 +199,7 @@ function Lens({
         ) {
           const color = getComputedStyle(node).backgroundColor;
           if (color !== "rgba(0, 0, 0, 0)" && color !== "transparent")
-            fills.push(`linear-gradient(${color}, ${color})`);
+            fills.push(translate("assistantUi.linearGradient2", { v0: color, v1: color }));
         }
         wash.style.backgroundImage = fills.join(", ");
       }

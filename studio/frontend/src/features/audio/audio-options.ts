@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Per-model options a GGUF audio model declares (`audio_options`); the backend re-validates.
@@ -171,7 +172,7 @@ export function ignoredOptionsWarning(
     labels.length === 1
       ? labels[0]
       : `${labels.slice(0, -1).join(", ")} or ${labels[labels.length - 1]}`;
-  return `${modelLabel} doesn't take ${list}, so ${labels.length === 1 ? "it wasn't" : "they weren't"} sent.`;
+  return translate("audio.doesnTTakeSoSent2", { v0: modelLabel, v1: list, v2: String(labels.length === 1 ? "it wasn't" : "they weren't") });
 }
 
 // Kokoro voice ids lead with a language letter and a gender letter (hexgrad/Kokoro-82M VOICES.md).

@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 /** Dense: every day in range is present. */
 export type ProfileStatsDay = {
@@ -108,7 +109,7 @@ export async function loadProfileStats(
     signal,
   });
   if (!res.ok) {
-    throw new Error(await readFastApiError(res, "Failed to load your stats"));
+    throw new Error(await readFastApiError(res, translate("profile.failedToLoadYourStats")));
   }
   return (await res.json()) as ProfileStats;
 }
@@ -117,7 +118,7 @@ export async function exportProfileUsageCsv(): Promise<string> {
   const res = await authFetch(`/api/profile/stats/export?${timezoneQuery()}`);
   if (!res.ok) {
     throw new Error(
-      await readFastApiError(res, "Failed to export your token usage"),
+      await readFastApiError(res, translate("profile.failedToExportYourTokenUsage")),
     );
   }
   return await res.text();

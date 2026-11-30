@@ -32,6 +32,7 @@ import {
   ToolFallbackTrigger,
 } from "./tool-fallback";
 import { useToolActivityOpen } from "./use-tool-activity-open";
+import { useT } from "@/i18n";
 
 interface ParsedSource {
   title: string;
@@ -97,6 +98,7 @@ const WebSearchToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   // Coerced: local models emit numbers or objects here, and .trim() would crash the card.
   const query = toolArgText((args as { query?: unknown })?.query);
   const url = toolArgText((args as { url?: unknown })?.url).trim();
@@ -206,14 +208,14 @@ const WebSearchToolUIImpl: ToolCallMessagePartComponent = ({
                     &hellip;
                   </>
                 ) : (
-                  <>Searching {displayDomain || "page"}&hellip;</>
+                  <>{t("assistantUi.searching")}{displayDomain || "page"}&hellip;</>
                 )
               ) : isUrlFetch ? (
-                <>Reading {displayDomain || "page"}&hellip;</>
+                <>{t("assistantUi.reading")}{displayDomain || "page"}&hellip;</>
               ) : isImageOnly ? (
-                <>Finding images for &ldquo;{imageLabel}&rdquo;&hellip;</>
+                <>{t("assistantUi.findingImagesFor2")}{imageLabel}&rdquo;&hellip;</>
               ) : query ? (
-                <>Searching for &ldquo;{query}&rdquo;&hellip;</>
+                <>{t("assistantUi.searchingFor")}{query}&rdquo;&hellip;</>
               ) : (
                 <>Searching&hellip;</>
               )}
@@ -303,9 +305,7 @@ const WebSearchToolUIImpl: ToolCallMessagePartComponent = ({
             {/* The exact call the model sent, so an empty or odd card can be audited. Inert text: untrusted. */}
             {argsText ? (
               <details data-slot="tool-web-search-args" className="text-xs">
-                <summary className="cursor-pointer select-none text-muted-foreground">
-                  Arguments
-                </summary>
+                <summary className="cursor-pointer select-none text-muted-foreground">{t("assistantUi.argumentsText")}</summary>
                 <ScrollPane
                   className="mt-1 rounded-lg bg-muted/50 px-2 py-1"
                   scrollerClassName="max-h-40 overflow-auto whitespace-pre-wrap break-all text-foreground/85"

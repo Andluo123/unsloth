@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { isTauri } from "@/lib/api-base";
+import { translate } from "@/i18n";
 
 const MAX_BODY_LENGTH = 200;
 const MAX_SENT_KEYS = 200;
@@ -41,7 +42,7 @@ function hasGrantedPermission(): boolean {
 }
 
 function getBrowserNotificationApi(): typeof Notification | null {
-  if (typeof window === "undefined" || !("Notification" in window)) {
+  if (typeof window === "undefined" || !(translate("chat.notification") in window)) {
     return null;
   }
 
@@ -191,7 +192,7 @@ export function sanitizeNotificationBody(
   input: string | null | undefined,
   fallback: string,
 ): string {
-  const fallbackText = fallback.trim() || "Notification update.";
+  const fallbackText = fallback.trim() || translate("lib.notificationUpdate");
   let text = typeof input === "string" ? input.trim() : "";
 
   if (!text) {
@@ -227,7 +228,7 @@ export function safeNotificationLabel(
   input: string | null | undefined,
   fallback: string,
 ): string {
-  const fallbackText = fallback.trim() || "The item";
+  const fallbackText = fallback.trim() || translate("lib.theItem");
   const raw = typeof input === "string" ? input.trim() : "";
   if (!raw) {
     return fallbackText;

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { DownloadJobState } from "./api";
+import { translate } from "@/i18n";
 
 export const POLL_INTERVAL_MS = 500;
 export const POLL_BACKOFF_AFTER_MS = 60_000;
@@ -15,7 +16,7 @@ export const ATTEMPT_FLOOR_HOLD_MS = 120_000;
 export const POLL_REQUEST_TIMEOUT_MS = 15_000;
 export const POLL_DEGRADED_AFTER_MS = 30_000;
 export const POLL_DEGRADED_MESSAGE =
-  "Couldn't update download status. The download may still be running.";
+  translate("hub.couldnTUpdateDownloadStatusThe");
 export const TRANSPORT_STATUS_TIMEOUT_MS = 3_000;
 export const MAX_PROGRESS_FRACTION = 0.99;
 export const CANCEL_WATCHDOG_MS = 20_000;

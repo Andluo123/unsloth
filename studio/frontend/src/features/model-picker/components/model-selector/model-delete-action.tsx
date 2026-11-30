@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useCallback, useState } from "react";
+import { translate } from "@/i18n";
 
 interface ModelDeleteActionProps {
   ariaLabel: string;
@@ -43,7 +44,7 @@ export function ModelDeleteAction({
       setOpen(false);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : "Failed to delete model",
+        err instanceof Error ? err.message : translate("hub.failedToDeleteModel"),
       );
     } finally {
       setDeleting(false);

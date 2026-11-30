@@ -1,4 +1,5 @@
 import type { TranslationKey } from "@/i18n";
+import { translate } from "@/i18n";
 
 export const INITIAL_STARTUP_MESSAGE = "desktopStartup.starting";
 export const MODELS_STARTUP_MESSAGE = "desktopStartup.loadingModels";
@@ -85,12 +86,12 @@ export function startupMessageFromLog(
   line: string,
 ): StartupMessage {
   const normalized = line.trim();
-  if (normalized === "- Starting server...") {
+  if (normalized === translate("tauri.startingServer")) {
     return SERVER_STARTUP_MESSAGE;
   }
   if (
     current === INITIAL_STARTUP_MESSAGE &&
-    normalized === "- loading PyTorch, Unsloth and Transformers..."
+    normalized === translate("tauri.loadingPytorchUnslothAndTransformers")
   ) {
     return MODELS_STARTUP_MESSAGE;
   }

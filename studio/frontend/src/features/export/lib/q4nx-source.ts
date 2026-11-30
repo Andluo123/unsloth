@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type NpuCompat, type NpuTag, npuFit } from "../../npu/compat.ts";
+import { translate } from "@/i18n";
 
 // Mirrors SOURCE_QUANTS in backend core/export/q4nx.py; any other quant is dequantized and rounded again.
 const DIRECT_QUANTS = ["q4_0", "q4_1", "q4_k_m"];
@@ -170,14 +171,14 @@ export function q4nxArchFit(
   if ((!arch || arch === "qwen2vl") && QWEN2_VL_NAME.test(name ?? "")) {
     return {
       status: "unsupported",
-      note: "The Q4NX converter does not support Qwen2-VL. Only Qwen2.5-VL converts.",
+      note: translate("export.theQ4nxConverterDoesNotSupport"),
       tag: "unsupported",
     };
   }
   if (!arch) {
     return {
       status: "unknown",
-      note: "The architecture is read from the file during conversion, so this model may not be supported.",
+      note: translate("export.theArchitectureIsReadFromThe"),
       tag: null,
     };
   }
@@ -283,7 +284,7 @@ export function q4nxNpuMemory(
   const neededGb = weightsGb + NPU_LOAD_MARGIN_GB;
   const need = `${weights.estimated ? "~" : ""}${neededGb.toFixed(1)}`;
   if (!windowGb || windowGb <= 0) {
-    return { weightsGb, neededGb, fits: null, weightsPct: 0, marginPct: 0, label: `${need} GB NPU` };
+    return { weightsGb, neededGb, fits: null, weightsPct: 0, marginPct: 0, label: translate("export.gbNpu2", { v0: need }) };
   }
   const weightsPct = Math.min((weightsGb / windowGb) * 100, 100);
   return {
@@ -321,7 +322,7 @@ export const Q4NX_GUIDE_STEPS = [
 
 export const Q4NX_PACKING_TEXT: Record<Q4nxPacking, string> = {
   direct: "packs directly",
-  "by-architecture": "packs directly for Qwen3.5 only",
+  "by-architecture": translate("export.packsDirectlyForQwen35Only"),
   requantized: "re-quantized to 4-bit",
   mismatch: "not readable by this model",
 };
@@ -344,35 +345,35 @@ export function q4nxSummaryRows(
   const { archFit, memory, quant } = input;
   const dash = "\u2014";
   return [
-    { label: "Model", value: input.model || dash },
-    { label: "GGUF file", value: input.file || dash },
+    { label: translate("settings.voice.dictation.customModelLabel"), value: input.model || dash },
+    { label: translate("export.ggufFile"), value: input.file || dash },
     {
-      label: "Quant",
+      label: translate("assistantUi.quant"),
       value:
         quant && input.packing
           ? `${q4nxQuantName(quant)}, ${Q4NX_PACKING_TEXT[input.packing]}`
           : dash,
     },
-    { label: "Original model", value: input.baseModel.trim() || dash },
-    { label: "Save directory", value: input.saveDirectory.trim() || dash },
-    { label: "Est. Q4NX size", value: input.size ?? dash },
+    { label: translate("export.originalModel"), value: input.baseModel.trim() || dash },
+    { label: translate("export.saveDirectory"), value: input.saveDirectory.trim() || dash },
+    { label: translate("export.estQ4nxSize"), value: input.size ?? dash },
     {
-      label: "NPU memory",
+      label: translate("export.npuMemory"),
       value: memory
         ? memory.fits === false
-          ? `May not fit: ${memory.label}`
+          ? translate("export.mayNotFit2", { v0: memory.label })
           : memory.label
         : dash,
     },
     {
-      label: "Convertible",
+      label: translate("export.convertible"),
       value: !archFit
         ? dash
         : archFit.status === "unsupported" || input.packing === "mismatch"
-          ? "No"
+          ? translate("decisions.no")
           : archFit.status === "unknown"
-            ? "Checked during conversion"
-            : (archFit.note ?? "Yes"),
+            ? translate("export.checkedDuringConversion")
+            : (archFit.note ?? translate("decisions.yes")),
     },
   ];
 }

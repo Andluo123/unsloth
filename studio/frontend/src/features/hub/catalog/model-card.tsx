@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useVllmAvailable, useVllmPlatform } from "@/features/model-picker";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -192,9 +192,9 @@ function resolveTrendingGlow(row: DiscoverRow): Pick<
   }
   return {
     "--hub-trending-glow":
-      "color-mix(in srgb, var(--hub-card-art-accent) 46%, transparent)",
+      translate("hub.colorMixInSrgbVarHub"),
     "--hub-trending-secondary-glow":
-      "color-mix(in srgb, var(--hub-card-art-accent) 14%, transparent)",
+      translate("hub.colorMixInSrgbVarHub2"),
   };
 }
 
@@ -328,7 +328,7 @@ export const ModelCard = memo(function ModelCard({
           {partial && downloading && (
             <span
               role="img"
-              aria-label="Downloading"
+              aria-label={t("browser.downloads.inProgressLabel")}
               className={cn(
                 "inline-block size-[calc(5px*var(--ui-space-scale,1))] rounded-full",
                 DOWNLOADING_DOT_CLASS,
@@ -345,7 +345,7 @@ export const ModelCard = memo(function ModelCard({
           {onDevice && (
             <span
               role="img"
-              aria-label="On device"
+              aria-label={t("settings.general.rag.onDevice")}
               className="inline-block size-[calc(5px*var(--ui-space-scale,1))] rounded-full bg-status-success"
             />
           )}

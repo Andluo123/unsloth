@@ -13,6 +13,7 @@ import {
   setMustChangePassword,
   storeAuthTokens,
 } from "./session";
+import { translate } from "@/i18n";
 
 type RefreshResponse = {
   access_token: string;
@@ -110,7 +111,7 @@ async function isPasswordChangeRequiredResponse(
 
   try {
     const payload = (await response.clone().json()) as { detail?: string };
-    return payload.detail === "Password change required";
+    return payload.detail === translate("auth.passwordChangeRequired");
   } catch {
     return false;
   }
@@ -163,10 +164,10 @@ async function redirectToAuth(passwordChangeRequired = false): Promise<void> {
 
 /** Copy shown when the backend really is unreachable and the launcher agrees. */
 export const BACKEND_NOT_RUNNING_MESSAGE =
-  "Unsloth isn't running -- please relaunch it.";
+  translate("auth.unslothIsnTRunningPleaseRelaunch");
 /** Copy shown when the webview could not reach the backend but the launcher says it is up. */
 export const BACKEND_NOT_ANSWERING_MESSAGE =
-  "Unsloth is running but did not answer in time. It may still be starting up. Please try again in a moment.";
+  translate("auth.unslothIsRunningButDidNot");
 
 /** `check_backend_present` and NOT `check_health`: the latter reports a probe that ran out of budget exactly as a refused connection. */
 // The port is carried WITH the promise: `setApiBase` can move it inside the 10s budget.
@@ -253,7 +254,7 @@ async function asTransportFailure(err: unknown): Promise<unknown> {
   ) {
     return Object.assign(
       new Error(
-        "You appear to be offline. Check your network connection and try again.",
+        translate("auth.youAppearToBeOfflineCheck"),
       ),
       { unslothTransportFailure: true },
     );
@@ -280,7 +281,7 @@ async function retryWithCurrentToken(
   const retryHeaders = new Headers(init?.headers);
   addBrowserTimezoneHeaders(retryHeaders);
   const token = getAuthToken();
-  if (token) retryHeaders.set("Authorization", `Bearer ${token}`);
+  if (token) retryHeaders.set(translate("audio.authorization"), `Bearer ${token}`);
   // Retries are tagged like the first attempt; an untagged TypeError reads as a rejection.
   try {
     return await fetchWithTauriNetworkRetry(
@@ -493,7 +494,7 @@ export async function authFetch(
   addBrowserTimezoneHeaders(headers);
   const accessToken = getAuthToken();
   if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
+    headers.set(translate("audio.authorization"), `Bearer ${accessToken}`);
   }
 
   let response: Response;

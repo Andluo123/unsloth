@@ -8,7 +8,7 @@ function viewsStep(supportsEasyMode: boolean): TourStep {
   return {
     id: "views",
     target: "recipe-views",
-    title: supportsEasyMode ? "Three views" : "Two views",
+    title: supportsEasyMode ? translate("recipeStudio.threeViews") : translate("recipeStudio.twoViews"),
     body: supportsEasyMode ? (
       <>{translate("recipe-studio.easyIsAPlainFormAdvanced")}</>
     ) : (
@@ -20,7 +20,7 @@ function viewsStep(supportsEasyMode: boolean): TourStep {
 const saveStep: TourStep = {
   id: "save",
   target: "recipe-save",
-  title: "Save",
+  title: translate("browser.downloadPrompt.save"),
   // A module-level step cannot call a hook; translate() reads the current locale directly.
   body: <>{translate("recipe-studio.recipesAreStoredOnThis")}</>,
 };
@@ -41,7 +41,7 @@ export function buildRecipeEditorTourSteps({
     {
       id: "canvas",
       target: "recipe-canvas",
-      title: "The graph",
+      title: translate("recipeStudio.theGraph"),
       body: (
         <>{translate("recipe-studio.eachNodeIsOneStepAnd")}</>
       ),
@@ -49,7 +49,7 @@ export function buildRecipeEditorTourSteps({
     {
       id: "add-step",
       target: "recipe-add-step",
-      title: "Add a step",
+      title: translate("recipeStudio.addAStep"),
       body: (
         <>{translate("recipe-studio.sourceDataSamplersModelCallsValidators")}</>
       ),
@@ -57,7 +57,7 @@ export function buildRecipeEditorTourSteps({
     {
       id: "run",
       target: "recipe-run",
-      title: "Check and run",
+      title: translate("recipeStudio.checkAndRun"),
       body: (
         <>{translate("recipe-studio.checkReportsBrokenWiresAndMissing")}</>
       ),

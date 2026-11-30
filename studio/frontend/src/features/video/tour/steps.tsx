@@ -8,7 +8,7 @@ import type { TourStep } from "@/features/tour";
 const modeStep: TourStep = {
   id: "mode",
   target: "video-mode",
-  title: "Create or Train",
+  title: translate("images.createOrTrain"),
   body: (
     <>{translate("video.createGeneratesVideosTrainFineTunes")}</>
   ),
@@ -36,7 +36,7 @@ const createSteps: TourStep[] = [
   {
     id: "model",
     target: "video-model",
-    title: "Pick a model",
+    title: translate("audio.pickAModel"),
     body: (
       <>{translate("video.videoModelsRunLocallySoCheck")}</>
     ),
@@ -44,7 +44,7 @@ const createSteps: TourStep[] = [
   {
     id: "settings",
     target: "video-settings",
-    title: "Settings",
+    title: translate("shell.navigation.settings"),
     body: (
       <>{translate("video.promptResolutionDurationInFramesSteps")}</>
     ),
@@ -52,7 +52,7 @@ const createSteps: TourStep[] = [
   {
     id: "preview",
     target: "video-preview",
-    title: "Results",
+    title: translate("images.results"),
     body: (
       <>{translate("video.theSelectedClipPlaysHereAnd")}</>
     ),

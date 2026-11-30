@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import type { ManagedDownload } from "./download-manager-types";
 import { retryRequestFor } from "./retry-download";
 import { requestStart, startRefusedAsBusy } from "./transport-conflict";
+import { translate } from "@/i18n";
 
 /** No dismiss first: a refused start must leave the failed row in place. */
 export async function retryDownload(job: ManagedDownload): Promise<void> {
@@ -12,7 +13,7 @@ export async function retryDownload(job: ManagedDownload): Promise<void> {
   if (startRefusedAsBusy(request)) {
     toast.info("Download already in progress", {
       description:
-        "Another download of this model is running. Retry once it finishes.",
+        translate("hub.anotherDownloadOfThisModelIs"),
     });
     return;
   }
@@ -20,7 +21,7 @@ export async function retryDownload(job: ManagedDownload): Promise<void> {
   if ((await requestStart(request)) === "conflict") {
     toast.info("Resume this download from Models", {
       description:
-        "An earlier partial download used a different transport. Open this model in the Model hub to resume or restart it.",
+        translate("hub.anEarlierPartialDownloadUsedA"),
     });
   }
 }

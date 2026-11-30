@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -224,7 +224,7 @@ function useResearchActivityScroll(runId: string) {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (["ArrowUp", "PageUp", "Home"].includes(event.key)) detach();
+      if (["ArrowUp", "PageUp", translate("assistantUi.home")].includes(event.key)) detach();
     };
     const onPointerDown = () => {
       pointerActive = true;
@@ -276,23 +276,23 @@ function useResearchActivityScroll(runId: string) {
 export function researchStatusLabel(status: ResearchRunStatus): string {
   switch (status) {
     case "planning":
-      return "Planning";
+      return translate("audio.planning");
     case "awaiting_approval":
-      return "Review plan";
+      return translate("chat.reviewPlan");
     case "queued":
-      return "Queued";
+      return translate("components.queued");
     case "running":
-      return "Researching";
+      return translate("chat.researching");
     case "paused":
-      return "Paused";
+      return translate("promptQueue.paused");
     case "cancelling":
-      return "Stopping";
+      return translate("chat.stopping");
     case "cancelled":
-      return "Cancelled";
+      return translate("assistantUi.cancelled");
     case "completed":
-      return "Complete";
+      return translate("chat.complete");
     case "failed":
-      return "Failed";
+      return translate("chat.failed");
   }
 }
 
@@ -550,7 +550,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
         ingestResearchUpdate(latest);
       }
       if (!latest.planHash)
-        throw new Error("The research plan is missing its approval hash.");
+        throw new Error(translate("chat.theResearchPlanIsMissingIts"));
       const approved = await approveResearchRun(
         latest.id,
         latest.planRevision,
@@ -588,9 +588,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
           className="mt-3 w-full"
           size="sm"
           onClick={() => setOpen(runId, true)}
-        >
-          Review plan
-        </Button>
+        >{t("chat.reviewPlan")}</Button>
       </section>
       <Dialog
         open={open}
@@ -630,8 +628,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
                     className="border-b border-border/60 py-3 first:pt-0 last:border-b-0 last:pb-0"
                   >
                     <div className="mb-2 flex items-center gap-1">
-                      <span className="mr-auto text-ui-11 font-medium text-muted-foreground">
-                        Step {index + 1}
+                      <span className="mr-auto text-ui-11 font-medium text-muted-foreground">{t("chat.step")}{index + 1}
                       </span>
                       <Button
                         variant="ghost"
@@ -708,13 +705,12 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
                       ...draft,
                       steps: [
                         ...draft.steps,
-                        { title: "New research step", query: "" },
+                        { title: translate("chat.newTextResearchStep"), query: "" },
                       ],
                     });
                   }}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} /> Add step
-                </Button>
+                  <HugeiconsIcon icon={PlusSignIcon} />{t("chat.addStep")}</Button>
               </div>
             ) : (
               <div className="space-y-3">
@@ -752,12 +748,10 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
               variant="outline"
               onClick={() => setEditing(runId, !editing)}
             >
-              <HugeiconsIcon icon={Edit03Icon} /> {editing ? "Preview plan" : "Edit plan"}
+              <HugeiconsIcon icon={Edit03Icon} /> {editing ? t("chat.previewPlan") : t("chat.editPlan")}
             </Button>
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button variant="ghost" onClick={() => setOpen(runId, false)}>
-                Review later
-              </Button>
+              <Button variant="ghost" onClick={() => setOpen(runId, false)}>{t("chat.reviewLater")}</Button>
               <Button
                 variant="dark"
                 disabled={
@@ -774,7 +768,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
                 ) : (
                   <HugeiconsIcon icon={Telescope02Icon} />
                 )}
-                {editing ? "Save and start" : "Start research"}
+                {editing ? t("chat.saveAndStart") : t("chat.startResearch")}
               </Button>
             </div>
           </DialogFooter>
@@ -785,6 +779,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
 }
 
 function ResearchActions({ runId }: { runId: string }): ReactElement | null {
+  const t = useT();
   const run = useResearchRunStore((state) => state.sessions[runId]?.run);
   const [pending, setPending] = useState(false);
   if (!run) return null;
@@ -817,8 +812,7 @@ function ResearchActions({ runId }: { runId: string }): ReactElement | null {
         disabled={pending}
         onClick={() => void retry()}
       >
-        {pending ? <Spinner /> : <RefreshGlyph />} Retry research
-      </Button>
+        {pending ? <Spinner /> : <RefreshGlyph />}{t("chat.retryResearch")}</Button>
     </div>
   );
 }
@@ -921,7 +915,7 @@ export function ResearchActivityPanel({
               </span>
             </div>
             <p className="mt-0.5 line-clamp-2 break-words text-xs text-muted-foreground">
-              {run.plan?.title ?? "Investigating your question"}
+              {run.plan?.title ?? t("chat.investigatingYourQuestion")}
             </p>
             {websiteLimitLabel ? (
               <p
@@ -972,9 +966,7 @@ export function ResearchActivityPanel({
                   .setConnectionError(runId, null);
                 ensureResearchRunFollowed(runId, run);
               }}
-            >
-              Reconnect
-            </Button>
+            >{t("chat.reconnect")}</Button>
           </div>
         ) : null}
       </header>
@@ -1011,8 +1003,7 @@ export function ResearchActivityPanel({
           className="absolute bottom-16 left-1/2 z-10 -translate-x-1/2 bg-background"
           onClick={scrollToLatest}
         >
-          <ArrowDown /> Latest
-        </Button>
+          <ArrowDown />{t("settings.debugging.jumpToLatest")}</Button>
       )}
       <ResearchActions runId={runId} />
     </aside>

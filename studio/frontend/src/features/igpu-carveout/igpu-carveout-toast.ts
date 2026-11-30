@@ -5,13 +5,14 @@ import { toast } from "@/lib/toast";
 
 import { dismissCarveoutNotice } from "./api/igpu-carveout-notice";
 import { parseCarveoutAdvice } from "./types";
+import { translate } from "@/i18n";
 
 /** One id so a second load replaces rather than stacks the notice. */
 export const IGPU_CARVEOUT_TOAST_ID = "igpu-carveout-notice";
 
 export const IGPU_CARVEOUT_NOTICE_DURATION_MS = 12000;
 
-export const IGPU_CARVEOUT_NOTICE_TITLE = "This model could run faster";
+export const IGPU_CARVEOUT_NOTICE_TITLE = translate("igpuCarveout.thisTextModelCouldRunFaster");
 
 /** Neutral wash, not sonner's filled default; shared toast CSS floats actions, so override here. */
 export const IGPU_CARVEOUT_ACTION_CLASS =
@@ -47,7 +48,7 @@ export function showCarveoutAdvice(
     duration: IGPU_CARVEOUT_NOTICE_DURATION_MS,
     classNames: { actionButton: IGPU_CARVEOUT_ACTION_CLASS },
     action: {
-      label: "Don't show again",
+      label: translate("chat.donTShowAgain"),
       onClick: () => {
         void dismissCarveoutNotice(advice.current_gb);
       },

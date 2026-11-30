@@ -46,6 +46,7 @@ function SecondsSlider({
   onChange: (next: number) => void;
   disabled: boolean;
 }) {
+  const t = useT();
   const duration = rule.duration;
   if (!duration) return null;
   const seconds = musicDurationFor(rule, value) ?? duration.default;
@@ -62,7 +63,7 @@ function SecondsSlider({
       info={
         duration.approximate
           ? "This model aims for the length; the song may end a little earlier or later."
-          : `Between ${duration.min} and ${duration.max} seconds.`
+          : t("audio.betweenAndSeconds2", { v0: duration.min, v1: duration.max })
       }
     />
   );
@@ -87,7 +88,7 @@ function VariationsSlider({
   return (
     <div className="grid gap-2">
       <ParamSlider
-        label="Variations"
+        label={t("audio.variations")}
         value={Math.min(max, Math.max(1, value))}
         min={1}
         max={max}
@@ -132,7 +133,7 @@ function SongInputs({
     <>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
         <Field
-          label="Description"
+          label={t("skills.descriptionLabel")}
           optional={rule.description !== "required"}
           htmlFor={MUSIC_DESCRIPTION_FIELD_ID}
         >
@@ -160,8 +161,8 @@ function SongInputs({
           empty={!description.trim()}
           hint={
             instrumental.value
-              ? "Genre, mood, instruments and tempo."
-              : "Genre, mood, instruments, voice and tempo."
+              ? t("audio.genreMoodInstrumentsAndTempo")
+              : t("audio.genreMoodInstrumentsVoiceAndTempo")
           }
           onPick={setDescription}
           disabled={disabled}
@@ -172,9 +173,7 @@ function SongInputs({
           <FieldLabel
             htmlFor="music-instrumental"
             className="flex items-center justify-between gap-3 text-ui-13 font-medium text-foreground"
-          >
-            Instrumental
-            <Switch
+          >{t("audio.instrumental")}<Switch
               id="music-instrumental"
               checked={instrumental.value}
               disabled={disabled || !instrumental.enabled}
@@ -192,7 +191,7 @@ function SongInputs({
         <div className="grid gap-2">
           <LyricsEditor
             id={MUSIC_LYRICS_FIELD_ID}
-            label="Lyrics"
+            label={t("audio.lyrics")}
             optional={rule.lyrics !== "required"}
             value={lyrics}
             onChange={setLyrics}
@@ -213,8 +212,7 @@ function SongInputs({
             <p
               id="music-lyrics-hint"
               className="text-ui-12 leading-normal text-muted-foreground"
-            >
-              Section tags shape the song.{" "}
+            >{t("audio.sectionTagsShapeTheSong")}{" "}
               <Button
                 type="button"
                 variant="link"
@@ -264,7 +262,7 @@ function SfxInputs({
   return (
     <>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5">
-        <Field label="Sound" htmlFor={MUSIC_SFX_FIELD_ID}>
+        <Field label={t("audio.sound")} htmlFor={MUSIC_SFX_FIELD_ID}>
           <Textarea
             id={MUSIC_SFX_FIELD_ID}
             value={music.sfx.prompt}
@@ -430,14 +428,14 @@ export function MusicOutput({
     <TtsOutput
       {...props}
       emptyTitle={
-        loading && !modelReady ? undefined : "Generated music will appear here"
+        loading && !modelReady ? undefined : t("audio.generatedMusicWillAppearHere")
       }
       emptyText={
         modelReady
-          ? "Add a description or lyrics on the left, then select Generate."
+          ? t("audio.addADescriptionOrLyricsOn")
           : loading
             ? "Loading your music model…"
-            : "Choose a music model, then describe a sound or add lyrics."
+            : t("audio.chooseAMusicModelThenDescribe")
       }
       emptyActions={
         modelReady || loading ? undefined : onPickModel && recommendedModels.length > 0 ? (

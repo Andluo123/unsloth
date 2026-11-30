@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export interface CropPoint {
@@ -206,7 +207,7 @@ export function rasterizeReferenceImageCrop(
 ): string {
   const crop = clampCropRect(selection, sourceSize);
   if (crop.width < 1 || crop.height < 1) {
-    throw new Error("Select an area at least one pixel wide and high.");
+    throw new Error(translate("lib.selectAnAreaAtLeastOne"));
   }
   const output = referenceCropExportSize(crop);
   const canvas = createCanvas();
@@ -214,7 +215,7 @@ export function rasterizeReferenceImageCrop(
   canvas.height = output.height;
   const context = canvas.getContext("2d");
   if (!context)
-    throw new Error("This browser could not start the crop canvas.");
+    throw new Error(translate("lib.thisTextBrowserCouldNotStartThe"));
   context.drawImage(
     source,
     crop.x,
@@ -228,7 +229,7 @@ export function rasterizeReferenceImageCrop(
   );
   const dataUrl = canvas.toDataURL("image/png");
   if (!dataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error("This browser could not export the cropped picture.");
+    throw new Error(translate("lib.thisTextBrowserCouldNotExportThe"));
   }
   return dataUrl;
 }
@@ -257,5 +258,5 @@ export function referenceImageDataUrls(
 export function referenceImageDataUrlError(dataUrl: string): string | null {
   return dataUrl.length <= MAX_REFERENCE_IMAGE_DATA_URL_LENGTH
     ? null
-    : "The cropped picture is too large. Select a smaller area and try again.";
+    : translate("lib.theCroppedPictureIsTooLarge");
 }

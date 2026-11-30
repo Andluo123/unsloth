@@ -522,7 +522,7 @@ function ModelSelectorContent({
       data-external={hasExternal || undefined}
       aria-label={
         visibleConfigTarget
-          ? `Run settings for ${visibleConfigTarget.displayName}`
+          ? t("assistantUi.runSettingsFor2", { v0: visibleConfigTarget.displayName })
           : undefined
       }
       onKeyDown={handlePickerEntryKeyDown}
@@ -838,7 +838,7 @@ export function ModelSelector({
         onSelect={handleSelect}
         resolveDownloadFootprint={resolveDownloadFootprint}
         onEject={onEject ? handleEject : undefined}
-        browseHubHint={hubRepo ? `Open ${hubRepo} in a new tab` : undefined}
+        browseHubHint={hubRepo ? t("modelPicker.openInANewTab2", { v0: hubRepo }) : undefined}
         onBrowseHub={
           task && communityModelPolicy === "none" && !hubCapability
             ? undefined

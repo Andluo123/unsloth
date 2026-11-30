@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Plain module: the hook imports React and cannot load under node --test.
@@ -10,7 +11,7 @@ export type ClearMonitorDeps = {
   onError: (message: string) => void;
 };
 
-export const CLEAR_MONITOR_FAILED = "Failed to clear the monitor";
+export const CLEAR_MONITOR_FAILED = translate("apiMonitor.failedToClearTheMonitor");
 
 export async function clearMonitor(deps: ClearMonitorDeps): Promise<void> {
   try {

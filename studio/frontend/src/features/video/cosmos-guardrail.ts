@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Cosmos3-Nano's guardrail package: spotting the load refusal that offers an install, and following the install. */
@@ -14,7 +15,7 @@ export interface CosmosGuardrailStatus {
 /** The load refusal for a missing cosmos-guardrail package (not the licence-access one, which no install fixes). */
 export function isGuardrailInstallRefusal(text: string | null | undefined): boolean {
   const value = text ?? "";
-  return value.includes("needs NVIDIA's gated Cosmos guardrail") && value.includes("Install guardrail");
+  return value.includes(translate("video.needsNvidiaSGatedCosmosGuardrail")) && value.includes(translate("video.installGuardrail"));
 }
 
 /** Whether a polled install has finished, and how it ended. */
@@ -27,15 +28,15 @@ export function guardrailInstallOutcome(
       finished: true,
       ok: true,
       message:
-        `cosmos-guardrail is installed.${added} Accept the licence at ` +
+        translate("video.cosmosGuardrailIsInstalledAcceptThe2", { v0: added }) +
         "https://huggingface.co/nvidia/Cosmos-1.0-Guardrail, add a Hugging Face token in Settings, and load the model again.",
     };
   }
   if (status.state === "failed") {
-    return { finished: true, ok: false, message: status.error || "The cosmos-guardrail install failed." };
+    return { finished: true, ok: false, message: status.error || translate("video.theCosmosGuardrailInstallFailed") };
   }
   if (status.state === "running") return { finished: false };
-  return { finished: true, ok: false, message: "The cosmos-guardrail install did not start." };
+  return { finished: true, ok: false, message: translate("video.theCosmosGuardrailInstallDidNot") };
 }
 
 /** Start the install, then poll until it ends (or ``maxPolls`` runs out). */

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Only a trailing `;base64` counts; elsewhere it is an ordinary parameter.
@@ -153,7 +154,7 @@ export function decodeDataUri(rawDataUri: string): DecodedDataUri {
   const dataUri = normalizeUrl(rawDataUri);
   const separator = dataUri.indexOf(",");
   if (!isDataUri(dataUri) || separator < 0) {
-    throw new Error("Invalid data URI.");
+    throw new Error(translate("lib.invalidDataUri"));
   }
   const metadata = dataUri.slice(5, separator);
   const fragment = dataUri.indexOf("#", separator + 1);

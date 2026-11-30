@@ -4,6 +4,7 @@
 import type { LocalModelInfo } from "@/features/hub";
 import type { LoraModelOption } from "@/features/model-picker";
 import { isDiffusionTask } from "@/features/model-picker/components/model-selector/model-capabilities";
+import { translate } from "@/i18n";
 
 /** Same set as `PICKER_LOCAL_SOURCES`. Ollama ids are resolved to a `.gguf` link by /load. */
 const CHAT_LOCAL_SOURCES: ReadonlySet<LocalModelInfo["source"]> = new Set([
@@ -18,7 +19,7 @@ const CHAT_LOCAL_SOURCES: ReadonlySet<LocalModelInfo["source"]> = new Set([
 function baseModelLabel(source: LocalModelInfo["source"]): string {
   switch (source) {
     case "lmstudio":
-      return "LM Studio";
+      return translate("studio.modelPicker.sourceLmStudio");
     case "omlx":
       return "oMLX";
     case "ollama":
@@ -26,9 +27,9 @@ function baseModelLabel(source: LocalModelInfo["source"]): string {
     case "hermes":
       return "Hermes";
     case "custom":
-      return "Custom Folders";
+      return translate("chat.customFolders");
     default:
-      return "Local models";
+      return translate("assistantUi.localModels");
   }
 }
 

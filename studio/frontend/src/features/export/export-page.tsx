@@ -59,7 +59,7 @@ import { useDebouncedValue, useHfTokenValidation } from "@/hooks";
 import { useFullInstallUpgrade } from "@/hooks/use-full-install-upgrade";
 import { FullInstallDialog } from "@/features/settings";
 import { useHardwareInfo } from "@/hooks/use-hardware-info";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
 import {
@@ -158,9 +158,9 @@ const LORA_GGUF_OUTTYPES = ["q8_0", "f16", "bf16", "f32"] as const;
 
 type SourceTab = "local" | "checkpoint" | "hf";
 const SOURCE_TAB_OPTIONS = [
-  { value: "local", label: "Local" },
+  { value: "local", label: translate("browser.local") },
   { value: "checkpoint", label: "Fine-tuned" },
-  { value: "hf", label: "Hugging Face" },
+  { value: "hf", label: translate("picker.huggingFace") },
 ] as const satisfies readonly { value: SourceTab; label: string }[];
 // text-sm comes from TabsContent; inherit so the cards render as before.
 const TAB_PANEL =
@@ -358,7 +358,7 @@ export function ExportPage() {
       .catch((err) => {
         if (!cancelled && !hadCache) {
           setCheckpointError(
-            err instanceof Error ? err.message : "Failed to load checkpoints",
+            err instanceof Error ? err.message : translate("export.failedToLoadCheckpoints"),
           );
         }
       })
@@ -416,7 +416,7 @@ export function ExportPage() {
         setLocalModelsError(
           error instanceof Error
             ? error.message
-            : "Failed to load local models",
+            : translate("export.failedToLoadLocalModels"),
         );
       })
       .finally(() => {
@@ -672,11 +672,11 @@ export function ExportPage() {
     () =>
       sourceMode === "model"
         ? [
-            "Select a Hugging Face or local model to export from",
+            t("export.selectAHuggingFaceOrLocal"),
             "GGUF is used for non-finetuned model exports",
-            "Pick one or more GGUF quantization levels",
-            "Click Export and choose your destination",
-            "Test your model and compare outputs in Chat",
+            t("export.pickOneOrMoreGgufQuantization"),
+            t("export.clickExportAndChooseYourDestination"),
+            t("export.testYourModelAndCompareOutputs"),
           ]
         : GUIDE_STEPS,
     [sourceMode],
@@ -900,27 +900,27 @@ export function ExportPage() {
     sourceMode === "checkpoint"
       ? [
           {
-            label: "Training run",
+            label: t("export.trainingRun"),
             value: selectedModelIdx
               ? selectedModelIdx.replace(/_(\d{10,})$/, "")
               : "—",
           },
-          { label: "Checkpoint", value: checkpoint ?? "—" },
-          { label: "Base model", value: baseModelName },
+          { label: t("studio.wizard.checkpointLabel"), value: checkpoint ?? "—" },
+          { label: t("library.preview.baseModel"), value: baseModelName },
           {
-            label: "Training",
+            label: t("settings.profile.stats.trainingTitle"),
             value: selectedModelData ? trainingMethodLabel : "—",
           },
           ...(isAdapter && loraRank != null
-            ? [{ label: "LoRA rank", value: String(loraRank), mono: true }]
+            ? [{ label: t("export.loraRank"), value: String(loraRank), mono: true }]
             : []),
-          { label: "Method", value: exportMethodTitle },
-          { label: "Est. size", value: estimatedSize ?? "—" },
+          { label: t("studio.wizard.methodLabel"), value: exportMethodTitle },
+          { label: t("export.estSize"), value: estimatedSize ?? "—" },
         ]
       : [
-          { label: "Model", value: selectedSourceModel ?? "—" },
-          { label: "Method", value: exportMethodTitle },
-          { label: "Est. size", value: estimatedSize ?? "—" },
+          { label: t("settings.voice.dictation.customModelLabel"), value: selectedSourceModel ?? "—" },
+          { label: t("studio.wizard.methodLabel"), value: exportMethodTitle },
+          { label: t("export.estSize"), value: estimatedSize ?? "—" },
         ];
 
   const applyHfSourceModel = useCallback((value: string) => {
@@ -1031,7 +1031,7 @@ export function ExportPage() {
     const methodLabel = isDecision
       ? t("exportDecision.methodLabel")
       : ggufAsLora
-        ? "GGUF LoRA adapter"
+        ? translate("export.ggufLoraAdapter")
         : (EXPORT_METHODS.find((m) => m.value === exportMethod)?.title ??
           exportMethod);
     const adapterExport = sourceMode === "checkpoint" && isAdapter;
@@ -1193,13 +1193,11 @@ export function ExportPage() {
         <GuidedTour {...tour.tourProps} />
 
         <header className="font-heading flex flex-col gap-0.5">
-          <h1 className="text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">
-            Export
-          </h1>
+          <h1 className="text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">{t("browser.exportBookmarks")}</h1>
           <p className="text-sm text-muted-foreground">
             {hasNpu
-              ? "Export models and adapters for deployment, or convert GGUFs for AMD NPUs"
-              : "Export models and adapters for deployment"}
+              ? t("export.exportTextModelsAndAdaptersForDeployment")
+              : t("export.exportTextModelsAndAdaptersForDeployment2")}
           </p>
         </header>
 
@@ -1240,7 +1238,7 @@ export function ExportPage() {
                 <div className="grid grid-cols-1 gap-8 @4xl/export-configure:grid-cols-[minmax(0,1fr)_320px] @5xl/export-configure:gap-10">
                   <div className="flex min-w-0 flex-col gap-6">
                     <SectionBox
-                      title="Source"
+                      title={t("browser.file.source")}
                       description={t("export.aLocalModelAFine")}
                       icon={ChipIcon}
                       chipTint="var(--chart-1)"
@@ -1271,7 +1269,7 @@ export function ExportPage() {
                                   <SelectValue
                                     placeholder={
                                       models.length === 0
-                                        ? "No training runs found"
+                                        ? t("export.noTrainingRunsFound")
                                         : "Select a training run…"
                                     }
                                   />
@@ -1318,9 +1316,7 @@ export function ExportPage() {
                               data-tour="export-checkpoint"
                               className="flex min-w-0 flex-col gap-2"
                             >
-                              <label className={FIELD_LABEL}>
-                                Checkpoint
-                                <Tooltip disableHoverableContent={false}>
+                              <label className={FIELD_LABEL}>{t("studio.wizard.checkpointLabel")}<Tooltip disableHoverableContent={false}>
                                   <TooltipTrigger asChild={true}>
                                     <button
                                       type="button"
@@ -1340,9 +1336,7 @@ export function ExportPage() {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="text-primary underline"
-                                    >
-                                      Read more
-                                    </a>
+                                    >{t("studio.params.readMore")}</a>
                                   </TooltipContent>
                                 </Tooltip>
                               </label>
@@ -1356,9 +1350,9 @@ export function ExportPage() {
                                     placeholder={
                                       selectedModelIdx
                                         ? checkpointsForModel.length === 0
-                                          ? "No checkpoints found"
+                                          ? t("export.noCheckpointsFound")
                                           : "Select a checkpoint…"
-                                        : "Select a training run first"
+                                        : t("export.selectATrainingRunFirst")
                                     }
                                   />
                                 </SelectTrigger>
@@ -1410,7 +1404,7 @@ export function ExportPage() {
                                           )
                                         }
                                         onKeyDown={(event) => {
-                                          if (event.key !== "Enter") return;
+                                          if (event.key !== translate("components.enter")) return;
                                           event.preventDefault();
                                           applyHfSourceModel(
                                             hfModelInputRef.current,
@@ -1456,9 +1450,7 @@ export function ExportPage() {
                                   )}
                                 </div>
                                 <div className="flex flex-col gap-2">
-                                  <label className={FIELD_LABEL}>
-                                    Hugging Face token (optional)
-                                  </label>
+                                  <label className={FIELD_LABEL}>{t("export.huggingFaceTokenOptional")}</label>
                                   <InputGroup>
                                     <InputGroupAddon>
                                       <HugeiconsIcon
@@ -1504,7 +1496,7 @@ export function ExportPage() {
                                     <ComboboxInput
                                       placeholder={
                                         isLoadingLocalModels
-                                          ? "Scanning local and cached models..."
+                                          ? t("export.scanningLocalAndCachedModels")
                                           : "./models/my-model"
                                       }
                                       className="w-full"
@@ -1514,7 +1506,7 @@ export function ExportPage() {
                                         )
                                       }
                                       onKeyDown={(event) => {
-                                        if (event.key !== "Enter") return;
+                                        if (event.key !== translate("components.enter")) return;
                                         event.preventDefault();
                                         applyLocalSourceModel(
                                           localModelInputRef.current,
@@ -1547,10 +1539,10 @@ export function ExportPage() {
                                           const model = localMetaById.get(id);
                                           const source =
                                             model?.source === "hf_cache"
-                                              ? "HF cache"
+                                              ? translate("studio.datasetPicker.hfCacheLabel")
                                               : model?.source === "custom"
-                                                ? "Custom Folders"
-                                                : "Local dir";
+                                                ? translate("chat.customFolders")
+                                                : translate("export.localDir");
                                           return (
                                             <ComboboxItem
                                               key={id}
@@ -1580,7 +1572,7 @@ export function ExportPage() {
                                   <p className="text-ui-10 text-muted-foreground">
                                     {exportableLocalModels.length > 0
                                       ? `${exportableLocalModels.length} local/cached models found`
-                                      : "No local models found. Enter path manually."}
+                                      : t("export.noLocalModelsFoundEnterPath")}
                                   </p>
                                 )}
                               </div>
@@ -1670,7 +1662,7 @@ export function ExportPage() {
                           <div className="space-y-3">
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <div className="text-sm font-medium">Precision</div>
+                                <div className="text-sm font-medium">{t("managedEngines.precision")}</div>
                                 {availableFormats.length > 1 && (
                                   <span className="text-ui-11 text-muted-foreground/70">{t("export.selectOneOrMore")}</span>
                                 )}
@@ -1704,9 +1696,7 @@ export function ExportPage() {
                                         type="button"
                                         variant="outline"
                                         size="sm"
-                                      >
-                                        More formats
-                                        {selectedFormats.some((v) =>
+                                      >{t("export.moreFormats")}{selectedFormats.some((v) =>
                                           availableFormats.find(
                                             (f) => f.value === v && !f.common,
                                           ),
@@ -1820,9 +1810,7 @@ export function ExportPage() {
                           !exportUnsupported && (
                             <div className="space-y-3">
                               <div className="space-y-2">
-                                <div className="text-sm font-medium">
-                                  Adapter format
-                                </div>
+                                <div className="text-sm font-medium">{t("export.adapterFormat")}</div>
                                 <div className="flex flex-wrap gap-2">
                                   <Button
                                     type="button"
@@ -1830,9 +1818,7 @@ export function ExportPage() {
                                     size="sm"
                                     onClick={() => setLoraAsGguf(false)}
                                     title={t("export.adapterWeightsAsSafetensors")}
-                                  >
-                                    Adapter (safetensors)
-                                  </Button>
+                                  >{t("export.adapterSafetensors")}</Button>
                                   <Button
                                     type="button"
                                     variant={loraAsGguf ? "dark" : "outline"}
@@ -1846,9 +1832,7 @@ export function ExportPage() {
                                         ? (diffusionLmInfo?.reason ?? undefined)
                                         : "llama.cpp GGUF LoRA, loadable with `llama-cli --lora`."
                                     }
-                                  >
-                                    GGUF adapter
-                                  </Button>
+                                  >{t("export.ggufAdapter")}</Button>
                                 </div>
                                 <div className="text-xs text-muted-foreground">
                                   {loraAsGguf
@@ -1857,7 +1841,7 @@ export function ExportPage() {
                                       : "Converts the adapter to a GGUF LoRA (llama.cpp `--lora`). The base model stays separate."
                                     : isMacHost
                                       ? "Adapter weights only; pick the on-disk format below."
-                                      : "Standard PEFT adapter files. Pair with the base model at inference."}
+                                      : t("export.standardPeftAdapterFilesPairWith")}
                                 </div>
                                 {loraAsGguf && moeExpertAdapter && (
                                   <div className="text-xs text-muted-foreground">
@@ -1962,7 +1946,7 @@ export function ExportPage() {
                                         layout:
                                           decisionInfo.layout === "clef"
                                             ? "Clef"
-                                            : "Laya",
+                                            : t("export.laya"),
                                       })}
                                     </div>
                                     {decisionInfo.adapter_only && (
@@ -1995,9 +1979,7 @@ export function ExportPage() {
                             <div className="space-y-3">
                               {effectiveIsAdapter && !isMacHost && (
                                 <div className="space-y-2">
-                                  <div className="text-sm font-medium">
-                                    Export target
-                                  </div>
+                                  <div className="text-sm font-medium">{t("export.exportTextTarget")}</div>
                                   <div className="flex flex-wrap gap-2">
                                     <Button
                                       type="button"
@@ -2007,9 +1989,7 @@ export function ExportPage() {
                                       size="sm"
                                       onClick={() => setGgufTarget("model")}
                                       title={t("export.mergeTheAdapterIntoThe")}
-                                    >
-                                      Full model
-                                    </Button>
+                                    >{t("export.fullModel")}</Button>
                                     <Button
                                       type="button"
                                       variant={
@@ -2018,14 +1998,12 @@ export function ExportPage() {
                                       size="sm"
                                       onClick={() => setGgufTarget("lora")}
                                       title={t("export.exportJustTheAdapterAs")}
-                                    >
-                                      LoRA adapter
-                                    </Button>
+                                    >{t("assistantUi.loraAdapter")}</Button>
                                   </div>
                                   <div className="text-xs text-muted-foreground">
                                     {ggufTarget === "lora"
                                       ? "Converts the adapter to a GGUF LoRA (llama.cpp `--lora`). The base model stays separate."
-                                      : "Merges the adapter into the base model, then quantizes the full model to GGUF."}
+                                      : t("export.mergesTheAdapterIntoTheBase")}
                                   </div>
                                   {ggufTarget === "lora" && moeExpertAdapter && (
                                     <div className="text-xs text-muted-foreground">
@@ -2065,13 +2043,11 @@ export function ExportPage() {
                                   />
                                   <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
                                     <div className="space-y-0.5">
-                                      <div className="text-sm font-medium">
-                                        Importance matrix (imatrix)
-                                      </div>
+                                      <div className="text-sm font-medium">{t("export.importanceMatrixImatrix")}</div>
                                       <div className="text-xs text-muted-foreground">
                                         {requiresImatrix
-                                          ? "Required for the selected IQ low-bit quant."
-                                          : "Improves quant quality and unlocks the IQ low-bit quants."}
+                                          ? t("export.requiredForTheSelectedIqLow")
+                                          : t("export.improvesQuantQualityAndUnlocksThe")}
                                       </div>
                                     </div>
                                     <Switch
@@ -2087,9 +2063,7 @@ export function ExportPage() {
                                       <label
                                         htmlFor="export-imatrix-path"
                                         className="text-sm font-medium"
-                                      >
-                                        Local imatrix file (optional)
-                                      </label>
+                                      >{t("export.localImatrixFileOptional")}</label>
                                       <InputGroup>
                                         <InputGroupInput
                                           id="export-imatrix-path"
@@ -2113,14 +2087,12 @@ export function ExportPage() {
                                   {hasNpu && (
                                     <div className="flex items-start justify-between gap-3 rounded-lg border p-3">
                                       <div className="space-y-0.5">
-                                        <div className="text-sm font-medium">
-                                          Also convert to Q4NX (AMD NPU)
-                                        </div>
+                                        <div className="text-sm font-medium">{t("export.alsoConvertToQ4nxAmd")}</div>
                                         <div className="text-xs text-muted-foreground">
                                           {destination !== "local"
-                                            ? "Local destination only."
+                                            ? t("export.localDestinationOnly")
                                             : q4nxSourceSelected
-                                              ? "Adds a Q4NX copy next to the GGUFs, from the first selected quant that fits the model. Only supported on AMD NPUs."
+                                              ? t("export.addsAQ4nxCopyNextTo")
                                               : "Needs Q4_0, Q4_1 or Q4_K_M."}
                                         </div>
                                       </div>
@@ -2164,9 +2136,7 @@ export function ExportPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setMoeRetry((n) => n + 1)}
-                              >
-                                Retry
-                              </Button>
+                              >{t("sandboxSetup.retry")}</Button>
                               <Button
                                 type="button"
                                 variant="ghost"
@@ -2281,9 +2251,7 @@ export function ExportPage() {
                               "bg-action text-background shadow-sm hover:opacity-90",
                               "disabled:bg-[color-mix(in_oklab,var(--foreground)_calc(8%*var(--contrast-wash-gain,1)),transparent)] disabled:text-muted-foreground disabled:shadow-none dark:disabled:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]",
                             )}
-                          >
-                            Export Model
-                          </Button>
+                          >{t("studio.training.exportModel")}</Button>
                         )
                       }
                     />

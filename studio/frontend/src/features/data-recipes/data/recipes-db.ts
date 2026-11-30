@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import type { RecipeRecord, SaveRecipeInput } from "../types";
 import { importLegacyRecipes } from "./legacy-import";
 import { RecipeApiError, recipeRequest } from "./recipes-api";
+import { translate } from "@/i18n";
 
 const recentRecipeCache = new Map<string, RecipeRecord>();
 const listeners = new Set<(recipes: RecipeRecord[]) => void>();
@@ -137,7 +138,7 @@ async function putRecipe(input: SaveRecipeInput): Promise<RecipeRecord> {
     });
     // A 200 whose body was cut off still committed: treat it like a lost answer.
     if (typeof record?.updatedAt !== "number") {
-      throw new TypeError("The recipe save answer could not be read.");
+      throw new TypeError(translate("dataRecipes.theRecipeSaveAnswerCouldNot"));
     }
   } catch (error) {
     if (!(error instanceof RecipeApiError)) {
@@ -184,7 +185,7 @@ export async function deleteRecipe(id: string): Promise<void> {
 
 export function createRecipeDraft(): Promise<RecipeRecord> {
   return saveRecipe({
-    name: "Unnamed",
+    name: translate("dataRecipes.unnamed"),
     payload: createEmptyRecipePayload(),
   });
 }

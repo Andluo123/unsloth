@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useCallback, useEffect, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -67,7 +67,7 @@ function ShowcaseTile({
       await deleteDiffusionDatasetImage(dataset, filename);
       onRemove(filename);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed to delete image");
+      toast.error(e instanceof Error ? e.message : translate("images.failedToDeleteImage"));
       setDeleting(false);
     }
   }, [dataset, filename, onRemove]);
@@ -131,6 +131,7 @@ export function DatasetShowcase({
   onBrowse: () => void;
   onChanged?: () => void;
 }) {
+  const t = useT();
   const [names, setNames] = useState<string[] | null>(null);
 
   useEffect(() => {
@@ -174,8 +175,7 @@ export function DatasetShowcase({
       <div className="flex flex-wrap items-center gap-2.5">
         {names === null ? (
           <div className="flex h-14 items-center gap-2 px-2 text-ui-11 text-muted-foreground">
-            <Spinner className="size-3.5" /> Loading preview...
-          </div>
+            <Spinner className="size-3.5" />{t("studio.dataset.previewLoading")}</div>
         ) : (
           <>
             {names.map((n) => (

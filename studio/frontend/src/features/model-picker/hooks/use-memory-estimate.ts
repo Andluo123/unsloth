@@ -14,6 +14,7 @@ import {
   resolveEstimateSourceIdentity,
   resolveTokenIdentity as tokenIdentity,
 } from "../model-config/estimate-context";
+import { translate } from "@/i18n";
 
 const ESTIMATE_DEBOUNCE_MS = 250;
 // The backend accepts samples up to 10 s old. Leave time for the debounced estimate to read them.
@@ -203,7 +204,7 @@ export function useMemoryEstimate(
           if (controller.signal.aborted) return;
           if (refreshMemory && estimate.available) {
             const probe = await fetchSystemInfo({ refreshMemory: true });
-            if (!probe?.memory_refreshed) throw new Error("Memory probe unavailable");
+            if (!probe?.memory_refreshed) throw new Error(translate("modelPicker.memoryProbeUnavailable"));
           }
           if (controller.signal.aborted) return;
           shownModel.current = identity;

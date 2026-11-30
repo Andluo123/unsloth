@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { authFetch } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toastError } from "@/shared/toast";
 import { useState } from "react";
 import {
@@ -38,12 +38,12 @@ export function ShutdownDialog({
       const res = await authFetch("/api/shutdown", { method: "POST" });
       accepted = res.ok;
       if (!accepted) {
-        toastError("Failed to shut down server");
+        toastError(translate("components.failedToShutDownServer"));
         setStopping(false);
         return;
       }
     } catch {
-      toastError("Could not reach server");
+      toastError(translate("components.couldNotReachServer"));
       setStopping(false);
       return;
     }
@@ -60,11 +60,11 @@ export function ShutdownDialog({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Stop Unsloth?</AlertDialogTitle>
+          <AlertDialogTitle>{t("components.stopUnsloth")}</AlertDialogTitle>
           <AlertDialogDescription>{t("components.thisWillShutDownTheServer")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(event) => {
               // Keep the dialog open so the error path can retry; success replaces the body.
@@ -74,7 +74,7 @@ export function ShutdownDialog({
             disabled={stopping}
             variant="destructive"
           >
-            {stopping ? "Stopping…" : "Stop server"}
+            {stopping ? "Stopping…" : t("components.stopServer")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

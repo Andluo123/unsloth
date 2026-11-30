@@ -14,6 +14,7 @@ import {
 import { getClientPlatform } from "@/components/tauri/window-titlebar"
 import { PANEL_RESIZE_SCOPED_VARS_ENABLED } from "@/components/ui/panel-resize-recalc-flags"
 import { acquireDragOverlay, releaseDragOverlay } from "@/components/ui/panel-drag-overlay"
+import { useT, translate } from "@/i18n";
 
 /** Pointer travel (px) below which a drag counts as a plain click. */
 const DRAG_SLOP = 4
@@ -93,6 +94,7 @@ export function PanelResizeHandle({
   scopedTarget,
   rootVarTargets,
 }: PanelResizeHandleProps) {
+  const t = useT();
   const ref = React.useRef<HTMLButtonElement>(null)
   const dragRef = React.useRef<DragState | null>(null)
   const [dragging, setDragging] = React.useState(false)
@@ -236,7 +238,7 @@ export function PanelResizeHandle({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     // Keyboard collapse/expand; pointer-up handles the mouse.
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.key === translate("components.enter") || event.key === " ") {
       // preventDefault cancels the native click; arming here would swallow the next AT click.
       event.preventDefault()
       onToggle()
@@ -255,7 +257,7 @@ export function PanelResizeHandle({
       setWidth(width + (event.key === outward ? RESIZE_STEP : -RESIZE_STEP))
       return
     }
-    if (event.key === "Home") {
+    if (event.key === translate("assistantUi.home")) {
       event.preventDefault()
       resetWidth()
     }
@@ -304,10 +306,10 @@ export function PanelResizeHandle({
             edge === "left" ? "-left-1" : "-right-1",
             // `!` overrides the app-wide hand cursor on buttons.
             open
-              ? "cursor-col-resize!"
+              ? t("components.cursorColResize")
               : edge === "left"
-                ? "cursor-w-resize!"
-                : "cursor-e-resize!",
+                ? t("ui.cursorWResize")
+                : t("ui.cursorEResize"),
             "after:absolute after:inset-y-0 after:w-px after:bg-transparent after:transition-colors after:duration-150",
             edge === "left" ? "after:left-1" : "after:right-1",
             "hover:after:bg-sidebar-ring/25 data-dragging:after:bg-sidebar-ring/25",

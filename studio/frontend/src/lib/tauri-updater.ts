@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export interface DesktopUpdateMetadata {
@@ -71,7 +72,7 @@ export async function downloadDesktopUpdate(
     await invoke("download_desktop_update");
     const status = await desktopUpdateBundleStatus();
     if (!status.downloaded || !sameUpdateVersion(status.version, expectedVersion)) {
-      throw new Error(`Desktop update ${expectedVersion} was not downloaded.`);
+      throw new Error(translate("lib.desktopUpdateWasNotDownloaded2", { v0: expectedVersion }));
     }
     onProgress(100);
   } finally {

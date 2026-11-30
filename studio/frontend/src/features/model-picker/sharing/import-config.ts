@@ -14,6 +14,7 @@ import {
   type RunConfigRequest,
   runConfigInbox,
 } from "./inbox";
+import { translate } from "@/i18n";
 
 export function scheduleRunConfigImport({
   canImport,
@@ -58,7 +59,7 @@ export function scheduleRunConfigImport({
       toast.error("Could not import run settings", {
         id: pending.id,
         description:
-          "Saved model settings are unavailable. Close the editor and reopen this link to retry.",
+          translate("modelPicker.savedModelSettingsAreUnavailableClose"),
       });
       return;
     }
@@ -81,9 +82,9 @@ export function scheduleRunConfigImport({
       mergeSharedRunConfig(current, patch),
     );
     onImport({ changes, model: pending.value.model, ggufVariant });
-    toast.success("Settings imported from link", {
+    toast.success(translate("modelPicker.settingsImportedFromLink"), {
       id: pending.id,
-      description: "Review before loading.",
+      description: translate("modelPicker.reviewBeforeLoading"),
     });
   });
   return () => {

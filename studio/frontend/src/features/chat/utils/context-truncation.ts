@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { OpenAIChatChunk } from "../types/api";
+import { translate } from "@/i18n";
 
 export type ContextTruncation = NonNullable<
   OpenAIChatChunk["context_truncated"]
@@ -69,24 +70,24 @@ export function compactionNoticeKind(
 }
 
 export const COMPACTION_NOTICE_LABEL: Record<CompactionNoticeKind, string> = {
-  compacted: "Context compacted",
-  summarized: "Earlier messages summarized",
-  "summarized-by-provider": "Earlier messages summarized",
-  dropped: "Older messages dropped",
-  "dropped-after-failed-summary": "Older messages dropped",
+  compacted: translate("assistantUi.contextCompacted"),
+  summarized: translate("chat.earlierMessagesSummarized"),
+  "summarized-by-provider": translate("chat.earlierMessagesSummarized"),
+  dropped: translate("chat.olderMessagesDropped"),
+  "dropped-after-failed-summary": translate("chat.olderMessagesDropped"),
 };
 
 /** One sentence on what happened; the divider and the toast add what stays available. */
 export const COMPACTION_NOTICE_TEXT: Record<CompactionNoticeKind, string> = {
-  compacted: "Older messages were dropped from the model's context to make room.",
+  compacted: translate("chat.olderMessagesWereDroppedFromThe"),
   summarized:
-    "The model wrote a summary of the older messages, and the chat continues from it and the most recent ones.",
+    translate("chat.theModelWroteASummaryOf"),
   "summarized-by-provider":
-    "The provider summarized older messages to make room.",
+    translate("chat.theProviderSummarizedOlderMessagesTo"),
   dropped:
-    "The latest messages left no room for the rest, so the oldest were dropped from the model's context.",
+    translate("chat.theLatestMessagesLeftNoRoom"),
   "dropped-after-failed-summary":
-    "A summary of the older messages could not be written, so the oldest were dropped from the model's context instead.",
+    translate("chat.aSummaryOfTheOlderMessages"),
 };
 
 export type CompactionFailureReason = "cut_off" | "timed_out" | "empty" | "error";
@@ -105,8 +106,8 @@ export function isCompactionFailureReason(
 export const COMPACTION_FAILURE_TEXT: Record<CompactionFailureReason, string> = {
   cut_off: "The model hit its length limit before it finished the summary.",
   timed_out: "The model took too long to start or continue the summary.",
-  empty: "The model returned an empty summary.",
-  error: "The summary request failed.",
+  empty: translate("chat.theModelReturnedAnEmptySummary"),
+  error: translate("chat.theSummaryRequestFailed"),
 };
 
 /** afterToolCallId is null when the fit ran before the reply began. */

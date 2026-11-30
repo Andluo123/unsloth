@@ -773,7 +773,7 @@ function ApprovalMark({ className, testId }: { className: string; testId?: strin
   );
 }
 
-const WORKFLOW_UNAVAILABLE = "The loaded model cannot do this";
+const WORKFLOW_UNAVAILABLE = translate("components.theLoadedModelCannotDoThis");
 
 // Re-read cadences for the hardware verdict below. An unmeasured verdict holds Train and Video on
 // a spinner, so it is re-read sooner than the background MLX self-heal check. A re-read outstanding
@@ -852,10 +852,11 @@ function MediaNavDisclosure({
   setExpanded: (expanded: boolean) => void;
   revealClassName: string;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label={expanded ? "Hide workflows" : "Show workflows"}
+      aria-label={expanded ? t("components.hideWorkflows") : t("components.showWorkflows")}
       aria-expanded={expanded}
       onClick={(e) => {
         e.stopPropagation();
@@ -1417,25 +1418,25 @@ export function AppSidebar() {
           chatOnlyHint
           ? chatOnlyHint
           : canRepair
-            ? "Training was left out of this install (Chat only). Use Upgrade to full install in Settings to add it."
-            : "Training was left out of this install (--no-torch). Reinstall without --no-torch to enable Train."
+            ? t("components.trainingWasLeftOutOfThis")
+            : t("components.trainingWasLeftOutOfThis2")
         : chatOnlyReason === "rosetta"
         ? "Unsloth is running under Rosetta (x86_64 Python). Re-run the installer from a native arm64 terminal to enable training."
         : chatOnlyReason === "intel_mac"
-        ? "Training needs Apple Silicon or a GPU. Intel Macs are chat-only."
+        ? t("components.trainingNeedsAppleSiliconOrA")
         : chatOnlyReason === "torch_cpu_build" ||
             chatOnlyReason === "torch_cuda_unavailable"
           ? // The host HAS GPUs; this PyTorch cannot open them. "Get a GPU" is both wrong
             // and unactionable here, so name the installed build and point at the repair.
             // A closed AMD device node is not fixed by a reinstall (#14067).
             chatOnlyHint
-            ? `Training cannot use this machine's GPU. ${chatOnlyHint}`
+            ? t("components.trainingCannotUseThisMachineS2", { v0: chatOnlyHint })
             : chatOnlyDetail
               ? `Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch ${chatOnlyDetail} cannot use them; repair the installation.`
               : "Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch cannot use them; repair the installation."
           : chatOnlyReason === "no_gpu"
             ? // With PyTorch this host trains on CPU; without it there is nothing to train with.
-              "Training needs PyTorch, which is not installed. Reinstall without --no-torch to enable Train."
+              t("components.trainingNeedsPytorchWhichIsNot")
             : undefined;
   // Everything without a hint reaches VideoPage, which answers from the backend's video verdict.
   const videoDisabledHint = videoNavHint(chatOnlyMeasured, chatOnlyReason, videoCpuOptIn, cpuTraining);
@@ -2817,7 +2818,7 @@ export function AppSidebar() {
     if (!selectionActive) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // Bare Escape only: modified Escape is another chord, and a menu closing is not a request.
-      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.key !== translate("components.escape") || event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
         return;
       }
@@ -3322,7 +3323,7 @@ export function AppSidebar() {
       },
       className: "group/projects-item relative",
       newAction: {
-        label: "New project",
+        label: t("library.chats.toolbar.newProject"),
         run: () => {
           setMoreOpen(false);
           setProjectCreateMoveTarget(null);
@@ -3394,10 +3395,10 @@ export function AppSidebar() {
       disabled: trainBlocked && !fullInstall,
       dimmed: trainBlocked && fullInstall !== null,
       tooltip: fullInstall
-        ? "Training is not installed. It needs at least 5 GB of disk space."
+        ? t("components.trainingIsNotInstalledItNeeds")
         : trainDisabledHint,
       tooltipAction: fullInstall
-        ? { label: "Install Training", onClick: () => setFullInstallOpen(true) }
+        ? { label: t("export.installTraining"), onClick: () => setFullInstallOpen(true) }
         : undefined,
       spinner: trainingInProgress,
       pending: capabilitiesUnknown && !detectionDeferred,
@@ -4000,7 +4001,7 @@ export function AppSidebar() {
       return markdown;
     });
     if (copied) {
-      toast.success("Chat copied as Markdown");
+      toast.success(translate("components.chatCopiedAsMarkdown"));
     } else if (empty.value) {
       toast.info("No exportable content.");
     } else {
@@ -4024,15 +4025,15 @@ export function AppSidebar() {
         const distinct = await sandboxSessionIdsHolding(ids);
         if (distinct.length > 1) {
           refusal.value = {
-            title: "This chat wrote to more than one folder.",
-            description: "Copy the session id from a tool card instead.",
+            title: translate("library.chats.folder.manyFolders"),
+            description: translate("components.copyTheSessionIdFromA"),
           };
           throw new Error("more than one folder");
         }
         sessionId = distinct[0];
       } catch (error) {
         refusal.value ??= {
-          title: "Could not read this chat's session id.",
+          title: translate("components.couldNotReadThisChatS"),
           description: error instanceof Error ? error.message : String(error),
         };
         throw error;
@@ -4043,13 +4044,13 @@ export function AppSidebar() {
           ? sandboxSessionIdFor(ids[0], item.projectId)
           : undefined;
       if (!sessionId) {
-        refusal.value = { title: "This chat has no single session id" };
+        refusal.value = { title: translate("components.thisTextChatHasNoSingleSession") };
         throw new Error("no session id");
       }
       return sessionId;
     });
     if (copied) {
-      toast.success("Session id copied");
+      toast.success(translate("components.sessionIdCopied"));
       return;
     }
     if (refusal.value) {
@@ -4316,7 +4317,7 @@ export function AppSidebar() {
       const rowIds = { ...state.unreadRowIds };
       state.clearAllUnreads();
       toast.success(
-        `Cleared ${cleared} unread ${cleared === 1 ? "chat" : "chats"}`,
+        translate("components.clearedUnread2", { v0: cleared, v1: String(cleared === 1 ? "chat" : "chats") }),
         {
           action: {
             label: t("shell.sections.undo"),
@@ -4690,9 +4691,7 @@ export function AppSidebar() {
               { closed: !pinnedOpen },
             )}
           >
-            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">
-              Pinned
-              <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
+            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">{translate("library.chats.toolbar.pinned")}<HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
             {renderSidebarHeaderMenu({
               ariaLabel: t("shell.organize.sortPinnedChats"),
@@ -5263,11 +5262,11 @@ export function AppSidebar() {
               onSelect={() => openRenameChat(item)}
             >
               <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
-              <span>Rename</span>
+              <span>{translate("browser.tabMenu.rename")}</span>
             </P.Item>
             <P.Item onSelect={() => togglePinnedChat(item.id)}>
               <HugeiconsIcon icon={isPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
-              <span>{isPinned ? "Unpin" : "Pin"}</span>
+              <span>{isPinned ? translate("settings.data.library.unpin") : "Pin"}</span>
             </P.Item>
             <P.Item
               onSelect={() =>
@@ -5353,7 +5352,7 @@ export function AppSidebar() {
             <P.Separator />
             <P.Item onSelect={() => void handleArchiveThread(item)}>
               <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-              <span>Archive</span>
+              <span>{translate("settings.data.library.archive")}</span>
             </P.Item>
             <P.Item
               variant="destructive"
@@ -5366,7 +5365,7 @@ export function AppSidebar() {
               }
             >
               <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-              <span>Delete</span>
+              <span>{translate("common.delete")}</span>
             </P.Item>
       </>
     );
@@ -5560,7 +5559,7 @@ export function AppSidebar() {
                     label={
                       isGenerating
                         ? translate("shell.navigation.chatGenerating")
-                        : "Queued"
+                        : translate("components.queued")
                     }
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
@@ -5618,7 +5617,7 @@ export function AppSidebar() {
                   e.stopPropagation();
                   togglePinnedChat(item.id);
                 }}
-                aria-label={isPinned ? "Unpin chat" : "Pin chat"}
+                aria-label={isPinned ? translate("projectsPage.unpinChat") : translate("projectsPage.pinChat")}
                 className={cn(
                   "sidebar-row-action sidebar-touch-reveal is-unpin-action group-hover/project-chat-item:opacity-100 group-hover/project-chat-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto",
                   REVEAL_WITH_OPEN_MENU_PROJECT_CHAT,
@@ -5638,7 +5637,7 @@ export function AppSidebar() {
                   e.stopPropagation();
                   togglePinnedChat(item.id);
                 }}
-                aria-label={isPinned ? "Unpin chat" : "Pin chat"}
+                aria-label={isPinned ? translate("projectsPage.unpinChat") : translate("projectsPage.pinChat")}
                 className={cn(
                   "sidebar-row-action sidebar-touch-reveal is-unpin-action group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto",
                   REVEAL_WITH_OPEN_MENU_RECENT,
@@ -5705,11 +5704,11 @@ export function AppSidebar() {
           </P.Item>
           <P.Item onSelect={() => toggleProjectPin(project.id)}>
             <HugeiconsIcon icon={isProjectPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{isProjectPinned ? "Unpin" : "Pin"}</span>
+            <span>{isProjectPinned ? translate("settings.data.library.unpin") : "Pin"}</span>
           </P.Item>
           <P.Item onSelect={() => setEditingProject(project)}>
             <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} className="size-icon" />
-            <span>Edit</span>
+            <span>{translate("shell.sections.edit")}</span>
           </P.Item>
           <P.Separator />
           {renderSectionSubmenu(P, {
@@ -6414,7 +6413,7 @@ export function AppSidebar() {
                             // A menu item holds no button, but selecting it runs the same action.
                             tooltip={
                               row.tooltipAction && !rowState.pending
-                                ? `${rowState.tooltip} Click to install it.`
+                                ? translate("components.clickToInstallIt2", { v0: rowState.tooltip })
                                 : rowState.tooltip
                             }
                             spinner={rowState.spinner}
@@ -7016,7 +7015,7 @@ export function AppSidebar() {
               <span className="block break-words text-xs leading-5 text-muted-foreground">
                 {confirmingDelete?.kind === "project"
                   ? (confirmingDelete.project.rootPath ??
-                    "The project workspace folder will be removed from disk.")
+                    t("library.chats.dialog.deleteProjectFiles"))
                   : confirmingDelete?.kind === "projects"
                     ? t("shell.selection.deleteProjectsFilesDescription")
                     : confirmingDelete?.kind === "chats" ||
@@ -7053,7 +7052,7 @@ export function AppSidebar() {
             {clearingAll
               ? t("settings.chat.clearingAction")
               : deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete
-                ? "Delete all"
+                ? t("settings.data.deleteAllAction")
                 : t("common.delete")}
           </Button>
         </DialogFooter>
@@ -7090,7 +7089,7 @@ export function AppSidebar() {
           }}
           onKeyDown={(event) => {
             if (imeOwnsInputKeydown(event, renameImeRef.current)) return;
-            if (event.key === "Enter") {
+            if (event.key === translate("components.enter")) {
               event.preventDefault();
               void commitRename();
             }
@@ -7135,9 +7134,9 @@ export function AppSidebar() {
         if (!open) setProjectCreateMoveTarget(null);
       }}
       title={
-        projectCreateMoveTarget ? "Move to new project" : "Create project"
+        projectCreateMoveTarget ? t("components.moveToNewProject") : t("components.createProject")
       }
-      submitLabel={projectCreateMoveTarget ? "Create and move" : "Create project"}
+      submitLabel={projectCreateMoveTarget ? t("components.createAndMove") : t("components.createProject")}
       onCreated={afterCreateProject}
     />
     <SectionNameDialog

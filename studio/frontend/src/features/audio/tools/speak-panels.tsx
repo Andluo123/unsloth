@@ -134,7 +134,7 @@ const supertonicLanguagePanel: AudioToolPanel<string> = {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={DEFAULT_LANGUAGE}>English (default)</SelectItem>
+          <SelectItem value={DEFAULT_LANGUAGE}>{translate("audio.englishDefault")}</SelectItem>
           {SUPERTONIC_LANGUAGES.filter((code) => code !== "en").map((code) => (
             <SelectItem key={code} value={code}>
               {LANGUAGE_NAMES.of(code) ?? code}

@@ -48,6 +48,7 @@ export function MediaPageLink({
   iconOnly?: boolean;
   iconArrow?: boolean;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const go = () => {
     onNavigate?.();
@@ -126,7 +127,7 @@ export function MediaPageLink({
           sideOffset={6}
           className="tooltip-compact"
         >
-          {tooltip ?? `Go to ${label}`}
+          {tooltip ?? t("components.goTo2", { v0: label })}
         </TooltipContent>
       </Tooltip>
     </>

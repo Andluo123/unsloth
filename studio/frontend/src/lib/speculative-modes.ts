@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** In lib/ to avoid a feature-boundary import cycle. Mirrors the backend's _CANONICAL_SPEC_MODES. */
@@ -16,13 +17,13 @@ export const SPECULATIVE_TYPE_LABELS: Record<
   (typeof SPECULATIVE_TYPES)[number],
   string
 > = {
-  auto: "Auto",
+  auto: translate("settings.sandbox.memoryAuto"),
   mtp: "MTP",
   dspark: "DSpark",
   dflash: "DFlash",
-  ngram: "Ngram",
-  "mtp+ngram": "MTP+Ngram",
-  off: "Off",
+  ngram: translate("modelPicker.ngram"),
+  "mtp+ngram": translate("lib.mtpNgram"),
+  off: translate("chatBackground.materialSolid"),
 };
 
 /** Values only an MLX load reads (studio/backend/core/inference/mlx_speculative.py). */
@@ -65,7 +66,7 @@ export function mlxDrafterChoices(
 
 /** The mode an MLX load runs: every drafter kind also copies repeated text, so llama.cpp's `mtp+ngram` is `mtp`. */
 export function mlxSpeculativeMode(mode: string): string {
-  return mode === "mtp+ngram" ? "mtp" : mode;
+  return mode === translate("chat.mtpNgram") ? "mtp" : mode;
 }
 
 /**

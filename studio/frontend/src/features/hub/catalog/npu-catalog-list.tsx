@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import {
   NPU_CATALOG_TAG,
@@ -55,8 +55,8 @@ export function NpuCatalogList({
       return (
         <p className="px-3 pt-6 text-center text-ui-13 text-muted-foreground">
           {onDevice
-            ? "No NPU models on this device yet."
-            : "No matching NPU models."}
+            ? translate("hub.noNpuModelsOnThisDevice")
+            : translate("hub.noMatchingNpuModels")}
         </p>
       );
     }
@@ -169,7 +169,7 @@ export function NpuModelActions({
       setConfirming(false);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Failed to delete model",
+        error instanceof Error ? error.message : translate("hub.failedToDeleteModel"),
       );
     } finally {
       setDeleting(false);
@@ -190,9 +190,7 @@ export function NpuModelActions({
           size="sm"
           variant="outline"
           onClick={() => void catalog.cancel(model)}
-        >
-          Cancel
-        </Button>
+        >{t("browser.agentSettings.cancel")}</Button>
       </>
     );
   }
@@ -203,7 +201,7 @@ export function NpuModelActions({
         variant="outline"
         onClick={() => void catalog.download(model)}
       >
-        {model.resume_percent == null ? "Download" : "Resume"}
+        {model.resume_percent == null ? t("imageViewer.download") : t("scheduledTasks.resume")}
       </Button>
     );
   }
@@ -213,9 +211,7 @@ export function NpuModelActions({
         <span
           aria-hidden={true}
           className="size-1.5 rounded-full bg-status-success"
-        />
-        On device
-      </span>
+        />{t("settings.general.rag.onDevice")}</span>
       <Button
         size="sm"
         variant="outline"
@@ -223,12 +219,8 @@ export function NpuModelActions({
           catalog.warnMemory(model);
           onRun();
         }}
-      >
-        Run
-      </Button>
-      <Button size="sm" variant="destructive" onClick={() => setConfirming(true)}>
-        Delete
-      </Button>
+      >{t("settings.data.fineTuneRunAction")}</Button>
+      <Button size="sm" variant="destructive" onClick={() => setConfirming(true)}>{t("common.delete")}</Button>
       <DeleteConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

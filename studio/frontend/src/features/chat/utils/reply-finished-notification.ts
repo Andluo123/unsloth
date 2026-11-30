@@ -7,9 +7,10 @@ import {
   primeNativeNotificationPermission,
 } from "@/lib/native-notifications";
 import { useChatPreferencesStore } from "../stores/chat-preferences-store.ts";
+import { translate } from "@/i18n";
 
-const TITLE = "Reply finished";
-const BODY = "Your reply in Unsloth is ready.";
+const TITLE = translate("chat.replyFinished");
+const BODY = translate("chat.yourReplyInUnslothIsReady");
 
 // A reply cut at Max Tokens resumes as a new run (auto-continue), and a queued prompt starts the
 // next one; any run starting cancels this wait, so one notification fires once replies settle.
@@ -19,7 +20,7 @@ let sequence = 0;
 let pending: ReturnType<typeof setTimeout> | null = null;
 
 function browserNotificationApi(): typeof Notification | null {
-  if (typeof window === "undefined" || !("Notification" in window)) {
+  if (typeof window === "undefined" || !(translate("chat.notification") in window)) {
     return null;
   }
   return window.Notification;
@@ -67,7 +68,7 @@ function sendReplyFinished(): void {
   sequence += 1;
   if (isTauri) {
     notifyNative({
-      key: `reply-finished:${sequence}`,
+      key: translate("chat.replyFinished3", { v0: sequence }),
       title: TITLE,
       body: BODY,
       requestPermission: false,

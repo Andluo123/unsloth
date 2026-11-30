@@ -3,6 +3,7 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import { translate } from "@/i18n";
 
 const ROUTE = "/api/computer-use";
 
@@ -54,7 +55,7 @@ async function checked(res: Response, fallback: string): Promise<ComputerUseStat
 export async function loadComputerUseStatus(): Promise<ComputerUseStatus | null> {
   const res = await authFetch(`${ROUTE}/status`);
   if (res.status === 404) return null;
-  return checked(res, "Could not read the computer use status.");
+  return checked(res, translate("computerUse.couldNotReadTheComputerUse"));
 }
 
 export async function updateComputerUseSettings(patch: {
@@ -66,13 +67,13 @@ export async function updateComputerUseSettings(patch: {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(patch),
   });
-  return checked(res, "Could not save the computer use settings.");
+  return checked(res, translate("computerUse.couldNotSaveTheComputerUse"));
 }
 
 /** Raises the operating system's own prompt; only a click in Settings calls it. */
 export async function requestComputerUsePermission(kind: ComputerUsePermission): Promise<ComputerUseStatus> {
   const res = await authFetch(`${ROUTE}/permissions/${kind}`, { method: "POST" });
-  return checked(res, "Could not open the system permission prompt.");
+  return checked(res, translate("computerUse.couldNotOpenTheSystemPermission"));
 }
 
 export async function allowComputerUseApp(name: string): Promise<ComputerUseStatus> {
@@ -81,12 +82,12 @@ export async function allowComputerUseApp(name: string): Promise<ComputerUseStat
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
   });
-  return checked(res, "Could not add the app.");
+  return checked(res, translate("computerUse.couldNotAddTheApp"));
 }
 
 export async function removeComputerUseApp(name: string): Promise<ComputerUseStatus> {
   const res = await authFetch(`${ROUTE}/allowed-apps?name=${encodeURIComponent(name)}`, { method: "DELETE" });
-  return checked(res, "Could not remove the app.");
+  return checked(res, translate("computerUse.couldNotRemoveTheApp"));
 }
 
 export async function blockComputerUseApp(name: string): Promise<ComputerUseStatus> {
@@ -95,17 +96,17 @@ export async function blockComputerUseApp(name: string): Promise<ComputerUseStat
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name }),
   });
-  return checked(res, "Could not block the app.");
+  return checked(res, translate("computerUse.couldNotBlockTheApp"));
 }
 
 export async function unblockComputerUseApp(name: string): Promise<ComputerUseStatus> {
   const res = await authFetch(`${ROUTE}/blocked-apps?name=${encodeURIComponent(name)}`, { method: "DELETE" });
-  return checked(res, "Could not remove the app.");
+  return checked(res, translate("computerUse.couldNotRemoveTheApp"));
 }
 
 export async function resumeComputerUse(): Promise<ComputerUseStatus> {
   const res = await authFetch(`${ROUTE}/resume`, { method: "POST" });
-  return checked(res, "Could not allow computer use again.");
+  return checked(res, translate("computerUse.couldNotAllowComputerUseAgain"));
 }
 
 export async function revokeComputerUse(): Promise<void> {

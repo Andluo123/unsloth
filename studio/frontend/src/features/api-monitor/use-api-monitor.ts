@@ -19,6 +19,7 @@ import {
   mergeMonitorResponse,
 } from "./monitor-snapshot";
 import { type MonitorStats, computeStats } from "./stats";
+import { translate } from "@/i18n";
 
 const POLL_INTERVAL_MS = 1500;
 const MAX_CACHED_PROMPT_CHARS = 64 * 1024 * 1024;
@@ -126,7 +127,7 @@ export function useApiMonitor({
       if (listRequestGeneration.current !== requestGeneration) {
         return;
       }
-      setError(err instanceof Error ? err.message : "Monitor unavailable");
+      setError(err instanceof Error ? err.message : translate("apiMonitor.monitorUnavailable"));
     } finally {
       if (manualLoadGeneration.current === manualGeneration) {
         setRefreshing(false);
@@ -173,7 +174,7 @@ export function useApiMonitor({
           ) {
             return;
           }
-          setError(err instanceof Error ? err.message : "Monitor unavailable");
+          setError(err instanceof Error ? err.message : translate("apiMonitor.monitorUnavailable"));
         })
         .finally(() => {
           inFlight = false;

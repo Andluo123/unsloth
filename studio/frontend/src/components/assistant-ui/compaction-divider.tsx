@@ -45,18 +45,16 @@ export const CompactionDivider: FC<
       <DividerRule
         className={className}
         pending={true}
-        label={cloud ? "Summarizes on next message" : "Compacts on next message"}
+        label={cloud ? t("assistantUi.summarizesOnNextMessage") : t("assistantUi.compactsOnNextMessage")}
         action={
           onCancel ? (
             <button
               type="button"
               data-slot="compaction-divider-cancel"
               onClick={onCancel}
-              aria-label={cloud ? "Cancel summary" : "Cancel compaction"}
+              aria-label={cloud ? t("assistantUi.cancelSummary") : t("assistantUi.cancelCompaction")}
               className="relative shrink-0 rounded-full px-1.5 py-1 leading-none underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              Cancel
-            </button>
+            >{t("browser.agentSettings.cancel")}</button>
           ) : null
         }
       />
@@ -83,12 +81,12 @@ export const CompactionDivider: FC<
           {COMPACTION_NOTICE_TEXT[kind]}{" "}
           {archived
             ? kind === "summarized"
-              ? "Their exact wording is saved and searchable."
-              : "They are saved and searchable, and the parts relevant to each question are brought back automatically."
-            : "The full conversation is still visible and saved here."}
+              ? t("assistantUi.theirExactWordingIsSavedAnd")
+              : t("assistantUi.theyAreSavedAndSearchableAnd")
+            : t("assistantUi.theFullConversationIsStillVisible")}
         </p>
         <DetailRow
-          label={summarized ? "Messages summarized" : "Messages dropped"}
+          label={summarized ? t("assistantUi.messagesSummarized") : t("assistantUi.messagesDropped")}
           value={dropped}
         />
         {recalled > 0 && (

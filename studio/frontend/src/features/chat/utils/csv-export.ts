@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export function csvEscape(val: string): string {
@@ -12,6 +13,6 @@ export function csvDocument(lines: string[]): string {
   return "\ufeff" + lines.join("\n");
 }
 
-export const COMBINED_CSV_HEADER = "chat,title,role,content";
+export const COMBINED_CSV_HEADER = translate("chat.chatTitleRoleContent");
 
 export const PROMPT_LISTS_CSV_HEADER = "list,list_name,order,prompt_text";

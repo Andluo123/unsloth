@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export interface PlannedDownloadEntry {
@@ -26,7 +27,7 @@ export function selectDownloadEntries<T extends PlannedDownloadEntry>(
   return entries.filter((entry) => includeAssets || entry.checkpoint !== false);
 }
 export function formatDownloadBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes <= 0) return "Size unknown";
+  if (!Number.isFinite(bytes) || bytes <= 0) return translate("hub.sizeUnknown");
   if (bytes >= 1e12) return `${(bytes / 1e12).toFixed(1)} TB`;
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
   if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
@@ -43,7 +44,7 @@ export function assetLabel(
   const encoder = weights.some((f) => /text_encoder|clip|t5|qwen.*vl/i.test(f));
   const decoder = weights.some((f) => /vae|decoder|codec/i.test(f));
   if (encoder && decoder) return "Encoder & decoder";
-  if (encoder) return "Text encoder";
+  if (encoder) return translate("images.textEncoder");
   if (decoder) return "Decoder & configuration";
   return fallback;
 }

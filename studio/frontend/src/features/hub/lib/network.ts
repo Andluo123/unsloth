@@ -3,6 +3,7 @@
 
 import { getHfEndpoint } from "@/lib/hf-endpoint";
 import { fetchHub } from "@/lib/hub-fetch";
+import { translate } from "@/i18n";
 
 const NETWORK_STATUS_EVENT = "unsloth-network-status";
 const REMOTE_OFFLINE_TTL_MS = 30_000;
@@ -246,7 +247,7 @@ function originFromFetchInput(
 
 function hostLabel(origin: string | null): string {
   if (!origin) {
-    return "Hugging Face";
+    return translate("picker.huggingFace");
   }
   try {
     return new URL(origin).host;
@@ -265,7 +266,7 @@ export function classifyFetchFailure(
   if (options.timedOut) {
     return {
       kind: "timeout",
-      message: `The request to ${host} timed out.`,
+      message: translate("hub.theRequestToTimedOut2", { v0: host }),
       origin,
       retryable: true,
     };
@@ -273,7 +274,7 @@ export function classifyFetchFailure(
   if (isAbortError(error)) {
     return {
       kind: "aborted",
-      message: "The request was cancelled.",
+      message: translate("hub.theRequestWasCancelled"),
       origin,
       retryable: true,
     };
@@ -282,21 +283,21 @@ export function classifyFetchFailure(
     if (isNavigatorOffline()) {
       return {
         kind: "browser-offline",
-        message: "This browser reports no network connection.",
+        message: translate("hub.thisTextBrowserReportsNoNetworkConnection"),
         origin,
         retryable: true,
       };
     }
     return {
       kind: "network-opaque",
-      message: `Unable to reach ${host}. Check your network connection.`,
+      message: translate("hub.unableToReachCheckYourNetwork6", { v0: host }),
       origin,
       retryable: true,
     };
   }
   return {
     kind: "unknown",
-    message: `The request to ${host} failed.`,
+    message: translate("hub.theRequestToFailed2", { v0: host }),
     origin,
     retryable: true,
   };
@@ -319,7 +320,7 @@ export function hubAuthFailure(
   }
   return {
     kind: "auth-rejected",
-    message: `${hostLabel(origin)} refused the saved Hugging Face token. It may have expired or been revoked. Update or clear it in Settings, then try again.`,
+    message: translate("hub.refusedTheSavedHuggingFaceToken2", { v0: String(hostLabel(origin)) }),
     origin,
     status: 401,
     retryable: true,

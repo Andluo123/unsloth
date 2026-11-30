@@ -3,6 +3,7 @@
 
 import { createContext, useContext } from "react";
 import type { LibraryFolder, LibraryItem } from "./api";
+import { useT } from "@/i18n";
 
 export type LibraryTarget =
   | { kind: "item"; item: LibraryItem }
@@ -27,7 +28,8 @@ const LibraryActionsContext = createContext<LibraryActions | null>(null);
 export const LibraryActionsProvider = LibraryActionsContext.Provider;
 
 export function useLibraryActions(): LibraryActions {
+  const t = useT();
   const actions = useContext(LibraryActionsContext);
-  if (!actions) throw new Error("useLibraryActions outside LibraryActionsProvider");
+  if (!actions) throw new Error(t("library.uselibraryactionsOutsideLibraryactionsprovider"));
   return actions;
 }

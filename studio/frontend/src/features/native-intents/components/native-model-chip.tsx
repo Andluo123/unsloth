@@ -1,5 +1,5 @@
 import { revealPathToken } from "../api";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useNativeIntentStore } from "../store";
 import type { NativeIntent } from "../types";
 import { useEffect, useState } from "react";
@@ -29,7 +29,7 @@ export function NativeModelChip({
   const clearModelIntent = useNativeIntentStore((state) => state.clearModelIntent);
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const label = intent.path.displayLabel || intent.displayLabel || "Local GGUF model";
+  const label = intent.path.displayLabel || intent.displayLabel || t("chat.localGgufModel");
   const expired = intent.path.expiresAtMs <= now;
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function NativeModelChip({
         id: label,
         nativePathToken: intent.path.token,
         isDownloaded: true,
-        loadingDescription: "Loading selected local GGUF model.",
+        loadingDescription: translate("chat.loadingSelectedLocalGgufModel"),
         forceReload: true,
         throwOnError: true,
       });
@@ -77,25 +77,23 @@ export function NativeModelChip({
         type="button"
         onClick={handleReveal}
         disabled={expired}
-        title={expired ? "Selection expired, pick or drop the file again" : undefined}
+        title={expired ? t("nativeIntents.selectionExpiredPickOrDropThe") : undefined}
         className="rounded-full px-2 py-1 text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        Reveal
-      </button>
+      >{t("nativeIntents.reveal")}</button>
       <button
         type="button"
         onClick={handleLoad}
         disabled={nativeReadsDisabled || expired || loading}
         title={
           nativeReadsDisabled
-            ? "Managed desktop backend required"
+            ? t("nativeIntents.managedDesktopBackendRequired")
             : expired
-              ? "Selection expired, pick or drop the file again"
+              ? t("nativeIntents.selectionExpiredPickOrDropThe")
               : undefined
         }
         className="rounded-full bg-foreground px-2 py-1 text-background transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {expired ? "Expired" : loading ? "Loading…" : "Load model"}
+        {expired ? t("settings.apiKeys.expiredStatus") : loading ? "Loading…" : t("settings.mcp.toolLabels.loadModel")}
       </button>
       <button
         type="button"

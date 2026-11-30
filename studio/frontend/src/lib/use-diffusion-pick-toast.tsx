@@ -35,7 +35,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
   if (phase === "queued") {
     return (
       <ModelLoadDescription
-        title={modelName ? `Download queued: ${modelName}` : "Download queued"}
+        title={modelName ? translate("lib.downloadQueued3", { v0: modelName }) : translate("lib.downloadQueued2")}
         message={translate("app.itStartsOnceTheCurrent")}
       />
     );
@@ -43,7 +43,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
   if (phase === "waiting") {
     return (
       <ModelLoadDescription
-        title={modelName ? `Downloaded ${modelName}` : "Model downloaded"}
+        title={modelName ? `Downloaded ${modelName}` : translate("apiMonitor.modelDownloaded")}
         message={translate("app.itLoadsOnceTheOther")}
       />
     );
@@ -51,7 +51,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
   if (phase === "ready") {
     return (
       <ModelLoadDescription
-        title={modelName ? `Downloaded ${modelName}` : "Model downloaded"}
+        title={modelName ? `Downloaded ${modelName}` : translate("apiMonitor.modelDownloaded")}
         message={translate("app.itLoadsWhenYouReturn")}
       />
     );

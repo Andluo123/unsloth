@@ -110,7 +110,7 @@ export function SidebarEdgeTrigger({
             usesCustomTitlebar ? "w-3" : "w-0.5",
             "after:hidden",
             "focus-visible:bg-sidebar-ring/60",
-            "cursor-col-resize!",
+            t("components.cursorColResize"),
             className,
           )}
         />
