@@ -7746,7 +7746,7 @@ export function HubModelPicker({
         onClick={() => {
           if (downloading) return;
           if (problem) {
-            toast.error("Can't load this model on the NPU", {
+            toast.error(translate("components.canTLoadThisModelOn"), {
               description: problem,
             });
             return;

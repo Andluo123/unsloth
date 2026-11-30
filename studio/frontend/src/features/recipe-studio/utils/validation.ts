@@ -171,7 +171,7 @@ export function getConfigErrors(config: NodeConfig | null): string[] {
         }
         const options = score.options ?? [];
         if (options.length === 0) {
-          errors.push(translate("recipeStudio.scoringRuleNeedsOptions2", { v0: String(score.name || "Untitled") }));
+          errors.push(translate("recipeStudio.scoringRuleNeedsOptions2", { v0: String(score.name || translate("settings.data.library.untitled")) }));
         }
         for (const option of options) {
           if (!option.value.trim() || !option.description.trim()) {

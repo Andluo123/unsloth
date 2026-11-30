@@ -194,7 +194,7 @@ export function familyPresetsCopy(family: string | null | undefined): {
 export function inputImageWord(
   family: string | null | undefined,
 ): "Picture" | "Image" {
-  return isMinimaxH3Image(family) ? "Image" : "Image";
+  return isMinimaxH3Image(family) ? "Picture" : "Image";
 }
 
 export function inputImageReference(

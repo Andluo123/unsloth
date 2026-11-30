@@ -4421,7 +4421,7 @@ function VideoGenerator({
       <AdvancedSelect {...familySelect} badge={<ResolvedBadge status={status} controlKey="family_override" />} />
       <AdvancedSelect
         label={t("settings.resources.liveMonitor.memory")}
-        hint="auto measures free VRAM. fast keeps everything resident. balanced streams the transformer. low_vram also streams the text encoders and tiles the VAE decode (lowest VRAM, slowest)."
+        hint={t("video.autoMeasuresFreeVram2")}
         badge={<ResolvedBadge status={status} controlKey="memory_mode" />}
         value={memoryMode}
         onValueChange={(v) => setMemoryMode(v as typeof memoryMode)}
@@ -4483,7 +4483,7 @@ function VideoGenerator({
       )}
       <AdvancedSelect
         label={t("video.textEncoderPrecision")}
-        hint={`Shrinks the text encoder to save memory, at some cost to quality. Default lets the model choose, which can be its hosted quantized encoder; pick Dense (bf16) to pin the released encoder. FP8 (storage) is the safe pick and the only one that works with CPU offload. FP8 (compute) needs an RTX 40 series or newer.${nvfp4Diffusion ? t("images.nvfp4IsTheSmallest") : ""} Restoring a clip's settings restores the precision it ran with. The loaded build below reports what was applied.`}
+        hint={t("video.shrinksTheTextEncoderToSave3", { v0: nvfp4Diffusion ? t("images.nvfp4IsTheSmallest") : "" })}
         badge={<ResolvedBadge status={status} controlKey="text_encoder_quant" />}
         value={textEncoderQuant}
         onValueChange={(v) => setTextEncoderQuant(v as typeof textEncoderQuant)}
@@ -4501,7 +4501,7 @@ function VideoGenerator({
       />
       <AdvancedSelect
         label={t("images.attention")}
-        hint={ATTENTION_SELECT_HINT}
+        hint={ATTENTION_SELECT_HINT()}
         badge={<ResolvedBadge status={status} controlKey="attention_backend" />}
         value={attentionBackend}
         onValueChange={(v) => setAttentionBackend(v as typeof attentionBackend)}
@@ -4515,7 +4515,7 @@ function VideoGenerator({
       />
       <AdvancedSelect
         label={INT8_ATTENTION_LABEL}
-        hint={INT8_ATTENTION_HINT}
+        hint={INT8_ATTENTION_HINT()}
         badge={<ResolvedBadge status={status} controlKey="int8_attention" />}
         value={int8Attention}
         onValueChange={(v) => setInt8Attention(v as Int8AttentionChoice)}
@@ -5189,7 +5189,7 @@ function VideoGenerator({
                   if (next && (liveInputs.current.firstFrame || liveInputs.current.lastFrame)) {
                     setFirstFrame(null);
                     setLastFrame(null);
-                    toast.info("Removed the start frame: the clip to continue replaces it");
+                    toast.info(translate("components.removedTheStartFrameTheClip"));
                   }
                 }}
               />

@@ -108,7 +108,7 @@ export function ProjectFolderChip({
           if (!folder.path) return;
           void copyToClipboard(folder.path).then((copied) => {
             if (copied) toast.success(translate("chat.folderPathCopied"));
-            else toast.error("Could not copy the folder path");
+            else toast.error(translate("components.couldNotCopyTheFolderPath"));
           });
         }}
       >

@@ -2452,7 +2452,7 @@ export function ChatProvidersSettings({
                     : ""}
                   {autoCompactModel
                     ? t("chat.blankUsesTheSettingForAll2", { v0: String(autoCompactModelWindow
-                          ? ` ${autoCompactPercent}% of this model's ${autoCompactModelWindow.toLocaleString()}-token window is ${Math.floor((autoCompactModelWindow * autoCompactPercent) / 100).toLocaleString()} tokens.`
+                          ? t("chat.ofThisModelSTokenWindow", { v0: autoCompactPercent, v1: String(autoCompactModelWindow.toLocaleString()), v2: String(Math.floor((autoCompactModelWindow * autoCompactPercent) / 100).toLocaleString()) })
                           : "") })
                     : autoCompactOverrideCount > 0
                       ? `${autoCompactOverrideCount === 1 ? t("chat.n1ModelHasItsOwn") : `${autoCompactOverrideCount} models have their own settings`}.`

@@ -100,8 +100,8 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
         if (result.blender_path) setBlenderPath(result.blender_path);
         setConnection(result.blender_ready ? "ready" : "partial");
         setMessage(translate("chat.mcpConnectedTools2", { v0: result.tool_count, v1: String(result.blender_ready
-          ? "Blender ready."
-          : result.blender_error ?? "Blender is not connected. Open Setup help below.") }));
+          ? translate("chat.blenderReady")
+          : result.blender_error ?? translate("chat.blenderIsNotConnectedOpenSetup")) }));
       } else if (action === "disable" && config?.server_id) {
         await updateMcpServer(config.server_id, { isEnabled: false });
         if (!mounted.current) return;

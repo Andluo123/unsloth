@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type ReactNode, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { AdvancedDisclosure } from "@/components/advanced-disclosure";
 import {
   GalleryItemMenu,
@@ -323,7 +323,7 @@ export function TtsRailFields({
                 // MiniMax needs CUDA; the backend refusal cannot save an already-ejected model.
                 if (next === "cpu" && status?.audio_type === "minimax_music3") {
                   toast.info(
-                    "MiniMax Music 3 needs a GPU, so it cannot be held in CPU RAM.",
+                    translate("components.minimaxMusic3NeedsAGpu"),
                   );
                   return;
                 }

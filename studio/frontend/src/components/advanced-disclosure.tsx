@@ -13,12 +13,8 @@ import { useT } from "@/i18n";
 export function AdvancedDisclosure({
   open,
   onOpenChange,
-  description = (
-    <>
-      Load-time tuning. Changes apply on the next load; Reapply reloads the
-      current model.
-    </>
-  ),
+  description,
+
   children,
   flush = false,
   classNames,
@@ -31,6 +27,11 @@ export function AdvancedDisclosure({
   children: ReactNode;
 }) {
   const t = useT();
+  const fallbackDescription = (
+    <>
+      {t("components.loadTimeTuningChangesApply")}
+    </>
+  );
   return (
     <div
       className={cn(
@@ -63,7 +64,7 @@ export function AdvancedDisclosure({
       {open && (
         <div className={cn("flex flex-col gap-3", classNames?.body)}>
           <p className={cn("text-ui-11 leading-snug text-muted-foreground", classNames?.description)}>
-            {description}
+            {description ?? fallbackDescription}
           </p>
           {children}
         </div>

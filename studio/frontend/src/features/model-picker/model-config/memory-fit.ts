@@ -486,7 +486,7 @@ export function resolveMemoryAdvisory(
     return {
       tone: "muted",
       text: hasContextFloor(estimate)
-        ? translate("modelPicker.vramIsFreeRightNowSo2", { v0: String(estimate.perGpu?.length ? "Little" : "Fits this GPU, but little"), v1: String(estimate.floorCanOffload ? " or run some layers on the CPU" : "") })
+        ? translate("modelPicker.vramIsFreeRightNowSo2", { v0: String(estimate.perGpu?.length ? translate("modelPicker.little") : translate("modelPicker.fitsThisGpuButLittle")), v1: String(estimate.floorCanOffload ? translate("modelPicker.orRunSomeLayersOnThe") : "") })
         : estimate.perGpu?.length
           ? translate("modelPicker.littleVramIsFreeAcrossThe")
           : translate("modelPicker.fitsThisGpuButLittleVram"),

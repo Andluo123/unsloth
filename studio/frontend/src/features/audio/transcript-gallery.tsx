@@ -297,7 +297,7 @@ export function TranscriptGallery({
               void copyToClipboard(record.text).then((ok) =>
                 ok
                   ? toast.success(t("audio.transcriptCopied"))
-                  : toast.error("Could not copy transcript."),
+                  : toast.error(t("components.couldNotCopyTranscript")),
               )
             }
           >

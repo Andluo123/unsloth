@@ -11,7 +11,7 @@ import { translate } from "@/i18n";
 function parseErrorText(status: number, body: unknown): string {
   const formatted = formatApiErrorBody(body);
   if (status === 405) {
-    return translate("hub.theUnslothBackendDidNotAccept2", { v0: String(formatted || "Method Not Allowed") });
+    return translate("hub.theUnslothBackendDidNotAccept2", { v0: String(formatted || translate("hub.methodNotAllowed")) });
   }
   return formatted ?? translate("chat.requestFailed2", { v0: status });
 }

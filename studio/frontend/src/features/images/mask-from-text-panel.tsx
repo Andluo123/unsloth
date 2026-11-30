@@ -142,7 +142,7 @@ function SegmenterDownloadNotice({
             {notice.text}
             {notice.needsLicense ? (
               <>
-                {" Its license must be accepted on Hugging Face first"}
+                {t("components.itsLicenseMustBeAcceptedOn")}
                 {status.license_url ? (
                   <>
                     {": "}

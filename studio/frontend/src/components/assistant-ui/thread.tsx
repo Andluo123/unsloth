@@ -2093,7 +2093,7 @@ const ForkContinuationRule: FC = () => {
           onClick={async () => {
             const source = await readBackendChatThread(sourceThreadId);
             if (source === null) {
-              toast.info("That chat has been deleted.");
+              toast.info(translate("components.thatChatHasBeenDeleted"));
               return;
             }
             navigate({
@@ -7414,7 +7414,7 @@ const ComposerToolsMenu: FC<{
                 pdf: exportConversationPdf,
               };
               exporters[key](activeThreadId).catch((error) => {
-                if (!isDownloadCancelled(error)) toast.error("Export failed.");
+                if (!isDownloadCancelled(error)) toast.error(translate("assistantUi.exportFailed"));
               });
             }}
           />
@@ -9215,7 +9215,7 @@ const AssistantActionBar: FC = () => {
                       ),
                     );
                     if (!text.trim()) {
-                      toast.info("No content to save.");
+                      toast.info(translate("components.noContentToSave"));
                       return;
                     }
                     const state = aui.threadListItem().getState();
@@ -9230,7 +9230,7 @@ const AssistantActionBar: FC = () => {
                         ? await getStoredChatThread(remoteId).catch(() => null)
                         : null;
                       if (!thread?.projectId) {
-                        toast.info("This chat isn't in a project.");
+                        toast.info(translate("components.thisChatIsnTInA"));
                         return;
                       }
                       await saveMarkdownAsProjectSource(

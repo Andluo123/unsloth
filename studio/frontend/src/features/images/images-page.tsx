@@ -1022,7 +1022,7 @@ function ResolvedBadge({
 }
 
 const COMPONENT_FILES_HINT =
-  "Optional. Use separate ComfyUI text encoder / VAE .safetensors files instead of downloading the base model's. Absolute path, or relative to the model folder (e.g. ../text_encoders/clip_l.safetensors). Only for single-file or GGUF transformers.";
+  () => translate("images.optionalUseSeparateComfyui2");
 
 function AdvancedTextField({
   label,
@@ -6118,8 +6118,8 @@ export function ImagesPage({
       const offerAnyway = report && shouldOfferGenerateAnyway({ error: err, allowOversizedSent });
       // Not for a compare cell: the queued retry would run after the grid has ended, as a plain form generation.
       if (offerAnyway && compare) {
-        toast.error(MEMORY_REFUSAL_TITLE, {
-          description: translate("images.toRunTheGridAnywayTurn2", { v0: msg, v1: ALLOW_OVERSIZED_LABEL }),
+        toast.error(MEMORY_REFUSAL_TITLE(), {
+          description: translate("images.toRunTheGridAnywayTurn2", { v0: msg, v1: ALLOW_OVERSIZED_LABEL() }),
           duration: 20_000,
         });
       } else if (report && err instanceof LoraReloadRefusalError) {
@@ -6129,11 +6129,11 @@ export function ImagesPage({
           action: { label: LORA_RELOAD_ACTION, onClick: () => reloadWithLoras(false) },
         });
       } else if (offerAnyway) {
-        toast.error(MEMORY_REFUSAL_TITLE, {
+        toast.error(MEMORY_REFUSAL_TITLE(), {
           description: msg,
           duration: 20_000,
           action: {
-            label: GENERATE_ANYWAY_LABEL,
+            label: GENERATE_ANYWAY_LABEL(),
             onClick: () => {
               varyOnce.current = vary;
               setOversizedRetryQueued(true);
@@ -6527,7 +6527,7 @@ export function ImagesPage({
       )}
       <AdvancedSelect
         label={t("images.textEncoderPrecision")}
-        hint={`Shrinks the text encoder to save memory, at some cost to image quality. Default lets the model choose, which on Qwen-Image 2.1 means its hosted FP8 encoder (8.75 GB rather than 16.3); pick Dense (bf16) to pin the released encoder. FP8 (storage) is the safe pick and the only one that works with CPU offload. FP8 (compute) needs an RTX 40 series or newer.${nvfp4Diffusion ? t("images.nvfp4IsTheSmallest") : ""} The loaded build below reports what was applied.`}
+        hint={t("images.shrinksTheTextEncoderToSave3", { v0: nvfp4Diffusion ? t("images.nvfp4IsTheSmallest") : "" })}
         badge={<ResolvedBadge status={status} controlKey="text_encoder_quant" />}
         value={textEncoderQuant}
         onValueChange={(v) => setTextEncoderQuant(v as typeof textEncoderQuant)}
@@ -6546,7 +6546,7 @@ export function ImagesPage({
       />
       <AdvancedTextField
         label={t("images.textEncoderFileS")}
-        hint={COMPONENT_FILES_HINT}
+        hint={COMPONENT_FILES_HINT()}
         multiline
         placeholder="../text_encoders/clip_l.safetensors"
         value={textEncoderFiles}
@@ -6554,14 +6554,14 @@ export function ImagesPage({
       />
       <AdvancedTextField
         label={t("images.vaeFile")}
-        hint={COMPONENT_FILES_HINT}
+        hint={COMPONENT_FILES_HINT()}
         placeholder="../vae/ae.safetensors"
         value={vaeFile}
         onValueChange={setVaeFile}
       />
       <AdvancedSelect
         label={t("images.attention")}
-        hint={ATTENTION_SELECT_HINT}
+        hint={ATTENTION_SELECT_HINT()}
         badge={<ResolvedBadge status={status} controlKey="attention_backend" />}
         value={attentionBackend}
         onValueChange={(v) => setAttentionBackend(v as typeof attentionBackend)}
@@ -6575,7 +6575,7 @@ export function ImagesPage({
       />
       <AdvancedSelect
         label={INT8_ATTENTION_LABEL}
-        hint={INT8_ATTENTION_HINT}
+        hint={INT8_ATTENTION_HINT()}
         badge={<ResolvedBadge status={status} controlKey="int8_attention" />}
         value={int8Attention}
         onValueChange={(v) => setInt8Attention(v as Int8AttentionChoice)}
@@ -6586,7 +6586,7 @@ export function ImagesPage({
       )}
       <AdvancedSelect
         label={t("settings.resources.liveMonitor.memory")}
-        hint="auto measures free VRAM. fast keeps everything resident. balanced streams the transformer. low_vram also streams the text encoders and tiles the VAE decode (lowest VRAM, slowest)."
+        hint={t("images.autoMeasuresFreeVram2")}
         badge={<ResolvedBadge status={status} controlKey="memory_mode" />}
         value={memoryMode}
         onValueChange={(v) => setMemoryMode(v as typeof memoryMode)}
@@ -6650,13 +6650,13 @@ export function ImagesPage({
       )}
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          {ALLOW_OVERSIZED_LABEL}
-          <InfoHint>{ALLOW_OVERSIZED_HINT}</InfoHint>
+          {ALLOW_OVERSIZED_LABEL()}
+          <InfoHint>{ALLOW_OVERSIZED_HINT()}</InfoHint>
         </span>
         <Switch
           checked={allowOversized}
           onCheckedChange={setAllowOversized}
-          aria-label={ALLOW_OVERSIZED_LABEL}
+          aria-label={ALLOW_OVERSIZED_LABEL()}
         />
       </div>
       <div className="flex items-center justify-between">
@@ -7632,7 +7632,7 @@ export function ImagesPage({
                     hint={
                       maxSteps !== null
                         ? t("images.theLoadedModelIsDistilledTo3", { v0: maxSteps, v1: maxSteps, v2: maxSteps })
-                        : "Number of denoising steps. Start with the selected model's default; more steps take longer and may not improve quality."
+                        : t("images.numberOfDenoisingStepsStart")
                     }
                     value={maxSteps !== null ? Math.min(steps, maxSteps) : steps}
                     min={1}
@@ -7646,7 +7646,7 @@ export function ImagesPage({
                   hint={
                     guidanceFixed
                       ? t("images.theLoadedModelIsDistilledTo2")
-                      : "Controls how strongly the model follows the prompt. Start with the selected model's default; distilled models may require low or zero guidance."
+                      : t("images.controlsHowStronglyTheModel")
                   }
                   value={effectiveGuidance}
                   min={0}

@@ -550,7 +550,7 @@ export function useAudioModelSlot({
           } catch (restoreError) {
             if (isCurrent())
               modelErrorToast(
-                translate("audio.couldNotReload2", { v0: restore.label, v1: String(restoreError instanceof Error ? restoreError.message : "Model load failed.") }),
+                translate("audio.couldNotReload2", { v0: restore.label, v1: String(restoreError instanceof Error ? restoreError.message : translate("audio.modelLoadFailed")) }),
                 { id: restoreToastId },
               );
             else toast.dismiss(restoreToastId);

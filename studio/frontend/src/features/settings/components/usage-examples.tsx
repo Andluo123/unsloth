@@ -140,9 +140,9 @@ function exampleParts(type: ExampleType): [Language, Variant] {
     : type.startsWith("python")
       ? "python"
       : "javascript";
-  const variant: Variant = type.endsWith("Tools")
+  const variant: Variant = type.endsWith(translate("browser.tools"))
     ? "tools"
-    : type.endsWith("Advanced")
+    : type.endsWith(translate("settings.general.mlWarmup.advanced"))
       ? "advanced"
       : "plain";
   return [language, variant];

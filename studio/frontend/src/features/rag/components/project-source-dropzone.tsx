@@ -330,7 +330,7 @@ export function ProjectSourceDropzone({
               ({ files, truncated, hadFolder }) => {
                 if (!mounted.current || claimed !== generation.current) return;
                 if (hadFolder && files.length === 0) {
-                  toast.info("No supported files in that folder", {
+                  toast.info(translate("components.noSupportedFilesInThatFolder"), {
                     description: SUPPORTED_SOURCES_HINT,
                   });
                   return;
@@ -343,7 +343,7 @@ export function ProjectSourceDropzone({
                 }
                 addFiles(files);
               },
-              () => toast.error("Couldn't read the dropped folder"),
+              () => toast.error(translate("components.couldnTReadTheDroppedFolder")),
             )
             .finally(() => addPending(-1));
         }}

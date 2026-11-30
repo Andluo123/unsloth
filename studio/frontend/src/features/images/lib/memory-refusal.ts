@@ -7,11 +7,10 @@ export const MEMORY_REFUSAL_HEADER = "X-Unsloth-Refusal";
 export const MEMORY_REFUSAL_KIND = "memory-estimate";
 
 /** The backend quotes this label in the refusal text; keep the two identical. */
-export const ALLOW_OVERSIZED_LABEL = translate("images.allowOversizedGenerations");
-export const ALLOW_OVERSIZED_HINT =
-  translate("images.runAGenerationEvenWhenThe");
-export const MEMORY_REFUSAL_TITLE = translate("images.notEnoughGpuMemoryForThis");
-export const GENERATE_ANYWAY_LABEL = translate("images.generateAnyway");
+export const ALLOW_OVERSIZED_LABEL = () => translate("images.allowOversizedGenerations");
+export const ALLOW_OVERSIZED_HINT = () => translate("images.runAGenerationEvenWhenThe");
+export const MEMORY_REFUSAL_TITLE = () => translate("images.notEnoughGpuMemoryForThis");
+export const GENERATE_ANYWAY_LABEL = () => translate("images.generateAnyway");
 
 export class MemoryEstimateRefusalError extends Error {
   constructor(message: string) {

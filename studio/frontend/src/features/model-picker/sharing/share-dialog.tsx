@@ -334,7 +334,7 @@ export function ShareRunConfigDialog({
                       toast.success(translate("modelPicker.runSettingsLinkCopied"));
                     } else {
                       toast.error(
-                        "Could not copy the link. Select and copy it from the link field.",
+                        translate("components.couldNotCopyTheLinkSelect"),
                       );
                     }
                   } finally {

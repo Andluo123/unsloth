@@ -232,7 +232,7 @@ export function transcribeSwitches(
         ? {
             checked: prefs.timestamps,
             disabled: false,
-            hint: translate("audio.addsTheTimeOfEachLine2", { v0: String(size ? ` The first run downloads it (${size}).` : "") }),
+            hint: translate("audio.addsTheTimeOfEachLine2", { v0: String(size ? translate("audio.theFirstRunDownloadsIt", { v0: size }) : "") }),
           }
         : {
             checked: false,

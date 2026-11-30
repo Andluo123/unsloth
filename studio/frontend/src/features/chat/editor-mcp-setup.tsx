@@ -137,7 +137,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
         setConnection(result.editor_ready ? "ready" : "partial");
         setMessage(translate("chat.mcpConnectedTools2", { v0: result.tool_count, v1: String(result.editor_ready
           ? `${copy.name} ready.`
-          : result.editor_error ?? `${copy.name} is not connected. Open Setup help below.`) }));
+          : result.editor_error ?? translate("chat.isNotConnectedOpenSetupHelp", { v0: copy.name })) }));
       } else if (action === "disable" && config?.server_id) {
         await updateMcpServer(config.server_id, { isEnabled: false });
         if (!mounted.current) return;

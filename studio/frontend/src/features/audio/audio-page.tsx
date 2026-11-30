@@ -1972,7 +1972,7 @@ export function AudioPage({
                   return;
                 }
                 toast.info(
-                  "Audio fine-tuning lives on the Train page. Unsloth trains TTS and STT models there. Pick an audio model and appropriate dataset.",
+                  translate("components.audioFineTuningLivesOnThe"),
                   { duration: 8000 },
                 );
                 void navigateSelf({ to: "/studio" });

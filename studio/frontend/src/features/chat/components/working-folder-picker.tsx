@@ -203,7 +203,7 @@ export function WorkingFolderPicker({
                 if (!path) return;
                 void copyToClipboard(path).then((copied) => {
                   if (copied) toast.success(translate("chat.folderPathCopied"));
-                  else toast.error("Could not copy the folder path");
+                  else toast.error(translate("chat.couldNotCopyTheFolderPath"));
                 });
               }}
             >

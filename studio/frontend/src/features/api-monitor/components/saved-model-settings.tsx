@@ -112,7 +112,7 @@ function describeOverride(override: ApiModelOverride): string[] {
     parts.push(plural(override.gpu_layers, translate("apiMonitor.gpuLayer")));
   }
   if (override.n_cpu_moe) {
-    parts.push(translate("apiMonitor.onCpu2", { v0: String(plural(override.n_cpu_moe, "MoE layer")) }));
+    parts.push(translate("apiMonitor.onCpu2", { v0: String(plural(override.n_cpu_moe, translate("apiMonitor.moeLayer"))) }));
   }
   if (override.gpu_ids?.length) {
     parts.push(`GPU ${override.gpu_ids.join(", ")}`);

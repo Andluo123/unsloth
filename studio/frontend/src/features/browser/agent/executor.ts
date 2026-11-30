@@ -624,7 +624,7 @@ async function observe(
     return {
       ok: false,
       // The host only: an error is outside the untrusted-content fence, and a path is the page's words.
-      error: translate("browser.couldNotBeLoadedTheSite2", { v0: String(hostOfUrl(tabUrl(tab)) || "The page") }),
+      error: translate("browser.couldNotBeLoadedTheSite2", { v0: String(hostOfUrl(tabUrl(tab)) || translate("browser.thePage")) }),
     };
   }
   const answer = await pageCall(tab, op);

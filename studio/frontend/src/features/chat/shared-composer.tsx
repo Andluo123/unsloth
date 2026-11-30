@@ -2728,7 +2728,7 @@ export function SharedComposer({
               const fn = composerExportFormats().find((f) => f.label === label)?.fn;
               if (!fn) return;
               if (!exportThreadIds.length) {
-                toast.error("No conversation to export yet.");
+                toast.error(translate("components.noConversationToExportYet"));
                 return;
               }
               (async () => {
@@ -2736,7 +2736,7 @@ export function SharedComposer({
                   await fn(id);
                 }
               })().catch((error) => {
-                if (!isDownloadCancelled(error)) toast.error("Export failed.");
+                if (!isDownloadCancelled(error)) toast.error(translate("components.exportFailed"));
               });
             }}
           />

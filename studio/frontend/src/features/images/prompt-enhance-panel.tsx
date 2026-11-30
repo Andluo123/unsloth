@@ -77,7 +77,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       aria-label={label}
       onClick={() => {
         void copyToClipboard(text).then((ok) =>
-          ok ? toast.success(translate("browser.file.copied")) : toast.error("Could not copy"),
+          ok ? toast.success(translate("browser.file.copied")) : toast.error(translate("components.couldNotCopy")),
         );
       }}
     >

@@ -83,7 +83,7 @@ export function ggufVariantPickerLabel(
 ): string {
   const h3 = options?.h3Grouped ? h3Presentation(variant) : null;
   if (h3) {
-    return options?.hideH3PrunedBuild && h3.build === "Pruned"
+    return options?.hideH3PrunedBuild && h3.build === translate("modelPicker.pruned")
       ? h3.quantLabel
       : `${h3.quantLabel} · ${h3.build}`;
   }
@@ -95,7 +95,7 @@ export function h3PickerHasOnlyPrunedBuilds(
 ): boolean {
   return (
     variants.length > 0 &&
-    variants.every((variant) => h3Presentation(variant)?.build === "Pruned")
+    variants.every((variant) => h3Presentation(variant)?.build === translate("modelPicker.pruned"))
   );
 }
 

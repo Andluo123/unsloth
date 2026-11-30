@@ -39,10 +39,10 @@ export function StopRunningChatsDialog() {
   // Model-neutral: a cached standard-backend unload also stops the active model's chats.
   const lead =
     effect === "unloadOne"
-      ? t("chat.cannotWaitForRunningS2", { v0: String(action || "Unloading this model"), v1: sharer })
+      ? t("chat.cannotWaitForRunningS2", { v0: String(action || t("chat.unloadingThisModel")), v1: sharer })
       : unloads
-        ? t("chat.leavesNoModelLoadedAndEvery2", { v0: String(action || "Unloading the model"), v1: sharer })
-        : t("chat.whichEveryOpenShares2", { v0: String(action ? `${action} reloads the model, ` : "Reloading the model "), v1: sharer });
+        ? t("chat.leavesNoModelLoadedAndEvery2", { v0: String(action || t("chat.unloadingTheModel")), v1: sharer })
+        : t("chat.whichEveryOpenShares2", { v0: String(action ? t("chat.reloadsTheModel", { v0: action }) : t("chat.reloadingTheModel")), v1: sharer });
   const shown = titles.slice(0, 5);
   const remaining = Math.max(0, titles.length - shown.length);
 

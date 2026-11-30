@@ -58,9 +58,9 @@ export const FORMAT_FILTER_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   { value: "all", label: translate("hub.allFormats") },
-  { value: "recommended", label: "Governed" },
+  { value: "recommended", label: translate("hub.governed") },
   { value: "gguf", label: "GGUF" },
-  { value: "recommended", label: translate("settings.voice.dictation.sttRecommended") },
+  { value: "recommended", label: "Governed" },
   { value: "mlx", label: "MLX" },
   { value: "unsloth", label: "Exports & Fine-tunes" },
 ];

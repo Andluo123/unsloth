@@ -172,7 +172,7 @@ export function ignoredOptionsWarning(
     labels.length === 1
       ? labels[0]
       : `${labels.slice(0, -1).join(", ")} or ${labels[labels.length - 1]}`;
-  return translate("audio.doesnTTakeSoSent2", { v0: modelLabel, v1: list, v2: String(labels.length === 1 ? "it wasn't" : "they weren't") });
+  return translate("audio.doesnTTakeSoSent2", { v0: modelLabel, v1: list, v2: String(labels.length === 1 ? translate("audio.itWasnT") : translate("audio.theyWerenT")) });
 }
 
 // Kokoro voice ids lead with a language letter and a gender letter (hexgrad/Kokoro-82M VOICES.md).

@@ -1105,7 +1105,7 @@ export function DiffusionTrainPanel({
     async (name: string, picked: File[], createOnly = false) => {
       if (picked.length === 0) return;  // the picker was cancelled
       if (!name) {
-        toast.error("Give the dataset a folder name, e.g. my-style-photos.");
+        toast.error(translate("images.giveTheDatasetAFolder"));
         return;
       }
       const { files, skipped, collisions } = selectDatasetFiles(picked);
@@ -2215,7 +2215,7 @@ export function DiffusionTrainPanel({
                     className="shrink-0 gap-1.5 text-xs"
                     onClick={() => {
                       if (!uploadName.trim()) {
-                        toast.error("Give the dataset a folder name, e.g. my-style-photos.");
+                        toast.error(translate("components.giveTheDatasetAFolderName"));
                         return;
                       }
                       fileInputRef.current?.click();
@@ -2229,7 +2229,7 @@ export function DiffusionTrainPanel({
                     disabled={uploading || namesLoading || namesUnavailable || takenName !== null}
                     onPick={() => {
                       if (!uploadName.trim()) {
-                        toast.error("Give the dataset a folder name, e.g. my-style-photos.");
+                        toast.error(translate("images.giveTheDatasetAFolder"));
                         return;
                       }
                       pickFolder(uploadName.trim(), createsDataset);

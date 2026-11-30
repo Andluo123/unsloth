@@ -1159,7 +1159,7 @@ export function decodeTextAttachmentBytes(
 export class UndecodableTextError extends Error {
   constructor(fileName: string, reason?: string) {
     super(
-      translate("chat.isNotUtf8TextConvert2", { v0: String(fileName || "This file"), v1: String(reason ?? "It looks like a legacy code page.") }),
+      translate("chat.isNotUtf8TextConvert2", { v0: String(fileName || translate("studio.dataset.documentRedirect.genericFile")), v1: String(reason ?? translate("chat.itLooksLikeALegacyCode")) }),
     );
     this.name = "UndecodableTextError";
   }
