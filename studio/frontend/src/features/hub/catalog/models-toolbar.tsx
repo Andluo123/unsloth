@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -150,6 +151,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
   onOpenFineTune: () => void;
   npuAvailable?: boolean;
 }) {
+  const t = useT();
   const mobile = useIsMobile();
   const viewPillId = useId();
   const tabClass = mobile
@@ -253,9 +255,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               icon={SlidersHorizontalIcon}
               strokeWidth={1.75}
               className="size-3.5 shrink-0 text-muted-foreground"
-            />
-            Fine-tune ready
-          </>
+            />{t("hub.fineTuneReady")}</>
         ),
       });
     }
@@ -402,7 +402,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
         {query ? (
           <button
             type="button"
-            aria-label="Clear search"
+            aria-label={t("hub.clearSearch")}
             // Keep focus on the input so clearing reveals recent searches.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onQueryChange("")}
@@ -464,7 +464,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                 <button
                   type="button"
                   onClick={onManageLocalFolders}
-                  aria-label="Model folders"
+                  aria-label={t("hub.modelFolders")}
                   className={cn(
                     triggerBase,
                     "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-full p-0 max-md:size-11 max-md:rounded-xl",
@@ -478,7 +478,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="bottom" sideOffset={6}>
-                Model folders
+                {t("hub.modelFolders")}
               </TooltipContent>
             </Tooltip>
           )}
@@ -490,7 +490,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                   type="button"
                   onClick={onFreeUpSpace}
                   data-testid="free-up-space-trigger"
-                  aria-label="Free up space"
+                  aria-label={t("hub.freeUpSpace")}
                   className={cn(
                     triggerBase,
                     "field-filter relative inline-flex size-9 shrink-0 items-center justify-center rounded-full p-0 max-md:size-11 max-md:rounded-xl",
@@ -503,9 +503,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                   />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                Free up space: remove shared assets no installed model needs
-              </TooltipContent>
+              <TooltipContent side="bottom" sideOffset={6}>{t("hub.freeUpSpaceRemoveSharedAssets")}</TooltipContent>
             </Tooltip>
           )}
 
@@ -520,7 +518,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                   onFormatFilterChange(value);
                 }
               }}
-              ariaLabel="Format filter"
+              ariaLabel={t("hub.formatFilter")}
               className={cn(
                 triggerBase,
                 "w-[calc(160px*var(--ui-space-scale,1))] max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:gap-1 max-md:px-2.5",
@@ -533,7 +531,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               value={inventorySort}
               options={INVENTORY_SORT_OPTIONS}
               onValueChange={onInventorySortChange}
-              ariaLabel="Sort on-device models"
+              ariaLabel={t("hub.sortOnDeviceModels")}
               className={cn(
                 triggerBase,
                 "w-[calc(160px*var(--ui-space-scale,1))] max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:gap-1 max-md:px-2.5",
@@ -560,7 +558,7 @@ export const ModelsToolbar = memo(function ModelsToolbar({
               value={sortBy}
               options={sortOptions}
               onValueChange={onSortChange}
-              ariaLabel="Sort models"
+              ariaLabel={t("hub.sortModels")}
               className={cn(
                 triggerBase,
                 "w-[calc(160px*var(--ui-space-scale,1))] max-md:h-11 max-md:min-w-0 max-md:flex-1 max-md:gap-1 max-md:px-2.5",
@@ -594,14 +592,9 @@ export const ModelsToolbar = memo(function ModelsToolbar({
                           tabIndex={-1}
                           aria-hidden={true}
                           className="pointer-events-none size-3.5 rounded-full [&_svg]:!size-2.5"
-                        />
-                        Only show models that fit
-                      </button>
+                        />{t("hub.onlyShowModelsThatFit")}</button>
                     </TooltipTrigger>
-                    <TooltipContent side="bottom">
-                      Hides models larger than this device's memory budget.
-                      Downloaded models stay visible.
-                    </TooltipContent>
+                    <TooltipContent side="bottom">{t("hub.hidesModelsLargerThanThisDevice")}</TooltipContent>
                   </Tooltip>
                 )
               }

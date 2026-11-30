@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -46,6 +47,7 @@ export function AudioOptionFields({
   disabled?: boolean;
   family?: string | null;
 }) {
+  const t = useT();
   return (
     <>
       {specs.map((spec) => {
@@ -101,7 +103,7 @@ export function AudioOptionFields({
                 disabled={disabled}
               >
                 <SelectTrigger id={id} size="sm" className="w-full">
-                  <SelectValue placeholder="Model default" />
+                  <SelectValue placeholder={t("audio.modelDefault")} />
                 </SelectTrigger>
                 <SelectContent>
                   {(spec.values ?? []).map((choice) => (

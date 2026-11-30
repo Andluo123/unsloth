@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -122,6 +123,7 @@ export interface ExportRunPanelProps {
 }
 
 export function ExportRunPanel(props: ExportRunPanelProps) {
+  const t = useT();
   const {
     exportMethod,
     quantLevels,
@@ -226,7 +228,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label="Close export panel"
+            aria-label={t("export.closeExportPanel")}
             onClick={onClose}
           >
             <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
@@ -292,7 +294,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       variant="outline"
                       size="icon"
                       onClick={() => setFolderBrowserOpen(true)}
-                      aria-label="Browse save folder"
+                      aria-label={t("export.browseSaveFolder")}
                     >
                       <HugeiconsIcon
                         icon={FolderSearchIcon}
@@ -307,10 +309,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                 {saveDirectory !== defaultSaveDirectory ? (
                   <>Default: {defaultSaveDirectory}</>
                 ) : (
-                  <>
-                    Paste an absolute path if the folder browser cannot reach
-                    the drive.
-                  </>
+                  <>{t("export.pasteAnAbsolutePathIfThe")}</>
                 )}
               </p>
             </div>
@@ -341,9 +340,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     </div>
                   </div>
                   {hubRepoMissing && (
-                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">
-                      Enter a Username / Org and Model Name to push to the Hub.
-                    </p>
+                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">{t("export.enterAUsernameOrgAndModel")}</p>
                   )}
 
                   <div className="flex flex-col gap-1.5">
@@ -374,9 +371,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                         onChange={(e) => onHfTokenChange(e.target.value)}
                       />
                     </InputGroup>
-                    <p className="text-ui-11 text-muted-foreground/70">
-                      Leave empty if already logged in via CLI.
-                    </p>
+                    <p className="text-ui-11 text-muted-foreground/70">{t("export.leaveEmptyIfAlreadyLoggedIn")}</p>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -389,9 +384,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     <label
                       htmlFor="export-private-repo"
                       className="text-xs font-medium cursor-pointer"
-                    >
-                      Private Repository
-                    </label>
+                    >{t("export.privateRepository")}</label>
                   </div>
                 </div>
           )}
@@ -451,9 +444,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             icon={CancelCircleIcon}
             className="mt-0.5 size-4 shrink-0"
           />
-          <span>
-            Export canceled. Training and inference were not affected.
-          </span>
+          <span>{t("export.exportCanceledTrainingAndInferenceWere")}</span>
         </div>
       )}
 
@@ -470,7 +461,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       {/* Summary */}
       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground flex flex-col gap-1">
         <div className="flex justify-between">
-          <span>Base Model</span>
+          <span>{t("export.baseModel")}</span>
           <span className="font-medium text-foreground">
             {summaryBaseModel}
           </span>
@@ -482,7 +473,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
           </span>
         </div>
         <div className="flex justify-between">
-          <span>Export Method</span>
+          <span>{t("export.exportMethod")}</span>
           <span className="font-medium text-foreground">
             {summaryMethodLabel}
           </span>
@@ -505,7 +496,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
         )}
         {summaryReap && (
           <div className="flex justify-between gap-3">
-            <span>Expert pruning</span>
+            <span>{t("export.expertPruning")}</span>
             <span className="font-medium text-foreground text-right">
               REAP, {summaryReap}
             </span>

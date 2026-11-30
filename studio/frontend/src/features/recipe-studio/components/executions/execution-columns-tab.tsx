@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactElement } from "react";
+import { useT } from "@/i18n";
 import {
   Table,
   TableBody,
@@ -19,22 +20,23 @@ type ExecutionColumnsTabProps = {
 export function ExecutionColumnsTab({
   analysisColumns,
 }: ExecutionColumnsTabProps): ReactElement {
+  const t = useT();
   return (
     <div className="mt-3 rounded-lg border p-3">
-      <p className="mb-2 text-sm font-semibold">Column statistics</p>
+      <p className="mb-2 text-sm font-semibold">{t("recipe-studio.columnStatistics")}</p>
       {analysisColumns.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No column statistics yet.</p>
+        <p className="text-xs text-muted-foreground">{t("recipe-studio.noColumnStatisticsYet")}</p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Column</TableHead>
               <TableHead>Type</TableHead>
-              <TableHead>Data type</TableHead>
+              <TableHead>{t("recipe-studio.dataType")}</TableHead>
               <TableHead>Unique</TableHead>
               <TableHead>Nulls</TableHead>
-              <TableHead>Input tok avg</TableHead>
-              <TableHead>Output tok avg</TableHead>
+              <TableHead>{t("recipe-studio.inputTokAvg")}</TableHead>
+              <TableHead>{t("recipe-studio.outputTokAvg")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

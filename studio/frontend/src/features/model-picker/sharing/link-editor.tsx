@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,7 @@ export function SharedRunConfigLinkEditor({
   pending,
   chatSearch,
 }: { pending: RunConfigRequest; chatSearch: ChatSearch | null }) {
+  const t = useT();
   const navigate = useNavigate();
   const location = useRouterState({ select: (state) => state.location });
   const routeReady = useRouterState({
@@ -116,12 +118,8 @@ export function SharedRunConfigLinkEditor({
     >
       <DialogContent className="content-start gap-5">
         <DialogHeader>
-          <DialogTitle>Choose a GGUF model</DialogTitle>
-          <DialogDescription>
-            This link contains settings without a model. Enter a Hugging Face
-            GGUF model ID, a local GGUF path on the machine running Unsloth, or
-            an Ollama reference to review the settings with that model.
-          </DialogDescription>
+          <DialogTitle>{t("model-picker.chooseAGgufModel")}</DialogTitle>
+          <DialogDescription>{t("model-picker.thisLinkContainsSettingsWithoutA")}</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-5"
@@ -137,20 +135,18 @@ export function SharedRunConfigLinkEditor({
             <label
               htmlFor="shared-run-model"
               className="block text-sm font-medium"
-            >
-              GGUF model ID or local path
-            </label>
+            >{t("model-picker.ggufModelIdOrLocalPath")}</label>
             <Input
               id="shared-run-model"
               autoComplete="off"
-              placeholder="owner/model-GGUF or local GGUF path"
+              placeholder={t("model-picker.ownerModelGgufOrLocal")}
               value={modelInput}
               onChange={(event) => setModelInput(event.target.value)}
             />
           </div>
           <div className="flex justify-end">
             <Button type="submit" disabled={!validModel}>
-              Open run settings
+              {t("chat.openRunSettings")}
             </Button>
           </div>
         </form>

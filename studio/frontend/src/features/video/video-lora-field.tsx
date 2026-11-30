@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Refresh01Icon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo, useState } from "react";
 
@@ -34,6 +35,7 @@ export function VideoLoraField({
   reloadDisabled: boolean;
   onReload: () => void;
 }) {
+  const t = useT();
   const [focusRow, setFocusRow] = useState<number | null>(null);
   const sorted = useMemo(
     () => [...catalog].sort((a, b) => Number(Boolean(b.fine_tuned)) - Number(Boolean(a.fine_tuned))),
@@ -75,7 +77,7 @@ export function VideoLoraField({
                 autoFocus={i === focusRow}
                 onFocus={i === focusRow ? () => setFocusRow(null) : undefined}
                 list={sorted.length > 0 ? "video-lora-suggestions" : undefined}
-                placeholder="LoRA id"
+                placeholder={t("video.loraId")}
                 aria-label={`LoRA ${i + 1}`}
                 spellCheck={false}
                 autoCapitalize="none"
@@ -124,7 +126,7 @@ export function VideoLoraField({
         )}
         {reloadNeeded && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-            <span>LoRAs are merged at load. Reload to apply this selection.</span>
+            <span>{t("video.lorasAreMergedAtLoad")}</span>
             <Button
               type="button"
               size="sm"
@@ -133,9 +135,7 @@ export function VideoLoraField({
               disabled={reloadDisabled}
               onClick={onReload}
             >
-              <HugeiconsIcon icon={Refresh01Icon} className="size-3.5" />
-              Reload to apply
-            </Button>
+              <HugeiconsIcon icon={Refresh01Icon} className="size-3.5" />{t("video.reloadToApply")}</Button>
           </div>
         )}
       </div>

@@ -4,6 +4,7 @@
 // Stays mounted across tab switches (__root.tsx), so `active` gates polling, popovers and the recorder.
 
 import { TestTubeOutlineIcon } from "@/lib/hugeicons-derived";
+import { useT } from "@/i18n";
 import { SparklesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MediaHeaderActions } from "@/components/media-header-actions";
@@ -269,6 +270,7 @@ export function AudioPage({
   active?: boolean;
   onInitialReady?: () => void;
 }) {
+  const t = useT();
   const initialReadySent = useRef(false);
   const isMobileShell = useIsMobileShell();
   const { pinned } = useSidebar();
@@ -1948,7 +1950,7 @@ export function AudioPage({
               // TTS/ASR use the checkpoint's own tokenizer, so any publisher's audio repo loads.
               communityModelPolicy="search-only"
               hubCapability="audio"
-              placeholder="Select audio model"
+              placeholder={t("audio.selectAudioModel")}
               open={active && selectorOpen}
               onOpenChange={(o) => setSelectorOpen(active && o)}
             />
@@ -2406,7 +2408,7 @@ export function AudioPage({
                 ) : ttsWorkflow === "convert" ? (
                   <ConvertOutput
                     {...outputProps}
-                    useAgainLabel="Use these inputs again"
+                    useAgainLabel={t("audio.useTheseInputsAgain")}
                     modelReady={pageModelLoaded}
                     recommendedModels={emptyStatePicks}
                     onPickModel={pickRecommendedModel}

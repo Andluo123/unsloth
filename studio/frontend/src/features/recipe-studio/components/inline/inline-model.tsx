@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import type { ReactElement } from "react";
 import { LocalRecipeModelSelector } from "../../dialogs/models/local-recipe-model-selector";
 import type { ModelConfig, ModelProviderConfig } from "../../types";
@@ -16,6 +17,7 @@ type InlineModelProps = {
 };
 
 export function InlineModel(props: InlineModelProps): ReactElement {
+  const t = useT();
   if (props.config.kind === "model_provider") {
     if (props.config.is_local) {
       return (
@@ -38,7 +40,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
             }
           />
         </InlineField>
-        <InlineField label="API key">
+        <InlineField label={t("recipe-studio.apiKey")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             data-reload-snapshot-sensitive
@@ -87,7 +89,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
       <InlineField label="Provider">
         <Input
           className="nodrag h-8 w-full text-xs"
-          placeholder="provider alias"
+          placeholder={t("recipe-studio.providerAlias")}
           value={modelConfig.provider}
           onChange={(event) => handleProviderChange(event.target.value)}
         />

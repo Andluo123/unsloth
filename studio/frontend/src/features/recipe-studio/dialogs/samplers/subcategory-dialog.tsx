@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { type ReactElement, useCallback, useEffect, useMemo } from "react";
+import { useT } from "@/i18n";
 import type { SamplerConfig } from "../../types";
 import { ChipInput } from "../../components/chip-input";
 import { NameField } from "../shared/name-field";
@@ -25,6 +26,7 @@ export function SubcategoryDialog({
   categoryOptions,
   onUpdate,
 }: SubcategoryDialogProps): ReactElement {
+  const t = useT();
   const parentSelectId = `${config.id}-parent-category`;
   const updateField = useCallback(
     <K extends keyof SamplerConfig>(key: K, value: SamplerConfig[K]) => {
@@ -76,9 +78,9 @@ export function SubcategoryDialog({
       <div className="space-y-3">
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Parent category column"
+            label={t("recipe-studio.parentCategoryColumn")}
             htmlFor={parentSelectId}
-            hint="Category column this block maps from."
+            hint={t("recipe-studio.categoryColumnThisBlockMaps")}
           />
           <Select
             value={config.subcategory_parent ?? ""}
@@ -90,7 +92,7 @@ export function SubcategoryDialog({
             }}
           >
             <SelectTrigger className="nodrag w-full" id={parentSelectId}>
-              <SelectValue placeholder="Select category column" />
+              <SelectValue placeholder={t("recipe-studio.selectCategoryColumn")} />
             </SelectTrigger>
             <SelectContent>
               {categoryOptions.map((option) => (
@@ -100,9 +102,7 @@ export function SubcategoryDialog({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-xs text-muted-foreground">
-            Map each parent category value to its subcategory options below.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("recipe-studio.mapEachParentCategoryValueTo")}</p>
         </div>
         {categoryValues.length > 0 && (
           <div className="grid gap-4">
@@ -132,12 +132,10 @@ export function SubcategoryDialog({
                     next[value] = list;
                     updateField("subcategory_mapping", next);
                   }}
-                  placeholder="Type subcategory and press Enter"
+                  placeholder={t("recipe-studio.typeSubcategoryAndPressEnter")}
                 />
                 {(mapping[value] ?? []).length === 0 && (
-                  <p className="mt-2 text-xs text-rose-500">
-                    Add at least 1 subcategory.
-                  </p>
+                  <p className="mt-2 text-xs text-rose-500">{t("recipe-studio.addAtLeast1Subcategory")}</p>
                 )}
               </div>
             ))}

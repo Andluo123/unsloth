@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { LazyImportBoundary } from "@/components/lazy-import-boundary";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast";
 import { Share01Icon } from "@hugeicons/core-free-icons";
@@ -40,15 +41,13 @@ export function SharedRunConfigReview({
   target,
   ...props
 }: ComponentProps<typeof ConfigReview> & { target: ModelPickTarget }) {
+  const t = useT();
   return (
     <>
       {props.imported && (
         <LazyImportBoundary
           fallback={
-            <p role="alert" className="mb-5 text-ui-12 text-muted-foreground">
-              The link settings summary could not load. Reload Unsloth and
-              reopen the link to review it.
-            </p>
+            <p role="alert" className="mb-5 text-ui-12 text-muted-foreground">{t("model-picker.theLinkSettingsSummaryCouldNot")}</p>
           }
         >
           <Suspense fallback={null}>
@@ -60,12 +59,7 @@ export function SharedRunConfigReview({
         <p
           role="status"
           className="mb-5 border-b border-border pb-5 text-pretty text-ui-12 leading-relaxed text-muted-foreground"
-        >
-          The GGUF variant could not be resolved. You can edit and share these
-          settings offline. Reopen the link when the Hugging Face model is
-          accessible before loading. To keep any edits, copy a new link with
-          Share first.
-        </p>
+        >{t("model-picker.theGgufVariantCouldNotBe")}</p>
       )}
     </>
   );

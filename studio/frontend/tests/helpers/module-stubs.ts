@@ -45,6 +45,30 @@ export function loadWithStubs<T>(
   const loaded = { exports: {} as T };
   const requireStub = (specifier: string): unknown => {
     if (specifier in stubs) return stubs[specifier];
+    // A component that translates its own text imports the hook; a rendering test only needs
+    // the English sentence a user would read, so resolve it from the shipped catalog.
+    if (specifier === "@/i18n" || specifier.startsWith("@/i18n/")) {
+      const echo = (key: string, values?: Record<string, unknown>): string => {
+        const text = englishText(key);
+        if (!values) return text;
+        return Object.entries(values).reduce(
+          (out, [name, value]) => out.replaceAll("{" + name + "}", String(value)),
+          text,
+        );
+      };
+      const mod = {
+        useT: () => echo,
+        translate: echo,
+        getLocale: () => "en",
+        useLocale: () => "en",
+        LOCALES: {},
+        isSupportedLocale: () => true,
+        formatRelativeTime: () => "",
+        messages: {},
+      };
+      // A transpiled named import may read the namespace or its `default`.
+      return { ...mod, default: mod, __esModule: true };
+    }
     // Opt-in so unrelated new imports do not break tests; off by default to keep the throw.
     if (options.relativePassthrough && specifier.startsWith(".")) {
       return loadWithStubs(resolveSibling(path, specifier), stubs, options);
@@ -57,6 +81,21 @@ export function loadWithStubs<T>(
     loaded.exports,
   );
   return loaded.exports;
+}
+
+/// The English text for a dotted key, read from the shipped baseline catalog.
+let englishCatalog: Record<string, unknown> | null = null;
+function englishText(key: string): string {
+  if (englishCatalog === null) {
+    const catalogUrl = new URL("../../src/i18n/locales/en.ts", import.meta.url);
+    englishCatalog = loadWithStubs<{ en: Record<string, unknown> }>(catalogUrl, {}).en;
+  }
+  let cursor: unknown = englishCatalog;
+  for (const segment of key.split(".")) {
+    if (cursor === null || typeof cursor !== "object") return key;
+    cursor = (cursor as Record<string, unknown>)[segment];
+  }
+  return typeof cursor === "string" ? cursor : key;
 }
 
 export function stubJsxRuntime(): Record<string, unknown> {

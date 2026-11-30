@@ -41,6 +41,8 @@ import {
   useKeyboardShortcutsStore,
 } from "./features/settings/stores/keyboard-shortcuts-store";
 import { initializeLocale } from "./i18n";
+import { localizedProblem } from "./lib/backend-error-i18n";
+import { setProblemLocalizer } from "./lib/format-fastapi-error";
 import { isTauri } from "./lib/api-base";
 import { markAppSessionStart } from "./lib/app-session-start";
 import { watchClosingDialogFocus } from "./lib/closing-dialog-focus";
@@ -161,6 +163,9 @@ function renderApp(): void {
   }
 }
 
+// Every route failure the UI shows goes through readFastApiError; binding the locale here,
+// before the first render, is what turns a coded backend failure into localized text.
+setProblemLocalizer(localizedProblem);
 const localeInitialization = initializeLocale();
 const interfaceScaleInitialization = applyInterfaceScaleBeforeFirstPaint(
   useInterfaceScaleStore.getState().scale,

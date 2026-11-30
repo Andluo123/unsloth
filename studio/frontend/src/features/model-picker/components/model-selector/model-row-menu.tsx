@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { revealCachedModel } from "@/features/chat";
+import { useT } from "@/i18n";
 import {
   DeleteConfirmDialog,
   DeleteImpactSummary,
@@ -116,6 +117,7 @@ export function ModelRowMenu({
   update?: ModelRowMenuUpdate;
   del?: ModelRowMenuDelete;
 }) {
+  const t = useT();
   const destructiveItems = items?.filter((item) => item.destructive) ?? [];
   // Null unless the owner is on the backend's own machine with a file manager.
   const revealLabel = useRevealLabel();
@@ -305,7 +307,7 @@ export function ModelRowMenu({
                 strokeWidth={1.75}
                 className="size-icon"
               />
-              <span>Reset run settings</span>
+              <span>{t("model-picker.resetRunSettings")}</span>
             </DropdownMenuItem>
           )}
           {canReveal && (

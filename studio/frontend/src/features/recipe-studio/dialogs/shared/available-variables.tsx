@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useMemo, useState } from "react";
@@ -24,6 +25,7 @@ const USER_EXPANDED_FIELDS = [
 export function AvailableVariables({
   configId,
 }: AvailableVariablesProps): ReactElement | null {
+  const t = useT();
   const [showUserFields, setShowUserFields] = useState(false);
   const configs = useRecipeStudioStore((state) => state.configs);
   const vars = getAvailableVariableEntries(configs, configId);
@@ -45,9 +47,7 @@ export function AvailableVariables({
 
   return (
     <div className="corner-squircle rounded-lg border border-border/60 px-3 py-2">
-      <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-        Available references
-      </p>
+      <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{t("recipe-studio.availableReferences")}</p>
       <div className="flex flex-wrap gap-1.5">
         {vars.map((v) => {
           const className =

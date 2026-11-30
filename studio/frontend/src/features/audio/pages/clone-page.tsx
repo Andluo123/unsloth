@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import type { ModelOption } from "@/features/model-picker/components/model-selector/types";
 import { toast } from "@/lib/toast";
@@ -53,6 +54,7 @@ function CloneInputs({
   historyClips: readonly AudioGalleryClip[];
   disabled: boolean;
 }) {
+  const t = useT();
   const setReferenceText = useAudioCloneStore(
     (state) => state.setReferenceText,
   );
@@ -112,7 +114,7 @@ function CloneInputs({
             disabled={transcriber.transcribing}
             aria-busy={transcriber.transcribing}
             onChange={(event) => setReferenceText(event.target.value)}
-            placeholder="Type the words in the clip exactly, or press Transcribe."
+            placeholder={t("audio.typeTheWordsInThe")}
             className="min-h-16"
           />
           {transcriber.error ? (
@@ -155,11 +157,11 @@ function CloneInputs({
           id={CLONE_TEXT_FIELD_ID}
           value={clone.text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Type what the voice should say…"
+          placeholder={t("audio.typeWhatTheVoiceShould")}
           className="min-h-28"
         />
         <PromptExamples
-          label="Example sentences"
+          label={t("audio.exampleSentences")}
           examples={SPEECH_TEXT_EXAMPLES}
           empty={!clone.text.trim()}
           onPick={setText}
@@ -171,7 +173,7 @@ function CloneInputs({
           label="Language"
           value={clone.language}
           onChange={setLanguage}
-          hint="The language of the text to speak. Auto lets the model detect it."
+          hint={t("audio.theLanguageOfTheText")}
         />
       ) : null}
     </AudioHistoryProvider>
@@ -316,6 +318,7 @@ export function CloneOutput({
   recommendedModels?: readonly ModelOption[];
   onPickModel?: (id: string) => void;
 }) {
+  const t = useT();
   return (
     <TtsOutput
       {...props}
@@ -327,7 +330,7 @@ export function CloneOutput({
           <RecommendedModelPicks models={recommendedModels} onPick={onPickModel} />
         )
       }
-      emptyTitle="Cloned speech will appear here"
+      emptyTitle={t("audio.clonedSpeechWillAppearHere")}
       emptyText={
         modelReady
           ? "Add a reference recording, type the text, and press Generate."

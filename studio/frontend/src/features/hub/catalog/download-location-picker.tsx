@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useIsAccountOwner } from "@/features/auth";
+import { useT } from "@/i18n";
 import { FolderBrowser } from "@/features/model-picker";
 import { pickHuggingFaceCacheDir } from "@/features/native-intents";
 import { isTauri } from "@/lib/api-base";
@@ -31,6 +32,7 @@ function folderName(path: string): string {
 }
 
 export function DownloadLocationPicker() {
+  const t = useT();
   const isOwner = useIsAccountOwner();
   const dir = useDownloadDir();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -86,13 +88,13 @@ export function DownloadLocationPicker() {
           align="end"
           className="max-w-[calc(360px*var(--ui-space-scale,1))]"
         >
-          <DropdownMenuLabel>Download to</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("hub.downloadTo")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={dir ?? MODELS_FOLDER}
             onValueChange={(value) => setDownloadDir(value || null)}
           >
             <DropdownMenuRadioItem value={MODELS_FOLDER}>
-              Models folder
+              {t("hub.modelsFolder")}
             </DropdownMenuRadioItem>
             {options.map((path) => (
               <DropdownMenuRadioItem key={path} value={path} title={path}>
@@ -105,9 +107,7 @@ export function DownloadLocationPicker() {
             onSelect={() => {
               choose().catch(() => undefined);
             }}
-          >
-            Choose folder...
-          </DropdownMenuItem>
+          >{t("hub.chooseFolder")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <FolderBrowser
@@ -115,8 +115,8 @@ export function DownloadLocationPicker() {
         onOpenChange={setBrowserOpen}
         onSelect={(path) => setDownloadDir(path)}
         initialPath={dir ?? undefined}
-        title="Choose download folder"
-        confirmLabel="Download here"
+        title={t("hub.chooseDownloadFolder")}
+        confirmLabel={t("hub.downloadHere")}
         showModelHints={false}
       />
     </>

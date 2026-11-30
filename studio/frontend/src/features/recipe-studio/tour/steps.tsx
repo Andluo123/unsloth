@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 function viewsStep(supportsEasyMode: boolean): TourStep {
   return {
@@ -9,15 +10,9 @@ function viewsStep(supportsEasyMode: boolean): TourStep {
     target: "recipe-views",
     title: supportsEasyMode ? "Three views" : "Two views",
     body: supportsEasyMode ? (
-      <>
-        Easy is a plain form, Advanced is the node graph, and Runs keeps every
-        execution with the dataset it produced.
-      </>
+      <>{translate("recipe-studio.easyIsAPlainFormAdvanced")}</>
     ) : (
-      <>
-        Editor is the node graph. Runs keeps every execution with the dataset it
-        produced.
-      </>
+      <>{translate("recipe-studio.editorIsTheNodeGraphRuns")}</>
     ),
   };
 }
@@ -26,7 +21,8 @@ const saveStep: TourStep = {
   id: "save",
   target: "recipe-save",
   title: "Save",
-  body: <>Recipes are stored on this device. Save before a long run.</>,
+  // A module-level step cannot call a hook; translate() reads the current locale directly.
+  body: <>{translate("recipe-studio.recipesAreStoredOnThis")}</>,
 };
 
 export function buildRecipeEditorTourSteps({
@@ -47,10 +43,7 @@ export function buildRecipeEditorTourSteps({
       target: "recipe-canvas",
       title: "The graph",
       body: (
-        <>
-          Each node is one step, and the wires carry rows forward. A source node
-          in, a dataset you can train on out.
-        </>
+        <>{translate("recipe-studio.eachNodeIsOneStepAnd")}</>
       ),
     },
     {
@@ -58,10 +51,7 @@ export function buildRecipeEditorTourSteps({
       target: "recipe-add-step",
       title: "Add a step",
       body: (
-        <>
-          Source data, samplers, model calls, validators and expressions. Import
-          is where a PDF or a folder of text enters the graph.
-        </>
+        <>{translate("recipe-studio.sourceDataSamplersModelCallsValidators")}</>
       ),
     },
     {
@@ -69,10 +59,7 @@ export function buildRecipeEditorTourSteps({
       target: "recipe-run",
       title: "Check and run",
       body: (
-        <>
-          Check reports broken wires and missing settings without spending
-          tokens. Run lands the result in Runs, ready for the Train page.
-        </>
+        <>{translate("recipe-studio.checkReportsBrokenWiresAndMissing")}</>
       ),
     },
   ];

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useComposerModelPickerSource } from "@/components/assistant-ui/composer-model-picker/context";
+import { useT } from "@/i18n";
 import { MascotImg, publicAssetUrl } from "@/components/mascot-img";
 import { Button } from "@/components/ui/button";
 import {
@@ -152,6 +153,7 @@ const MOCK_ROWS = [
 export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
   className,
 }) => {
+  const t = useT();
   const source = useComposerModelPickerSource();
   const dismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
   // Beside the onboarding dialog's edge it read as a doubled border.
@@ -185,9 +187,7 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
               className="glass-float-surface relative flex w-full items-center gap-4 overflow-hidden rounded-[calc(22px*var(--ui-space-scale,1))] py-5 pr-3 pl-5 text-left bg-white shadow-[var(--composer-shadow)] dark:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="relative flex min-w-0 flex-1 flex-col items-start gap-1">
-                <span className="font-heading font-semibold text-base text-foreground tracking-[-0.01em]">
-                  Meet the new model picker
-                </span>
+                <span className="font-heading font-semibold text-base text-foreground tracking-[-0.01em]">{t("components.meetTheNewModelPicker")}</span>
                 <span className="inline-flex items-center gap-1 font-medium text-primary text-xs">
                   Learn more
                   <HugeiconsIcon
@@ -246,13 +246,8 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
             <>
               <div className="mt-4 flex flex-col items-center gap-2.5 px-4 text-center">
                 <NewBadge />
-                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">
-                  Meet the new model picker
-                </DialogTitle>
-                <DialogDescription className="text-balance">
-                  The model picker now lives in the chat box, next to the send
-                  button.
-                </DialogDescription>
+                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">{t("components.meetTheNewModelPicker")}</DialogTitle>
+                <DialogDescription className="text-balance">{t("components.theModelPickerNowLivesIn")}</DialogDescription>
               </div>
               <div className="mt-8">
                 <DialogHero />
@@ -298,9 +293,7 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
                 <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">
                   How to use it
                 </DialogTitle>
-                <DialogDescription className="sr-only">
-                  Four ways to use the model picker.
-                </DialogDescription>
+                <DialogDescription className="sr-only">{t("components.fourWaysToUseTheModel")}</DialogDescription>
               </div>
               <ol className="mt-6 flex flex-col gap-2.5 rounded-[calc(22px*var(--ui-space-scale,1))] bg-muted dark:bg-muted/50 px-5 py-4 text-sm">
                 {USE_STEPS.map((step, index) => (
@@ -516,6 +509,7 @@ function useTrendingRows(): readonly HeroRow[] {
 }
 
 const DialogHero: FC = () => {
+  const t = useT();
   const rows = useTrendingRows();
   const chosen = rows[0];
   return (
@@ -581,7 +575,7 @@ const DialogHero: FC = () => {
             strokeWidth={1.75}
             className="size-3"
           />
-          <span className="flex-1">Search models to download</span>
+          <span className="flex-1">{t("components.searchModelsToDownload")}</span>
           <HugeiconsIcon
             icon={FilterMailIcon}
             strokeWidth={1.75}
@@ -648,6 +642,7 @@ const EffortMock: FC = () => (
 );
 
 const FoldHero: FC = () => {
+  const t = useT();
   const rows = useTrendingRows();
   const model = rows[0];
   return (
@@ -719,7 +714,7 @@ const FoldHero: FC = () => {
             strokeWidth={1.75}
             className="size-3"
           />
-          <span className="flex-1">Search on device models</span>
+          <span className="flex-1">{t("components.searchOnDeviceModels")}</span>
           <HugeiconsIcon
             icon={FilterMailIcon}
             strokeWidth={1.75}

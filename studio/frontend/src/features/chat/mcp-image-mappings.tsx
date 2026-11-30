@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useState } from "react";
+import { useT } from "@/i18n";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ export function McpImageMappings({
   disabled: boolean;
   connectionUnsaved: boolean;
 }) {
+  const t = useT();
   const [enabled, setEnabled] = useState(value.length > 0);
   const [options, setOptions] = useState<Option[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -78,13 +80,8 @@ export function McpImageMappings({
         className="flex cursor-pointer items-start justify-between gap-3"
       >
         <span className="space-y-0.5">
-          <span className="block text-sm font-medium">
-            Send attached images to tools
-          </span>
-          <span className="block max-w-[70ch] text-xs text-muted-foreground">
-            Images you attach go to the mapped tool field instead of the model,
-            and only after you approve each call.
-          </span>
+          <span className="block text-sm font-medium">{t("chat.sendAttachedImagesToTools")}</span>
+          <span className="block max-w-[70ch] text-xs text-muted-foreground">{t("chat.imagesYouAttachGoToThe")}</span>
         </span>
         <Switch
           className="mt-[var(--ui-title-cap-inset)]"
@@ -98,9 +95,7 @@ export function McpImageMappings({
         />
       </label>
       {enabled && !serverId ? (
-        <p className="text-xs text-muted-foreground">
-          Save this server first, then edit it to choose the image field.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("chat.saveThisServerFirstThenEdit")}</p>
       ) : null}
       {enabled && serverId ? (
         <div className="space-y-2">
@@ -133,8 +128,8 @@ export function McpImageMappings({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="base64">Raw base64</SelectItem>
-                  <SelectItem value="data_url">Data URL</SelectItem>
+                  <SelectItem value="base64">{t("chat.rawBase64")}</SelectItem>
+                  <SelectItem value="data_url">{t("chat.dataUrl")}</SelectItem>
                 </SelectContent>
               </Select>
               <Button
@@ -151,9 +146,7 @@ export function McpImageMappings({
             </div>
           ))}
           {connectionUnsaved ? (
-            <p className="text-xs text-muted-foreground">
-              Save the connection changes first, then choose the image field.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("chat.saveTheConnectionChangesFirstThen")}</p>
           ) : options === null ? (
             <Button
               type="button"
@@ -166,9 +159,7 @@ export function McpImageMappings({
               Choose image field
             </Button>
           ) : options.length === 0 ? (
-            <p className="text-xs text-muted-foreground">
-              No tool on this server takes a top-level string field.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("chat.noToolOnThisServerTakes")}</p>
           ) : addable.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               <Select
@@ -181,9 +172,9 @@ export function McpImageMappings({
               >
                 <SelectTrigger
                   className="min-w-56 flex-1"
-                  aria-label="Image field"
+                  aria-label={t("chat.imageField")}
                 >
-                  <SelectValue placeholder="Add tool / field" />
+                  <SelectValue placeholder={t("chat.addToolField")} />
                 </SelectTrigger>
                 <SelectContent>
                   {addable.map((option, index) => (

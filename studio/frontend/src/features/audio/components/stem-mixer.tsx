@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +62,7 @@ export function StemMixer({
   onSend,
   active,
 }: StemMixerProps) {
+  const t = useT();
   const [mix, dispatch] = useReducer(
     stemMixerReducer,
     INITIAL_STEM_MIXER_STATE,
@@ -125,7 +127,7 @@ export function StemMixer({
     <section
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the mixer is a keyboard target for Space/K and the arrows.
       tabIndex={0}
-      aria-label="Stem mixer"
+      aria-label={t("audio.stemMixer")}
       onKeyDown={handleKeyDown}
       className={cn(
         CLIPS_TOP_ROW,
@@ -171,8 +173,8 @@ export function StemMixer({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Download all stems"
-            title="Download all"
+            aria-label={t("audio.downloadAllStems")}
+            title={t("audio.downloadAll")}
             className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground"
             disabled={stems.some((stem) => !stem.src)}
             onClick={onDownloadAll}
@@ -186,8 +188,8 @@ export function StemMixer({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Send a stem to"
-                  title="Send to"
+                  aria-label={t("audio.sendAStemTo")}
+                  title={t("audio.sendTo")}
                   className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0 rounded-full text-muted-foreground hover:text-foreground"
                 >
                   <ArrowUpIcon strokeWidth={1.75} className="size-4" />

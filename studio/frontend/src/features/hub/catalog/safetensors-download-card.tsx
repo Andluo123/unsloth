@@ -7,6 +7,7 @@ import {
   rememberSdxlCheckpoints,
 } from "../lib/sdxl-checkpoints";
 import { imageCheckpointSelection, type ImageCheckpointFile } from "../download-manager/required-assets";
+import { useT } from "@/i18n";
 import { useHubDownloadPlan, useHubQueue } from "../download-manager/use-hub-download-queue";
 import { HubPlanProgress } from "../download-manager/hub-plan-progress";
 import { useRequiredAssetsDownload, type AssetRuntime } from "./use-required-assets-download";
@@ -94,6 +95,7 @@ export function SafetensorsDownloadCard({
   onChange?: () => void;
   assetRuntime?: AssetRuntime;
 }) {
+  const t = useT();
   const hfToken = useHfTokenStore((s) => s.token);
   const online = useOnlineStatus();
   const discoverCheckpoints =
@@ -253,7 +255,7 @@ export function SafetensorsDownloadCard({
             onOpenChange={(o) => {
               if (!o && !deleting) setDeleteRepoOpen(false);
             }}
-            title="Delete cached model?"
+            title={t("hub.deleteCachedModel")}
             deleting={deleting}
             blocked={(deleteImpact?.blocked_by.length ?? 0) > 0}
             onConfirm={() => void runDelete()}
@@ -276,7 +278,7 @@ export function SafetensorsDownloadCard({
           <span className="flex min-w-0 items-center gap-1.5 text-ui-12 text-muted-foreground">
             {checkpoint && (
               <select
-                aria-label="Image checkpoint"
+                aria-label={t("hub.imageCheckpoint")}
                 className="min-w-0 truncate rounded bg-background text-foreground"
                 value={checkpoint.filename}
                 disabled={downloading || Boolean(hubPlan) || assets.checking}
@@ -287,7 +289,7 @@ export function SafetensorsDownloadCard({
                 ))}
               </select>
             )}
-            {installed && <DotTag tone="success" label="On device" />}
+            {installed && <DotTag tone="success" label={t("hub.onDevice")} />}
             {!installed && downloading && (
               <DotTag tone="downloading" label="Downloading" />
             )}

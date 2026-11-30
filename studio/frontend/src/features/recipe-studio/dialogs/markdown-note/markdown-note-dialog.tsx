@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Slider } from "@/components/ui/slider";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReactElement } from "react";
 import type { MarkdownNoteConfig } from "../../types";
@@ -17,6 +18,7 @@ export function MarkdownNoteDialog({
   config,
   onUpdate,
 }: MarkdownNoteDialogProps): ReactElement {
+  const t = useT();
   const markdownId = `${config.id}-markdown`;
   const colorId = `${config.id}-note-color`;
   const opacity =
@@ -29,9 +31,9 @@ export function MarkdownNoteDialog({
       <NameField value={config.name} onChange={(value) => onUpdate({ name: value })} />
       <div className="grid gap-3">
         <FieldLabel
-          label="Note style"
+          label={t("recipe-studio.noteStyle")}
           htmlFor={colorId}
-          hint="Pick a color and opacity for this note block."
+          hint={t("recipe-studio.pickAColorAndOpacity")}
         />
         <div className="flex items-center gap-3">
           <input
@@ -62,7 +64,7 @@ export function MarkdownNoteDialog({
         <FieldLabel
           label="Markdown"
           htmlFor={markdownId}
-          hint="UI-only note. Not sent to backend payload recipe."
+          hint={t("recipe-studio.uiOnlyNoteNotSent")}
         />
         <Textarea
           id={markdownId}

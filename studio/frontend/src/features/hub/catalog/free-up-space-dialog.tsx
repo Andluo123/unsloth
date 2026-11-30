@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -37,6 +38,7 @@ export function FreeUpSpaceDialog({
   onOpenChange: (open: boolean) => void;
   onChange?: () => void;
 }) {
+  const t = useT();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [companions, setCompanions] = useState<OrphanCompanion[]>([]);
@@ -108,12 +110,8 @@ export function FreeUpSpaceDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[calc(520px*var(--ui-space-scale,1))]">
         <DialogHeader>
-          <DialogTitle>Free up space</DialogTitle>
-          <DialogDescription>
-            Shared model assets, such as text encoders, VAE and tokenizers, that no installed
-            model needs any more. Anything still in use by a model on this device is not listed
-            and cannot be removed here.
-          </DialogDescription>
+          <DialogTitle>{t("hub.freeUpSpace")}</DialogTitle>
+          <DialogDescription>{t("hub.sharedModelAssetsSuchAsText")}</DialogDescription>
         </DialogHeader>
         {loading ? (
           <div className="flex items-center gap-2 py-6 text-ui-13 text-muted-foreground">
@@ -122,10 +120,7 @@ export function FreeUpSpaceDialog({
         ) : error ? (
           <p className="py-6 text-ui-13 text-destructive">{error}</p>
         ) : companions.length === 0 ? (
-          <p className="py-6 text-ui-13 text-muted-foreground" data-testid="free-up-space-empty">
-            Nothing to clean up. Every cached asset is still needed by a model you have
-            installed.
-          </p>
+          <p className="py-6 text-ui-13 text-muted-foreground" data-testid="free-up-space-empty">{t("hub.nothingToCleanUpEveryCached")}</p>
         ) : (
           <ul className="flex max-h-[calc(260px*var(--ui-space-scale,1))] flex-col gap-1 overflow-y-auto py-1">
             {companions.map((companion, index) => (

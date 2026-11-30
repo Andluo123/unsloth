@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -79,6 +80,7 @@ export function ShareRunConfigDialog({
   config: PerModelConfig;
   onClose: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const config = useMemo(
     () => ({
@@ -217,21 +219,15 @@ export function ShareRunConfigDialog({
     >
       <DialogContent className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Share run settings</DialogTitle>
-          <DialogDescription>
-            Choose what to include. Omitted settings use the recipient’s
-            existing defaults. Opening a link shows the settings before running.
-          </DialogDescription>
+          <DialogTitle>{t("model-picker.shareRunSettings")}</DialogTitle>
+          <DialogDescription>{t("model-picker.chooseWhatToIncludeOmittedSettings")}</DialogDescription>
         </DialogHeader>
         <div className="@container flex min-h-0 flex-col border-y border-border/60">
           <div className="border-b border-border/60 py-2">
             {shareableModel ? (
               choice("model", "Model", includeModel, setIncludeModel, model)
             ) : (
-              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">
-                This model uses a local path. The recipient can choose their own
-                model.
-              </p>
+              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{t("model-picker.thisModelUsesALocalPath")}</p>
             )}
             {target.ggufVariant &&
               choice(
@@ -270,7 +266,7 @@ export function ShareRunConfigDialog({
             <div className="flex min-h-9 items-center justify-between gap-4">
               {isTauri ? (
                 <>
-                  <span className="text-ui-13 font-medium">Open in</span>
+                  <span className="text-ui-13 font-medium">{t("model-picker.openIn")}</span>
                   <span className="text-ui-13 text-muted-foreground">
                     Desktop
                   </span>
@@ -281,7 +277,7 @@ export function ShareRunConfigDialog({
                     htmlFor={`${id}-destination`}
                     className="text-ui-13 font-medium"
                   >
-                    Open in
+                    {t("model-picker.openIn")}
                   </label>
                   <Select value={destination} onValueChange={setDestination}>
                     <SelectTrigger id={`${id}-destination`} className="w-32">
@@ -315,7 +311,7 @@ export function ShareRunConfigDialog({
                 htmlFor={`${id}-link`}
                 className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
               >
-                <span className="sr-only">Shareable link</span>
+                <span className="sr-only">{t("model-picker.shareableLink")}</span>
                 <Textarea
                   id={`${id}-link`}
                   readOnly={true}
@@ -363,11 +359,7 @@ export function ShareRunConfigDialog({
                   settings{!isTauri && " or open in Web"}.
                 </output>
               )}
-            <p className="text-ui-12 leading-snug text-muted-foreground">
-              Anyone with the link can read the included settings. Custom text,
-              template code and file, network or tool arguments cannot be
-              shared.
-            </p>
+            <p className="text-ui-12 leading-snug text-muted-foreground">{t("model-picker.anyoneWithTheLinkCanRead")}</p>
           </div>
         </div>
       </DialogContent>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import type { Checkbox } from "@/components/ui/checkbox";
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
@@ -78,6 +79,7 @@ export default function SamplingFooter({
   defaults,
   qwenThinking,
 }: Deps) {
+  const t = useT();
   const params = store((state) => state.params);
   const modelId = params.checkpoint;
   const current = samplingPayload(params);
@@ -212,9 +214,7 @@ export default function SamplingFooter({
           <label
             htmlFor={rememberId}
             className="cursor-pointer select-none truncate text-ui-13 text-foreground"
-          >
-            Remember for this model
-          </label>
+          >{t("chat.rememberForThisModel")}</label>
         </div>
         <p
           id={statusId}

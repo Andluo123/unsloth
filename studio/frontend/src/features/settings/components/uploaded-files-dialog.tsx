@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import { formatBytes } from "@/features/hub";
 import {
   type ChatAttachmentRecord,
@@ -327,6 +328,7 @@ function errorMessage(error: unknown, fallback: string): string {
 }
 
 export function UploadedFilesView() {
+  const t = useT();
   const [ragFiles, setRagFiles] = useState<SourceLoad<UploadedDocument[]>>({
     status: "loading",
     data: [],
@@ -527,9 +529,7 @@ export function UploadedFilesView() {
       ) : rows.length === 0 &&
         ragFiles.status !== "error" &&
         chatFiles.status !== "error" ? (
-        <p className="py-8 text-center text-sm text-muted-foreground">
-          No uploaded files.
-        </p>
+        <p className="py-8 text-center text-sm text-muted-foreground">{t("settings.noUploadedFiles")}</p>
       ) : rows.length > 0 ? (
         <div>
           <div className="hidden items-center gap-3 border-b border-border/60 px-1 pb-2 text-xs font-semibold text-foreground sm:flex">
@@ -657,7 +657,7 @@ export function UploadedFilesView() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete file</AlertDialogTitle>
+            <AlertDialogTitle>{t("settings.deleteFile")}</AlertDialogTitle>
             <AlertDialogDescription>
               Delete{" "}
               <span className="font-medium text-foreground">

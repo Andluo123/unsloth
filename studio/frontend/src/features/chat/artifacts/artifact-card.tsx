@@ -18,6 +18,7 @@ import {
   useShownHtmlView,
 } from "@/features/browser";
 import { authFetch } from "@/features/auth";
+import { useT } from "@/i18n";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -152,6 +153,7 @@ export function ArtifactCard({
   kind?: ChatArtifactKind;
   lang?: ReactFenceLang;
 }) {
+  const t = useT();
   const activeThreadId = useChatRuntimeStore((state) => state.activeThreadId);
   const messageIdFromContext = useAuiState(({ message }) => message.id);
   const threadIdFromContext = useAuiState(
@@ -304,14 +306,14 @@ export function ArtifactCard({
             aria-pressed={showing}
             className="btn-fill cursor-pointer pl-3.5 pr-2.5 transition-colors focus-visible:bg-[rgb(0_0_0_/_calc(0.09*var(--contrast-wash-gain,1)))] focus-visible:outline-none disabled:cursor-default disabled:hover:bg-[rgb(0_0_0_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:disabled:hover:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]"
           >
-            Open in
+            {t("model-picker.openIn")}
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild={true}>
               <button
                 type="button"
                 disabled={isStreaming}
-                aria-label="More ways to open"
+                aria-label={t("chat.moreWaysToOpen")}
                 className="btn-fill flex cursor-pointer items-center pl-1.5 pr-2.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:bg-[rgb(0_0_0_/_calc(0.09*var(--contrast-wash-gain,1)))] focus-visible:outline-none aria-expanded:bg-[rgb(0_0_0_/_calc(0.09*var(--contrast-wash-gain,1)))] disabled:cursor-default dark:focus-visible:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))] dark:aria-expanded:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
               >
                 <HugeiconsIcon
@@ -327,13 +329,9 @@ export function ArtifactCard({
               className="min-w-56 rounded-lg p-1 [&_[data-slot=dropdown-menu-separator]]:mx-3 [&_[data-slot=dropdown-menu-separator]]:my-1.5"
             >
               <DropdownMenuItem onSelect={() => open("preview")}>
-                <MenuGlyph icon={InternetIcon} />
-                Unsloth Browser
-              </DropdownMenuItem>
+                <MenuGlyph icon={InternetIcon} />{t("chat.unslothBrowser")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={openDefault}>
-                <MenuGlyph icon={LinkSquare02Icon} />
-                Default browser
-              </DropdownMenuItem>
+                <MenuGlyph icon={LinkSquare02Icon} />{t("chat.defaultBrowser")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => open("source")}>
                 {/* </> draws small, so one size up. */}
                 <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />

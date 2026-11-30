@@ -12,12 +12,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { useHfTokenWarningStore } from "./store";
 import { useHfTokenRejectedToast } from "./use-hf-token-rejected-toast";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 export function HfTokenWarningDialog() {
+  const t = useT();
   useHfTokenRejectedToast();
   const open = useHfTokenWarningStore((state) => state.open);
   const allowAnonymous = useHfTokenWarningStore(
@@ -39,7 +41,7 @@ export function HfTokenWarningDialog() {
               <HugeiconsIcon icon={Alert02Icon} className="size-5" />
             </div>
             <div className="space-y-1 text-left">
-              <AlertDialogTitle>Hugging Face token is invalid</AlertDialogTitle>
+              <AlertDialogTitle>{t("hf-auth.huggingFaceTokenIsInvalid")}</AlertDialogTitle>
               <AlertDialogDescription>
                 {allowAnonymous
                   ? "Hugging Face rejected the saved token. Replace it to access private or gated repositories, or continue without it for public and fully downloaded models."
@@ -54,9 +56,7 @@ export function HfTokenWarningDialog() {
           </AlertDialogCancel>
           <div className="flex flex-col-reverse gap-2 sm:flex-row">
             {allowAnonymous ? (
-              <Button variant="outline" onClick={() => resolve("anonymous")}>
-                Continue without token
-              </Button>
+              <Button variant="outline" onClick={() => resolve("anonymous")}>{t("hf-auth.continueWithoutToken")}</Button>
             ) : null}
             <AlertDialogAction onClick={() => resolve("replace")}>
               Replace token

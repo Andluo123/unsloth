@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import {
   DropdownMenu,
@@ -154,6 +155,7 @@ export function TranscribeRail({
   languages: readonly { code: string; name: string }[];
   onUseSpeakersModel?: () => void;
 }) {
+  const t = useT();
   const source = useAudioTranscribeStore((state) => state.source);
   const language = useAudioTranscribeStore((state) => state.language);
   const speakerAccent = useAudioTranscribeStore((state) => state.speakerAccent);
@@ -177,9 +179,9 @@ export function TranscribeRail({
           handleRef={sourceHandle}
           onStatusChange={onSourceStatusChange}
           maxRecordSeconds={RECORDING_MAX_SECONDS}
-          expiredMessage="This upload expired. Add it again."
+          expiredMessage={t("audio.thisUploadExpiredAddIt")}
           usesFirstSeconds={null}
-          recordHint="Record up to 30 minutes, then transcribe it."
+          recordHint={t("audio.recordUpTo30Minutes")}
         />
       </div>
 
@@ -187,7 +189,7 @@ export function TranscribeRail({
         <Field
           label="Language"
           htmlFor="transcribe-language"
-          hint="Picking the spoken language helps with short or noisy clips."
+          hint={t("audio.pickingTheSpokenLanguageHelps")}
         >
           <Select
             value={languageValue}
@@ -217,7 +219,7 @@ export function TranscribeRail({
       ) : null}
 
       <Field
-        label="Speaker accent"
+        label={t("audio.speakerAccent")}
         optional
         htmlFor="transcribe-accent"
         hint={sharedHint ? undefined : switches.accent.hint}
@@ -230,7 +232,7 @@ export function TranscribeRail({
               speakerAccent: event.target.value,
             })
           }
-          placeholder="For example, Chinese-accented English"
+          placeholder={t("audio.forExampleChineseAccentedEnglish")}
           maxLength={200}
           autoComplete="off"
           spellCheck={false}
@@ -326,6 +328,7 @@ export function TranscribeOutput({
   Pick<AudioHostState, "busy" | "active" | "mode"> & {
     sendHandlersFor: TranscriptSendHandlers;
   }) {
+  const t = useT();
   const language = transcriptDetails.language ?? transcriptRecord?.language;
   const duration = transcriptDetails.duration ?? transcriptRecord?.duration;
   const sendHandlers = sendHandlersFor({
@@ -394,7 +397,7 @@ export function TranscribeOutput({
                 variant="ghost"
                 size="icon"
                 className={iconAction}
-                aria-label="Copy transcript"
+                aria-label={t("audio.copyTranscript")}
                 title="Copy"
                 onClick={handleCopyTranscript}
               >
@@ -406,7 +409,7 @@ export function TranscribeOutput({
                     variant="ghost"
                     size="icon"
                     className={iconAction}
-                    aria-label="Download transcript"
+                    aria-label={t("audio.downloadTranscript")}
                     title="Download"
                   >
                     <HugeiconsIcon icon={Download01Icon} className="size-4" />
@@ -427,8 +430,8 @@ export function TranscribeOutput({
                       variant="ghost"
                       size="icon"
                       className={iconAction}
-                      aria-label="Send transcript to"
-                      title="Send to"
+                      aria-label={t("audio.sendTranscriptTo")}
+                      title={t("audio.sendTo")}
                     >
                       <ArrowUpIcon className="size-4" />
                     </Button>
@@ -455,7 +458,7 @@ export function TranscribeOutput({
     <>
         <TranscriptGallery
           top={top}
-          emptyText="Record or upload audio, then press Transcribe. Finished transcripts are kept here."
+          emptyText={t("audio.recordOrUploadAudioThen")}
           autoSelect={!transcript && !transcribedName && busy === null}
           active={active && mode === "transcribe"}
           currentId={transcriptRecord?.id ?? null}
@@ -497,6 +500,7 @@ export function TranscribeFooter({
   modelName: string;
   progress: TranscriptProgress | null;
 }) {
+  const t = useT();
   const running = busy === "transcribing";
   const working = running || busy === "loading";
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -536,7 +540,7 @@ export function TranscribeFooter({
           </output>
           <Progress
             indeterminate
-            aria-label="Transcription in progress"
+            aria-label={t("audio.transcriptionInProgress")}
             className="h-1.5"
           />
         </>

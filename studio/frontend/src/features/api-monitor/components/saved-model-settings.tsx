@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
@@ -126,6 +127,7 @@ function describeOverride(override: ApiModelOverride): string[] {
 }
 
 export function SavedModelSettingsPanel(): ReactElement {
+  const t = useT();
   const [overrides, setOverrides] = useState<ApiModelOverrides | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorRef, errorSingle] = useSingleLine<HTMLDivElement>();
@@ -191,13 +193,8 @@ export function SavedModelSettingsPanel(): ReactElement {
   return (
     <section className="flex flex-col gap-3 pt-2">
       <div className="flex flex-col gap-1">
-        <h2 className="text-ui-16 font-semibold tracking-[-0.01em] text-foreground">
-          Saved load settings
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Requests naming these models load them with their saved Run settings.
-          Forgetting one also removes it from the picker.
-        </p>
+        <h2 className="text-ui-16 font-semibold tracking-[-0.01em] text-foreground">{t("api-monitor.savedLoadSettings")}</h2>
+        <p className="text-sm text-muted-foreground">{t("api-monitor.requestsNamingTheseModelsLoadThem")}</p>
       </div>
 
       {error ? (
@@ -249,7 +246,7 @@ export function SavedModelSettingsPanel(): ReactElement {
                   size="icon-sm"
                   className="shrink-0 text-destructive hover:text-destructive"
                   aria-label={`Forget settings for ${modelId}`}
-                  title="Forget these settings"
+                  title={t("api-monitor.forgetTheseSettings")}
                   disabled={forgetting.has(modelId)}
                   onClick={() => void forget(modelId)}
                 >

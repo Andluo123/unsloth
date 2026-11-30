@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
+import { translate } from "@/i18n";
 import type { AudioOptionSpec } from "../audio-options";
 import { AudioOptionFields } from "../audio-options-fields";
 import { formatVibeVoiceScript } from "../clone-policy";
@@ -86,10 +87,7 @@ const speakVoicePanel: AudioToolPanel<SpeakVoiceValue> = {
           family={ctx.audioFamily}
         />
       ) : (
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          The model's own voice, shaped by a voice description when you give
-          one.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.theModelSOwnVoiceShaped")}</p>
       )}
     </div>
   ),
@@ -103,10 +101,7 @@ const vibeVoiceDialoguePanel: AudioToolPanel<null> = {
     return (
       <div className="grid gap-2">
         <span className="text-ui-13 font-medium text-foreground">Dialogue</span>
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          This model reads a script with one line per speaker, such as “Speaker
-          1: Hello.” Plain text is read by Speaker 1.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.thisModelReadsAScriptWith")}</p>
         {text && script !== text ? (
           <pre className="max-h-24 overflow-auto whitespace-pre-wrap rounded-lg bg-muted px-3 py-2 font-mono text-ui-11p5 text-muted-foreground">
             {script}
@@ -150,9 +145,7 @@ const supertonicLanguagePanel: AudioToolPanel<string> = {
           ))}
         </SelectContent>
       </Select>
-      <p className="text-ui-12 leading-normal text-muted-foreground">
-        The language of the text, so it is pronounced right.
-      </p>
+      <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.theLanguageOfTheTextSo")}</p>
     </div>
   ),
 };

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Panel, useReactFlow } from "@xyflow/react";
 import { Lock } from "lucide-react";
 import { type ReactElement, useCallback } from "react";
@@ -26,6 +27,7 @@ export function ViewportControls({
   maximized,
   onToggleMaximize,
 }: ViewportControlsProps): ReactElement {
+  const t = useT();
   const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow();
 
   const handleZoomIn = useCallback(() => {
@@ -51,7 +53,7 @@ export function ViewportControls({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={handleZoomIn}
-        aria-label="Zoom in"
+        aria-label={t("recipe-studio.zoomIn")}
       >
         <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
       </Button>
@@ -61,7 +63,7 @@ export function ViewportControls({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={handleZoomOut}
-        aria-label="Zoom out"
+        aria-label={t("recipe-studio.zoomOut")}
       >
         <HugeiconsIcon icon={MinusSignIcon} className="size-4" />
       </Button>
@@ -71,7 +73,7 @@ export function ViewportControls({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={handleFitView}
-        aria-label="Center view"
+        aria-label={t("recipe-studio.centerView")}
       >
         <HugeiconsIcon icon={CenterFocusIcon} className="size-4" />
       </Button>

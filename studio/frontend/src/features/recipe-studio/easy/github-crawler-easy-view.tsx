@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -33,6 +34,7 @@ export function GithubCrawlerEasyView({
   runErrors,
   onSwitchToAdvanced,
 }: GithubCrawlerEasyViewProps): ReactElement {
+  const t = useT();
   const seedConfig = useMemo(
     () =>
       Object.values(configs).find((c): c is SeedConfig => c.kind === "seed") ??
@@ -130,7 +132,7 @@ export function GithubCrawlerEasyView({
           <HugeiconsIcon icon={GithubIcon} className="size-5" />
         </div>
         <div className="flex-1 min-w-0">
-          <h2 className="text-base font-semibold">GitHub Crawler</h2>
+          <h2 className="text-base font-semibold">{t("recipe-studio.githubCrawler")}</h2>
           <p className="text-xs text-muted-foreground">
             Crawl real GitHub issues and PRs and turn each thread into a{" "}
             <code>{"{User, Assistant}"}</code> training pair. Defaults use the
@@ -143,13 +145,13 @@ export function GithubCrawlerEasyView({
 
       <section className="space-y-3 border-t border-border/60 pt-4">
         <h3 className="text-xs font-semibold uppercase text-muted-foreground">
-          Run settings
+          {t("chat.runSettings")}
         </h3>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Rows to generate"
-              hint="How many training pairs the LLM should produce."
+              label={t("recipe-studio.rowsToGenerate")}
+              hint={t("recipe-studio.howManyTrainingPairsThe")}
             />
             <Input
               type="text"
@@ -211,7 +213,7 @@ export function GithubCrawlerEasyView({
 
       {runErrors.length > 0 && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-          <p className="font-semibold">Cannot run:</p>
+          <p className="font-semibold">{t("recipe-studio.cannotRun")}</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
             {runErrors.slice(0, 4).map((err) => (
               <li key={err}>{err}</li>

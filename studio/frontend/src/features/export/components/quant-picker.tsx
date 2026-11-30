@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import {
   InformationCircleIcon,
   LayersIcon,
@@ -29,6 +30,7 @@ export function QuantPicker({
   sizes,
   options = QUANT_OPTIONS,
 }: QuantPickerProps) {
+  const t = useT();
   const toggle = (qv: string) => {
     onChange(
       value.includes(qv) ? value.filter((q) => q !== qv) : [...value, qv],
@@ -42,9 +44,7 @@ export function QuantPicker({
           icon={LayersIcon}
           className="size-4 text-muted-foreground"
         />
-        <span className="text-xs font-medium text-muted-foreground">
-          Quantization Levels
-        </span>
+        <span className="text-xs font-medium text-muted-foreground">{t("export.quantizationLevels")}</span>
         <Tooltip disableHoverableContent={false}>
           <TooltipTrigger asChild={true}>
             <button
@@ -117,7 +117,7 @@ export function QuantPicker({
             onClick={() => onChange([])}
             className="text-ui-11 text-muted-foreground/70 hover:text-foreground transition-colors"
           >
-            Clear all
+            {t("video.clearAll")}
           </button>
         </div>
       )}

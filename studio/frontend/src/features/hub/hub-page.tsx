@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { PipelineType } from "@huggingface/hub";
+import { useT } from "@/i18n";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { matchesHubAudioTask } from "@/lib/hub-audio-task";
 import { useHfEndpoint, useHubSource } from "@/lib/hf-endpoint";
@@ -414,6 +415,7 @@ function selectedRepoMatchesRuntime(
 }
 
 export function ModelsPage() {
+  const t = useT();
   const signalReady = useAppShellReadySignal();
   const navigate = useNavigate();
   const gpu = useGpuInfo();
@@ -2190,7 +2192,7 @@ export function ModelsPage() {
   const downloadedHeader = useMemo(() => {
     return (
       <HubListHeader
-        title="On device"
+        title={t("hub.onDevice")}
         count={filteredCachedRows.length + filteredLocalRows.length}
         view={allModelsView}
         onViewChange={setAllModelsView}
@@ -2369,9 +2371,7 @@ export function ModelsPage() {
               )}
             </div>
           ) : (
-            <div className="hidden min-h-0 flex-1 items-center justify-center px-6 text-center text-ui-13 text-muted-foreground lg:flex">
-              Select a model to preview its details.
-            </div>
+            <div className="hidden min-h-0 flex-1 items-center justify-center px-6 text-center text-ui-13 text-muted-foreground lg:flex">{t("hub.selectAModelToPreviewIts")}</div>
           )
         ) : (
           detailOpen && (

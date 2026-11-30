@@ -612,7 +612,7 @@ test("the published context window reaches the row and the info box", () => {
   assert.doesNotMatch(pickers, /ctx`\]/);
   assert.doesNotMatch(marks, /formatContextLength/);
   assert.doesNotMatch(marks, /contextLength/);
-  assert.match(infoDialog, /<Field label="Context window">/);
+  assert.match(infoDialog, /<Field label={t("model-picker.contextWindow")}>/);
   assert.match(infoDialog, /tokens\(entry\.contextLength\)/);
 });
 

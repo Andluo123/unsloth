@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import type { NativeAudioInstructionsKind } from "../audio-page-policy";
 import { Field } from "./field";
@@ -83,11 +84,12 @@ export function MossLanguageField({
   audioLanguage: string;
   setAudioLanguage: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <Field
       label="Language"
       htmlFor="audio-language"
-      hint="Optional, but MOSS Local v1.5 recommends a language tag when known (for example English, Arabic, or French)."
+      hint={t("audio.optionalButMossLocalV1")}
     >
       <Input
         id="audio-language"

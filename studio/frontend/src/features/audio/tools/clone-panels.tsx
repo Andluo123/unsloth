@@ -9,6 +9,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import { ParamSlider } from "@/features/chat";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
@@ -93,23 +95,22 @@ const qwen3TimbrePanel: AudioToolPanel<TimbreOnlyValue> = {
           onCheckedChange={(timbreOnly) => onChange({ timbreOnly })}
         />
       </FieldLabel>
-      <p className="text-ui-12 leading-normal text-muted-foreground">
-        Copies the sound of the voice without the clip's words, so no transcript
-        is needed. Usually a little less close to the original.
-      </p>
+      <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.copiesTheSoundOfTheVoice")}</p>
     </div>
   ),
 };
 
 const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
   ...indexTts2EmotionLogic,
-  Component: ({ value, onChange, disabled }) => (
+  Component: ({ value, onChange, disabled }) => {
+    const t = useT();
+    return (
     <PanelSection
       title="Emotion"
-      hint="Optional. Leave it empty for the reference's own delivery."
+      hint={translate("audio.optionalLeaveItEmptyFor")}
     >
       <PillTabs
-        ariaLabel="Emotion source"
+        ariaLabel={translate("audio.emotionSource")}
         value={value.mode}
         onValueChange={(mode) =>
           onChange({ ...value, mode: mode as EmotionMode })
@@ -126,9 +127,9 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
       />
       {value.mode === "text" ? (
         <Field
-          label="Describe the emotion"
+          label={translate("audio.describeTheEmotion")}
           htmlFor="clone-emotion-text"
-          hint="A few words, such as “excited and a little nervous”."
+          hint={translate("audio.aFewWordsSuchAs")}
         >
           <Textarea
             id="clone-emotion-text"
@@ -143,8 +144,8 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
       ) : value.mode === "audio" ? (
         <AudioSourceInput
           id="clone-emotion-audio"
-          label="Emotion clip"
-          hint="Its mood is copied, not its voice."
+          label={translate("audio.emotionClip")}
+          hint={translate("audio.itsMoodIsCopiedNot")}
           value={value.source}
           onChange={(source) => onChange({ ...value, source })}
           onStatusChange={(status) => {
@@ -185,11 +186,12 @@ const indexTts2EmotionPanel: AudioToolPanel<EmotionValue> = {
         max={1}
         step={0.05}
         disabled={disabled}
-        info="How strongly the emotion colours the voice."
+        info={translate("audio.howStronglyTheEmotionColours")}
         onChange={(alpha) => onChange({ ...value, alpha })}
       />
     </PanelSection>
-  ),
+    );
+  },
 };
 
 const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
@@ -197,7 +199,7 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
   Component: ({ value, onChange, disabled }) => (
     <PanelSection
       title="Expressiveness"
-      hint="The first run with a new voice or setting takes 5 to 15 s while the model studies it."
+      hint={translate("audio.theFirstRunWithA")}
     >
       <ParamSlider
         label="Intensity"
@@ -206,7 +208,7 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
         max={2}
         step={0.05}
         disabled={disabled}
-        info="Higher is more dramatic; 0.5 is natural."
+        info={translate("audio.higherIsMoreDramatic0")}
         onChange={(exaggeration) => onChange({ ...value, exaggeration })}
       />
       <ParamSlider
@@ -216,7 +218,7 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
         max={5}
         step={0.05}
         disabled={disabled}
-        info="How closely the delivery follows the reference. Lower suits fast speakers."
+        info={translate("audio.howCloselyTheDeliveryFollows")}
         onChange={(guidance) => onChange({ ...value, guidance })}
       />
     </PanelSection>
@@ -225,7 +227,9 @@ const chatterboxExpressivenessPanel: AudioToolPanel<ExpressivenessValue> = {
 
 const cosyVoiceModePanel: AudioToolPanel<CosyVoiceModeValue> = {
   ...cosyVoiceModeLogic,
-  Component: ({ value, onChange, disabled }) => (
+  Component: ({ value, onChange, disabled }) => {
+    const t = useT();
+    return (
     <PanelSection
       title="Mode"
       hint={
@@ -258,7 +262,7 @@ const cosyVoiceModePanel: AudioToolPanel<CosyVoiceModeValue> = {
             id="clone-instruction"
             value={value.instruction}
             disabled={disabled}
-            placeholder="Speak slowly, in a calm and warm tone."
+            placeholder={translate("audio.speakSlowlyInACalm")}
             onChange={(event) =>
               onChange({ ...value, instruction: event.target.value })
             }
@@ -267,13 +271,16 @@ const cosyVoiceModePanel: AudioToolPanel<CosyVoiceModeValue> = {
         </Field>
       ) : null}
     </PanelSection>
-  ),
+    );
+  },
 };
 
 const f5SpeedDialectPanel: AudioToolPanel<SpeedDialectValue> = {
   ...f5SpeedDialectLogic,
-  Component: ({ value, onChange, disabled, specs }) => (
-    <PanelSection title="Speed and dialect">
+  Component: ({ value, onChange, disabled, specs }) => {
+    const t = useT();
+    return (
+    <PanelSection title={translate("audio.speedAndDialect")}>
       <ParamSlider
         label="Speed"
         value={value.speed}
@@ -311,7 +318,8 @@ const f5SpeedDialectPanel: AudioToolPanel<SpeedDialectValue> = {
         </div>
       ) : null}
     </PanelSection>
-  ),
+    );
+  },
 };
 
 export const CLONE_TOOL_PANELS = [

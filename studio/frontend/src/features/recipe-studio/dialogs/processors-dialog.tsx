@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Dialog, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -28,6 +29,7 @@ export function ProcessorsDialog({
   onProcessorsChange,
   container,
 }: ProcessorsDialogProps): ReactElement {
+  const t = useT();
   const schemaIndex = useMemo(
     () =>
       processors.findIndex(
@@ -77,7 +79,7 @@ export function ProcessorsDialog({
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3 corner-squircle rounded-lg border border-border/60 px-3 py-2">
             <div>
-              <p className="text-sm font-semibold">Schema transform</p>
+              <p className="text-sm font-semibold">{t("recipe-studio.schemaTransform")}</p>
               <p className="text-xs text-muted-foreground">
                 Transform final rows to target schema (post-batch).
               </p>
@@ -96,7 +98,7 @@ export function ProcessorsDialog({
                 <FieldLabel
                   label="Name"
                   htmlFor={nameId}
-                  hint="Processor name shown in graph and payload."
+                  hint={t("recipe-studio.processorNameShownInGraph")}
                 />
                 <Input
                   id={nameId}
@@ -109,7 +111,7 @@ export function ProcessorsDialog({
                 <FieldLabel
                   label="Template (JSON)"
                   htmlFor={templateId}
-                  hint="Target output schema template using Jinja references."
+                  hint={t("recipe-studio.targetOutputSchemaTemplateUsing")}
                 />
                 <Textarea
                   id={templateId}

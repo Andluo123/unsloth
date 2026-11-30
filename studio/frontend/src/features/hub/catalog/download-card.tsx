@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactNode } from "react";
+import { useT } from "@/i18n";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -130,6 +131,7 @@ export function CardDeleteButton({
   label: string;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -149,9 +151,7 @@ export function CardDeleteButton({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        Delete from device
-      </TooltipContent>
+      <TooltipContent side="top" sideOffset={4}>{t("hub.deleteFromDevice")}</TooltipContent>
     </Tooltip>
   );
 }
@@ -166,6 +166,7 @@ export function CardUpdateButton({
   /** Shows a tinted amber "update available" pill instead of the quiet icon. */
   emphasized?: boolean;
 }) {
+  const t = useT();
   if (emphasized) {
     return (
       <Tooltip>
@@ -187,9 +188,7 @@ export function CardUpdateButton({
             Update
           </button>
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>
-          A newer version is available on Hugging Face
-        </TooltipContent>
+        <TooltipContent side="top" sideOffset={4}>{t("hub.aNewerVersionIsAvailableOn")}</TooltipContent>
       </Tooltip>
     );
   }
@@ -212,9 +211,7 @@ export function CardUpdateButton({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>
-        Update from Hugging Face
-      </TooltipContent>
+      <TooltipContent side="top" sideOffset={4}>{t("hub.updateFromHuggingFace")}</TooltipContent>
     </Tooltip>
   );
 }

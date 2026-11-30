@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import type { MoeInfo } from "../api/export-api";
@@ -25,6 +26,7 @@ export function ReapCard({
   onChange: (next: ReapSettings) => void;
   disabled?: boolean;
 }) {
+  const t = useT();
   const sparsity = reapEffectiveSparsity(settings, moe) ?? settings.sparsity;
   const kept = reapKeptExperts(moe, sparsity);
   const set = (patch: Partial<ReapSettings>) =>
@@ -33,7 +35,7 @@ export function ReapCard({
     <div className="space-y-3 rounded-lg border p-3">
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-0.5">
-          <div className="text-sm font-medium">Prune experts (REAP)</div>
+          <div className="text-sm font-medium">{t("export.pruneExpertsReap")}</div>
           <div className="text-xs text-muted-foreground">
             This model routes each token to {moe.top_k} of {moe.num_experts}{" "}
             experts. REAP scores every expert on calibration chats and removes
@@ -42,7 +44,7 @@ export function ReapCard({
         </div>
         <Switch
           className="mt-[var(--ui-title-cap-inset)]"
-          aria-label="Prune experts (REAP)"
+          aria-label={t("export.pruneExpertsReap")}
           checked={settings.enabled}
           onCheckedChange={(enabled) => set({ enabled })}
           disabled={disabled}
@@ -51,7 +53,7 @@ export function ReapCard({
       {settings.enabled && (
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <div className="text-sm font-medium">Experts to remove</div>
+            <div className="text-sm font-medium">{t("export.expertsToRemove")}</div>
             <div className="flex flex-wrap gap-2">
               {REAP_SPARSITIES.map((s) => (
                 <Button
@@ -94,16 +96,13 @@ export function ReapCard({
               ))}
             </div>
             <Input
-              aria-label="Calibration dataset"
+              aria-label={t("export.calibrationDataset")}
               placeholder="mlabonne/open-perfectblend (default)"
               value={settings.dataset}
               onChange={(e) => set({ dataset: e.target.value })}
               disabled={disabled}
             />
-            <div className="text-xs text-muted-foreground">
-              Optional Hugging Face dataset with chat or text rows. Use data
-              like what the model will see, for example your training set.
-            </div>
+            <div className="text-xs text-muted-foreground">{t("export.optionalHuggingFaceDatasetWithChat")}</div>
           </div>
           <div className="text-xs text-muted-foreground">
             The model is loaded in 16-bit to score the experts, so this needs

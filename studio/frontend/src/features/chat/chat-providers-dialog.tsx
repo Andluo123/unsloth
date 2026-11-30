@@ -2128,8 +2128,8 @@ export function ChatProvidersSettings({
             size="icon-sm"
             className="-ml-2 size-8"
             onClick={closeForm}
-            aria-label="Back to connections"
-            title="Back to connections"
+            aria-label={t("chat.backToConnections")}
+            title={t("chat.backToConnections")}
           >
             <ArrowLeftIcon className="size-4" />
           </Button>
@@ -2158,9 +2158,7 @@ export function ChatProvidersSettings({
                   >
                     Connection
                   </Label>
-                  <p className="text-xs leading-snug text-muted-foreground">
-                    A provider or your own server.
-                  </p>
+                  <p className="text-xs leading-snug text-muted-foreground">{t("chat.aProviderOrYourOwnServer")}</p>
                 </div>
                 <Select
                   value={connectionPickerValue(providerType)}
@@ -2222,9 +2220,7 @@ export function ChatProvidersSettings({
                     <Label htmlFor="provider-opencode-plan" className="text-sm font-medium">
                       Plan
                     </Label>
-                    <p className="text-xs leading-snug text-muted-foreground">
-                      The same OpenCode key works for both.
-                    </p>
+                    <p className="text-xs leading-snug text-muted-foreground">{t("chat.theSameOpencodeKeyWorksFor")}</p>
                   </div>
                   <Select value={providerType} onValueChange={chooseProviderType}>
                     <SelectTrigger
@@ -2320,9 +2316,7 @@ export function ChatProvidersSettings({
                       </Button>
                     ) : null}
                     {clearApiKeyRequested ? (
-                      <p className="mt-1 text-xs text-destructive">
-                        The saved key will be removed when you save this connection.
-                      </p>
+                      <p className="mt-1 text-xs text-destructive">{t("chat.theSavedKeyWillBeRemoved")}</p>
                     ) : null}
                     {keyRejected ? (
                       <p
@@ -2345,7 +2339,7 @@ export function ChatProvidersSettings({
                     htmlFor="provider-custom-name"
                     className="text-sm font-medium"
                   >
-                    Connection name
+                    {t("recipe-studio.connectionName")}
                   </Label>
                   <Input
                     id="provider-custom-name"
@@ -2366,9 +2360,7 @@ export function ChatProvidersSettings({
                     <Label htmlFor="provider-api-type" className="text-sm font-medium">
                       API type
                     </Label>
-                    <p className="text-xs leading-snug text-muted-foreground">
-                      The endpoint your models support.
-                    </p>
+                    <p className="text-xs leading-snug text-muted-foreground">{t("chat.theEndpointYourModelsSupport")}</p>
                   </div>
                   <Select
                     value={apiType}
@@ -2384,9 +2376,9 @@ export function ChatProvidersSettings({
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="chat_completions">OpenAI Chat Completions</SelectItem>
-                      <SelectItem value="responses">OpenAI Responses</SelectItem>
-                      <SelectItem value="systemone">System One (decisions)</SelectItem>
+                      <SelectItem value="chat_completions">{t("chat.openaiChatCompletions")}</SelectItem>
+                      <SelectItem value="responses">{t("chat.openaiResponses")}</SelectItem>
+                      <SelectItem value="systemone">{t("chat.systemOneDecisions")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -2424,9 +2416,7 @@ export function ChatProvidersSettings({
                     <Label
                       htmlFor="provider-shared"
                       className="text-sm font-medium"
-                    >
-                      Share with all accounts
-                    </Label>
+                    >{t("chat.shareWithAllAccounts")}</Label>
                     <p
                       id="provider-shared-help"
                       className="text-xs text-muted-foreground"
@@ -2456,7 +2446,7 @@ export function ChatProvidersSettings({
                   htmlFor="provider-auto-compact-tokens"
                   className="text-sm font-medium"
                 >
-                  Auto-compact at
+                  {t("chat.autoCompactAt")}
                 </Label>
                 <p
                   id="provider-auto-compact-tokens-help"
@@ -2503,7 +2493,7 @@ export function ChatProvidersSettings({
                     }
                   >
                     <SelectTrigger
-                      aria-label="Auto-compact setting for"
+                      aria-label={t("chat.autoCompactSettingFor")}
                       className="h-9 w-full text-sm"
                     >
                       <SelectValue />
@@ -2513,7 +2503,7 @@ export function ChatProvidersSettings({
                         value={AUTO_COMPACT_ALL_MODELS}
                         className="rounded-full"
                       >
-                        All models
+                        {t("api-monitor.allModels")}
                       </SelectItem>
                       {autoCompactModels.map((model) => {
                         const own = readPercent(
@@ -2541,7 +2531,7 @@ export function ChatProvidersSettings({
                     onValueChange={([percent]) =>
                       setAutoCompactDraft(formatAutoCompactPercent(percent))
                     }
-                    aria-label="Auto-compact at"
+                    aria-label={t("chat.autoCompactAt")}
                     thumbValueText={(percent) => `${percent}% of the context window`}
                     className="min-w-0 flex-1"
                   />
@@ -2570,9 +2560,7 @@ export function ChatProvidersSettings({
                 <Label
                   htmlFor="provider-compaction-mode"
                   className="text-sm font-medium"
-                >
-                  When the chat is full
-                </Label>
+                >{t("chat.whenTheChatIsFull")}</Label>
                 <p
                   id="provider-compaction-mode-help"
                   className="text-xs leading-snug text-muted-foreground"
@@ -2600,9 +2588,9 @@ export function ChatProvidersSettings({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="summary">Summarize older turns</SelectItem>
-                  <SelectItem value="rolling">Drop oldest turns</SelectItem>
-                  <SelectItem value="checkpoint">Reset to latest turn</SelectItem>
+                  <SelectItem value="summary">{t("chat.summarizeOlderTurns")}</SelectItem>
+                  <SelectItem value="rolling">{t("chat.dropOldestTurns")}</SelectItem>
+                  <SelectItem value="checkpoint">{t("chat.resetToLatestTurn")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -2628,9 +2616,7 @@ export function ChatProvidersSettings({
                     <Label
                       htmlFor="provider-max-output-tokens"
                       className="text-sm font-medium"
-                    >
-                      Max Tokens limit
-                    </Label>
+                    >{t("chat.maxTokensLimit")}</Label>
                     <p
                       id="provider-max-output-tokens-help"
                       className="text-xs leading-snug text-muted-foreground"
@@ -2659,9 +2645,7 @@ export function ChatProvidersSettings({
                     <p
                       id="provider-max-output-tokens-warning"
                       className="text-xs leading-snug text-amber-700 dark:text-amber-400"
-                    >
-                      Requests may fail if the provider rejects this value.
-                    </p>
+                    >{t("chat.requestsMayFailIfTheProvider")}</p>
                   </div>
                 </div>
               ) : null}
@@ -2699,16 +2683,11 @@ export function ChatProvidersSettings({
                     <Label
                       htmlFor="provider-auto-reload-models"
                       className="text-sm font-medium"
-                    >
-                      Reload models automatically on connect
-                    </Label>
+                    >{t("chat.reloadModelsAutomaticallyOnConnect")}</Label>
                     <p
                       id="provider-auto-reload-models-help"
                       className="text-xs text-muted-foreground"
-                    >
-                      Refresh once on connect and after a disconnect while Unsloth is open.
-                      New model IDs are enabled automatically. Saved in this browser.
-                    </p>
+                    >{t("chat.refreshOnceOnConnectAndAfter")}</p>
                   </div>
                   <Switch
                     className="mt-[var(--ui-title-cap-inset)]"
@@ -2726,9 +2705,7 @@ export function ChatProvidersSettings({
                     <Label
                       htmlFor="provider-new-model-check"
                       className="text-sm font-medium"
-                    >
-                      Check for new models
-                    </Label>
+                    >{t("chat.checkForNewModels")}</Label>
                     <p
                       id="provider-new-model-check-help"
                       className="text-xs text-muted-foreground"
@@ -2766,12 +2743,8 @@ export function ChatProvidersSettings({
                 <>
                   <div className="grid grid-cols-[minmax(140px,1fr)_minmax(0,calc(320px*var(--ui-space-scale,1)))] items-start gap-4 py-3 @max-[520px]:grid-cols-1">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <Label htmlFor="provider-reasoning-support" className="text-sm font-medium">
-                        Reasoning support
-                      </Label>
-                      <p id="provider-reasoning-support-help" className="text-xs leading-snug text-muted-foreground">
-                        Turn on only if this endpoint accepts reasoning controls.
-                      </p>
+                      <Label htmlFor="provider-reasoning-support" className="text-sm font-medium">{t("chat.reasoningSupport")}</Label>
+                      <p id="provider-reasoning-support-help" className="text-xs leading-snug text-muted-foreground">{t("chat.turnOnOnlyIfThisEndpoint")}</p>
                     </div>
                     <label htmlFor="provider-reasoning-support" className="flex cursor-pointer items-center gap-2 text-sm">
                       <Checkbox
@@ -2782,19 +2755,13 @@ export function ChatProvidersSettings({
                           enabled: checked === true,
                           style: reasoningConfig?.style ?? "reasoning_effort",
                         })}
-                      />
-                      Enable reasoning controls
-                    </label>
+                      />{t("chat.enableReasoningControls")}</label>
                   </div>
                   {reasoningConfig?.enabled ? (
                     <div className="grid grid-cols-[minmax(140px,1fr)_minmax(0,calc(320px*var(--ui-space-scale,1)))] items-start gap-4 py-3 @max-[520px]:grid-cols-1">
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <Label htmlFor="provider-reasoning-style" className="text-sm font-medium">
-                          Reasoning parameter style
-                        </Label>
-                        <p className="text-xs leading-snug text-muted-foreground">
-                          The request format your endpoint supports.
-                        </p>
+                        <Label htmlFor="provider-reasoning-style" className="text-sm font-medium">{t("chat.reasoningParameterStyle")}</Label>
+                        <p className="text-xs leading-snug text-muted-foreground">{t("chat.theRequestFormatYourEndpointSupports")}</p>
                       </div>
                       <div className="mt-[var(--ui-title-cap-inset)] flex min-w-0 flex-col gap-1.5 @max-[520px]:mt-0">
                         <Select
@@ -2834,14 +2801,8 @@ export function ChatProvidersSettings({
                     <Label
                       htmlFor="provider-is-reasoning"
                       className="text-sm font-medium"
-                    >
-                      Unrecognized reasoning model
-                    </Label>
-                    <p className="text-xs leading-snug text-muted-foreground">
-                      Known models like Qwen3 and gpt-oss are detected
-                      automatically. Turn on to show a Thinking switch for any
-                      other model.
-                    </p>
+                    >{t("chat.unrecognizedReasoningModel")}</Label>
+                    <p className="text-xs leading-snug text-muted-foreground">{t("chat.knownModelsLikeQwen3AndGpt")}</p>
                   </div>
                   <label
                     htmlFor="provider-is-reasoning"
@@ -2853,9 +2814,7 @@ export function ChatProvidersSettings({
                       onCheckedChange={(checked) =>
                         setIsReasoningModel(checked === true)
                       }
-                    />
-                    Show a Thinking switch
-                  </label>
+                    />{t("chat.showAThinkingSwitch")}</label>
                 </div>
               ) : null}
             </div>
@@ -2941,7 +2900,7 @@ export function ChatProvidersSettings({
                         className="size-7 text-muted-foreground hover:text-foreground"
                         disabled={loadModelsDisabled}
                         title={loadModelsTitle ?? "Reload models"}
-                        aria-label="Reload models"
+                        aria-label={t("chat.reloadModels")}
                         onClick={() => void loadModels()}
                       >
                         {modelsLoading || catalogAutoLoading ? (
@@ -3011,9 +2970,7 @@ export function ChatProvidersSettings({
                   </div>
                 ) : isCuratedModelList && (availableModels.length > 0 || modelIdsEditable) ? (
                   <div className="space-y-3 py-3">
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Select from suggestions below or enter exact model IDs.
-                    </p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{t("chat.selectFromSuggestionsBelowOrEnter")}</p>
                     {availableModels.length > 0 ? modelChecklist(true) : null}
                     {modelIdsEditable ? (
                       <div className="space-y-2">
@@ -3122,10 +3079,7 @@ export function ChatProvidersSettings({
             </div>
           </div>
           {runsStudioToolsLocally ? (
-            <p className="-mb-1 px-1 pt-1.5 text-xs leading-snug text-muted-foreground">
-              Search, Tools and MCP run on this machine and send results to the
-              provider. Risky calls still ask first.
-            </p>
+            <p className="-mb-1 px-1 pt-1.5 text-xs leading-snug text-muted-foreground">{t("chat.searchToolsAndMcpRunOn")}</p>
           ) : null}
         </div>
       </div>
@@ -3150,20 +3104,18 @@ export function ChatProvidersSettings({
       <header className="flex max-w-[calc(760px*var(--ui-space-scale,1))] flex-wrap items-start justify-between gap-3 pe-10">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-xl font-semibold font-heading">Connections</h1>
-          <p className="text-xs text-muted-foreground">
-            Use cloud providers and your own servers in chat.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("chat.useCloudProvidersAndYourOwn")}</p>
         </div>
         {/* Top edge on the h1's cap top (text-xl at leading 1.4; Hellix: 0.322em). */}
         <div className="mt-[calc(var(--text-xl)*0.322)] flex min-w-0 flex-wrap items-center gap-2">
           <label className="flex h-9 shrink-0 items-center gap-4 rounded-full border border-border/60 px-3.5 text-xs font-medium text-foreground">
-            <span>Enable connections</span>
+            <span>{t("chat.enableConnections")}</span>
             <Switch
               className="scale-[0.88]"
               checked={connectionsEnabled}
               onCheckedChange={setConnectionsEnabled}
-              aria-label="Enable connections"
-              title="When off, all connections are disabled."
+              aria-label={t("chat.enableConnections")}
+              title={t("chat.whenOffAllConnectionsAre")}
             />
           </label>
         </div>
@@ -3171,7 +3123,7 @@ export function ChatProvidersSettings({
 
       <div className="max-w-[calc(760px*var(--ui-space-scale,1))]">
         <SettingsSection
-          title="Your connections"
+          title={t("chat.yourConnections")}
           description={`${listedProviders.length} connections · ${totalModels} models`}
           action={
             providers.length > 0 ? (
@@ -3182,7 +3134,7 @@ export function ChatProvidersSettings({
                 className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                 disabled={checkingAny || !connectionsEnabled}
                 onClick={checkAllConnections}
-                title="Check every connection now"
+                title={t("chat.checkEveryConnectionNow")}
               >
                 {checkingAny ? (
                   <Spinner className="size-3.5" data-icon="inline-start" />
@@ -3201,9 +3153,7 @@ export function ChatProvidersSettings({
           {listedProviders.length === 0 ? (
             <div className="py-3">
               <div className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-sm font-medium text-foreground">
-                  No connections yet
-                </span>
+                <span className="text-sm font-medium text-foreground">{t("chat.noConnectionsYet")}</span>
                 <span className="text-xs leading-snug text-muted-foreground">
                   {syncingProviders
                     ? "Loading your connections"
@@ -3294,9 +3244,7 @@ export function ChatProvidersSettings({
             <AlertDialogTitle>
               Delete {pendingDeleteProvider?.name ?? "connection"}?
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              This removes the connection and its saved API key.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("chat.thisRemovesTheConnectionAndIts")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -3328,6 +3276,7 @@ export function ChatProvidersDialog({
   providers,
   onProvidersChange,
 }: ChatProvidersDialogProps) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -3336,9 +3285,7 @@ export function ChatProvidersDialog({
       >
         <DialogHeader className="sr-only">
           <DialogTitle>Connections</DialogTitle>
-          <DialogDescription>
-            Use cloud providers and your own servers in chat.
-          </DialogDescription>
+          <DialogDescription>{t("chat.useCloudProvidersAndYourOwn")}</DialogDescription>
         </DialogHeader>
         <ChatProvidersSettings
           providers={providers}

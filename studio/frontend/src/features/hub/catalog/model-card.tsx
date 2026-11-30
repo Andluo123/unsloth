@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useVllmAvailable, useVllmPlatform } from "@/features/model-picker";
+import { useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -240,6 +241,7 @@ export const ModelCard = memo(function ModelCard({
   isDataset: boolean;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const vllmAvailable = useVllmAvailable();
   const vllmPlatform = useVllmPlatform();
   const support = useMemo(
@@ -305,7 +307,7 @@ export const ModelCard = memo(function ModelCard({
             <span className="truncate">{row.owner}</span>
             {row.owner.toLowerCase() === "unsloth" && (
               <span
-                aria-label="Verified Unsloth"
+                aria-label={t("hub.verifiedUnsloth")}
                 className="hub-verified-badge size-3.5 shrink-0 text-verified"
               />
             )}
@@ -319,7 +321,7 @@ export const ModelCard = memo(function ModelCard({
           {partial && !downloading && (
             <span
               role="img"
-              aria-label="Partial download"
+              aria-label={t("hub.partialDownload")}
               className="inline-block size-[calc(5px*var(--ui-space-scale,1))] rounded-full bg-status-warning"
             />
           )}
@@ -336,7 +338,7 @@ export const ModelCard = memo(function ModelCard({
           {unsupported && (
             <span
               role="img"
-              aria-label="May not be supported yet"
+              aria-label={t("hub.mayNotBeSupportedYet")}
               className="inline-block size-[calc(5px*var(--ui-space-scale,1))] rounded-full bg-status-danger"
             />
           )}

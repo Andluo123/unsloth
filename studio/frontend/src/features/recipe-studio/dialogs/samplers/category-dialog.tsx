@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,6 +50,7 @@ export function CategoryDialog({
   config,
   onUpdate,
 }: CategoryDialogProps): ReactElement {
+  const t = useT();
   const [conditionDraft, setConditionDraft] = useState("");
   const advancedOpen = config.advancedOpen === true;
   const conditionInputId = `${config.id}-conditional-rule`;
@@ -94,7 +96,7 @@ export function CategoryDialog({
         <div className="grid gap-1.5">
           <FieldLabel
             label="Values"
-            hint="Define allowed categorical values for this column."
+            hint={t("recipe-studio.defineAllowedCategoricalValuesFor")}
           />
           <ChipInput
             values={config.values ?? []}
@@ -114,7 +116,7 @@ export function CategoryDialog({
               );
               onUpdate({ values, weights });
             }}
-            placeholder="Type a value and press Enter"
+            placeholder={t("recipe-studio.typeAValueAndPress")}
           />
         </div>
       </div>
@@ -124,7 +126,7 @@ export function CategoryDialog({
       >
         <CollapsibleTrigger asChild={true}>
           <CollapsibleSectionTriggerButton
-            label="Advanced list settings"
+            label={t("recipe-studio.advancedListSettings")}
             open={advancedOpen}
           />
         </CollapsibleTrigger>
@@ -132,12 +134,10 @@ export function CategoryDialog({
             <div className="grid gap-1.5">
               <FieldLabel
                 label="Weights (optional)"
-                hint="Set selection probability per value."
+                hint={t("recipe-studio.setSelectionProbabilityPerValue")}
               />
               {(config.values ?? []).length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Add values first, then set optional weights.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.addValuesFirstThenSetOptional")}</p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {(config.values ?? []).map((value, index) => (
@@ -168,8 +168,8 @@ export function CategoryDialog({
             </div>
             <div className="flex items-center justify-between gap-2">
               <FieldLabel
-                label="Conditional params (category)"
-                hint="Override category values/weights when condition matches."
+                label={t("recipe-studio.conditionalParamsCategory")}
+                hint={t("recipe-studio.overrideCategoryValuesWeightsWhen")}
               />
               <span className="text-xs text-muted-foreground">
                 {conditionalCount} rules
@@ -240,7 +240,7 @@ export function CategoryDialog({
                       },
                     });
                   }}
-                  placeholder="Type a conditional value and press Enter"
+                  placeholder={t("recipe-studio.typeAConditionalValueAnd")}
                 />
                 <div className="grid gap-1.5">
                   <p className="text-xs font-semibold uppercase text-muted-foreground">

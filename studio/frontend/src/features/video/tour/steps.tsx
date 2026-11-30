@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { buildImagesTourSteps } from "@/features/images/tour/steps";
+import { translate } from "@/i18n";
 import type { TourStep } from "@/features/tour";
 
 const modeStep: TourStep = {
@@ -9,11 +10,7 @@ const modeStep: TourStep = {
   target: "video-mode",
   title: "Create or Train",
   body: (
-    <>
-      Create generates videos. Train fine-tunes a diffusion LoRA with the same
-      trainer as Images. Finished video LoRAs load here in Video, and image
-      LoRAs load in Images.
-    </>
+    <>{translate("video.createGeneratesVideosTrainFineTunes")}</>
   ),
 };
 
@@ -41,10 +38,7 @@ const createSteps: TourStep[] = [
     target: "video-model",
     title: "Pick a model",
     body: (
-      <>
-        Video models run locally, so check the size before you download. What
-        the model supports decides which controls appear below.
-      </>
+      <>{translate("video.videoModelsRunLocallySoCheck")}</>
     ),
   },
   {
@@ -52,10 +46,7 @@ const createSteps: TourStep[] = [
     target: "video-settings",
     title: "Settings",
     body: (
-      <>
-        Prompt, resolution, duration in frames, steps, guidance and seed.
-        Duration and resolution drive VRAM and time most, so start small.
-      </>
+      <>{translate("video.promptResolutionDurationInFramesSteps")}</>
     ),
   },
   {
@@ -63,10 +54,7 @@ const createSteps: TourStep[] = [
     target: "video-preview",
     title: "Results",
     body: (
-      <>
-        The selected clip plays here and every clip lines up below. Download it,
-        or reuse its settings for the next run.
-      </>
+      <>{translate("video.theSelectedClipPlaysHereAnd")}</>
     ),
   },
 ];

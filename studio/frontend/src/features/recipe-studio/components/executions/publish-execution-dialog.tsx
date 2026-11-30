@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import {
   CheckmarkCircle02Icon,
@@ -73,6 +74,7 @@ export function PublishExecutionDialog({
   execution,
   onPublish,
 }: PublishExecutionDialogProps): ReactElement {
+  const t = useT();
   const [repoId, setRepoId] = useState("");
   const [description, setDescription] = useState("");
   const [hfToken, setHfToken] = useState("");
@@ -182,13 +184,11 @@ export function PublishExecutionDialog({
               </div>
               <div className="space-y-1 text-center">
                 <DialogTitle>Published</DialogTitle>
-                <DialogDescription>
-                  Your dataset is live on Hugging Face.
-                </DialogDescription>
+                <DialogDescription>{t("recipe-studio.yourDatasetIsLiveOnHugging")}</DialogDescription>
               </div>
             </div>
             <div className="rounded-lg border border-border/60 bg-card/55 p-3 text-xs">
-              <p className="mb-1 text-muted-foreground">Dataset URL</p>
+              <p className="mb-1 text-muted-foreground">{t("recipe-studio.datasetUrl")}</p>
               <p className="break-all font-medium text-foreground">{publishedUrl}</p>
             </div>
             <DialogFooter>
@@ -210,15 +210,13 @@ export function PublishExecutionDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle>Publish to Hugging Face</DialogTitle>
-              <DialogDescription>
-                Create or update a dataset repo from this completed run.
-              </DialogDescription>
+              <DialogTitle>{t("recipe-studio.publishToHuggingFace")}</DialogTitle>
+              <DialogDescription>{t("recipe-studio.createOrUpdateADatasetRepo")}</DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="rounded-lg border border-border/60 bg-card/55 p-3 text-xs">
-                <p className="font-medium text-foreground">From this run</p>
+                <p className="font-medium text-foreground">{t("recipe-studio.fromThisRun")}</p>
                 <div className="mt-2 grid gap-1.5 text-muted-foreground sm:grid-cols-2">
                   <p>
                     Run: <span className="text-foreground">{runLabel}</span>
@@ -227,10 +225,7 @@ export function PublishExecutionDialog({
                     Records: <span className="text-foreground">{recordLabel}</span>
                   </p>
                 </div>
-                <p className="mt-2 text-muted-foreground">
-                  We’ll upload the generated dataset, dataset card, images, and any processor
-                  outputs from this execution.
-                </p>
+                <p className="mt-2 text-muted-foreground">{t("recipe-studio.weLlUploadTheGeneratedDataset")}</p>
               </div>
 
               <div className="space-y-1.5">
@@ -250,9 +245,7 @@ export function PublishExecutionDialog({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground" htmlFor="publish-description">
-                  About this dataset
-                </label>
+                <label className="text-sm font-medium text-foreground" htmlFor="publish-description">{t("recipe-studio.aboutThisDataset")}</label>
                 <Textarea
                   id="publish-description"
                   className="corner-squircle"
@@ -262,9 +255,7 @@ export function PublishExecutionDialog({
                   rows={4}
                   placeholder={defaultDescription || "What is this dataset for?"}
                 />
-                <p className="text-xs text-muted-foreground">
-                  This short summary is used in the dataset card on Hugging Face.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.thisShortSummaryIsUsedIn")}</p>
               </div>
 
               <div className="space-y-1.5">
@@ -297,9 +288,7 @@ export function PublishExecutionDialog({
                     disabled={publishing}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Leave empty if you're already logged in via CLI.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.leaveEmptyIfYouReAlready")}</p>
               </div>
 
               <div className="corner-squircle flex items-start gap-3 rounded-lg border border-border/60 bg-card/35 p-3">
@@ -314,12 +303,8 @@ export function PublishExecutionDialog({
                   <label
                     htmlFor="publish-private"
                     className="text-sm font-medium text-foreground"
-                  >
-                    Private dataset
-                  </label>
-                  <p className="text-xs text-muted-foreground">
-                    Only people with access can view or download the repo.
-                  </p>
+                  >{t("recipe-studio.privateDataset")}</label>
+                  <p className="text-xs text-muted-foreground">{t("recipe-studio.onlyPeopleWithAccessCanView")}</p>
                 </div>
               </div>
 

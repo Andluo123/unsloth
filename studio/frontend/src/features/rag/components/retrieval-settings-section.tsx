@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedControl } from "@/components/segmented-control";
+import { useT } from "@/i18n";
 import { InfoHint } from "@/components/ui/info-hint";
 import {
   Select,
@@ -73,6 +74,7 @@ function SliderRow({
 }
 
 export function RetrievalSettingsSection() {
+  const t = useT();
   const ragMode = useChatRuntimeStore((s) => s.ragMode);
   const setRagMode = useChatRuntimeStore((s) => s.setRagMode);
   const ragTopK = useChatRuntimeStore((s) => s.ragTopK);
@@ -96,7 +98,7 @@ export function RetrievalSettingsSection() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <span className="text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
-          Search mode
+          {t("rag.searchMode")}
         </span>
         <Select
           value={ragMode}
@@ -106,7 +108,7 @@ export function RetrievalSettingsSection() {
             icon={ChevronDownStandardIcon}
             iconClassName="size-3.5"
             className="panel-select-trigger w-full"
-            aria-label="Search mode"
+            aria-label={t("rag.searchMode")}
           >
             <SelectValue />
           </SelectTrigger>
@@ -133,7 +135,7 @@ export function RetrievalSettingsSection() {
           max={20}
           step={1}
           onValueChange={([value]) => setRagTopK(value)}
-          aria-label="Number of passages to retrieve"
+          aria-label={t("rag.numberOfPassagesToRetrieve")}
         />
       </div>
 
@@ -147,9 +149,7 @@ export function RetrievalSettingsSection() {
               larger ones. On and Off force it either way.
             </InfoHint>
           </span>
-          <span className="text-ui-12 leading-[1.3] text-muted-foreground">
-            Search attached documents before answering.
-          </span>
+          <span className="text-ui-12 leading-[1.3] text-muted-foreground">{t("rag.searchAttachedDocumentsBeforeAnswering")}</span>
         </div>
         <SegmentedControl
           value={ragAutoInject}
@@ -159,11 +159,11 @@ export function RetrievalSettingsSection() {
             { value: "off", label: "Off" },
           ]}
           onValueChange={setRagAutoInject}
-          ariaLabel="Auto-retrieve documents"
+          ariaLabel={t("rag.autoRetrieveDocuments")}
           size="compact"
         />
         <SliderRow
-          label="Auto-retrieve threshold"
+          label={t("rag.autoRetrieveThreshold")}
           value={ragAutoInjectMinScore}
           min={0}
           max={1}
@@ -178,21 +178,14 @@ export function RetrievalSettingsSection() {
         <div className="flex flex-col">
           <span className="flex items-center gap-1.5 text-ui-13 font-medium leading-[1.25] tracking-nav text-nav-fg">
             OCR scanned pages
-            <InfoHint>
-              Read scanned or image-only PDF pages at upload time using the
-              loaded vision model or local Tesseract OCR. Local OCR requires
-              installed language data. Selectable headers alone may not cover a
-              scanned page's body.
-            </InfoHint>
+            <InfoHint>{t("rag.readScannedOrImageOnlyPdf")}</InfoHint>
           </span>
-          <span className="text-ui-12 leading-[1.3] text-muted-foreground">
-            Transcribe image-only PDF pages when attaching.
-          </span>
+          <span className="text-ui-12 leading-[1.3] text-muted-foreground">{t("rag.transcribeImageOnlyPdfPagesWhen")}</span>
         </div>
         <Switch
           checked={ragOcrScanned}
           onCheckedChange={setRagOcrScanned}
-          aria-label="OCR scanned pages"
+          aria-label={t("rag.ocrScannedPages")}
           className="mt-[calc(var(--text-ui-13)*0.2615)]"
         />
       </div>
@@ -214,7 +207,7 @@ export function RetrievalSettingsSection() {
         <Switch
           checked={ragCaptionFigures}
           onCheckedChange={setRagCaptionFigures}
-          aria-label="Describe figures and charts"
+          aria-label={t("rag.describeFiguresAndCharts")}
           className="mt-[calc(var(--text-ui-13)*0.2615)]"
         />
       </div>

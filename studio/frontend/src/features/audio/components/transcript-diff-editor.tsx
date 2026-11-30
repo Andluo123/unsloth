@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { type Ref, useMemo } from "react";
@@ -28,6 +29,7 @@ export function TranscriptDiffEditor({
   textareaRef?: Ref<HTMLTextAreaElement>;
   dataTour?: string;
 }) {
+  const t = useT();
   const segments = useMemo(
     () => diffSegments(transcript, value),
     [transcript, value],
@@ -50,7 +52,7 @@ export function TranscriptDiffEditor({
         </FieldLabel>
         <div className="flex shrink-0 items-center gap-1.5">
           {changes === null ? (
-            <Badge variant="outline">Too long</Badge>
+            <Badge variant="outline">{t("audio.tooLong")}</Badge>
           ) : changes > 0 ? (
             <Badge variant="outline">
               {changes === 1 ? "1 change" : `${changes} changes`}
@@ -80,7 +82,7 @@ export function TranscriptDiffEditor({
       {segments && changes ? (
         <p
           id={diffId}
-          aria-label="Changes from the transcript"
+          aria-label={t("audio.changesFromTheTranscript")}
           className="rounded-lg bg-muted/50 px-3 py-2 text-ui-13 leading-relaxed text-foreground [overflow-wrap:anywhere]"
         >
           {segments.map((segment, index) => {

@@ -170,6 +170,7 @@ function ModelSelectorTrigger({
   placeholder?: string;
   onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
 }) {
+  const t = useT();
   const triggerTitle = currentModel?.name ?? placeholder;
   const subtitle = currentModel?.description;
   return (
@@ -197,7 +198,7 @@ function ModelSelectorTrigger({
             // A span keeps it out of the button's content model; pointer-events-none on touch.
             <span
               aria-hidden={true}
-              title="Eject model"
+              title={t("model-picker.ejectModel")}
               data-eject-hit={true}
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {

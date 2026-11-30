@@ -4,6 +4,7 @@
 "use client";
 
 import { attachmentFileKind } from "@/features/chat";
+import { useT } from "@/i18n";
 import { RagDocumentTrigger } from "@/features/rag";
 import { FileGlyph } from "@/lib/file-icon";
 import { useMemo, useState } from "react";
@@ -28,6 +29,7 @@ function PassageItem({
   /** Off when the search drew on one document: its chip already names it. */
   showFilename: boolean;
 }) {
+  const t = useT();
   const { citation, number } = passage;
   const text = passageDisplayText(citation.text, citation.filename);
   const clampable = passageNeedsClamp(text);
@@ -44,7 +46,7 @@ function PassageItem({
       <div className="flex min-w-0 items-center gap-2 text-xs">
         <span
           className="shrink-0 tabular-nums"
-          title="Its number in the search result the model was given"
+          title={t("components.itsNumberInTheSearch")}
         >
           #{number}
         </span>

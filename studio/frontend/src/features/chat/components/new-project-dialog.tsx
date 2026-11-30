@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useNavigate } from "@tanstack/react-router";
+import { useT } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,7 @@ export function NewProjectDialog({
     context: { stayedOnRoute: boolean },
   ) => void | Promise<void>;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [staged, setStaged] = useState<StagedSource[]>([]);
@@ -281,8 +283,8 @@ export function NewProjectDialog({
             autoFocus={true}
             disabled={busy || !!createdProject}
             maxLength={120}
-            placeholder="Project name"
-            aria-label="Project name"
+            placeholder={t("chat.projectName")}
+            aria-label={t("chat.projectName")}
             className="min-w-0 flex-1 bg-transparent py-4 pr-4 pl-3.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           />
         </div>

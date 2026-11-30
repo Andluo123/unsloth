@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -23,6 +24,7 @@ export function GaussianDialog({
   config,
   onUpdate,
 }: GaussianDialogProps): ReactElement {
+  const t = useT();
   const meanId = `${config.id}-gaussian-mean`;
   const stdId = `${config.id}-gaussian-std`;
   const convertId = `${config.id}-gaussian-convert`;
@@ -37,7 +39,7 @@ export function GaussianDialog({
           <FieldLabel
             label="Mean"
             htmlFor={meanId}
-            hint="Center of the normal distribution."
+            hint={t("recipe-studio.centerOfTheNormalDistribution")}
           />
           <Input
             id={meanId}
@@ -51,7 +53,7 @@ export function GaussianDialog({
           <FieldLabel
             label="Std"
             htmlFor={stdId}
-            hint="Standard deviation. must be > 0."
+            hint={t("recipe-studio.standardDeviationMustBe0")}
           />
           <Input
             id={stdId}
@@ -64,9 +66,9 @@ export function GaussianDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Convert to"
+          label={t("recipe-studio.convertTo")}
           htmlFor={convertId}
-          hint="Optionally cast sampled values before output."
+          hint={t("recipe-studio.optionallyCastSampledValuesBefore")}
         />
         <Select
           value={config.convert_to ?? "none"}
@@ -78,7 +80,7 @@ export function GaussianDialog({
           }
         >
           <SelectTrigger className="nodrag w-full" id={convertId}>
-            <SelectValue placeholder="No conversion" />
+            <SelectValue placeholder={t("recipe-studio.noConversion")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="none">None</SelectItem>

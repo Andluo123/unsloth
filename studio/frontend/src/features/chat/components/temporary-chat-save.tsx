@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -136,6 +137,7 @@ export function SaveTemporaryChatMenu({
   className?: string;
   onDiscard: () => void;
 }) {
+  const t = useT();
   const target = useSaveTarget((s) => s.target);
   const [open, setOpen] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
@@ -173,7 +175,7 @@ export function SaveTemporaryChatMenu({
                 <button
                   type="button"
                   className={cn(CHAT_MENU_TRIGGER, className)}
-                  aria-label="Chat options"
+                  aria-label={t("chat.chatOptions")}
                 >
                   <HugeiconsIcon
                     icon={MoreHorizontalIcon}
@@ -218,9 +220,7 @@ export function SaveTemporaryChatMenu({
                 icon={Copy01Icon}
                 strokeWidth={1.75}
                 className="size-icon"
-              />
-              Copy as Markdown
-            </DropdownMenuItem>
+              />{t("chat.copyAsMarkdown")}</DropdownMenuItem>
             <DropdownMenuSeparator className="mx-3" />
             <DropdownMenuItem variant="destructive" onSelect={onDiscard}>
               <HugeiconsIcon
@@ -250,13 +250,8 @@ export function SaveTemporaryChatMenu({
                 icon={BookmarkIcon}
                 strokeWidth={2}
                 className="text-foreground/80 size-4.5 shrink-0"
-              />
-              Save this chat to history?
-            </DialogTitle>
-            <DialogDescription>
-              The whole conversation is saved to your history, and new messages
-              are saved too.
-            </DialogDescription>
+              />{t("chat.saveThisChatToHistory")}</DialogTitle>
+            <DialogDescription>{t("chat.theWholeConversationIsSavedTo")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex-wrap items-center gap-2 sm:justify-between">
             <label

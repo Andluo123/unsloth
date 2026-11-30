@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { translate } from "@/i18n";
+
 export type LanAccessState = "off" | "online" | "error";
 export type LanAccessOwner = "launch" | "settings" | null;
 export type LanKeylessScope = "off" | "inference" | "full";
@@ -181,25 +183,26 @@ export function staleLanUrls(status: LanAccessStatus): string[] {
 export function keylessLanAccessDescription(
   status: LanAccessStatus | null,
 ): string {
+  // A plain function, not a component, so the locale is read directly here.
   if (!status || status.keylessScope === "off") {
-    return "Authentication is required for LAN API requests.";
+    return translate("settings.lanKeylessNeedsAuth");
   }
   if (status.blockReason === "colab") {
-    return "Colab never receives keyless access, regardless of the saved scope.";
+    return translate("settings.lanKeylessColabBlocked");
   }
   if (status.keylessScope === "full") {
-    return "Full keyless access is localhost-only and is never granted over LAN or public URLs.";
+    return translate("settings.lanKeylessFullLocalhostOnly");
   }
   const tools = status.keylessTools
-    ? " Agent tools are separately enabled."
-    : " Agent tools remain off unless separately granted.";
+    ? " " + translate("settings.lanKeylessToolsEnabled")
+    : " " + translate("settings.lanKeylessToolsOff");
   if (status.keylessLanEligible && status.publicUrls.length > 0) {
-    return `Inference can be keyless on localhost and an active private LAN, but never through the listed public URL.${tools}`;
+    return translate("settings.lanKeylessPublicUrl", { tools });
   }
   if (status.keylessLanEligible) {
-    return `Inference can be keyless on localhost and this active private LAN.${tools}`;
+    return translate("settings.lanKeylessPrivateLan", { tools });
   }
-  return `Inference is keyless on localhost; LAN callers require an active private listener.${tools}`;
+  return translate("settings.lanKeylessLocalhostOnly", { tools });
 }
 
 export const LAN_ACCESS_POLL_MS = 5000;

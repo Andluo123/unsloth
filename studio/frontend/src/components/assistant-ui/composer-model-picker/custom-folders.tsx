@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useIsAccountOwner } from "@/features/auth";
+import { useT } from "@/i18n";
 import { listRecommendedFolders } from "@/features/chat";
 import {
   type ScanFolderInfo,
@@ -33,6 +34,7 @@ const ICON_BUTTON =
   "grid size-[calc(20px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-8";
 
 function Hint({ label, children }: { label: string; children: ReactNode }) {
+  const t = useT();
   return (
     <Tooltip delayDuration={0}>
       <TooltipTrigger asChild={true}>{children}</TooltipTrigger>
@@ -50,6 +52,7 @@ export function useCustomFolders({
   enabled: boolean;
   onFoldersChange?: () => void;
 }): { actions: ReactNode; body: ReactNode } {
+  const t = useT();
   const { folders } = useScanFolders(enabled);
   const [recommended, setRecommended] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -137,10 +140,10 @@ export function useCustomFolders({
 
   const actions =
     folders.length === 0 ? null : (
-      <Hint label="Add a folder to scan for models">
+      <Hint label={t("components.addAFolderToScan")}>
         <button
           type="button"
-          aria-label="Add a custom folder"
+          aria-label={t("components.addACustomFolder")}
           onClick={() => void browse()}
           disabled={busy}
           className={cn(ICON_BUTTON, "disabled:opacity-40")}
@@ -189,7 +192,7 @@ export function useCustomFolders({
                 />
               </Hint>
             ) : null}
-            <Hint label="Remove folder">
+            <Hint label={t("components.removeFolder")}>
               <button
                 type="button"
                 onClick={() => void remove(folder)}
@@ -242,7 +245,7 @@ export function useCustomFolders({
             strokeWidth={1.75}
             className="size-[calc(14px*var(--ui-space-scale,1))] shrink-0"
           />
-          Add a folder to scan for models
+          {t("components.addAFolderToScan")}
         </button>
       ) : null}
       <FolderBrowser

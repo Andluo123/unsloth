@@ -39,5 +39,5 @@ test("only the user's own navigation moves between the list and the form", () =>
 
 test("the form's back arrow still returns to the list", () => {
   assert.match(dialog, /function closeForm\(\) \{\s*resetForm\(\);\s*setPage\("list"\);/);
-  assert.match(dialog, /onClick=\{closeForm\}\s*aria-label="Back to connections"/);
+  assert.match(dialog, /onClick=\{closeForm\}\s*aria-label={t("chat.backToConnections")}/);
 });

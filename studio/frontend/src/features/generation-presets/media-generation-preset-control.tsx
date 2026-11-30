@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import {
   Popover,
@@ -46,6 +47,7 @@ export function MediaGenerationPresetControl({
   onImportFromImage,
   onPasteParameters,
 }: MediaGenerationPresetControlProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const purpose = kind === "training" ? "image training" : `${kind} generation`;
   const [draftName, setDraftName] = useState<string | null>(null);
@@ -197,9 +199,7 @@ export function MediaGenerationPresetControl({
           <label
             htmlFor={`${kind}-generation-preset-name`}
             className="mb-2 block px-1 text-xs font-medium"
-          >
-            Save current settings
-          </label>
+          >{t("generation-presets.saveCurrentSettings")}</label>
           <div className="flex gap-2">
             <Input
               id={`${kind}-generation-preset-name`}
@@ -212,7 +212,7 @@ export function MediaGenerationPresetControl({
                   save().catch(() => undefined);
                 }
               }}
-              placeholder="Preset name"
+              placeholder={t("generation-presets.presetName")}
               maxLength={80}
               autoComplete="off"
               className="h-9 min-w-0 rounded-full bg-background"
@@ -237,9 +237,7 @@ export function MediaGenerationPresetControl({
               }}
               className="mt-3 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.75} className="size-3.5" />
-              Load settings from an image
-            </button>
+              <HugeiconsIcon icon={Upload01Icon} strokeWidth={1.75} className="size-3.5" />{t("generation-presets.loadSettingsFromAnImage")}</button>
           ) : null}
           {onPasteParameters ? (
             <button
@@ -251,9 +249,7 @@ export function MediaGenerationPresetControl({
               }}
               className="mt-1 flex h-8 w-full items-center justify-center gap-1.5 rounded-full text-xs text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
-              <HugeiconsIcon icon={ClipboardPasteIcon} strokeWidth={1.75} className="size-3.5" />
-              Paste generation parameters
-            </button>
+              <HugeiconsIcon icon={ClipboardPasteIcon} strokeWidth={1.75} className="size-3.5" />{t("generation-presets.pasteGenerationParameters")}</button>
           ) : null}
           {activeIsCustom ? (
             <button

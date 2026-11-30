@@ -1,4 +1,5 @@
 import { revealPathToken } from "../api";
+import { useT } from "@/i18n";
 import { useNativeIntentStore } from "../store";
 import type { NativeIntent } from "../types";
 import { useEffect, useState } from "react";
@@ -24,6 +25,7 @@ export function NativeModelChip({
   nativeReadsDisabled,
   onLoad,
 }: NativeModelChipProps) {
+  const t = useT();
   const clearModelIntent = useNativeIntentStore((state) => state.clearModelIntent);
   const [loading, setLoading] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -69,7 +71,7 @@ export function NativeModelChip({
 
   return (
     <div className="flex min-w-0 max-w-[calc(34rem*var(--ui-space-scale,1))] items-center gap-2 rounded-full border border-border/70 bg-muted/70 px-2.5 py-1.5 text-xs">
-      <span className="shrink-0 font-medium text-muted-foreground">Local GGUF</span>
+      <span className="shrink-0 font-medium text-muted-foreground">{t("native-intents.localGguf")}</span>
       <span className="min-w-0 flex-1 truncate" title={label}>{label}</span>
       <button
         type="button"
@@ -99,7 +101,7 @@ export function NativeModelChip({
         type="button"
         onClick={() => clearModelIntent(intent.id)}
         className="flex size-5 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
-        aria-label="Dismiss local model"
+        aria-label={t("native-intents.dismissLocalModel")}
       >
         <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
       </button>

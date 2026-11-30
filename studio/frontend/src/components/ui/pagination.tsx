@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronLeftStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import type * as React from "react";
 
 import { Button } from "@/components/ui/button";
@@ -69,9 +70,10 @@ function PaginationPrevious({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const t = useT();
   return (
     <PaginationLink
-      aria-label="Go to previous page"
+      aria-label={t("components.goToPreviousPage")}
       size="default"
       className={cn("pl-2!", className)}
       {...props}
@@ -89,9 +91,10 @@ function PaginationNext({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const t = useT();
   return (
     <PaginationLink
-      aria-label="Go to next page"
+      aria-label={t("components.goToNextPage")}
       size="default"
       className={cn("pr-2!", className)}
       {...props}
@@ -109,6 +112,7 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const t = useT();
   return (
     <span
       aria-hidden
@@ -120,7 +124,7 @@ function PaginationEllipsis({
       {...props}
     >
       <HugeiconsIcon icon={MoreHorizontalIcon} strokeWidth={2} />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{t("components.morePages")}</span>
     </span>
   );
 }

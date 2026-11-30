@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Switch } from "@/components/ui/switch";
+import { translate } from "@/i18n";
 import { FieldLabel } from "../components/field";
 import { type OverlapValue, roformerOverlapLogic } from "../separate-policy";
 import type { AudioToolPanel } from "./types";
@@ -22,11 +23,7 @@ export const roformerOverlapPanel: AudioToolPanel<OverlapValue> = {
           onCheckedChange={(overlap) => onChange({ overlap })}
         />
       </FieldLabel>
-      <p className="text-ui-12 leading-normal text-muted-foreground">
-        Runs the model over overlapping windows and blends them. Off is about
-        three times faster. Changing it reloads the model, which takes a few
-        seconds.
-      </p>
+      <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.runsTheModelOverOverlappingWindows")}</p>
     </div>
   ),
 };

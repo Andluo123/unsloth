@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { useT } from "@/i18n";
 import { consumeNativePathToken, useNativeFileDrop } from "@/features/native-intents";
 import {
   Alert02Icon,
@@ -67,6 +68,7 @@ export function UnstructuredDropZone({
   onFilesChange,
   disabled,
 }: UnstructuredDropZoneProps) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const filesRef = useRef(files);
   const blockIdRef = useRef(blockId);
@@ -254,9 +256,7 @@ export function UnstructuredDropZone({
           icon={PlusSignIcon}
           className="text-muted-foreground mb-2 size-8"
         />
-        <p className="text-muted-foreground text-sm">
-          Drop files here or click to browse
-        </p>
+        <p className="text-muted-foreground text-sm">{t("recipe-studio.dropFilesHereOrClickTo")}</p>
         <p className="text-muted-foreground/60 mt-1 text-xs">
           PDF, Word, EPUB, MOBI, Excel, PowerPoint, HTML, TXT, MD and more - up to {UNSTRUCTURED_RECIPE_UPLOAD_MAX_LABEL}{" "}
           each, {UNSTRUCTURED_RECIPE_UPLOAD_TOTAL_MAX_LABEL} total

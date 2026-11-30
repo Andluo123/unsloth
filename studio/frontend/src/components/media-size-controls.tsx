@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { ArrowLeftRightIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useState } from "react";
@@ -77,6 +78,7 @@ export function AspectRatioSelect({
   // Items listed ahead of the ratios (Video's "Match source").
   extraItems?: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-2">
       <Select
@@ -85,7 +87,7 @@ export function AspectRatioSelect({
         open={open}
         onOpenChange={onOpenChange}
       >
-        <SelectTrigger className="flex-1" aria-label="Aspect ratio">
+        <SelectTrigger className="flex-1" aria-label={t("components.aspectRatio")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -103,7 +105,7 @@ export function AspectRatioSelect({
             type="button"
             variant="secondary"
             size="icon"
-            aria-label="Flip width and height"
+            aria-label={t("components.flipWidthAndHeight")}
             onClick={onFlip}
           >
             {/* Arrows turn with the orientation, showing which way it flips. */}

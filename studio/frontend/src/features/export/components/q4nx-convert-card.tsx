@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ModelMemoryBar } from "@/components/model-memory-bar";
+import { useT } from "@/i18n";
 import { SectionBox } from "@/components/section-box";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -216,6 +217,7 @@ export function Q4nxConvertCard({
   /** Feeds the export page's summary panel; pass a stable function. */
   onSummary?: (summary: Q4nxSummary) => void;
 }) {
+  const t = useT();
   const hfToken = useHfTokenStore((s) => s.token);
   const accessToken = hfApiToken(hfToken);
   const expandQuantizations = useChatRuntimeStore((s) => s.expandQuantizations);
@@ -791,7 +793,7 @@ export function Q4nxConvertCard({
       <div className="-mr-2 flex flex-wrap items-center gap-2">
         <PillTabs
           className="[&_[role=tab]]:px-[calc(0.75rem*var(--ui-space-scale,1)_+_var(--picker-tab-pad)/2)]"
-          ariaLabel="GGUF source"
+          ariaLabel={t("export.ggufSource")}
           tabs={SOURCE_TABS}
           value={source}
           onValueChange={(next) => {
@@ -933,10 +935,7 @@ export function Q4nxConvertCard({
         </p>
       )}
       {selectedQuant && selectedPacking === "by-architecture" && (
-        <p className="text-xs text-muted-foreground">
-          Q4_K_M packs directly only for Qwen3.5 models. For any other model it
-          is dequantized and rounded again to 4-bit.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("export.q4KMPacksDirectlyOnly")}</p>
       )}
     </div>
   );
@@ -949,7 +948,7 @@ export function Q4nxConvertCard({
             type="button"
             onClick={() => setSettingsOpen(false)}
             className="nav-icon-btn -ml-2.75 shrink-0 text-nav-icon-idle hover:bg-panel-surface-hover hover:text-black dark:hover:text-white"
-            aria-label="Back to model list"
+            aria-label={t("export.backToModelList")}
           >
             <HugeiconsIcon
               icon={ChevronLeftStandardIcon}
@@ -958,9 +957,7 @@ export function Q4nxConvertCard({
             />
           </button>
           <div className="min-w-0 flex-1">
-            <div className="text-ui-10 font-semibold uppercase leading-none tracking-wider text-muted-foreground">
-              Convert settings
-            </div>
+            <div className="text-ui-10 font-semibold uppercase leading-none tracking-wider text-muted-foreground">{t("export.convertSettings")}</div>
             <div className="mt-1.5 truncate text-ui-14 font-semibold leading-tight text-foreground">
               {selectedLabel}
             </div>
@@ -971,10 +968,10 @@ export function Q4nxConvertCard({
         </div>
         <div className="space-y-5">
           <div className="flex flex-col gap-2">
-            <span className={FIELD_LABEL}>Source quant</span>
+            <span className={FIELD_LABEL}>{t("export.sourceQuant")}</span>
             {selectedRow?.listingKey ? (
               <Select value={filename} onValueChange={setFilename}>
-                <SelectTrigger className="w-full" aria-label="Source quant">
+                <SelectTrigger className="w-full" aria-label={t("export.sourceQuant")}>
                   <SelectValue placeholder="Select a file" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1065,12 +1062,12 @@ export function Q4nxConvertCard({
       dataTour={Q4NX_CARD_MARK}
       icon={CpuIcon}
       chipTint="var(--chart-1)"
-      title="Convert a GGUF to Q4NX (AMD NPU)"
-      description="Convert a Q4_K_M GGUF, or a Q4_0 or Q4_1 that matches the model's layout, to Q4NX. Only supported on AMD NPUs."
+      title={t("export.convertAGgufToQ4nx")}
+      description={t("export.convertAQ4KM")}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <span className={FIELD_LABEL}>GGUF model</span>
+          <span className={FIELD_LABEL}>{t("export.ggufModel")}</span>
           <div className="flex min-w-0 items-center gap-2">
             <Popover
               open={open}
@@ -1093,7 +1090,7 @@ export function Q4nxConvertCard({
                     : undefined
                 }
                 isLoaded={canConvert}
-                placeholder="Select GGUF model"
+                placeholder={t("export.selectGgufModel")}
                 className="min-w-0 max-w-full"
               />
               <PopoverContent
@@ -1124,8 +1121,8 @@ export function Q4nxConvertCard({
             </Popover>
             {sourceReady && (
               <ModelLoadSettingsAction
-                ariaLabel="Convert settings"
-                tooltip="Original model and save directory"
+                ariaLabel={t("export.convertSettings")}
+                tooltip={t("export.originalModelAndSaveDirectory")}
                 onConfigure={() => {
                   setSettingsOpen(true);
                   setOpen(true);

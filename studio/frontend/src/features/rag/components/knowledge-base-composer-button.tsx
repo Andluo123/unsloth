@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FileSearchIcon } from "@/lib/hugeicons-derived";
@@ -39,6 +40,7 @@ export function KnowledgeBaseComposerButton({
   /** False in Compare, which renders no files panel to show. */
   hasFilesPanel?: boolean;
 } = {}) {
+  const t = useT();
   const ragEnabled = useChatRuntimeStore((s) => s.ragEnabled);
   const setRagEnabled = useChatRuntimeStore((s) => s.setRagEnabled);
   const ragDisabled = useRagToolDisabled();
@@ -117,11 +119,11 @@ export function KnowledgeBaseComposerButton({
             className="composer-pill-btn"
             data-pill-label="Files"
             data-active={ragDisabled ? "false" : "true"}
-            aria-label="Retrieval source"
+            aria-label={t("rag.retrievalSource")}
           >
             <span
               role="button"
-              aria-label="Turn off retrieval"
+              aria-label={t("rag.turnOffRetrieval")}
               tabIndex={-1}
               onPointerDown={(e) => {
                 if (e.currentTarget.closest('[data-pill-compact="true"]')) return;
@@ -166,7 +168,7 @@ export function KnowledgeBaseComposerButton({
               <>
                 <DropdownMenuItem onSelect={() => setRagPanelHidden(false)} className="gap-2.5">
                   <FileGlyph strokeWidth={1.75} />
-                  <span className="truncate">Show files</span>
+                  <span className="truncate">{t("rag.showFiles")}</span>
                   {ragPanelFileCount > 0 ? (
                     <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-muted px-1.5 text-ui-12 font-medium tabular-nums text-muted-foreground">
                       {ragPanelFileCount}
@@ -177,7 +179,7 @@ export function KnowledgeBaseComposerButton({
               </>
             ) : null}
             <DropdownMenuLabel className="flex items-center justify-between gap-3">
-              <span className="shrink-0">Retrieve from</span>
+              <span className="shrink-0">{t("rag.retrieveFrom")}</span>
               {isOwner ? <EmbeddingModelMenuChip onOpen={() => setView("embedding")} /> : null}
             </DropdownMenuLabel>
             <DropdownMenuItem
@@ -188,7 +190,7 @@ export function KnowledgeBaseComposerButton({
                   : "relative"
               }
             >
-              <span className="truncate">This thread's documents</span>
+              <span className="truncate">{t("rag.thisThreadSDocuments")}</span>
               {ragSource.type === "thread" ? (
                 <HugeiconsIcon
                   icon={Tick02Icon}
@@ -226,17 +228,13 @@ export function KnowledgeBaseComposerButton({
                 setMenuOpen(false);
                 setDialogOpen(true);
               }}
-            >
-              Manage knowledge bases…
-            </DropdownMenuItem>
+            >{t("rag.manageKnowledgeBases")}</DropdownMenuItem>
             <DropdownMenuItem
               onSelect={() => {
                 setMenuOpen(false);
                 useSettingsDialogStore.getState().openDialog("knowledge");
               }}
-            >
-              Open Knowledge in Settings
-            </DropdownMenuItem>
+            >{t("rag.openKnowledgeInSettings")}</DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>

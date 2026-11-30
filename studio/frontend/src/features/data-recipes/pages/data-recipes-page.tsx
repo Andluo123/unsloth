@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useAppShellReadySignal } from "@/components/app-readiness";
+import { useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -330,6 +331,7 @@ function LearningRecipeCards({
 }
 
 export function DataRecipesPage(): ReactElement {
+  const t = useT();
   const signalReady = useAppShellReadySignal();
   const navigate = useNavigate();
   const { recipes, ready } = useRecipes();
@@ -442,9 +444,7 @@ export function DataRecipesPage(): ReactElement {
             <h1 className="text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">
               Data Recipes
             </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Create and manage local recipe workflows.
-            </p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{t("data-recipes.createAndManageLocalRecipeWorkflows")}</p>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild={true}>
@@ -471,9 +471,7 @@ export function DataRecipesPage(): ReactElement {
                   setLearningDialogOpen(true);
                 }}
               >
-                <HugeiconsIcon icon={CookBookIcon} className="size-4" />
-                Start from Learning Recipe
-              </DropdownMenuItem>
+                <HugeiconsIcon icon={CookBookIcon} className="size-4" />{t("data-recipes.startFromLearningRecipe")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -488,11 +486,8 @@ export function DataRecipesPage(): ReactElement {
                 <EmptyMedia variant="icon">
                   <HugeiconsIcon icon={CookBookIcon} className="size-5" />
                 </EmptyMedia>
-                <EmptyTitle>No recipes yet</EmptyTitle>
-                <EmptyDescription>
-                  Browse Learning Recipes below to understand how recipe
-                  workflows work.
-                </EmptyDescription>
+                <EmptyTitle>{t("data-recipes.noRecipesYet")}</EmptyTitle>
+                <EmptyDescription>{t("data-recipes.browseLearningRecipesBelowToUnderstand")}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent className="max-w-6xl 4xl:max-w-none items-stretch">
                 <LearningRecipeCards
@@ -527,7 +522,7 @@ export function DataRecipesPage(): ReactElement {
                           {recipe.name}
                         </p>
                         {recipe.learningRecipeId ? (
-                          <Badge variant="outline">Learning Recipe</Badge>
+                          <Badge variant="outline">{t("data-recipes.learningRecipe")}</Badge>
                         ) : null}
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -554,12 +549,8 @@ export function DataRecipesPage(): ReactElement {
           )
         ) : (
           <div className="mt-8 rounded-2xl border border-border/70 bg-card px-6 py-10 text-center">
-            <p className="text-sm font-medium text-foreground">
-              Loading recipes
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Fetching your saved recipes and learning templates.
-            </p>
+            <p className="text-sm font-medium text-foreground">{t("data-recipes.loadingRecipes")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("data-recipes.fetchingYourSavedRecipesAndLearning")}</p>
           </div>
         )}
       </main>
@@ -570,10 +561,8 @@ export function DataRecipesPage(): ReactElement {
           overlayClassName="bg-background/45"
         >
           <DialogHeader>
-            <DialogTitle>Learning Recipes</DialogTitle>
-            <DialogDescription>
-              Start from a prebuilt recipe to learn patterns, then edit and run.
-            </DialogDescription>
+            <DialogTitle>{t("data-recipes.learningRecipes")}</DialogTitle>
+            <DialogDescription>{t("data-recipes.startFromAPrebuiltRecipeTo")}</DialogDescription>
           </DialogHeader>
           <LearningRecipeCards
             onSelect={(template) => {

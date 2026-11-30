@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 import { Clock01Icon } from "@hugeicons/core-free-icons";
 import type { FC, ReactNode } from "react";
 
@@ -37,6 +38,8 @@ export const CompactionDivider: FC<
     | { truncation?: undefined; pending: true; onCancel?: () => void }
   ) & { className?: string; /** A cloud connection summarizes instead of starting a checkpoint. */ cloud?: boolean }
 > = ({ truncation, pending, onCancel, className, cloud }) => {
+  // Before the early returns below, so the hook order is stable across renders.
+  const t = useT();
   if (pending) {
     return (
       <DividerRule
@@ -89,11 +92,11 @@ export const CompactionDivider: FC<
           value={dropped}
         />
         {recalled > 0 && (
-          <DetailRow label="Passages recalled" value={recalled} />
+          <DetailRow label={t("components.passagesRecalled")} value={recalled} />
         )}
         {before !== undefined && after !== undefined && (
           <DetailRow
-            label="Prompt tokens"
+            label={t("components.promptTokens")}
             value={`${before.toLocaleString()} → ${after.toLocaleString()}`}
           />
         )}

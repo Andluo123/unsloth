@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactNode } from "react";
+import { useT } from "@/i18n";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Input } from "@/components/ui/input";
 import {
@@ -85,6 +86,7 @@ export function HiresControls({
   width: number;
   height: number;
 }) {
+  const t = useT();
   const target = hiresTargetSize(width, height, choice.scale, capability.max_side);
   const upscaler = effectiveUpscaler(choice, capability);
   const minDenoise = hiresMinDenoiseFor(choice, capability);
@@ -92,8 +94,8 @@ export function HiresControls({
     <div className="flex flex-col gap-2 pt-2">
       <div className="flex items-center justify-between">
         <Label
-          label="Hires fix"
-          hint="Render, enlarge, then redraw the enlarged image at a denoise, in one run (AUTOMATIC1111 Hires. fix, ComfyUI 2-pass). Adds detail a single pass at the large size would not."
+          label={t("images.hiresFix")}
+          hint={t("images.renderEnlargeThenRedrawThe")}
         />
         <Switch
           checked={choice.enabled}
@@ -109,15 +111,15 @@ export function HiresControls({
                 : { ...choice, enabled },
             )
           }
-          aria-label="Hires fix"
+          aria-label={t("images.hiresFix")}
         />
       </div>
       {choice.enabled && (
         <div className="flex flex-col gap-2 rounded-lg border border-border/60 p-2">
           <div className="flex items-center justify-between gap-2">
-            <Label label="Upscale by" hint="Output size is the base size times this factor, rounded to a multiple of 16." />
+            <Label label={t("images.upscaleBy")} hint={t("images.outputSizeIsTheBase")} />
             <NumberInput
-              ariaLabel="Hires upscale by"
+              ariaLabel={t("images.hiresUpscaleBy")}
               value={choice.scale}
               min={1}
               max={4}
@@ -135,7 +137,7 @@ export function HiresControls({
               }
             />
             <NumberInput
-              ariaLabel="Hires denoise"
+              ariaLabel={t("images.hiresDenoise")}
               value={choice.denoise}
               min={minDenoise}
               max={1}
@@ -144,9 +146,9 @@ export function HiresControls({
             />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <Label label="Hires steps" hint="Exactly how many steps the second pass runs. Empty uses the base Steps." />
+            <Label label={t("images.hiresSteps")} hint={t("images.exactlyHowManyStepsThe")} />
             <NumberInput
-              ariaLabel="Hires steps"
+              ariaLabel={t("images.hiresSteps")}
               value={choice.steps}
               placeholder="Same"
               min={1}
@@ -159,7 +161,7 @@ export function HiresControls({
           <div className="flex items-center justify-between gap-2">
             <Label
               label="Upscaler"
-              hint="Latent enlarges the latents (SDXL), Lanczos the pixels, R-ESRGAN runs an upscaling model first (downloaded on first use)."
+              hint={t("images.latentEnlargesTheLatentsSdxl")}
             />
             <Select
               value={upscaler}
@@ -168,7 +170,7 @@ export function HiresControls({
                 onChange({ ...next, denoise: Math.max(next.denoise, hiresMinDenoiseFor(next, capability)) });
               }}
             >
-              <SelectTrigger className="h-8 w-44 text-xs" aria-label="Hires upscaler">
+              <SelectTrigger className="h-8 w-44 text-xs" aria-label={t("images.hiresUpscaler")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -182,7 +184,7 @@ export function HiresControls({
           </div>
           {hiresGuidanceSupported(capability) && (
             <div className="flex items-center justify-between gap-2">
-              <Label label="Hires CFG" hint="Guidance for the second pass. Empty uses the base guidance." />
+              <Label label={t("images.hiresCfg")} hint={t("images.guidanceForTheSecondPass")} />
               <NumberInput
                 ariaLabel="Hires CFG"
                 value={choice.guidance}
@@ -194,7 +196,7 @@ export function HiresControls({
               />
             </div>
           )}
-          <p className="text-xs text-muted-foreground" aria-label="Hires output size">
+          <p className="text-xs text-muted-foreground" aria-label={t("images.hiresOutputSize")}>
             {width}x{height} {"->"} {target.width}x{target.height}
           </p>
         </div>
@@ -212,13 +214,14 @@ export function UpscaleModelField({
   value: string | null;
   onChange: (id: string | null) => void;
 }) {
+  const t = useT();
   if (!models || models.length === 0) return null;
   const current = value && models.some((m) => m.id === value) ? value : "lanczos";
   return (
     <div className="flex items-center justify-between gap-2 pt-2">
       <Label
         label="Upscaler"
-        hint="Lanczos resizes the pixels. A model upscaler (R-ESRGAN) enlarges first and keeps edges sharper; it downloads on first use."
+        hint={t("images.lanczosResizesThePixelsA")}
       />
       <Select value={current} onValueChange={(id) => onChange(id === "lanczos" ? null : id)}>
         <SelectTrigger className="h-8 w-44 text-xs" aria-label="Upscaler">

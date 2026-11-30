@@ -4,6 +4,7 @@
 // System prompt and output cap reuse Chat's per-model memory under the same checkpoint id.
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -71,6 +72,7 @@ export function ConnectedModelSettingsDialog({
   /** The connection's own output cap, which lowers the model's documented one. */
   connectionMaxOutputTokens?: number | null;
 }) {
+  const t = useT();
   const remembered = useChatRuntimeStore(
     (state) => state.paramsByModel[checkpointId],
   );
@@ -166,9 +168,7 @@ export function ConnectedModelSettingsDialog({
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{displayName} settings</DialogTitle>
-          <DialogDescription>
-            Model defaults. Chats with their own system prompt keep it.
-          </DialogDescription>
+          <DialogDescription>{t("model-picker.modelDefaultsChatsWithTheirOwn")}</DialogDescription>
         </DialogHeader>
 
         {rememberParamsPerModel ? null : (
@@ -181,7 +181,7 @@ export function ConnectedModelSettingsDialog({
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="connected-model-system-prompt">System prompt</Label>
+            <Label htmlFor="connected-model-system-prompt">{t("model-picker.systemPrompt")}</Label>
             <Textarea
               id="connected-model-system-prompt"
               value={systemPrompt}
@@ -211,13 +211,13 @@ export function ConnectedModelSettingsDialog({
 
           {efforts.length > 0 ? (
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="connected-model-effort">Reasoning effort</Label>
+              <Label htmlFor="connected-model-effort">{t("model-picker.reasoningEffort")}</Label>
               <Select value={effort} onValueChange={setEffortDraft}>
                 <SelectTrigger id="connected-model-effort" className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={FOLLOW_CHAT}>Follow chat</SelectItem>
+                  <SelectItem value={FOLLOW_CHAT}>{t("model-picker.followChat")}</SelectItem>
                   {efforts.map((level) => (
                     <SelectItem key={level} value={level}>
                       {level}

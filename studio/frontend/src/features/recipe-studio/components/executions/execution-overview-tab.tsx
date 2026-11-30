@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactElement, RefObject, UIEvent } from "react";
+import { useT } from "@/i18n";
 import {
   Database01Icon,
   Database02Icon,
@@ -78,6 +79,7 @@ export function ExecutionOverviewTab({
   terminalRef,
   onTerminalScroll,
 }: ExecutionOverviewTabProps): ReactElement {
+  const t = useT();
   const sourceProgress = execution.source_progress;
 
   return (
@@ -87,7 +89,7 @@ export function ExecutionOverviewTab({
           <div className="grid gap-3 md:grid-cols-2">
             <div className="h-full rounded-xl border border-border/60 bg-card/55 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">Run summary</p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.runSummary")}</p>
                 <HugeiconsIcon
                   icon={Database01Icon}
                   className="size-4 text-muted-foreground"
@@ -105,11 +107,11 @@ export function ExecutionOverviewTab({
                   <span className="font-semibold">{runDuration}</span>
                 </p>
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Columns analyzed</span>
+                  <span className="text-muted-foreground">{t("recipe-studio.columnsAnalyzed")}</span>
                   <span className="font-semibold">{formatMetricValue(columnCount)}</span>
                 </p>
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Final stage</span>
+                  <span className="text-muted-foreground">{t("recipe-studio.finalStage")}</span>
                   <span className="truncate font-semibold">{execution.stage ?? "--"}</span>
                 </p>
               </div>
@@ -125,16 +127,16 @@ export function ExecutionOverviewTab({
               <div className="space-y-1.5 text-xs">
                 {llmColumnCount > 0 && (
                   <p className="flex items-center justify-between gap-3">
-                    <span className="text-muted-foreground">LLM columns</span>
+                    <span className="text-muted-foreground">{t("recipe-studio.llmColumns")}</span>
                     <span className="font-semibold">{formatMetricValue(llmColumnCount)}</span>
                   </p>
                 )}
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Null rate</span>
+                  <span className="text-muted-foreground">{t("recipe-studio.nullRate")}</span>
                   <span className="font-semibold">{nullRate?.toFixed(1) ?? "--"}%</span>
                 </p>
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Side-effect columns</span>
+                  <span className="text-muted-foreground">{t("recipe-studio.sideEffectColumns")}</span>
                   <span className="font-semibold">{formatMetricValue(sideEffects.length)}</span>
                 </p>
                 {sideEffects.length > 0 && (
@@ -149,7 +151,7 @@ export function ExecutionOverviewTab({
                   </div>
                 )}
                 <p className="flex items-center justify-between gap-3">
-                  <span className="text-muted-foreground">Low uniqueness flags</span>
+                  <span className="text-muted-foreground">{t("recipe-studio.lowUniquenessFlags")}</span>
                   <span className="font-semibold">
                     {formatMetricValue(lowUniquenessColumns.length)}
                   </span>
@@ -176,11 +178,11 @@ export function ExecutionOverviewTab({
           {(llmColumnCount > 0 || modelUsageRows.length > 0) && (
             <div className="rounded-lg border border-border/60 bg-card/55 p-3">
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">Model usage</p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.modelUsage")}</p>
                 <HugeiconsIcon icon={Flag02Icon} className="size-4 text-muted-foreground" />
               </div>
               {modelUsageRows.length === 0 ? (
-                <p className="text-xs text-muted-foreground">No model usage yet.</p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.noModelUsageYet")}</p>
               ) : (
                 <div className="overflow-hidden rounded-md border border-border/60 bg-card/50">
                   <Table>
@@ -214,7 +216,7 @@ export function ExecutionOverviewTab({
       {sourceProgress?.source === "github" && (
         <div className="rounded-lg border border-border/60 bg-card/55 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Source data</p>
+            <p className="text-xs text-muted-foreground">{t("recipe-studio.sourceData")}</p>
             <HugeiconsIcon icon={GithubIcon} className="size-4 text-muted-foreground" />
           </div>
           <p className="text-sm font-medium text-foreground">
@@ -244,7 +246,7 @@ export function ExecutionOverviewTab({
               </span>
             </p>
             <p className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground">Rate remaining</span>
+              <span className="text-muted-foreground">{t("recipe-studio.rateRemaining")}</span>
               <span className="font-semibold">
                 {formatMetricValue(sourceProgress.rate_remaining)}
               </span>
@@ -254,7 +256,7 @@ export function ExecutionOverviewTab({
       )}
       <div className="overflow-hidden rounded-xl corner-squircle border">
         <div className="flex items-center justify-between border-b px-3 py-2">
-          <p className="text-sm font-semibold">Terminal output</p>
+          <p className="text-sm font-semibold">{t("recipe-studio.terminalOutput")}</p>
           <p className="text-xs text-muted-foreground">{terminalLines.length} lines</p>
         </div>
         <div

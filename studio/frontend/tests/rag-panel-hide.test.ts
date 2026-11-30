@@ -21,7 +21,7 @@ test("the panel X hides the panel instead of turning RAG off", () => {
 test("a project chat with RAG off can hide its project sources panel (#13876)", () => {
   const off = bar.slice(bar.indexOf("if (!ragEnabled) {"), bar.indexOf("const busy = projectUnresolved;"));
   assert.match(off, /\{projectDocuments\.length > 0 && !ragPanelHidden \? \(/);
-  assert.match(off, /onClose=\{\(\) => setRagPanelHidden\(true\)\}\n\s*closeLabel="Hide sources"/);
+  assert.match(off, /onClose=\{\(\) => setRagPanelHidden\(true\)\}\n\s*closeLabel={t("rag.hideSources")}/);
 });
 
 test("turning RAG on, picking a source or switching chats shows the panel again", () => {

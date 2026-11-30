@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -126,6 +127,7 @@ export function ConnectionModelList({
   onSelectAll: () => void;
   onClear: () => void;
 }) {
+  const t = useT();
   // Subscribed so the names and facts follow a catalog refresh or a fresh listing.
   useSyncExternalStore(
     subscribeModelCatalog,
@@ -247,7 +249,7 @@ export function ConnectionModelList({
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
             placeholder={`Search ${totalCount} models`}
-            aria-label="Search models"
+            aria-label={t("chat.searchModels")}
             className="h-control pl-9"
           />
         </div>
@@ -310,9 +312,7 @@ export function ConnectionModelList({
           )}
         >
           {rows.length === 0 && !grouped ? (
-            <li className="px-3 py-2.5 text-xs text-muted-foreground">
-              No matching models
-            </li>
+            <li className="px-3 py-2.5 text-xs text-muted-foreground">{t("chat.noMatchingModels")}</li>
           ) : (
             <>
               {recentRows.map(renderRow)}

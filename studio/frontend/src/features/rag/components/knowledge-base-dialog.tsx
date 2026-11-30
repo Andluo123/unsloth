@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronLeftStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   Edit03Icon,
@@ -113,6 +114,7 @@ export function KnowledgeBaseManager({
   renderHeader,
   frame = (content) => content,
 }: KnowledgeBaseManagerProps) {
+  const t = useT();
   const [kbs, setKbs] = useState<KnowledgeBase[]>([]);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -314,10 +316,12 @@ export function KnowledgeBaseManager({
       {frame(
         <>
           {renderHeader(
-            view.kind === "documents" ? view.kb.name : "Knowledge bases",
             view.kind === "documents"
-              ? "Upload documents to index for retrieval in chat."
-              : "Group documents into a reusable knowledge base for chat retrieval.",
+              ? view.kb.name
+              : t("rag.knowledgeBasesTitle"),
+            view.kind === "documents"
+              ? t("rag.uploadDocumentsToIndex")
+              : t("rag.knowledgeBaseDescription"),
             view.kind === "documents",
           )}
 
@@ -336,7 +340,7 @@ export function KnowledgeBaseManager({
                   id="kb-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Product docs"
+                  placeholder={t("rag.eGProductDocs")}
                 />
               </div>
               <div className="grid gap-2">
@@ -345,7 +349,7 @@ export function KnowledgeBaseManager({
                   id="kb-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional. What this knowledge base contains."
+                  placeholder={t("rag.optionalWhatThisKnowledgeBase")}
                   rows={3}
                 />
               </div>
@@ -369,9 +373,7 @@ export function KnowledgeBaseManager({
                   disabled={ragUnavailable}
                   title={ragUnavailableHint}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                  New knowledge base
-                </Button>
+                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("rag.newKnowledgeBase")}</Button>
               </div>
               {loading ? (
                 <div className="flex justify-center py-6">
@@ -383,9 +385,7 @@ export function KnowledgeBaseManager({
                   {ragUnavailableReason ?? "Knowledge bases are unavailable."}
                 </div>
               ) : kbs.length === 0 ? (
-                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">
-                  No knowledge bases yet.
-                </div>
+                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{t("rag.noKnowledgeBasesYet")}</div>
               ) : (
                 <ul className="flex max-h-[60dvh] flex-col divide-y overflow-y-auto scroll-rounded rounded-xl border">
                   {kbs.map((kb) => (
@@ -396,7 +396,7 @@ export function KnowledgeBaseManager({
                       <button
                         type="button"
                         onClick={() => openDocuments(kb)}
-                        title="Open to add or remove documents"
+                        title={t("rag.openToAddOrRemove")}
                         className="-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         <span className="block min-w-0 flex-1">
@@ -422,7 +422,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => startEdit(kb)}
-                          aria-label="Rename knowledge base"
+                          aria-label={t("rag.renameKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
                         </Button>
@@ -431,7 +431,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => setConfirmingDelete(kb)}
-                          aria-label="Delete knowledge base"
+                          aria-label={t("rag.deleteKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
                         </Button>
@@ -452,7 +452,7 @@ export function KnowledgeBaseManager({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete knowledge base</AlertDialogTitle>
+            <AlertDialogTitle>{t("rag.deleteKnowledgeBase")}</AlertDialogTitle>
             <AlertDialogDescription>
               Delete{" "}
               <span className="font-medium text-foreground">
@@ -491,6 +491,7 @@ function KnowledgeBaseDocuments({
   onUploadsStarted: () => void;
   onBack: () => void;
 }) {
+  const t = useT();
   const lister = useCallback(() => listKnowledgeBaseDocuments(kb.id), [kb.id]);
   const { documents, loading, uploading, refresh, upload, remove, retry, canRetry } =
     useRagDocuments({ type: "kb", kbId: kb.id }, lister);
@@ -525,9 +526,7 @@ function KnowledgeBaseDocuments({
     >
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={onBack}>
-          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />
-          All knowledge bases
-        </Button>
+          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />{t("rag.allKnowledgeBases")}</Button>
         <Button size="sm" onClick={() => fileInputRef.current?.click()}>
           {uploading ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
           Upload
@@ -556,10 +555,7 @@ function KnowledgeBaseDocuments({
             dragging &&
               "border-wash-30 bg-wash-3 dark:border-wash-60 dark:bg-wash-5 text-foreground",
           )}
-        >
-          No documents yet. Upload or drop documents, spreadsheets, slides,
-          e-books, email, text or code.
-        </div>
+        >{t("rag.noDocumentsYetUploadOrDrop")}</div>
       ) : (
         <div
           className={cn(

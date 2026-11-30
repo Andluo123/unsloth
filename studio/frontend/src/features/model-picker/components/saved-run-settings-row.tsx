@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -95,6 +96,7 @@ export function RunSettingsPicker({
   onNamingSubmit,
   onDelete,
 }: RunSettingsPickerProps) {
+  const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
   const isNaming = naming !== null;
   useEffect(() => {
@@ -192,7 +194,7 @@ export function RunSettingsPicker({
         <DropdownMenuTrigger asChild={true} disabled={disabled}>
           <button
             type="button"
-            aria-label="Run settings for this model"
+            aria-label={t("model-picker.runSettingsForThisModel")}
             className="flex h-9 w-full min-w-0 items-center justify-between gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--foreground)_calc(15%*var(--contrast-edge-gain,1)),transparent)] bg-background px-3.5 text-left text-ui-13 font-medium text-foreground outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
           >
             <span className="min-w-0 truncate">
@@ -220,9 +222,7 @@ export function RunSettingsPicker({
           {sets.length > 0 && (
             <>
               <DropdownMenuSeparator className={SEPARATOR} />
-              <DropdownMenuLabel className={SECTION}>
-                Custom settings
-              </DropdownMenuLabel>
+              <DropdownMenuLabel className={SECTION}>{t("model-picker.customSettings")}</DropdownMenuLabel>
             </>
           )}
           {sets.map((entry) => (
@@ -298,7 +298,7 @@ export function RunSettingsPicker({
       {onEditName && (
         <button
           type="button"
-          aria-label="Rename this setting"
+          aria-label={t("model-picker.renameThisSetting")}
           title="Rename"
           disabled={disabled}
           onClick={onEditName}

@@ -15,6 +15,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -53,6 +54,7 @@ export function ValidatorDialog({
   config,
   onUpdate,
 }: ValidatorDialogProps): ReactElement {
+  const t = useT();
   const configs = useRecipeStudioStore((state) => state.configs);
   const targetColumnId = `${config.id}-target-column`;
   const oxcModeId = `${config.id}-oxc-mode`;
@@ -112,8 +114,8 @@ export function ValidatorDialog({
   return (
     <div className="space-y-4">
       <NameField
-        label="Check name"
-        hint="Name used for this check in the canvas and run results."
+        label={t("recipe-studio.checkName")}
+        hint={t("recipe-studio.nameUsedForThisCheck")}
         value={config.name}
         onChange={(value) => onUpdate({ name: value })}
       />
@@ -155,7 +157,7 @@ export function ValidatorDialog({
           }}
         >
           <SelectTrigger className="nodrag w-full" id={targetColumnId}>
-            <SelectValue placeholder="Select code column" />
+            <SelectValue placeholder={t("recipe-studio.selectCodeColumn")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NONE_VALUE}>None</SelectItem>
@@ -182,9 +184,9 @@ export function ValidatorDialog({
         <div className="grid gap-3">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Check mode"
+              label={t("recipe-studio.checkMode")}
               htmlFor={oxcModeId}
-              hint="Choose whether to check syntax, lint rules, or both."
+              hint={t("recipe-studio.chooseWhetherToCheckSyntax")}
             />
             <div ref={oxcModeAnchorRef}>
               <Combobox
@@ -203,11 +205,11 @@ export function ValidatorDialog({
                 <ComboboxInput
                   id={oxcModeId}
                   className="nodrag w-full"
-                  placeholder="Select validation mode"
+                  placeholder={t("recipe-studio.selectValidationMode")}
                   readOnly={true}
                 />
                 <ComboboxContent anchor={oxcModeAnchorRef}>
-                  <ComboboxEmpty>No modes available</ComboboxEmpty>
+                  <ComboboxEmpty>{t("recipe-studio.noModesAvailable")}</ComboboxEmpty>
                   <ComboboxList>
                     {(mode: string) => (
                       <ComboboxItem key={mode} value={mode}>
@@ -221,9 +223,9 @@ export function ValidatorDialog({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Code shape"
+              label={t("recipe-studio.codeShape")}
               htmlFor={oxcCodeShapeId}
-              hint="Choose whether the code should be treated like a full file or a smaller snippet."
+              hint={t("recipe-studio.chooseWhetherTheCodeShould")}
             />
             <div ref={oxcCodeShapeAnchorRef}>
               <Combobox
@@ -242,11 +244,11 @@ export function ValidatorDialog({
                 <ComboboxInput
                   id={oxcCodeShapeId}
                   className="nodrag w-full"
-                  placeholder="Select code shape"
+                  placeholder={t("recipe-studio.selectCodeShape")}
                   readOnly={true}
                 />
                 <ComboboxContent anchor={oxcCodeShapeAnchorRef}>
-                  <ComboboxEmpty>No code-shape options</ComboboxEmpty>
+                  <ComboboxEmpty>{t("recipe-studio.noCodeShapeOptions")}</ComboboxEmpty>
                   <ComboboxList>
                     {(shape: string) => (
                       <ComboboxItem key={shape} value={shape}>
@@ -266,16 +268,16 @@ export function ValidatorDialog({
       >
         <CollapsibleTrigger asChild={true}>
           <CollapsibleSectionTriggerButton
-            label="Advanced check settings"
+            label={t("recipe-studio.advancedCheckSettings")}
             open={advancedOpen}
           />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Batch size"
+              label={t("recipe-studio.batchSize")}
               htmlFor={batchSizeId}
-              hint="How many records to check at a time."
+              hint={t("recipe-studio.howManyRecordsToCheck")}
             />
             <Input
               id={batchSizeId}

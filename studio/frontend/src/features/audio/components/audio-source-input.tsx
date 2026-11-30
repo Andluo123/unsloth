@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Progress } from "@/components/ui/progress";
 import { InfoHint } from "@/components/ui/info-hint";
 import {
@@ -178,6 +179,7 @@ export function AudioSourceInput({
   idealSeconds?: readonly [number, number];
   headerAction?: ReactNode;
 }) {
+  const t = useT();
   const active = useContext(AudioActiveContext);
   const source = useAudioSource({ value, onChange, maxRecordSeconds, active });
   const history = useContext(AudioHistoryContext);
@@ -368,7 +370,7 @@ export function AudioSourceInput({
                   status.progress === null ? undefined : status.progress * 100
                 }
                 indeterminate={status.progress === null}
-                aria-label="Upload progress"
+                aria-label={t("audio.uploadProgress")}
                 className="h-1"
               />
               <output
@@ -381,9 +383,7 @@ export function AudioSourceInput({
               </output>
             </div>
           ) : status.phase === "loading" ? (
-            <output className="text-ui-11p5 text-muted-foreground">
-              Loading the clip…
-            </output>
+            <output className="text-ui-11p5 text-muted-foreground">{t("audio.loadingTheClip")}</output>
           ) : usesFirstSeconds !== null &&
             durationS !== null &&
             durationS > usesFirstSeconds ? (
@@ -447,7 +447,7 @@ export function AudioSourceInput({
               )}
             >
               <HugeiconsIcon icon={PlusSignIcon} className="size-5" />
-              <span>Drop audio or choose a file</span>
+              <span>{t("audio.dropAudioOrChooseA")}</span>
             </button>
           ) : null}
           {tab === "record" || recording ? (
@@ -494,9 +494,7 @@ export function AudioSourceInput({
           ) : null}
           {tab === "history" && !recording ? (
             history.length === 0 ? (
-              <p className="text-ui-12 leading-snug text-muted-foreground">
-                No clips yet. Audio you generate, such as speech or music, shows up here.
-              </p>
+              <p className="text-ui-12 leading-snug text-muted-foreground">{t("audio.noClipsYetAudioYouGenerate")}</p>
             ) : (
               <ul className="hover-scrollbar grid min-w-0 max-h-[calc(196px*var(--ui-space-scale,1))] grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto">
                 {history.map((clip) => (

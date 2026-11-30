@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon, ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ function LocalGgufVariantList({
   selectedVariant?: string | null;
   onSelect: (variant: string) => void;
 }): ReactElement {
+  const t = useT();
   const [variants, setVariants] = useState<GgufVariantDetail[] | null>(null);
   const [defaultVariant, setDefaultVariant] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -179,9 +181,7 @@ function LocalGgufVariantList({
   if (loading) {
     return (
       <div className="flex items-center gap-2 px-4 py-2 text-xs text-muted-foreground">
-        <Spinner className="size-3" />
-        Loading quantizations...
-      </div>
+        <Spinner className="size-3" />{t("recipe-studio.loadingQuantizations")}</div>
     );
   }
 
@@ -191,9 +191,7 @@ function LocalGgufVariantList({
 
   if (!sortedVariants || sortedVariants.length === 0) {
     return (
-      <div className="px-4 py-2 text-xs text-muted-foreground">
-        No GGUF quantizations found for this model.
-      </div>
+      <div className="px-4 py-2 text-xs text-muted-foreground">{t("recipe-studio.noGgufQuantizationsFoundForThis")}</div>
     );
   }
 
@@ -410,12 +408,11 @@ function LocalModelResults({
   onSelectModel: (model: LocalModelInfo) => void;
   onSelectVariant: (modelId: string, variant: string) => void;
 }): ReactElement {
+  const t = useT();
   if (loading) {
     return (
       <div className="flex items-center gap-2 px-3 py-3 text-xs text-muted-foreground">
-        <Spinner className="size-3" />
-        Scanning local models...
-      </div>
+        <Spinner className="size-3" />{t("recipe-studio.scanningLocalModels")}</div>
     );
   }
 
@@ -433,17 +430,12 @@ function LocalModelResults({
   if (models.length === 0) {
     return (
       <div className="space-y-2 px-3 py-3 text-xs text-muted-foreground">
-        <p className="font-medium text-foreground">No local models found.</p>
-        <p>
-          Download a model or add a scan folder from Chat, then refresh this
-          list.
-        </p>
+        <p className="font-medium text-foreground">{t("recipe-studio.noLocalModelsFound")}</p>
+        <p>{t("recipe-studio.downloadAModelOrAddA")}</p>
         <Link
           to="/chat"
           className="inline-flex font-medium text-primary underline-offset-4 hover:underline"
-        >
-          Open Chat model picker
-        </Link>
+        >{t("recipe-studio.openChatModelPicker")}</Link>
       </div>
     );
   }
@@ -475,6 +467,7 @@ export function LocalRecipeModelSelector({
   compact = false,
   className,
 }: LocalRecipeModelSelectorProps): ReactElement {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [models, setModels] = useState<LocalModelInfo[]>([]);
@@ -615,7 +608,7 @@ export function LocalRecipeModelSelector({
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Filter local models"
+                placeholder={t("recipe-studio.filterLocalModels")}
                 className="h-8 flex-1"
                 autoFocus={true}
               />
@@ -624,7 +617,7 @@ export function LocalRecipeModelSelector({
                 variant="ghost"
                 size="icon-sm"
                 onClick={requestModelRefresh}
-                aria-label="Refresh local models"
+                aria-label={t("recipe-studio.refreshLocalModels")}
               >
                 <RefreshGlyph className="size-3.5" />
               </Button>

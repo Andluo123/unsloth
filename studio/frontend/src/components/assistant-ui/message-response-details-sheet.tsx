@@ -4,6 +4,7 @@
 "use client";
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
+import { translate, useT } from "@/i18n";
 import {
   Sheet,
   SheetCloseButton,
@@ -318,6 +319,7 @@ function useResponseModelDisplay() {
 export const MessageResponseModelBadge: FC<{ className?: string }> = ({
   className,
 }) => {
+  const t = useT();
   const showResponseModel = useChatPreferencesStore(
     (state) => state.showResponseModel,
   );
@@ -346,6 +348,7 @@ export const MessageResponseDetailsSheet: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }> = ({ open, onOpenChange }) => {
+  const t = useT();
   const [mounted, setMounted] = useState(open);
   useTimeFormat();
   if (open && !mounted) setMounted(true);
@@ -417,14 +420,10 @@ const MessageResponseDetailsSheetContent: FC<{
                 icon={InformationCircleIcon}
                 strokeWidth={1.75}
                 className="size-icon text-chat-icon-fg"
-              />
-              Response details
-            </SheetTitle>
+              />{translate("components.responseDetails")}</SheetTitle>
             <SheetCloseButton className="absolute top-1/2 right-0 -translate-y-1/2" />
           </div>
-          <SheetDescription className="sr-only">
-            Timing, model, token, and tool details for this response.
-          </SheetDescription>
+          <SheetDescription className="sr-only">{translate("components.timingModelTokenAndToolDetails")}</SheetDescription>
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
@@ -451,7 +450,7 @@ const MessageResponseDetailsSheetContent: FC<{
               }
             />
             <DetailRow label="Provider" value={providerLabel} />
-            <DetailRow label="Message ID" value={message.id} mono={true} />
+            <DetailRow label={translate("components.messageId")} value={message.id} mono={true} />
             <DetailRow label="Created" value={formatDate(message.createdAt)} />
             <DetailRow
               label="Started"
@@ -479,7 +478,7 @@ const MessageResponseDetailsSheetContent: FC<{
               mono
             />
             <DetailRow
-              label="Cache writes"
+              label={translate("components.cacheWrites")}
               value={formatNumber(usage?.cacheWriteTokens)}
               mono
             />
@@ -488,17 +487,17 @@ const MessageResponseDetailsSheetContent: FC<{
           <DetailSection title="Timing">
             <DetailRow label="Total" value={formatMs(totalTime)} mono />
             <DetailRow
-              label="First token"
+              label={translate("components.firstToken")}
               value={formatMs(timing?.firstTokenTime)}
               mono
             />
             <DetailRow
-              label="Prompt eval"
+              label={translate("components.promptEval")}
               value={formatMs(asNumber(serverTimings?.prompt_ms))}
               mono
             />
             <DetailRow
-              label="Prompt speed"
+              label={translate("components.promptSpeed")}
               value={formatRate(promptSpeed)}
               mono
             />
@@ -521,7 +520,7 @@ const MessageResponseDetailsSheetContent: FC<{
               mono
             />
             <DetailRow
-              label="Tool calls"
+              label={translate("components.toolCalls")}
               value={formatNumber(timing?.toolCallCount)}
               mono
             />
@@ -554,7 +553,7 @@ const MessageResponseDetailsSheetContent: FC<{
               }
             />
             <DetailRow label="Session" value={responseDetails?.sessionId} mono />
-            <DetailRow label="Run ID" value={responseDetails?.cancelId} mono />
+            <DetailRow label={translate("components.runId")} value={responseDetails?.cancelId} mono />
           </DetailSection>
         </div>
       </SheetContent>

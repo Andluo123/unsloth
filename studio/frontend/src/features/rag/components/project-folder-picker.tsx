@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import {
   pickNativeDocumentFolder,
@@ -23,7 +24,7 @@ import {
   useState,
 } from "react";
 import { FOLDER_CARD_CLASS, FOLDER_ROW_CLASS } from "./linked-folders-manager";
-import { SOURCE_FOLDER_DESCRIPTION, sourceFolderUnavailableMessage } from "./source-folder-copy";
+import { sourceFolderDescription, sourceFolderUnavailableMessage } from "./source-folder-copy";
 import { EXPIRY_GRACE_MS } from "./staged-source";
 import {
   isFolderExpired,
@@ -42,6 +43,7 @@ export function ProjectFolderPicker({
   disabled?: boolean;
   onPendingChange?: (pending: boolean) => void;
 }) {
+  const t = useT();
   const leasesSupported = useNativePathLeasesSupported();
   const supported = isTauri && leasesSupported;
   const [picking, setPicking] = useState(false);
@@ -96,7 +98,7 @@ export function ProjectFolderPicker({
 
   return (
     <div className="min-w-0 space-y-2.5">
-      <p className="text-ui-15 font-medium text-foreground">Source folders</p>
+      <p className="text-ui-15 font-medium text-foreground">{t("rag.sourceFolders")}</p>
       <div className={FOLDER_CARD_CLASS}>
         {folders.map((folder) => (
           <div key={folder.token} className={FOLDER_ROW_CLASS}>
@@ -132,7 +134,7 @@ export function ProjectFolderPicker({
           type="button"
           disabled={!supported || picking || disabled}
           onClick={() => void add()}
-          aria-label="Add folder"
+          aria-label={t("rag.addFolder")}
           title={
             supported
               ? "Choose a local folder"
@@ -152,12 +154,12 @@ export function ProjectFolderPicker({
               className="size-4 shrink-0 text-muted-foreground"
             />
           )}
-          <span>Add folder</span>
+          <span>{t("rag.addFolder")}</span>
         </button>
       </div>
       <p className="px-1 text-ui-11 text-muted-foreground">
         {supported
-          ? SOURCE_FOLDER_DESCRIPTION
+          ? sourceFolderDescription()
           : sourceFolderUnavailableMessage(isTauri)}
       </p>
     </div>

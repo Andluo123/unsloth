@@ -6,6 +6,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 import { type CSSProperties, type FC, useEffect, useRef, useState } from "react";
 import {
   type ContextUsageBarInput,
@@ -145,6 +146,7 @@ export const ContextUsageBar: FC<
     fitContent?: boolean;
   }
 > = ({ className, compactUnknownAsIcon = false, pinOnClick = false, hoverClassName, padX = 2.5, ringFirst = false, fitContent = false, ...input }) => {
+  const t = useT();
   const pin = useClickPin(pinOnClick);
   const state = deriveContextUsageBar(input);
   if (!state) return null;
@@ -255,7 +257,7 @@ export const ContextUsageBar: FC<
           ) : null}
           {promptTokens !== undefined && (
             <div className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Prompt tokens</span>
+              <span className="text-muted-foreground">{t("chat.promptTokens")}</span>
               <span className="font-mono tabular-nums">
                 {formatTokenCountFull(promptTokens)}
               </span>
@@ -282,7 +284,7 @@ export const ContextUsageBar: FC<
               className="flex items-center justify-between gap-4"
               data-slot="compaction-trigger-row"
             >
-              <span className="text-muted-foreground">Auto-compacts at</span>
+              <span className="text-muted-foreground">{t("chat.autoCompactsAt")}</span>
               <span className="font-mono tabular-nums">
                 {formatTokenCountFull(input.compactAt)}
               </span>
@@ -290,7 +292,7 @@ export const ContextUsageBar: FC<
           )}
           {cached !== undefined && cached > 0 && (
             <div className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Cache hits</span>
+              <span className="text-muted-foreground">{t("chat.cacheHits")}</span>
               <span className="font-mono tabular-nums">
                 {formatTokenCountFull(cached)}
               </span>
@@ -298,7 +300,7 @@ export const ContextUsageBar: FC<
           )}
           {cacheWrites !== undefined && cacheWrites > 0 && (
             <div className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Cache writes</span>
+              <span className="text-muted-foreground">{t("chat.cacheWrites")}</span>
               <span className="font-mono tabular-nums">
                 {formatTokenCountFull(cacheWrites)}
               </span>

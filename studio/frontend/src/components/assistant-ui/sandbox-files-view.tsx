@@ -6,6 +6,7 @@ import {
   FileEmpty02Icon,
 } from "@hugeicons/core-free-icons";
 import { FolderOpenIcon } from "@/lib/folder-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useState } from "react";
 import { toast } from "sonner";
@@ -77,6 +78,7 @@ function SandboxFolderLabel({
   sessionId: string;
   label: string;
 }) {
+  const t = useT();
   const open = useCallback(() => {
     revealSandbox(sessionId).catch(() => {
       toast.error("Could not open the chat folder.");
@@ -87,7 +89,7 @@ function SandboxFolderLabel({
     return (
       <span
         className="text-xs font-medium text-muted-foreground"
-        title="Opening the folder needs the desktop app. In a browser, save a file with the button below."
+        title={t("components.openingTheFolderNeedsThe")}
       >
         {label}
       </span>
@@ -97,7 +99,7 @@ function SandboxFolderLabel({
     <button
       type="button"
       onClick={open}
-      title="Open the folder these files were written to"
+      title={t("components.openTheFolderTheseFiles")}
       className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
     >
       <HugeiconsIcon icon={FolderOpenIcon} className="size-3.5 shrink-0" />

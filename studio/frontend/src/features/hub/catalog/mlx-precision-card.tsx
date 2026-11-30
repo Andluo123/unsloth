@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { type GgufVariantsResponse, listGgufVariants } from "../inventory/api";
 import type { HubModelRunSelection } from "../lib/model-run-selection";
@@ -19,6 +20,7 @@ export function MlxPrecisionCard({
   onRun?: (selection: HubModelRunSelection) => void;
   runPending?: boolean;
 }) {
+  const t = useT();
   const hfToken = useHfTokenStore((s) => s.token);
   const [listing, setListing] = useState<GgufVariantsResponse | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function MlxPrecisionCard({
               <span>same as the repo root</span>
             )}
             <span className="ml-auto flex items-center gap-2">
-              {v.downloaded && <DotTag tone="success" label="On device" />}
+              {v.downloaded && <DotTag tone="success" label={t("hub.onDevice")} />}
               <span className="tabular-nums">{formatBytes(v.size_bytes)}</span>
             </span>
           </button>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { useSettingsDialogStore } from "@/features/settings";
 import { useStripReorder } from "@/hooks/use-strip-reorder";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -62,6 +63,7 @@ export const galleryCache: {
 export function useAudioGallery({
   active,
 }: Pick<AudioHostState, "active">) {
+  const t = useT();
   const [fallbackClip, setFallbackClip] = useState<{
     url: string;
     /** bytes for desktop saves when `url` is a blob URL. */
@@ -361,9 +363,7 @@ export function useAudioGallery({
             useSettingsDialogStore.getState().openArchivedMedia("audio");
           }}
           className="w-full cursor-pointer text-left"
-        >
-          You can view archived audio in Settings
-        </button>,
+        >{t("audio.youCanViewArchivedAudioIn")}</button>,
         { closeButton: true },
       );
     },

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 import type { AudioWorkflowId } from "../workflows";
 
 const modeStep: TourStep = {
@@ -9,14 +10,7 @@ const modeStep: TourStep = {
   target: "audio-mode",
   title: "Pick a page",
   body: (
-    <>
-      Open the page title to switch pages. Speak turns text into speech, Clone
-      speaks in the voice from a short recording, Edit changes words in a
-      recording, Convert makes a recording sound like another voice, Music
-      makes songs and sound effects, Separate splits a track into vocals and
-      instruments, and Transcribe turns a recording into text. Each lists only
-      the models that can do it, so the picker above follows the page.
-    </>
+    <>{translate("audio.openThePageTitleToSwitch")}</>
   ),
 };
 
@@ -47,10 +41,7 @@ const outputStep: TourStep = {
   target: "audio-output",
   title: "Output",
   body: (
-    <>
-      Clips play here and stay in the history list beside them, ready to
-      download. Transcripts appear here too and keep their own history.
-    </>
+    <>{translate("audio.clipsPlayHereAndStayIn")}</>
   ),
 };
 
@@ -68,10 +59,7 @@ export function buildAudioTourSteps({
         target: "audio-record",
         title: "Record or upload",
         body: (
-          <>
-            Record from your microphone and it transcribes when you stop, or
-            upload a wav, mp3, m4a or webm file instead.
-          </>
+          <>{translate("audio.recordFromYourMicrophoneAndIt")}</>
         ),
       },
       outputStep,
@@ -87,10 +75,7 @@ export function buildAudioTourSteps({
         target: "audio-separate-source",
         title: "Track",
         body: (
-          <>
-            Upload, record or pick the track to split. It is converted to 44.1
-            kHz for the model.
-          </>
+          <>{translate("audio.uploadRecordOrPickTheTrack")}</>
         ),
       },
       {
@@ -98,10 +83,7 @@ export function buildAudioTourSteps({
         target: "audio-output",
         title: "Stems",
         body: (
-          <>
-            Each stem gets its own row with solo, mute and volume, all playing
-            in sync. Download one stem or all of them.
-          </>
+          <>{translate("audio.eachStemGetsItsOwnRow")}</>
         ),
       },
     ];
@@ -116,10 +98,7 @@ export function buildAudioTourSteps({
         target: "audio-clone-reference",
         title: "Reference clip",
         body: (
-          <>
-            Upload, record or pick a few seconds of the voice to copy. A saved
-            voice works too.
-          </>
+          <>{translate("audio.uploadRecordOrPickAFew")}</>
         ),
       },
       {
@@ -127,10 +106,7 @@ export function buildAudioTourSteps({
         target: "audio-clone-transcript",
         title: "What's said in the clip",
         body: (
-          <>
-            Some models need the clip's words to match its voice. Type them or
-            press Transcribe.
-          </>
+          <>{translate("audio.someModelsNeedTheClipS")}</>
         ),
       },
       {
@@ -163,19 +139,13 @@ export function buildAudioTourSteps({
         target: "audio-convert-target",
         title: "Target voice",
         body: (
-          <>
-            The voice it should sound like: a short clip, a saved voice, or one
-            of the model's built-in voices.
-          </>
+          <>{translate("audio.theVoiceItShouldSoundLike")}</>
         ),
       },
       {
         ...outputStep,
         body: (
-          <>
-            Results play here and stay in the history list. Switch between
-            Source and Converted to hear the difference at the same moment.
-          </>
+          <>{translate("audio.resultsPlayHereAndStayIn")}</>
         ),
       },
     ];
@@ -190,10 +160,7 @@ export function buildAudioTourSteps({
         target: "audio-edit-recording",
         title: "Recording",
         body: (
-          <>
-            Upload, record or pick up to 30 seconds of one voice from your
-            history.
-          </>
+          <>{translate("audio.uploadRecordOrPickUpTo")}</>
         ),
       },
       {
@@ -201,10 +168,7 @@ export function buildAudioTourSteps({
         target: "audio-edit-transcript",
         title: "Check the transcript",
         body: (
-          <>
-            It fills in by itself. Fix any word the recognizer got wrong so it
-            matches what's said.
-          </>
+          <>{translate("audio.itFillsInByItselfFix")}</>
         ),
       },
       {
@@ -212,10 +176,7 @@ export function buildAudioTourSteps({
         target: "audio-edit-changes",
         title: "Make your changes",
         body: (
-          <>
-            Change, add or remove words. The voice stays the same, and the
-            result plays against the original.
-          </>
+          <>{translate("audio.changeAddOrRemoveWordsThe")}</>
         ),
       },
       outputStep,
@@ -231,15 +192,9 @@ export function buildAudioTourSteps({
       title: "Settings",
       body:
         workflow === "music" ? (
-          <>
-            Lyrics, plus a description of the style where the model takes one.
-            Length sits under Advanced.
-          </>
+          <>{translate("audio.lyricsPlusADescriptionOfThe")}</>
         ) : (
-          <>
-            Your text, plus voice and style where the model supports them.
-            Length and temperature sit under Advanced.
-          </>
+          <>{translate("audio.yourTextPlusVoiceAndStyle")}</>
         ),
     },
     outputStep,

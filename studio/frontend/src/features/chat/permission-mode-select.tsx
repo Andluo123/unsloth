@@ -445,6 +445,7 @@ export function FullAccessConfirmContent({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const openSettings = useSettingsDialogStore((s) => s.openDialog);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   return (
@@ -460,12 +461,8 @@ export function FullAccessConfirmContent({
     >
       <AlertDialogHeader className="gap-2">
         <AlertDialogTitle className="flex items-center gap-2.5">
-          <ShieldAlertGlyph className="size-5 shrink-0" strokeWidth={2} />
-          Turn on Full access?
-        </AlertDialogTitle>
-        <AlertDialogDescription className="text-pretty leading-relaxed">
-          Tools will run without asking and outside the sandbox, including:
-        </AlertDialogDescription>
+          <ShieldAlertGlyph className="size-5 shrink-0" strokeWidth={2} />{t("chat.turnOnFullAccess")}</AlertDialogTitle>
+        <AlertDialogDescription className="text-pretty leading-relaxed">{t("chat.toolsWillRunWithoutAskingAnd")}</AlertDialogDescription>
       </AlertDialogHeader>
       <ul className="flex flex-col rounded-xl bg-muted/50 px-5 py-1.5">
         {FULL_ACCESS_SCOPES.map((scope) => (
@@ -549,6 +546,7 @@ export function PermissionModeDropdown({
   /** Off in Settings, which shows the level and the setup in their own rows. */
   sandboxControls?: boolean;
 } = {}) {
+  const t = useT();
   const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [sandboxSetupOpen, setSandboxSetupOpen] = useState(false);
@@ -563,7 +561,7 @@ export function PermissionModeDropdown({
             variant="picker"
             size="sm"
             className={cn("gap-1.5", triggerClassName)}
-            aria-label="Permission level for tool calls"
+            aria-label={t("chat.permissionLevelForToolCalls")}
           >
             <ActiveIcon className="size-3.5 shrink-0" strokeWidth={2} />
             <span className="min-w-0 flex-1 truncate text-left">
@@ -608,6 +606,7 @@ export function PermissionModeComposerPill({
 }: {
   side?: "top" | "bottom";
 } = {}) {
+  const t = useT();
   const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
   const setBypassConfirmOpen = useChatRuntimeStore(
     (s) => s.setBypassConfirmOpen,
@@ -622,7 +621,7 @@ export function PermissionModeComposerPill({
           type="button"
           className="composer-pill-btn composer-pill-permissions"
           data-pill-label={active.label}
-          aria-label="Permission level for tool calls"
+          aria-label={t("chat.permissionLevelForToolCalls")}
           title={`${active.label}: ${active.description}`}
         >
           <span className="composer-pill-glyph">

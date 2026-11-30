@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import { ParamSlider } from "@/features/chat";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
@@ -57,6 +58,7 @@ function EditInputs({
   historyClips: readonly AudioGalleryClip[];
   disabled: boolean;
 }) {
+  const t = useT();
   const setTranscript = useAudioEditStore((state) => state.setTranscript);
   const setEdited = useAudioEditStore((state) => state.setEdited);
   const resetEdited = useAudioEditStore((state) => state.resetEdited);
@@ -146,7 +148,7 @@ function EditInputs({
 
       {deliveryRange ? (
         <PillTabs
-          ariaLabel="What to change"
+          ariaLabel={t("audio.whatToChange")}
           value={mode}
           onValueChange={(next) => setMode(next as "words" | "delivery")}
           disabled={disabled}
@@ -181,9 +183,7 @@ function EditInputs({
                 className="h-auto px-3 py-1 text-ui-11p5 font-normal"
                 disabled={disabled}
                 onClick={() => selectLastWord(edit.changesRef.current)}
-              >
-                Change one word
-              </Button>
+              >{t("audio.changeOneWord")}</Button>
             </div>
           ) : null}
         </div>
@@ -355,6 +355,7 @@ export function EditOutput({
   recommendedModels?: readonly ModelOption[];
   onPickModel?: (id: string) => void;
 }) {
+  const t = useT();
   return (
     <TtsOutput
       {...props}
@@ -369,7 +370,7 @@ export function EditOutput({
           <RecommendedModelPicks models={recommendedModels} onPick={onPickModel} />
         )
       }
-      emptyTitle="Edited speech will appear here"
+      emptyTitle={t("audio.editedSpeechWillAppearHere")}
       emptyText={
         modelReady
           ? EDIT_COPY.emptyText

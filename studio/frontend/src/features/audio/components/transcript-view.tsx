@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ClosedCaptionIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -109,6 +110,7 @@ function SpeakerChip({
   names: Readonly<Record<string, string>>;
   onRename: (id: string, name: string) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const inputId = useId();
@@ -130,7 +132,7 @@ function SpeakerChip({
       <PopoverTrigger asChild={true}>
         <button
           type="button"
-          title="Rename speaker"
+          title={t("audio.renameSpeaker")}
           aria-label={`Rename ${label}`}
           className="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-ui-11p5 font-medium text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
@@ -160,9 +162,7 @@ function SpeakerChip({
             }
           }}
         />
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          Renames every line by this speaker.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.renamesEveryLineByThisSpeaker")}</p>
         <div className="flex justify-end gap-2">
           <Button
             type="button"
@@ -200,6 +200,7 @@ export function TranscriptView({
   meta: ReactNode;
   actions: ReactNode;
 }) {
+  const t = useT();
   const { segments, speakers, source } = details;
   const view = useAudioTranscribeStore((state) => state.view);
   const audio = useSourceAudio(source);
@@ -287,10 +288,7 @@ export function TranscriptView({
       </div>
       <div className={cn("flex flex-col gap-3", CLIPS_TITLE_INSET)}>
       {!source ? null : audio.status === "missing" ? (
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          The audio for this transcript is no longer available. Timestamps still
-          export.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.theAudioForThisTranscriptIs")}</p>
       ) : (
         <Waveform
           peaks={ready?.peaks ?? null}
@@ -310,7 +308,7 @@ export function TranscriptView({
             title={hasSegments ? undefined : noSegmentsHint}
           >
           <PillTabs
-            ariaLabel="Transcript view"
+            ariaLabel={t("audio.transcriptView")}
             tabs={VIEW_TABS}
             value={shown}
             onValueChange={(next) =>

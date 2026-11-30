@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -23,6 +24,7 @@ export function UniformDialog({
   config,
   onUpdate,
 }: UniformDialogProps): ReactElement {
+  const t = useT();
   const lowId = `${config.id}-uniform-low`;
   const highId = `${config.id}-uniform-high`;
   const convertId = `${config.id}-uniform-convert`;
@@ -37,7 +39,7 @@ export function UniformDialog({
           <FieldLabel
             label="Low"
             htmlFor={lowId}
-            hint="Minimum sampled value."
+            hint={t("recipe-studio.minimumSampledValue")}
           />
           <Input
             id={lowId}
@@ -51,7 +53,7 @@ export function UniformDialog({
           <FieldLabel
             label="High"
             htmlFor={highId}
-            hint="Maximum sampled value."
+            hint={t("recipe-studio.maximumSampledValue")}
           />
           <Input
             id={highId}
@@ -64,9 +66,9 @@ export function UniformDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Convert to"
+          label={t("recipe-studio.convertTo")}
           htmlFor={convertId}
-          hint="Optionally cast sampled values before output."
+          hint={t("recipe-studio.optionallyCastSampledValuesBefore")}
         />
         <Select
           value={config.convert_to ?? "none"}
@@ -78,7 +80,7 @@ export function UniformDialog({
           }
         >
           <SelectTrigger className="nodrag w-full" id={convertId}>
-            <SelectValue placeholder="No conversion" />
+            <SelectValue placeholder={t("recipe-studio.noConversion")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="none">None</SelectItem>

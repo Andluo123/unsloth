@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
+import { useT } from "@/i18n";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { GuidedTour, useGuidedTourController } from "@/features/tour";
 import { apiMonitorTourSteps } from "./tour";
@@ -555,6 +556,7 @@ const RequestRow = memo(function RequestRow({
   onSelect: (id: string) => void;
   now: number;
 }): ReactElement {
+  const t = useT();
   useTimeFormat();
   const model = useNpuDisplayNames(false)(entry.model) ?? entry.model;
   const age = (
@@ -648,7 +650,7 @@ const RequestRow = memo(function RequestRow({
             {entryDuration(entry)}
           </span>
           {speed ? (
-            <span className="flex items-center gap-1" title="Generation speed">
+            <span className="flex items-center gap-1" title={t("api-monitor.generationSpeed")}>
               <HugeiconsIcon
                 icon={SpeedMeterIcon}
                 strokeWidth={1.75}
@@ -923,6 +925,7 @@ function QuickStart({
   baseUrl: string;
   model: string | null;
 }): ReactElement {
+  const t = useT();
   const choices = useApiExampleChoices(baseUrl, "curl");
   const [useTunnel] = useApiTunnelPref();
   const [kind, setKind] = useState<ApiExampleKind>("chat");
@@ -943,9 +946,7 @@ function QuickStart({
         />
       </span>
       <div className="flex max-w-md flex-col gap-1">
-        <h3 className="text-ui-15 font-semibold text-foreground">
-          No API traffic yet
-        </h3>
+        <h3 className="text-ui-15 font-semibold text-foreground">{t("api-monitor.noApiTrafficYet")}</h3>
         <p className="text-sm text-muted-foreground">
           {model
             ? "Send a request to the base URL to see it here."
@@ -1005,14 +1006,13 @@ function QuickStart({
           icon={PlusSignIcon}
           strokeWidth={1.75}
           className="size-4"
-        />
-        Create an API key and see more examples
-      </Button>
+        />{t("api-monitor.createAnApiKeyAndSee")}</Button>
     </div>
   );
 }
 
 export function ApiMonitorPage(): ReactElement {
+  const t = useT();
   const signalReady = useAppShellReadySignal();
   const isMobileShell = useIsMobileShell();
   const { pinned } = useSidebar();
@@ -1482,7 +1482,7 @@ export function ApiMonitorPage(): ReactElement {
         </dl>
         <dl className={FACT_CELL}>
           {rowStats.avgDurationMs != null ? (
-            <Fact label="Total time, average per request" icon={Clock01Icon}>
+            <Fact label={t("api-monitor.totalTimeAveragePerRequest")} icon={Clock01Icon}>
               <span className="tabular-nums">
                 {formatDuration(rowStats.avgDurationMs)}
               </span>
@@ -1567,18 +1567,15 @@ export function ApiMonitorPage(): ReactElement {
                 ) : null}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Serve your local models to any OpenAI-compatible client and watch
-              each request live.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("api-monitor.serveYourLocalModelsToAny")}</p>
           </div>
-          <ToolbarTooltip label="API settings">
+          <ToolbarTooltip label={t("api-monitor.apiSettings")}>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={openApiSettings}
-              aria-label="API settings"
+              aria-label={t("api-monitor.apiSettings")}
               className="size-8 rounded-full text-muted-foreground hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground dark:hover:bg-[color-mix(in_oklab,var(--foreground)_calc(14%*var(--contrast-wash-gain,1)),transparent)]"
             >
               <HugeiconsIcon
@@ -1619,7 +1616,7 @@ export function ApiMonitorPage(): ReactElement {
                   </span>
                   <CopyButton
                     value={baseUrl}
-                    label="Copy API base URL"
+                    label={t("api-monitor.copyApiBaseUrl")}
                     revealOnHover={true}
                   />
                 </div>
@@ -1748,11 +1745,11 @@ export function ApiMonitorPage(): ReactElement {
         ) : null}
 
         <section
-          aria-label="Traffic summary"
+          aria-label={t("api-monitor.trafficSummary")}
           className="elevated-card grid grid-cols-2 gap-px overflow-hidden bg-border/60 @xl/page:grid-cols-3 @5xl/page:grid-cols-6 dark:bg-background"
         >
           <Stat
-            label="In flight"
+            label={t("api-monitor.inFlight")}
             value={formatCount(modelStats.active)}
             tone={modelStats.active > 0 ? "active" : "default"}
             hint={queued > 0 ? `${formatCount(queued)} queued` : undefined}
@@ -1773,7 +1770,7 @@ export function ApiMonitorPage(): ReactElement {
             }
           />
           <Stat
-            label="Avg latency"
+            label={t("api-monitor.avgLatency")}
             value={formatDuration(modelStats.avgDurationMs)}
             hint={
               modelStats.maxDurationMs != null
@@ -1782,7 +1779,7 @@ export function ApiMonitorPage(): ReactElement {
             }
           />
           <Stat
-            label="Generation speed"
+            label={t("api-monitor.generationSpeed")}
             value={
               modelStats.tokensPerSecond == null
                 ? "–"
@@ -1816,14 +1813,14 @@ export function ApiMonitorPage(): ReactElement {
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search requests"
-                aria-label="Search API requests"
-                title="Matches the model, endpoint, prompt, reply or error"
+                placeholder={t("api-monitor.searchRequests")}
+                aria-label={t("api-monitor.searchApiRequests")}
+                title={t("api-monitor.matchesTheModelEndpointPrompt")}
                 className="pl-8"
               />
             </div>
             <nav
-              aria-label="Filter by status"
+              aria-label={t("api-monitor.filterByStatus")}
               className="-my-2 flex max-w-full gap-1 overflow-x-auto px-1 py-2 [scrollbar-width:none]!"
             >
               {STATUS_FILTERS.map((option) => {
@@ -1863,7 +1860,7 @@ export function ApiMonitorPage(): ReactElement {
                 onValueChange={setModelFilter}
               >
                 <SelectTrigger
-                  aria-label="Filter by model"
+                  aria-label={t("api-monitor.filterByModel")}
                   className="h-9 max-w-64 rounded-full"
                 >
                   <SelectValue />
@@ -1930,7 +1927,7 @@ export function ApiMonitorPage(): ReactElement {
                   />
                 </Button>
               </ToolbarTooltip>
-              <ToolbarTooltip label="Clear log">
+              <ToolbarTooltip label={t("api-monitor.clearLog")}>
                 <Button
                   type="button"
                   variant="ghost"
@@ -1940,7 +1937,7 @@ export function ApiMonitorPage(): ReactElement {
                     setSelectedId(null);
                     void clear();
                   }}
-                  aria-label="Clear log"
+                  aria-label={t("api-monitor.clearLog")}
                   className="rounded-full text-red-500/80 hover:text-red-500 dark:text-red-400/80 dark:hover:text-red-400"
                 >
                   <HugeiconsIcon
@@ -1956,12 +1953,7 @@ export function ApiMonitorPage(): ReactElement {
           {!loading && entries.length === 0 ? (
             <div data-tour="api-log">
               {loggingDisabled ? (
-                <p className="mx-auto max-w-lg px-6 py-14 text-center text-sm text-muted-foreground">
-                  Recording is off: UNSLOTH_STUDIO_DISABLE_API_MONITOR is set.
-                  Requests and model loads still run normally, they are just not
-                  listed here. Unset the variable and restart Unsloth to
-                  re-enable.
-                </p>
+                <p className="mx-auto max-w-lg px-6 py-14 text-center text-sm text-muted-foreground">{t("api-monitor.recordingIsOffUnslothStudioDisable")}</p>
               ) : (
                 <QuickStart
                   baseUrl={baseUrl}
@@ -2037,10 +2029,7 @@ export function ApiMonitorPage(): ReactElement {
                         className="size-5"
                       />
                     </span>
-                    <p className="max-w-xs text-sm text-muted-foreground">
-                      Select a request to see its details. Arrow keys move
-                      through the list.
-                    </p>
+                    <p className="max-w-xs text-sm text-muted-foreground">{t("api-monitor.selectARequestToSeeIts")}</p>
                   </div>
                 )}
               </div>

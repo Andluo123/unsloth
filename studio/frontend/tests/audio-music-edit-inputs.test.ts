@@ -210,7 +210,7 @@ test("which controls each action shows", () => {
 test("the inputs reuse the source card and keep lyrics out of edit", () => {
   const ui = readSrc("features/audio/components/music-edit-inputs.tsx");
   assert.match(ui, /allowSavedVoice=\{false\}/);
-  assert.match(ui, /label="Clip to edit"/);
+  assert.match(ui, /label=\{t\("audio.clipToEdit"\)\}/);
   assert.match(ui, /renderWaveform=/);
   assert.match(ui, /"How much to change"/);
   assert.match(ui, /"Add seconds"/);

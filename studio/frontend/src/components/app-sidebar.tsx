@@ -3333,7 +3333,7 @@ export function AppSidebar() {
       children: (
         <button
           type="button"
-          aria-label="New project"
+          aria-label={t("components.newProject")}
           onClick={(e) => {
             e.stopPropagation();
             setProjectCreateMoveTarget(null);
@@ -3651,9 +3651,7 @@ export function AppSidebar() {
           useSettingsDialogStore.getState().openArchivedChats();
         }}
         className="w-full cursor-pointer text-left"
-      >
-        You can view archived chats in Settings
-      </button>,
+      >{t("components.youCanViewArchivedChatsIn")}</button>,
       { closeButton: true },
     );
   }
@@ -4952,7 +4950,7 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <button
               type="button"
-              aria-label="New project"
+              aria-label={t("components.newProject")}
               onClick={() => {
                 setProjectCreateMoveTarget(null);
                 setCreatingProject(true);
@@ -5289,7 +5287,7 @@ export function AppSidebar() {
             <P.Separator />
             <P.Item
               disabled={!canForkChatRow(item) || isGenerating || forkInFlight}
-              title="Copy this chat into a new one, from its last message"
+              title={t("components.copyThisChatIntoA")}
               onSelect={() => void forkChatFromRow(item)}
             >
               <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-icon" />
@@ -5313,7 +5311,7 @@ export function AppSidebar() {
                   }}
                 >
                   <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
-                  <span>New project</span>
+                  <span>{t("components.newProject")}</span>
                 </P.Item>
                 {moveProjects.length > 0 && (
                   <div className={MOVE_TO_LIST}>
@@ -5602,7 +5600,7 @@ export function AppSidebar() {
               // In the trailing column the spinner uses, and yields it to the pin and kebab like the unread dot.
               <span
                 role="img"
-                aria-label="Forked chat"
+                aria-label={t("components.forkedChat")}
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 text-muted-foreground transition-opacity [@media(pointer:coarse)]:hidden",
                   variant === "project"
@@ -5661,7 +5659,7 @@ export function AppSidebar() {
                   ref={triggerRef}
                   type="button"
                   onClick={(e) => e.stopPropagation()}
-                  aria-label="Chat options"
+                  aria-label={t("components.chatOptions")}
                   className={actionClass}
                 >
                   <span className="sidebar-row-action-glyph">
@@ -5703,7 +5701,7 @@ export function AppSidebar() {
       <>
           <P.Item onSelect={() => openProject(project.id)}>
             <HugeiconsIcon icon={ProjectIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Project home</span>
+            <span>{t("components.projectHome")}</span>
           </P.Item>
           <P.Item onSelect={() => toggleProjectPin(project.id)}>
             <HugeiconsIcon icon={isProjectPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
@@ -5721,7 +5719,7 @@ export function AppSidebar() {
           })}
           <P.Item onSelect={() => void archiveProjectChats()}>
             <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Archive chats</span>
+            <span>{t("components.archiveChats")}</span>
           </P.Item>
           <P.Separator />
           <P.Item
@@ -5732,7 +5730,7 @@ export function AppSidebar() {
             }}
           >
             <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Delete project</span>
+            <span>{t("components.deleteProject")}</span>
           </P.Item>
       </>
     );
@@ -5831,7 +5829,7 @@ export function AppSidebar() {
           </SidebarMenuButton>
           <button
             type="button"
-            aria-label="New chat"
+            aria-label={t("components.newChat")}
             onClick={(e) => {
               e.stopPropagation();
               openNewChat(project.id);
@@ -5855,7 +5853,7 @@ export function AppSidebar() {
                 ref={triggerRef}
                 type="button"
                 onClick={(e) => e.stopPropagation()}
-                aria-label="Project options"
+                aria-label={t("components.projectOptions")}
                 className="sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"
               >
                 <span className="sidebar-row-action-glyph">

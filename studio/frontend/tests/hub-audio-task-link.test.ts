@@ -72,7 +72,7 @@ test("Separate's Search Hub opens the audio.cpp repo page", () => {
   assert.match(selector, /audioTask:\s*hubCapability === "audio" && task \? \[task\]\.flat\(\)/);
   assert.match(selector, /browseHubHint=\{hubRepo \? `Open \$\{hubRepo\} in a new tab` : undefined\}/);
   const pickers = readSrc("features/model-picker/components/model-selector/pickers.tsx");
-  assert.match(pickers, /aria-label="Search more models on the Hub"/);
+  assert.match(pickers, /aria-label={t("model-picker.searchMoreModelsOnThe")}/);
   assert.match(pickers, /<TooltipContent>\{browseHubHint \?\? "Search all models"\}<\/TooltipContent>/);
 });
 

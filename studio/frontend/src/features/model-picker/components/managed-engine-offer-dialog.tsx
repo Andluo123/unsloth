@@ -13,6 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { CpuIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -33,6 +34,7 @@ const QUANTIZATION_NAMES: Record<string, string> = {
 
 /** Root-mounted: a Default-engine load only vLLM / SGLang can run waits here for an engine. */
 export function ManagedEngineOfferDialog() {
+  const t = useT();
   const open = useManagedEngineOfferStore((s) => s.open);
   const modelName = useManagedEngineOfferStore((s) => s.modelName);
   const offer = useManagedEngineOfferStore((s) => s.offer);
@@ -91,9 +93,7 @@ export function ManagedEngineOfferDialog() {
             </p>
           ) : (
             <p className="flex items-center justify-center gap-2 text-ui-12 text-muted-foreground">
-              <Spinner className="size-3.5" />
-              Checking installed engines...
-            </p>
+              <Spinner className="size-3.5" />{t("model-picker.checkingInstalledEngines")}</p>
           )
         ) : visible.length === 0 ? null : (
           <div className="space-y-3">

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Telescope02Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -166,6 +167,7 @@ function McpSourceList({
   values: ResearchMcpSource[];
   onChange: Dispatch<SetStateAction<ResearchMcpSource[]>>;
 }) {
+  const t = useT();
   const [tools, setTools] = useState<ResearchMcpTool[] | null>(null);
 
   useEffect(() => {
@@ -190,18 +192,16 @@ function McpSourceList({
   return (
     <div className="space-y-2">
       <div>
-        <div className="text-sm font-medium">MCP search sources</div>
+        <div className="text-sm font-medium">{t("chat.mcpSearchSources")}</div>
         <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
           Every research search also sends its query to the tools turned on
           here. Choose up to {MAX_RESEARCH_MCP_SOURCES}.
         </p>
       </div>
       {tools === null ? (
-        <p className="text-xs text-muted-foreground">Loading MCP tools…</p>
+        <p className="text-xs text-muted-foreground">{t("chat.loadingMcpTools")}</p>
       ) : tools.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          No enabled MCP server has a search tool that takes a single query.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("chat.noEnabledMcpServerHasA")}</p>
       ) : (
         tools.map((tool) => (
           <label
@@ -249,9 +249,7 @@ function McpSourceList({
         >
           <span className="min-w-0 break-words text-sm">
             {value.serverId} · {value.tool}
-            <span className="block text-xs text-muted-foreground">
-              Currently unavailable. Selection kept until you remove it.
-            </span>
+            <span className="block text-xs text-muted-foreground">{t("chat.currentlyUnavailableSelectionKeptUntilYou")}</span>
           </span>
           <button
             type="button"
@@ -276,6 +274,7 @@ export function DeepResearchComposerButton({
 }: {
   onConfigure: () => void;
 }) {
+  const t = useT();
   const enabled = useChatRuntimeStore((state) => state.deepResearchEnabled);
   const setEnabled = useChatRuntimeStore(
     (state) => state.setDeepResearchEnabled,
@@ -288,14 +287,14 @@ export function DeepResearchComposerButton({
       type="button"
       onClick={onConfigure}
       className="composer-pill-btn"
-      data-pill-label="Deep research"
+      data-pill-label={t("chat.deepResearch")}
       data-active="true"
-      aria-label="Configure Deep Research website access"
-      title="Configure website access"
+      aria-label={t("chat.configureDeepResearchWebsiteAccess")}
+      title={t("chat.configureWebsiteAccess")}
     >
       <span
         role="button"
-        aria-label="Disable deep research"
+        aria-label={t("chat.disableDeepResearch")}
         tabIndex={-1}
         onPointerDown={(event) => event.stopPropagation()}
         onClick={(event) => {
@@ -307,7 +306,7 @@ export function DeepResearchComposerButton({
         <HugeiconsIcon icon={Telescope02Icon} className="size-[calc(15px*var(--ui-space-scale,1))]" />
         <HugeiconsIcon icon={Cancel01Icon} className="composer-pill-x" />
       </span>
-      <span>Deep research</span>
+      <span>{t("chat.deepResearch")}</span>
       <HugeiconsIcon
         icon={ChevronDownStandardIcon}
         strokeWidth={1.5}
@@ -373,6 +372,7 @@ function DeepResearchWebsiteAccessContent({
   setMcpSources: (sources: ResearchMcpSource[]) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = useState<ResearchWebsitePolicy>(policy);
   const [mcpDraft, setMcpDraft] = useState<ResearchMcpSource[]>(mcpSources);
   const [unlimited, setUnlimited] = useState(modelTimeoutSeconds === 0);
@@ -391,19 +391,16 @@ function DeepResearchWebsiteAccessContent({
       <DialogHeader>
         <div className="flex items-center gap-2">
           <HugeiconsIcon icon={Telescope02Icon} strokeWidth={1.75} className="size-5 text-primary" />
-          <DialogTitle>Deep research</DialogTitle>
+          <DialogTitle>{t("chat.deepResearch")}</DialogTitle>
         </div>
-        <DialogDescription>
-          Control website access and model request time for the next Deep
-          Research run.
-        </DialogDescription>
+        <DialogDescription>{t("chat.controlWebsiteAccessAndModelRequest")}</DialogDescription>
       </DialogHeader>
       <div className="space-y-6">
         <div className="space-y-2.5">
           <div className="flex items-start justify-between gap-6">
             <div>
               {/* A run makes many model requests, so this bounds each one, not the run. */}
-              <div className="text-sm font-medium">Time per model request</div>
+              <div className="text-sm font-medium">{t("chat.timePerModelRequest")}</div>
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
                 {unlimited
                   ? "No limit on a single model request. Slow models can continue while they keep producing output."
@@ -437,7 +434,7 @@ function DeepResearchWebsiteAccessContent({
                   setTimeoutEdited(true);
                   setTimeoutMinutes(event.target.value);
                 }}
-                aria-label="Deep Research time per model request in minutes"
+                aria-label={t("chat.deepResearchTimePerModel")}
                 className="w-24"
               />
               <span className="text-sm text-muted-foreground">minutes</span>
@@ -445,14 +442,14 @@ function DeepResearchWebsiteAccessContent({
           )}
         </div>
         <DomainList
-          label="Allow only"
-          description="When set, research can access only these domains and their subdomains."
+          label={t("chat.allowOnly")}
+          description={t("chat.whenSetResearchCanAccess")}
           values={draft.allowedDomains}
           onChange={(allowedDomains) => setDraft({ ...draft, allowedDomains })}
         />
         <DomainList
-          label="Always block"
-          description="These domains and their subdomains stay blocked. Blocking takes precedence."
+          label={t("chat.alwaysBlock")}
+          description={t("chat.theseDomainsAndTheirSubdomains")}
           values={draft.blockedDomains}
           onChange={(blockedDomains) => setDraft({ ...draft, blockedDomains })}
         />

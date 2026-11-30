@@ -169,9 +169,7 @@ export function DatasetMappingCard({
             </div>
           )}
           {!mappingOk && entries.length === 0 && (
-            <p className="mt-2 text-xs text-amber-800/80 dark:text-amber-200/80">
-              Use the dropdowns in the column headers to assign roles.
-            </p>
+            <p className="mt-2 text-xs text-amber-800/80 dark:text-amber-200/80">{t("studio.useTheDropdownsInTheColumn")}</p>
           )}
           {onAiAssist && (
             <div className="mt-3 flex items-center gap-2">
@@ -184,9 +182,7 @@ export function DatasetMappingCard({
               >
                 {isAiLoading ? (
                   <>
-                    <Spinner className="mr-1.5 size-3.5" />
-                    Analyzing dataset...
-                  </>
+                    <Spinner className="mr-1.5 size-3.5" />{t("studio.analyzingDataset")}</>
                 ) : (
                   <>
                     <HugeiconsIcon icon={SparklesIcon} className="mr-1.5 h-3.5 w-3.5" />
@@ -249,9 +245,7 @@ export function DatasetMappingFooter({
   return (
     <div className="mt-3 flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-ui-11 text-muted-foreground/70 leading-relaxed">
-          Tip: use the role dropdowns in the column headers to assign roles.
-        </p>
+        <p className="text-ui-11 text-muted-foreground/70 leading-relaxed">{t("studio.tipUseTheRoleDropdownsIn")}</p>
         <div className="flex items-center gap-2">
           <Button
             variant="outline"

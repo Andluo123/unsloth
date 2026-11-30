@@ -60,7 +60,7 @@ test("capabilities are picked in the filter popover, which sits right after the 
   const toolbar = readSrc("features/hub/catalog/models-toolbar.tsx");
   assert.doesNotMatch(toolbar, /ariaLabel="Capability filter"/);
   const filter = toolbar.indexOf("<ModelSearchFiltersControl");
-  assert.ok(filter > toolbar.indexOf("<Input") && filter < toolbar.indexOf('ariaLabel="Sort models"'));
+  assert.ok(filter > toolbar.indexOf("<Input") && filter < toolbar.indexOf('ariaLabel={t("hub.sortModels")}'));
   assert.match(toolbar, /capabilities=\{capabilityFilters\}/);
   const popover = readSrc("features/hub/catalog/model-search-filters.tsx");
   assert.match(popover, /CAPABILITY_FILTER_OPTIONS\.map\(\(option\) => \{/);
@@ -126,7 +126,7 @@ test("the range thumbs can share a stop, so <1B and >500B are reachable as limit
 test("Datasets only replaces the toolbar's Models / Datasets toggle", () => {
   const popover = readSrc("features/hub/catalog/model-search-filters.tsx");
   assert.doesNotMatch(popover, /Base only/);
-  assert.match(popover, /label="Datasets only"[\s\S]{0,200}checked=\{datasets\}/);
+  assert.match(popover, /label={t("hub.datasetsOnly")}[\s\S]{0,200}checked=\{datasets\}/);
   const toolbar = readSrc("features/hub/catalog/models-toolbar.tsx");
   assert.doesNotMatch(toolbar, /aria-label="Resource type"/);
   assert.match(toolbar, /onResourceTypeChange\(on \? "datasets" : "models"\)/);

@@ -234,6 +234,7 @@ const STREAMDOWN_IMMEDIATE_UPDATES = {
  * image src carries no auth header and would 401, so it goes through an authed fetch to an object URL.
  */
 const MarkdownImage = memo(function MarkdownImage(props: ComponentProps<"img">) {
+  const t = useT();
   // `node` is Streamdown's ExtraProps; it must not reach the DOM.
   const {
     src,
@@ -336,15 +337,13 @@ const MarkdownImage = memo(function MarkdownImage(props: ComponentProps<"img">) 
         <span
           data-streamdown="image-fallback"
           className="text-muted-foreground text-xs italic"
-        >
-          Image not available
-        </span>
+        >{t("components.imageNotAvailable")}</span>
       )}
       <span className="pointer-events-none absolute inset-0 hidden rounded-lg bg-black/10 group-hover:block" />
       {!failedNow && resolved ? (
         <button
           type="button"
-          title="Download image"
+          title={t("components.downloadImage")}
           className="aui-chat-icon-btn absolute right-2 bottom-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-background/90 opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:opacity-100"
           onClick={async () => {
             // Reuse fetched bytes under the desktop CSP.
@@ -371,11 +370,12 @@ const MarkdownImage = memo(function MarkdownImage(props: ComponentProps<"img">) 
 });
 
 function SandboxVideo({ url, label }: { url: string; label: string }) {
+  const t = useT();
   const { ref, state } = useSandboxImage<HTMLSpanElement>(url, videoMimeForName(url.split(/[?#]/)[0]));
   return (
     <span ref={ref} data-streamdown="video-wrapper" className="my-4 block max-w-full">
       {state.status === "failed" ? (
-        <span className="text-xs text-muted-foreground">Video not available</span>
+        <span className="text-xs text-muted-foreground">{t("components.videoNotAvailable")}</span>
       ) : state.status === "loaded" ? (
         <video
           src={state.url}
@@ -390,7 +390,7 @@ function SandboxVideo({ url, label }: { url: string; label: string }) {
         <span
           role="status"
           aria-busy="true"
-          aria-label="Loading video…"
+          aria-label={t("components.loadingVideo")}
           className="block aspect-video w-full max-w-xl rounded-lg bg-muted/20"
         />
       )}
@@ -676,12 +676,13 @@ function sanitizeSvg(source: string): string | null {
 }
 
 function SvgPreview({ source }: { source: string }) {
+  const t = useT();
   const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`;
   return (
     <div className="mt-2 flex justify-center rounded-lg border border-border bg-white p-4 dark:bg-neutral-100">
       <img
         src={dataUri}
-        alt="SVG preview"
+        alt={t("components.svgPreview")}
         style={{ maxWidth: "100%", maxHeight: 512 }}
       />
     </div>
@@ -725,13 +726,14 @@ function useCopiedState() {
 }
 
 function MermaidCopyButton({ source }: { source: string }) {
+  const t = useT();
   const { copied, showCopied } = useCopiedState();
 
   return (
     <button
       type="button"
       className="absolute top-3.5 right-20 z-20 cursor-pointer text-muted-foreground transition-all hover:text-foreground"
-      title="Copy Mermaid source"
+      title={t("components.copyMermaidSource")}
       onClick={async () => {
         if (!(await copyToClipboard(source))) {
           return;
@@ -773,6 +775,7 @@ export function CodeBlockActions({
   /** False where the code is not one streamdown block (reasoning fragments): wrap and expand would reach nothing. */
   wrappable?: boolean;
 }) {
+  const t = useT();
   const { copied, showCopied } = useCopiedState();
   const actionsRef = useRef<HTMLDivElement>(null);
   const viewKey = wrappable && typeof source === "string" ? `${language ?? ""}\n${source}` : null;
@@ -855,7 +858,7 @@ export function CodeBlockActions({
         <button
           type="button"
           className={ACTION_BUTTON_CLASS}
-          title="Download file"
+          title={t("components.downloadFile")}
           disabled={disabled}
           onClick={() => {
             downloadTextFile(
@@ -869,7 +872,7 @@ export function CodeBlockActions({
         <button
           type="button"
           className={ACTION_BUTTON_CLASS}
-          title="Copy code"
+          title={t("components.copyCode")}
           disabled={disabled}
           onClick={async () => {
             const text = typeof source === "function" ? source() : source;
@@ -913,6 +916,7 @@ const RenderHtmlToolPresenceContext = createContext(false);
 
 // Diffusion keeps the raw code visible instead (MessageHtmlArtifacts appends its card).
 function StreamdownBlockContent(props: BlockProps) {
+  const t = useT();
   const blockProps = useAnimationFreeBlockProps(props);
   const shouldCollapseHtmlArtifacts = useChatRuntimeStore(
     (state) =>
@@ -934,9 +938,7 @@ function StreamdownBlockContent(props: BlockProps) {
 
   if (props.isIncomplete && hasMermaidFence) {
     return (
-      <div className="my-4 flex h-48 items-center justify-center rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground animate-pulse">
-        Loading diagram...
-      </div>
+      <div className="my-4 flex h-48 items-center justify-center rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground animate-pulse">{t("components.loadingDiagram")}</div>
     );
   }
 
@@ -964,9 +966,7 @@ function StreamdownBlockContent(props: BlockProps) {
     isFullHtmlDocument(codeFence.source)
   ) {
     return (
-      <div className="my-4 flex h-48 items-center justify-center rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground animate-pulse">
-        Loading HTML preview...
-      </div>
+      <div className="my-4 flex h-48 items-center justify-center rounded-xl border border-border bg-muted/30 text-sm text-muted-foreground animate-pulse">{t("components.loadingHtmlPreview")}</div>
     );
   }
 
@@ -1000,7 +1000,7 @@ function StreamdownBlockContent(props: BlockProps) {
         : null;
     if (htmlSource) {
       return (
-        <ArtifactCard code={htmlSource} title="HTML preview" source="fence" />
+        <ArtifactCard code={htmlSource} title={t("components.htmlPreview")} source="fence" />
       );
     }
 

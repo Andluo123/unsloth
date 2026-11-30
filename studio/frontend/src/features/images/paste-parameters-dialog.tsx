@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -30,6 +31,7 @@ export function PasteParametersDialog({
   onTextChange: (text: string) => void;
   onApply: (text: string) => Promise<boolean>;
 }) {
+  const t = useT();
   // Closes only once the settings are applied; a failed or superseded paste keeps the text.
   const apply = async () => {
     if (text.trim() && (await onApply(text))) {
@@ -48,9 +50,7 @@ export function PasteParametersDialog({
           }}
         >
           <DialogHeader>
-            <DialogTitle className="text-ui-21">
-              Paste generation parameters
-            </DialogTitle>
+            <DialogTitle className="text-ui-21">{t("images.pasteGenerationParameters")}</DialogTitle>
             <DialogDescription>
               The text AUTOMATIC1111, Forge or Civitai copy: prompt, Negative
               prompt and the Steps line. LoRA tags pick installed LoRAs;
@@ -58,7 +58,7 @@ export function PasteParametersDialog({
             </DialogDescription>
           </DialogHeader>
           <Textarea
-            aria-label="Generation parameters"
+            aria-label={t("images.generationParameters")}
             autoFocus
             rows={8}
             spellCheck={false}

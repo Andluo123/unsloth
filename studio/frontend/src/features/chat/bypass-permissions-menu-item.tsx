@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ShieldBanIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { AlertDialog } from "@/components/ui/alert-dialog";
@@ -19,6 +20,7 @@ import {
 
 // Fallback while recording hides the composer pill, the normal permission-mode control.
 export function BypassPermissionsMenuItem() {
+  const t = useT();
   const setBypassConfirmOpen = useChatRuntimeStore(
     (s) => s.setBypassConfirmOpen,
   );
@@ -26,9 +28,7 @@ export function BypassPermissionsMenuItem() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <HugeiconsIcon icon={ShieldBanIcon} strokeWidth={2} />
-        Tool permissions
-      </DropdownMenuSubTrigger>
+        <HugeiconsIcon icon={ShieldBanIcon} strokeWidth={2} />{t("chat.toolPermissions")}</DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(330px*var(--ui-space-scale,1))]">
         <PermissionMenuLabel sandboxControls />
         <PermissionModeMenuItems

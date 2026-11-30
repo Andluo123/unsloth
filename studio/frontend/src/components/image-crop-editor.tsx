@@ -12,6 +12,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -84,6 +85,7 @@ export function ReferenceImageEditor({
   onOpenChange: (open: boolean) => void;
   onApply: (dataUrl: string, crop: CropRect | null) => void;
 }) {
+  const t = useT();
   const decodedImage = useRef<{
     dataUrl: string;
     image: HTMLImageElement;
@@ -306,10 +308,7 @@ export function ReferenceImageEditor({
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Crop {name}</DialogTitle>
-          <DialogDescription>
-            Drag over the picture to choose what to keep. Move the selection or
-            resize it from its corners. Choose Use full image to clear any crop.
-          </DialogDescription>
+          <DialogDescription>{t("components.dragOverThePictureToChoose")}</DialogDescription>
         </DialogHeader>
 
         {picture && (

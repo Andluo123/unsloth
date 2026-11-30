@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { useIsAccountOwner } from "@/features/auth";
 import {
   type NativeDocumentFolderSelection,
@@ -80,6 +81,7 @@ export function WorkingFolderPicker({
   onPendingChange?: (pending: boolean) => void;
   detail?: WorkingFolderDetail;
 }) {
+  const t = useT();
   const isOwner = useIsAccountOwner();
   const supported = useNativePathLeasesSupported();
   const mounted = useRef(true);
@@ -129,11 +131,9 @@ export function WorkingFolderPicker({
   const problem = detail?.problem && !needsReselect ? detail.problem : null;
 
   return (
-    <section className="min-w-0 space-y-2" aria-label="Working folder">
-      <h3 className="text-ui-15 font-medium text-foreground">Working folder</h3>
-      <p className="text-ui-13 text-muted-foreground">
-        Where code and file tools run for every chat in this project.
-      </p>
+    <section className="min-w-0 space-y-2" aria-label={t("chat.workingFolder")}>
+      <h3 className="text-ui-15 font-medium text-foreground">{t("chat.workingFolder")}</h3>
+      <p className="text-ui-13 text-muted-foreground">{t("chat.whereCodeAndFileToolsRun")}</p>
       <div
         className={cn(FOLDER_CARD_CLASS, problem && "border-amber-500/60")}
         data-folder-problem={problem ? "true" : undefined}
@@ -196,8 +196,8 @@ export function WorkingFolderPicker({
               variant="ghost"
               size="icon-sm"
               className="shrink-0 rounded-full"
-              aria-label="Copy folder path"
-              title="Copy folder path"
+              aria-label={t("chat.copyFolderPath")}
+              title={t("chat.copyFolderPath")}
               onClick={() => {
                 const path = detail.path;
                 if (!path) return;
@@ -226,9 +226,7 @@ export function WorkingFolderPicker({
               className="shrink-0"
               disabled={disabled || picking}
               onClick={() => void change(false)}
-            >
-              Use managed folder
-            </Button>
+            >{t("chat.useManagedFolder")}</Button>
           )}
           <Button
             type="button"
@@ -274,9 +272,9 @@ export function WorkingFolderPicker({
               })
             }
             initialPath={(value && detail?.path) || undefined}
-            title="Choose a working folder"
-            description="Code and file tools will read and write in the folder you choose"
-            confirmLabel="Use this folder"
+            title={t("chat.chooseAWorkingFolder")}
+            description={t("chat.codeAndFileToolsWill")}
+            confirmLabel={t("chat.useThisFolder")}
             showModelHints={false}
           />
         </Suspense>

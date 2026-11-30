@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ReactElement } from "react";
+import { useT } from "@/i18n";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ColumnDef } from "@tanstack/react-table";
@@ -57,6 +58,7 @@ function RunningDatasetEmptyState({
   execution: RecipeExecutionRecord;
   onOpenOverview: () => void;
 }): ReactElement {
+  const t = useT();
   const source = execution.source_progress;
   if (source?.source === "github") {
     const title =
@@ -107,11 +109,11 @@ function RunningDatasetEmptyState({
             <span className="font-semibold">{formatFetchedValue(execution)}</span>
           </p>
           <p className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Rate remaining</span>
+            <span className="text-muted-foreground">{t("recipe-studio.rateRemaining")}</span>
             <span className="font-semibold">{formatMetricValue(source.rate_remaining)}</span>
           </p>
           <p className="flex items-center justify-between gap-3">
-            <span className="text-muted-foreground">Retry wait</span>
+            <span className="text-muted-foreground">{t("recipe-studio.retryWait")}</span>
             <span className="font-semibold">
               {typeof source.retry_after_sec === "number"
                 ? `${formatMetricValue(source.retry_after_sec)}s`
@@ -128,9 +130,7 @@ function RunningDatasetEmptyState({
       <div className="flex flex-col items-center justify-center gap-3 py-6">
         <Spinner className="size-5" />
         <div className="space-y-1">
-          <p className="text-sm font-medium text-muted-foreground">
-            Generating data…
-          </p>
+          <p className="text-sm font-medium text-muted-foreground">{t("recipe-studio.generatingData")}</p>
           <p className="text-xs text-muted-foreground">
             {execution.current_column
               ? `Current column: ${execution.current_column}`
@@ -174,15 +174,14 @@ export function ExecutionDataTab({
   onPrevPage,
   onNextPage,
 }: ExecutionDataTabProps): ReactElement {
+  const t = useT();
   return (
     <div className="mt-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
-          <p className="text-sm font-semibold">Dataset sample</p>
+          <p className="text-sm font-semibold">{t("recipe-studio.datasetSample")}</p>
           {isExecutionInProgress(execution.status) && execution.dataset.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Live preview: new rows appear as each batch finishes.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("recipe-studio.livePreviewNewRowsAppearAs")}</p>
           )}
         </div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -194,7 +193,7 @@ export function ExecutionDataTab({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Visible columns</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("recipe-studio.visibleColumns")}</DropdownMenuLabel>
                 {datasetColumnNames.map((columnName) => (
                   <DropdownMenuCheckboxItem
                     key={columnName}
@@ -256,12 +255,10 @@ export function ExecutionDataTab({
             onOpenOverview={onOpenOverview}
           />
         ) : (
-          <p className="text-xs text-muted-foreground">No rows returned.</p>
+          <p className="text-xs text-muted-foreground">{t("recipe-studio.noRowsReturned")}</p>
         )
       ) : tableColumns.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          All columns hidden. Use Columns to show at least one.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("recipe-studio.allColumnsHiddenUseColumnsTo")}</p>
       ) : (
         <div className="max-h-[55vh] overflow-auto">
           <DataTable columns={tableColumns} data={datasetRowsForTable} />

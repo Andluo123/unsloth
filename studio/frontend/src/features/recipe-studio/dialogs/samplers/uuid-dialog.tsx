@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import type { ReactElement } from "react";
 import type { SamplerConfig } from "../../types";
 import { NameField } from "../shared/name-field";
@@ -16,6 +17,7 @@ export function UuidDialog({
   config,
   onUpdate,
 }: UuidDialogProps): ReactElement {
+  const t = useT();
   const uuidId = `${config.id}-uuid-format`;
   const updateField = <K extends keyof SamplerConfig>(
     key: K,
@@ -31,9 +33,9 @@ export function UuidDialog({
       />
       <div className="grid gap-1.5">
         <FieldLabel
-          label="UUID format (optional)"
+          label={t("recipe-studio.uuidFormatOptional")}
           htmlFor={uuidId}
-          hint="Optional formatter e.g. prefix:, short, uppercase."
+          hint={t("recipe-studio.optionalFormatterEGPrefix")}
         />
         <Input
           id={uuidId}

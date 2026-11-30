@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export function buildProjectsTourSteps({
   hasProjects,
@@ -14,10 +15,7 @@ export function buildProjectsTourSteps({
       target: "projects-new",
       title: "Make a project",
       body: (
-        <>
-          A project keeps related chats together with shared files and a shared
-          system prompt. Sources you add reach every chat inside it.
-        </>
+        <>{translate("chat.aProjectKeepsRelatedChatsTogether")}</>
       ),
     },
     {
@@ -25,10 +23,7 @@ export function buildProjectsTourSteps({
       target: "projects-io",
       title: "Import and export",
       body: (
-        <>
-          Export chats as JSONL, CSV or ShareGPT, a quick way to turn real
-          conversations into training data. Import brings them back.
-        </>
+        <>{translate("chat.exportChatsAsJsonlCsvOr")}</>
       ),
     },
   ];
@@ -39,10 +34,7 @@ export function buildProjectsTourSteps({
       target: "projects-list",
       title: "Open a project",
       body: (
-        <>
-          Click a row to open it in Chat. The row menu pins it to the sidebar,
-          renames it, or deletes it with its chats.
-        </>
+        <>{translate("chat.clickARowToOpenIt")}</>
       ),
     });
   }

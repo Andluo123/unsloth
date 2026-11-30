@@ -9,6 +9,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 import { Textarea } from "@/components/ui/textarea";
 import { ParamSlider } from "@/features/chat";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
@@ -47,6 +49,7 @@ function AutoSelect({
   options: readonly { value: string; label: string }[];
   disabled: boolean;
 }) {
+  const t = useT();
   return (
     <Select
       value={value || AUTO}
@@ -72,8 +75,8 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
   ...aceStepMusicalLogic,
   Component: ({ value, onChange, disabled }) => (
     <PanelSection
-      title="Musical controls"
-      hint="Optional. Anything left on Auto is chosen by the model."
+      title={translate("audio.musicalControls")}
+      hint={translate("audio.optionalAnythingLeftOnAuto")}
     >
       <div className="grid gap-2">
         <FieldLabel
@@ -113,7 +116,7 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
             disabled={disabled}
           />
         </Field>
-        <Field label="Time signature" htmlFor="music-time-signature">
+        <Field label={translate("audio.timeSignature")} htmlFor="music-time-signature">
           <AutoSelect
             id="music-time-signature"
             value={value.timesignature}
@@ -124,9 +127,9 @@ export const aceStepMusicalPanel: AudioToolPanel<AceStepMusicalValue> = {
         </Field>
       </div>
       <Field
-        label="Keep out"
+        label={translate("audio.keepOut")}
         htmlFor="music-avoid"
-        hint="Sounds or styles to avoid, such as “distorted guitar, shouting”."
+        hint={translate("audio.soundsOrStylesToAvoid")}
       >
         <Textarea
           id="music-avoid"
@@ -183,7 +186,7 @@ export const stableAudioSamplerPanel: AudioToolPanel<StableAudioSamplerValue> =
       return (
         <PanelSection
           title="Sampler"
-          hint="Optional. More steps can sound cleaner and take longer."
+          hint={translate("audio.optionalMoreStepsCanSound")}
         >
           <Field label="Method" htmlFor="music-sa-sampler">
             <AutoSelect

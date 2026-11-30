@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogClose,
@@ -1539,6 +1540,7 @@ function ExportModal({
   ctx: ExportModalCtx;
   onClose: () => void;
 }): ReactElement {
+  const t = useT();
   const [scope, setScope] = useState<ExportScope>("single");
   const [format, setFormat] = useState<ExportFormat>("jsonl");
 
@@ -1611,7 +1613,7 @@ function ExportModal({
       <DialogContent className="sm:max-w-[calc(520px*var(--ui-space-scale,1))] gap-0 p-0 overflow-hidden">
         <div className="flex flex-col gap-5 p-6">
           <DialogTitle className="text-base font-semibold tracking-tight">Export</DialogTitle>
-          <DialogDescription className="sr-only">Choose export type and format.</DialogDescription>
+          <DialogDescription className="sr-only">{t("chat.chooseExportTypeAndFormat")}</DialogDescription>
 
           <div className="flex flex-col gap-2">
             <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">
@@ -1657,10 +1659,8 @@ function ExportModal({
                   className="mt-0.5 accent-primary shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold leading-none">Training Style</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    ShareGPT format for Unsloth fine-tuning
-                  </p>
+                  <p className="text-sm font-semibold leading-none">{t("chat.trainingStyle")}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("chat.sharegptFormatForUnslothFineTuning")}</p>
                   <code className="mt-2 block w-full truncate rounded-full bg-muted px-2 py-1 font-mono text-ui-10 text-muted-foreground/60">
                     {`{"conversations":[{"from":"human","value":"..."},{"from":"gpt","value":""}]}`}
                   </code>
@@ -1704,9 +1704,7 @@ function ExportModal({
               })}
             </div>
             {!csvAvailable && (
-              <p className="text-xs text-muted-foreground/60">
-                CSV is not available for this export type
-              </p>
+              <p className="text-xs text-muted-foreground/60">{t("chat.csvIsNotAvailableForThis")}</p>
             )}
           </div>
         </div>
@@ -1768,6 +1766,7 @@ function RailRow({
   leading?: ReactElement | null;
   onSelect: () => void;
 }): ReactElement {
+  const t = useT();
   return (
     <button
       type="button"
@@ -1787,7 +1786,7 @@ function RailRow({
         {leading}
         <span className="flex-1 truncate text-xs font-medium tracking-tight">{title}</span>
         {dirty && (
-          <span className="size-1.5 shrink-0 rounded-full bg-primary" title="Unsaved changes" />
+          <span className="size-1.5 shrink-0 rounded-full bg-primary" title={t("chat.unsavedChanges")} />
         )}
         {badge && (
           <span className="shrink-0 rounded-full bg-muted px-1.5 text-ui-11 tabular-nums text-muted-foreground">
@@ -1887,6 +1886,7 @@ function PromptDetail({
   pending: boolean;
   runMutation: (id: string, fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const pinnedPromptIds = usePlusMenuPrefsStore((s) => s.pinnedPromptIds);
   const togglePinnedPrompt = usePlusMenuPrefsStore((s) => s.togglePinnedPrompt);
   const isPinned = pinnedPromptIds.includes(entry.id);
@@ -1959,7 +1959,7 @@ function PromptDetail({
       <input
         value={name}
         onChange={(e) => update({ name: e.target.value })}
-        placeholder="Prompt name..."
+        placeholder={t("chat.promptName")}
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       {preview ? (
@@ -1971,7 +1971,7 @@ function PromptDetail({
         <textarea
           value={text}
           onChange={(e) => update({ text: e.target.value })}
-          placeholder="Prompt text..."
+          placeholder={t("chat.promptText")}
           className="min-h-0 flex-1 w-full resize-none rounded-xl border-0 bg-background/80 px-3 py-2.5 text-sm ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow leading-relaxed"
         />
       )}
@@ -2090,6 +2090,7 @@ function NewPromptForm({
   creating: boolean;
   create: (fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const { name, text } = draft;
   const setName = (value: string) => onDraftChange({ ...draft, name: value });
   const setText = (value: string) => onDraftChange({ ...draft, text: value });
@@ -2133,18 +2134,18 @@ function NewPromptForm({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">New Prompt</p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t("chat.newPrompt")}</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Prompt name (optional)..."
+        placeholder={t("chat.promptNameOptional")}
         autoFocus
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Write your prompt here..."
+        placeholder={t("chat.writeYourPromptHere")}
         className="min-h-0 flex-1 w-full resize-none rounded-xl border-0 bg-background/80 px-3 py-2.5 text-sm ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow leading-relaxed"
       />
       <div className="flex shrink-0 flex-wrap gap-2 justify-end border-t border-border/50 pt-3">
@@ -2182,6 +2183,7 @@ function PromptListDetail({
   pending: boolean;
   runMutation: (id: string, fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const pinnedListIds = usePlusMenuPrefsStore((s) => s.pinnedListIds);
   const togglePinnedList = usePlusMenuPrefsStore((s) => s.togglePinnedList);
   const isPinned = pinnedListIds.includes(entry.id);
@@ -2265,12 +2267,10 @@ function PromptListDetail({
       <input
         value={name}
         onChange={(e) => update({ name: e.target.value })}
-        placeholder="List name..."
+        placeholder={t("chat.listName")}
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">
-        Prompts, loaded into the composer one at a time
-      </p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t("chat.promptsLoadedIntoTheComposerOne")}</p>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
         {editorMounted ? (
           <>
@@ -2411,6 +2411,7 @@ function NewPromptListForm({
   creating: boolean;
   create: (fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const { name, items } = draft;
   const setName = (value: string) => onDraftChange({ ...draft, name: value });
   const setItems = (value: string[]) => onDraftChange({ ...draft, items: value });
@@ -2454,17 +2455,15 @@ function NewPromptListForm({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">New Prompt List</p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t("chat.newPromptList")}</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="List name..."
+        placeholder={t("chat.listName")}
         autoFocus
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">
-        Prompts, loaded into the composer one at a time
-      </p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t("chat.promptsLoadedIntoTheComposerOne")}</p>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
         <SortablePromptItems items={items} onChange={setItems} minItems={1} />
         <button
@@ -2504,6 +2503,7 @@ export function PromptStorageDialog({
   onUse: (text: string) => void;
   onRunList?: (items: string[]) => void;
 }): ReactElement {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<Tab>("prompts");
   const [showNewPrompt, setShowNewPrompt] = useState(false);
   const [showNewList, setShowNewList] = useState(false);
@@ -2813,9 +2813,7 @@ export function PromptStorageDialog({
                 <DialogTitle className="text-base font-semibold tracking-tight">
                   Prompt Storage
                 </DialogTitle>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Save and reuse prompts across conversations
-                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{t("chat.saveAndReusePromptsAcrossConversations")}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <input
@@ -2830,7 +2828,7 @@ export function PromptStorageDialog({
                   size="sm"
                   onClick={() => importRef.current?.click()}
                   className="gap-1.5 text-xs"
-                  title="Import from JSONL, CSV, or collection JSONL"
+                  title={t("chat.importFromJsonlCsvOr")}
                 >
                   <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />
                   Import
@@ -2854,9 +2852,7 @@ export function PromptStorageDialog({
                 </DialogClose>
               </div>
             </div>
-            <DialogDescription className="sr-only">
-              Save and manage reusable prompts and prompt lists.
-            </DialogDescription>
+            <DialogDescription className="sr-only">{t("chat.saveAndManageReusablePromptsAnd")}</DialogDescription>
           </DialogHeader>
 
           {/* relative z-10: on WebKit glass each dialog child is its own layer, so the inline
@@ -2924,7 +2920,7 @@ export function PromptStorageDialog({
                 {(activeTab === "prompts" ? newPromptStarted : newListStarted) && (
                   <span
                     className="size-1.5 shrink-0 rounded-full bg-primary"
-                    title="Unsaved draft"
+                    title={t("chat.unsavedDraft")}
                   />
                 )}
               </button>

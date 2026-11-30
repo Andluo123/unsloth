@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
+import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -520,6 +521,7 @@ const ActivityRow = memo(function ActivityRow({
 });
 
 function PlanReview({ runId }: { runId: string }): ReactElement | null {
+  const t = useT();
   const run = useResearchRunStore((state) => state.sessions[runId]?.run);
   const review = useResearchRunStore(
     (state) => state.planReviewByRunId[runId],
@@ -578,7 +580,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
   return (
     <>
       <section className="mx-4 mt-3 rounded-2xl border border-wash-20 bg-wash-5 p-3">
-        <p className="font-heading text-sm font-medium">Research plan ready</p>
+        <p className="font-heading text-sm font-medium">{t("chat.researchPlanReady")}</p>
         <p className="mt-1 line-clamp-2 break-words text-xs text-muted-foreground">
           {run.plan.title}
         </p>
@@ -596,17 +598,14 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
       >
         <DialogContent className="max-h-[min(680px,calc(100dvh-6rem))] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 data-open:animate-none sm:max-w-3xl [&>[data-slot=dialog-close]]:right-6 [&>[data-slot=dialog-close]]:top-6">
           <DialogHeader className="border-b border-border/70 px-7 pb-4 pt-6 pr-16">
-            <DialogTitle>Review the research plan</DialogTitle>
-            <DialogDescription className="max-w-2xl leading-relaxed">
-              Research starts only after your approval. Check the scope and
-              search approach before continuing.
-            </DialogDescription>
+            <DialogTitle>{t("chat.reviewTheResearchPlan")}</DialogTitle>
+            <DialogDescription className="max-w-2xl leading-relaxed">{t("chat.researchStartsOnlyAfterYourApproval")}</DialogDescription>
           </DialogHeader>
           <div className="min-h-0 overflow-y-scroll px-7 py-5 [scrollbar-gutter:stable]">
             {editing ? (
               <div className="space-y-3">
                 <Textarea
-                  aria-label="Plan title"
+                  aria-label={t("chat.planTitle")}
                   value={draft.title}
                   maxLength={200}
                   className="min-h-10 py-2 font-medium"
@@ -833,6 +832,7 @@ export function ResearchActivityPanel({
   onClose: () => void;
   variant?: "panel" | "sheet";
 }): ReactElement {
+  const t = useT();
   const session = useResearchRunStore((state) => state.sessions[runId]);
   const [elapsedNow, setElapsedNow] = useState<number | null>(null);
   const { viewportRef, isAtBottom, scrollToLatest } =
@@ -880,7 +880,7 @@ export function ResearchActivityPanel({
 
   return (
     <aside
-      aria-label="Research activity"
+      aria-label={t("chat.researchActivity")}
       className={cn(
         "relative flex min-h-0 flex-col bg-background text-foreground",
         variant === "sheet" && "h-full",
@@ -906,7 +906,7 @@ export function ResearchActivityPanel({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
               <h2 className="font-heading text-ui-15 font-medium">
-                Deep research
+                {t("chat.deepResearch")}
               </h2>
               <span
                 className={cn(
@@ -943,7 +943,7 @@ export function ResearchActivityPanel({
             variant="ghost"
             size="icon-sm"
             onClick={onClose}
-            aria-label="Close research activity"
+            aria-label={t("chat.closeResearchActivity")}
           >
             <HugeiconsIcon icon={Cancel01Icon} />
           </Button>
@@ -961,7 +961,7 @@ export function ResearchActivityPanel({
             role="status"
             className="mt-2 flex items-center justify-between gap-2 text-ui-11 text-destructive"
           >
-            <span>Research activity is unavailable.</span>
+            <span>{t("chat.researchActivityIsUnavailable")}</span>
             <Button
               size="sm"
               variant="ghost"
@@ -986,7 +986,7 @@ export function ResearchActivityPanel({
         ref={viewportRef}
         role="log"
         aria-live="off"
-        aria-label="Research activity timeline"
+        aria-label={t("chat.researchActivityTimeline")}
         tabIndex={0}
         className="min-h-0 flex-1 overflow-y-auto px-4 py-3 [overflow-anchor:none] focus-visible:outline-none"
       >
@@ -1028,6 +1028,7 @@ export function ResearchActivitySheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }): ReactElement {
+  const t = useT();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -1036,8 +1037,8 @@ export function ResearchActivitySheet({
         showCloseButton={false}
       >
         <SheetHeader className="sr-only">
-          <SheetTitle>Deep research</SheetTitle>
-          <SheetDescription>Chronological research activity</SheetDescription>
+          <SheetTitle>{t("chat.deepResearch")}</SheetTitle>
+          <SheetDescription>{t("chat.chronologicalResearchActivity")}</SheetDescription>
         </SheetHeader>
         <ResearchActivityPanel
           key={runId}

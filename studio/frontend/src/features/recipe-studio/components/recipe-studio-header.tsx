@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -56,6 +57,7 @@ export function RecipeStudioHeader({
   onViewChange,
   onSaveRecipe,
 }: RecipeStudioHeaderProps): ReactElement {
+  const t = useT();
   const [editingWorkflowName, setEditingWorkflowName] = useState(false);
 
   function handleViewValueChange(value: string): void {
@@ -104,7 +106,7 @@ export function RecipeStudioHeader({
               onKeyDown={handleWorkflowNameKeyDown}
               autoFocus={true}
               className="h-7 w-full max-w-[min(22rem,50vw)]"
-              aria-label="Recipe name"
+              aria-label={t("recipe-studio.recipeName")}
             />
           ) : (
             <button

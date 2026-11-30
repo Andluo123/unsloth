@@ -34,5 +34,5 @@ test("system info carries checkpoint_quant_dequant_only into the inspector chip"
     "features/hub/catalog/model-inspector.tsx",
   );
   assert.match(inspector, /fp8MayRunDequantized\(/);
-  assert.match(inspector, /label="FP8 may run via dequant"/);
+  assert.match(inspector, /label={t("hub.fp8MayRunViaDequant")}/);
 });

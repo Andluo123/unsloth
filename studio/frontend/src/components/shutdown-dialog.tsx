@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { authFetch } from "@/features/auth";
+import { useT } from "@/i18n";
 import { toastError } from "@/shared/toast";
 import { useState } from "react";
 import {
@@ -27,6 +28,7 @@ export function ShutdownDialog({
   onOpenChange,
   onAfterShutdown,
 }: ShutdownDialogProps) {
+  const t = useT();
   const [stopping, setStopping] = useState(false);
 
   const handleStop = async () => {
@@ -59,11 +61,7 @@ export function ShutdownDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Stop Unsloth?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This will shut down the server. Any active training or inference
-            jobs will be terminated. You can restart it any time from the
-            desktop shortcut.
-          </AlertDialogDescription>
+          <AlertDialogDescription>{t("components.thisWillShutDownTheServer")}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>

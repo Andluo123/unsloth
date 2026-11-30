@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Empty,
   EmptyContent,
@@ -26,6 +27,7 @@ export function LlmScoresTab({
   config,
   onUpdate,
 }: LlmScoresTabProps): ReactElement {
+  const t = useT();
   const scores = config.scores ?? [];
 
   function updateScores(nextScores: Score[]): void {
@@ -101,7 +103,7 @@ export function LlmScoresTab({
       <div className="flex items-center justify-between">
         <FieldLabel
           label="Scorers"
-          hint="Rubrics used by LLM Judge to score each generated row."
+          hint={t("recipe-studio.rubricsUsedByLlmJudge")}
         />
         {scores.length > 0 && (
           <Button type="button" size="xs" variant="outline" onClick={addScore}>
@@ -113,16 +115,12 @@ export function LlmScoresTab({
       {scores.length === 0 && (
         <Empty className="rounded-xl border border-dashed border-border/70 p-5">
           <EmptyHeader>
-            <EmptyTitle className="text-sm">No scorers yet</EmptyTitle>
-            <EmptyDescription className="text-xs">
-              Add a scorer rubric before running judge generation.
-            </EmptyDescription>
+            <EmptyTitle className="text-sm">{t("recipe-studio.noScorersYet")}</EmptyTitle>
+            <EmptyDescription className="text-xs">{t("recipe-studio.addAScorerRubricBeforeRunning")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent className="max-w-none">
             <Button variant="secondary" type="button" size="sm" onClick={addScore}>
-              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-              Add first scorer
-            </Button>
+              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("recipe-studio.addFirstScorer")}</Button>
           </EmptyContent>
         </Empty>
       )}
@@ -146,7 +144,7 @@ export function LlmScoresTab({
           </div>
           <Input
             className="nodrag h-8 text-xs"
-            placeholder="Score name"
+            placeholder={t("recipe-studio.scoreName")}
             value={score.name}
             onChange={(event) =>
               updateScore(index, { name: event.target.value })
@@ -154,7 +152,7 @@ export function LlmScoresTab({
           />
           <Textarea
             className="corner-squircle nodrag min-h-[calc(56px*var(--ui-space-scale,1))] text-xs"
-            placeholder="Score description"
+            placeholder={t("recipe-studio.scoreDescription")}
             value={score.description}
             onChange={(event) =>
               updateScore(index, { description: event.target.value })

@@ -204,7 +204,7 @@ function LongPathsExplainer({
         </p>
         <p className="text-xs text-muted-foreground">
           {approveBefore}
-          <span className="font-medium text-foreground">Registry Console Tool</span>
+          <span className="font-medium text-foreground">{t("components.registryConsoleTool")}</span>
           {approveAfter}
         </p>
         {waiting ? (

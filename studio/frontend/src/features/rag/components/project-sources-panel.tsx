@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { useNativeFileDrop } from "@/features/native-intents";
 import type { NativeIntent } from "@/features/native-intents";
 import { isTauri } from "@/lib/api-base";
@@ -39,6 +40,7 @@ import { useUploadQueue } from "./use-upload-queue";
 import { linkedFolderDocumentsSummary } from "./source-folder-copy";
 
 export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
+  const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lister = useCallback(
     () => listProjectDocuments(projectId),
@@ -161,10 +163,10 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
       className="text-muted-foreground"
       disabled={loading}
       onClick={pickFolder}
-      title="Upload every supported file in a folder. Linking a folder that stays in sync needs the desktop app."
+      title={t("rag.uploadEverySupportedFileIn")}
     >
       <HugeiconsIcon icon={FolderAddIcon} data-icon="inline-start" />
-      Add folder
+      {t("rag.addFolder")}
     </Button>
   );
 
@@ -198,13 +200,8 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
           )}
         >
           <div className="space-y-1">
-            <p className="text-ui-15 font-semibold text-foreground">
-              Give this project context
-            </p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Add documents, spreadsheets, slides, e-books, email, text or code.
-              Every chat in this project can use them.
-            </p>
+            <p className="text-ui-15 font-semibold text-foreground">{t("rag.giveThisProjectContext")}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">{t("rag.addDocumentsSpreadsheetsSlidesEBooks")}</p>
           </div>
           <div className="mt-1 flex items-center gap-1">
             <Button
@@ -215,7 +212,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
               onClick={() => fileInputRef.current?.click()}
             >
               <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-              Add sources
+              {t("rag.addSources")}
             </Button>
             {addFolderButton}
           </div>
@@ -234,7 +231,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
           <div className="flex items-center justify-between gap-3">
             <p
               className="text-sm text-muted-foreground"
-              title="Files added to this project, counting each file from a source folder. A folder that is still syncing adds its files as it reaches them."
+              title={t("rag.filesAddedToThisProject")}
             >
               {documents.length === 1
                 ? "1 source"
@@ -250,7 +247,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
                 onClick={() => fileInputRef.current?.click()}
               >
                 <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-                Add sources
+                {t("rag.addSources")}
               </Button>
             </div>
           </div>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -51,6 +52,7 @@ export function InlineSampler({
   config,
   onUpdate,
 }: InlineSamplerProps): ReactElement | null {
+  const t = useT();
   if (config.sampler_type === "uniform") {
     return (
       <div className="grid gap-3 sm:grid-cols-3">
@@ -72,7 +74,7 @@ export function InlineSampler({
             onChange={(event) => onUpdate({ high: event.target.value })}
           />
         </InlineField>
-        <InlineField label="Convert to">
+        <InlineField label={t("recipe-studio.convertTo")}>
           <ConvertToField
             value={config.convert_to}
             onValueChange={(value) =>
@@ -99,7 +101,7 @@ export function InlineSampler({
             onChange={(event) => onUpdate({ mean: event.target.value })}
           />
         </InlineField>
-        <InlineField label="Std dev">
+        <InlineField label={t("recipe-studio.stdDev")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             type="number"
@@ -108,7 +110,7 @@ export function InlineSampler({
             onChange={(event) => onUpdate({ std: event.target.value })}
           />
         </InlineField>
-        <InlineField label="Convert to">
+        <InlineField label={t("recipe-studio.convertTo")}>
           <ConvertToField
             value={config.convert_to}
             onValueChange={(value) =>
@@ -142,7 +144,7 @@ export function InlineSampler({
 
   if (config.sampler_type === "uuid") {
     return (
-      <InlineField label="UUID format">
+      <InlineField label={t("recipe-studio.uuidFormat")}>
         <Input
           className="nodrag h-8 w-full text-xs"
           placeholder="uuid4"

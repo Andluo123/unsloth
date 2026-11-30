@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export function buildChatTourSteps({
   canShowNav,
@@ -28,11 +29,7 @@ export function buildChatTourSteps({
       target: "chat-model-selector",
       title: "Pick a model",
       body: (
-        <>
-          Loads a model for inference. Runs local GGUF, safetensors and your own
-          LoRA adapters, plus any cloud provider you add in Settings, such as
-          Gemini, OpenAI, Anthropic or OpenRouter.
-        </>
+        <>{translate("chat.loadsAModelForInferenceRuns")}</>
       ),
     },
     {
@@ -40,11 +37,7 @@ export function buildChatTourSteps({
       target: "chat-model-selector-popover",
       title: "Find a model",
       body: (
-        <>
-          Discover models is Unsloth's curated list, On Device is your
-          downloads, finetunes and folders, and Favorites keeps the ones you
-          star. Searching on Discover reaches all of Hugging Face.
-        </>
+        <>{translate("chat.discoverModelsIsUnslothSCurated")}</>
       ),
       onEnter: openModelSelector,
       onExit: closeModelSelector,
@@ -54,10 +47,7 @@ export function buildChatTourSteps({
       target: "chat-plus-menu",
       title: "Tools and attachments",
       body: (
-        <>
-          Open this to attach PDFs, images, audio and code, or to switch on web
-          search, the sandboxed Bash and Python tools, MCP servers and skills.
-        </>
+        <>{translate("chat.openThisToAttachPdfsImages")}</>
       ),
     },
     {
@@ -65,10 +55,7 @@ export function buildChatTourSteps({
       target: "chat-settings",
       title: "Run settings",
       body: (
-        <>
-          Temperature, top-p, top-k, system prompt and the chat template. Lower
-          temperature first when you want steadier answers.
-        </>
+        <>{translate("chat.temperatureTopPTopKSystem")}</>
       ),
       onEnter: openSettings,
       onExit: closeSettings,
@@ -81,11 +68,7 @@ export function buildChatTourSteps({
       target: "navbar",
       title: "Where everything lives",
       body: (
-        <>
-          Chat runs models. Train fine-tunes them, Recipes turns documents into
-          datasets, and Export packages the result. Images, Video and Audio are
-          their own workspaces, and Model hub manages what is on this device.
-        </>
+        <>{translate("chat.chatRunsModelsTrainFineTunes")}</>
       ),
     });
   }
@@ -96,11 +79,7 @@ export function buildChatTourSteps({
       target: "chat-compare-view",
       title: "Compare two models",
       body: (
-        <>
-          One prompt, two threads, side by side. The quickest way to check a
-          finetune against its base model. If yours is worse, suspect dataset
-          formatting, too many epochs or the wrong checkpoint.
-        </>
+        <>{translate("chat.onePromptTwoThreadsSideBy")}</>
       ),
       onEnter: enterCompare,
       onExit: exitCompare,

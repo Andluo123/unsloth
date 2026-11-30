@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useHfEndpoint } from "@/lib/hf-endpoint";
+import { useT } from "@/i18n";
 import { revealCachedModel } from "@/features/chat";
 import { useRevealLabel } from "@/features/library/reveal";
 import { toast } from "@/lib/toast";
@@ -142,6 +143,7 @@ function BaseModelReference({
   baseModelHubId?: string | null;
   baseModelSummary?: string | null;
 }) {
+  const t = useT();
   const canOpenHub = baseModelSource === "huggingface" && !!baseModelHubId;
   const hfEndpoint = useHfEndpoint();
   const hubUrl = useHubPageUrl(`${hfEndpoint}/${baseModelHubId}`);
@@ -192,9 +194,7 @@ function BaseModelReference({
               />
             </a>
           </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={4}>
-            Open base model
-          </TooltipContent>
+          <TooltipContent side="top" sideOffset={4}>{t("hub.openBaseModel")}</TooltipContent>
         </Tooltip>
       )}
     </div>
@@ -263,6 +263,7 @@ export function LocalOnDeviceCard({
   runPending = false,
   onChange,
 }: LocalOnDeviceCardProps) {
+  const t = useT();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
   const [variantOpen, setVariantOpen] = useState(false);
@@ -554,7 +555,7 @@ export function LocalOnDeviceCard({
                       )}
                       <DotTag
                         tone="success"
-                        label="On device"
+                        label={t("hub.onDevice")}
                         className="max-sm:border-0 max-sm:px-0"
                         labelClassName="max-sm:sr-only"
                       />
@@ -620,7 +621,7 @@ export function LocalOnDeviceCard({
                               variant="menu"
                               tooltipMode="lazy"
                             />
-                            <DotTag tone="success" label="On device" />
+                            <DotTag tone="success" label={t("hub.onDevice")} />
                           </span>
                           <span className="ml-auto flex shrink-0 items-center gap-1.5">
                             <span className={cn(CHIP_BASE, CHIP_DEFAULT)}>
@@ -635,9 +636,7 @@ export function LocalOnDeviceCard({
                     {!currentVariantState.loading &&
                       !currentVariantState.error &&
                       sortedVariants?.length === 0 && (
-                        <div className="px-4 py-2 text-xs text-muted-foreground">
-                          No quantizations found.
-                        </div>
+                        <div className="px-4 py-2 text-xs text-muted-foreground">{t("hub.noQuantizationsFound")}</div>
                       )}
                     {currentVariantState.error && (
                       <div className="px-4 py-2 text-xs text-destructive">
@@ -649,7 +648,7 @@ export function LocalOnDeviceCard({
               </Popover>
             ) : (
               <span className="flex min-w-0 items-center gap-1.5 text-ui-12 text-muted-foreground">
-                <DotTag tone="success" label="On device" />
+                <DotTag tone="success" label={t("hub.onDevice")} />
                 <DotTag tone={formatTone} label={formatLabel} />
                 {needsVariantSelection && (
                   <Popover
@@ -733,9 +732,7 @@ export function LocalOnDeviceCard({
                         {!currentVariantState.loading &&
                           !currentVariantState.error &&
                           sortedVariants?.length === 0 && (
-                            <div className="px-4 py-2 text-xs text-muted-foreground">
-                              No quantizations found.
-                            </div>
+                            <div className="px-4 py-2 text-xs text-muted-foreground">{t("hub.noQuantizationsFound")}</div>
                           )}
                         {currentVariantState.error && (
                           <div className="px-4 py-2 text-xs text-destructive">
@@ -868,7 +865,7 @@ export function LocalOnDeviceCard({
         title={`Update ${repoId}?`}
         updating={false}
         onConfirm={handleConfirmUpdate}
-        description="Re-download the latest version of this model from Hugging Face. Progress shows in the Downloads panel."
+        description={t("hub.reDownloadTheLatestVersion")}
       />
       <TransportConflictDialog
         conflict={updateTransportConflict}

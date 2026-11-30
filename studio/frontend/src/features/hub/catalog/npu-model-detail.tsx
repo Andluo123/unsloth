@@ -11,6 +11,7 @@ import {
   npuSizeLabel,
 } from "@/features/npu";
 import { useOnlineStatus } from "@/features/hub/hooks/use-online-status";
+import { useT } from "@/i18n";
 import { useHfTokenStore } from "@/features/hub/stores/hf-token-store";
 import { formatCompact } from "@/lib/utils";
 import {
@@ -45,6 +46,7 @@ export function NpuModelDetail({
   onRun: () => void;
   onSearchHub?: (query: string) => void;
 }) {
+  const t = useT();
   const repo = model.hf_repo ?? null;
   const online = useOnlineStatus();
   const hfToken = useHfTokenStore((s) => s.token);
@@ -127,7 +129,7 @@ export function NpuModelDetail({
           )}
           {contextLabel && (
             <StatRow
-              label="Max context"
+              label={t("hub.maxContext")}
               value={contextLabel}
               icon={ArrowExpand01Icon}
             />
@@ -163,9 +165,7 @@ export function NpuModelDetail({
             <ModelReadme repoId={repo} revision={model.hf_revision ?? null} />
           </>
         ) : (
-          <p className="text-ui-13 text-muted-foreground">
-            No model card for this model.
-          </p>
+          <p className="text-ui-13 text-muted-foreground">{t("hub.noModelCardForThisModel")}</p>
         )}
       </div>
     </div>

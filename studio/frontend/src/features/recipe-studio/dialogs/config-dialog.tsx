@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Dialog, DialogFooter } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import type { ReactElement } from "react";
@@ -41,6 +42,7 @@ export function ConfigDialog({
   container,
   readOnly = false,
 }: ConfigDialogProps): ReactElement {
+  const t = useT();
   const blockDefinition = getBlockDefinitionForConfig(config);
   const showDropToggle =
     config?.kind === "sampler" ||
@@ -62,16 +64,12 @@ export function ConfigDialog({
           }
         />
         {!config && (
-          <div className="text-sm text-muted-foreground">
-            Select a step to edit.
-          </div>
+          <div className="text-sm text-muted-foreground">{t("recipe-studio.selectAStepToEdit")}</div>
         )}
         {config && (
           <div className="min-w-0 space-y-4">
             {readOnly && (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-                This recipe is locked while a run is in progress.
-              </div>
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">{t("recipe-studio.thisRecipeIsLockedWhileA")}</div>
             )}
             <ValidationBanner config={config} />
             <div
@@ -80,10 +78,8 @@ export function ConfigDialog({
               {showDropToggle && (
                 <div className="mb-2 flex items-start corner-squircle justify-between gap-3 rounded-xl border border-border/60 px-3 pt-2 pb-4">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold">Keep out of final dataset</p>
-                    <p className="break-words text-xs text-muted-foreground">
-                      Use this step while generating, but leave it out of exported rows.
-                    </p>
+                    <p className="text-sm font-semibold">{t("recipe-studio.keepOutOfFinalDataset")}</p>
+                    <p className="break-words text-xs text-muted-foreground">{t("recipe-studio.useThisStepWhileGeneratingBut")}</p>
                   </div>
                   <Switch
                     className="mt-[var(--ui-title-cap-inset)]"

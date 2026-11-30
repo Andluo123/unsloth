@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { getApiMonitor } from "@/features/chat/api/chat-api";
+import { useT } from "@/i18n";
 import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
 // eslint-disable-next-line no-restricted-imports -- Leaf module; the npu index pulls in its React views.
 import { useNpuDisplayNames } from "@/features/npu/use-npu-display-name";
@@ -140,6 +141,7 @@ function StatCell({
 }
 
 export function ApiMonitorOverlay(): ReactElement | null {
+  const t = useT();
   const { isOpen, suppressed, autoOpen, open, close, setAutoOpen } =
     useApiMonitorOverlayStore();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -299,6 +301,7 @@ function ApiMonitorPanel({
   close: () => void;
   setAutoOpen: (value: boolean) => void;
 }): ReactElement {
+  const t = useT();
   const navigate = useNavigate();
   const npuName = useNpuDisplayNames(false);
   const focusRequest = useApiMonitorOverlayStore((s) => s.focusRequest);
@@ -466,7 +469,7 @@ function ApiMonitorPanel({
               type="button"
               onClick={close}
               title="Close"
-              aria-label="Close API monitor"
+              aria-label={t("api-monitor.closeApiMonitor")}
               className="flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-nav-surface-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             >
               <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" strokeWidth={1.75} />
@@ -500,7 +503,7 @@ function ApiMonitorPanel({
             {/* Soft tile, as the Hub and Train pages group readouts. */}
             <div className="grid grid-cols-4 rounded-md bg-muted/45 pt-[calc(11.5px*var(--ui-space-scale,1))] pb-[calc(8.5px*var(--ui-space-scale,1))] dark:bg-background/45">
               <StatCell
-                label="In flight"
+                label={t("api-monitor.inFlight")}
                 value={stats.active.toLocaleString()}
                 tone={stats.active > 0 ? "active" : undefined}
               />
@@ -511,7 +514,7 @@ function ApiMonitorPanel({
                 tone={stats.errors > 0 ? "error" : undefined}
               />
               <StatCell
-                label="Avg time"
+                label={t("api-monitor.avgTime")}
                 value={
                   stats.avgDurationMs == null
                     ? "--"
@@ -522,9 +525,7 @@ function ApiMonitorPanel({
 
             <div className="flex flex-col pb-1 pt-1.5">
               {entries.length === 0 ? (
-                <p className="px-1.5 py-4 text-center text-ui-11p5 tracking-nav text-muted-foreground">
-                  No API requests yet. They show here as they arrive.
-                </p>
+                <p className="px-1.5 py-4 text-center text-ui-11p5 tracking-nav text-muted-foreground">{t("api-monitor.noApiRequestsYetTheyShow")}</p>
               ) : (
                 entries.slice(0, VISIBLE_ENTRIES).map((entry) => {
                   const lifecycle = isLifecycleEntry(entry);
@@ -578,7 +579,7 @@ function ApiMonitorPanel({
                       type="button"
                       data-entry-id={entry.id}
                       onClick={() => openApiPage(entry.id)}
-                      title="Inspect this request on the API page"
+                      title={t("api-monitor.inspectThisRequestOnThe")}
                       className="flex h-9 w-full min-w-0 items-center gap-2.5 rounded-md px-3 text-left transition-colors hover:bg-nav-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     >
                       {cells}
@@ -609,11 +610,9 @@ function ApiMonitorPanel({
             setAutoOpen(false);
             close();
           }}
-          title="Turn it back on in Settings, under API"
+          title={t("api-monitor.turnItBackOnIn")}
           className="mt-1.5 shrink-0 w-full rounded-md py-1 text-ui-11 tracking-nav text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Stop opening this automatically
-        </button>
+        >{t("api-monitor.stopOpeningThisAutomatically")}</button>
       </motion.div>
     </div>
   );

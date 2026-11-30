@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import {
   NPU_CATALOG_TAG,
@@ -156,6 +157,7 @@ export function NpuModelActions({
   catalog: NpuCatalog;
   onRun: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -231,7 +233,7 @@ export function NpuModelActions({
         open={confirming}
         onOpenChange={setConfirming}
         title={`Delete ${npuDisplayName(model)}?`}
-        description="This removes the model's NPU files from this device."
+        description={t("hub.thisRemovesTheModelS")}
         deleting={deleting}
         onConfirm={() => void remove()}
       />

@@ -8,6 +8,7 @@ import {
   useExampleOs,
 } from "@/features/settings/components/api-example-parts";
 import { useSettingsPanelPrefsStore } from "@/features/settings/stores/settings-panel-prefs-store";
+import { useT } from "@/i18n";
 import {
   API_EXAMPLE_LANGUAGES,
   type ApiExampleLanguage,
@@ -59,11 +60,12 @@ export function ApiExampleBox({
   fitContent?: boolean;
   hasRealKey?: boolean;
 }) {
+  const t = useT();
   return (
     <ExampleCodeBox
       code={code}
       language={apiExampleShikiLanguage(choices.language, choices.os)}
-      label="Example request"
+      label={t("api-monitor.exampleRequest")}
       redactFromReload={hasRealKey}
       pills={
         <ExampleToggle

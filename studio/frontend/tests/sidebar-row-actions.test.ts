@@ -86,7 +86,7 @@ test("a chat row reserves one gutter, whatever its state", () => {
   // The fork mark sits in the trailing column in grey, not inline after the title.
   assert.match(
     APP_SIDEBAR,
-    /aria-label="Forked chat"\s+className=\{cn\(\s+"pointer-events-none absolute right-4 [^"]*text-muted-foreground/,
+    /aria-label={t("components.forkedChat")}\s+className=\{cn\(\s+"pointer-events-none absolute right-4 [^"]*text-muted-foreground/,
   );
   assert.ok(
     !APP_SIDEBAR.includes("hasSecondaryRowAction"),
@@ -151,7 +151,7 @@ test("a selection of unread rows can be marked read", () => {
 });
 
 test("a section header puts its own action before the menu", () => {
-  const projects = APP_SIDEBAR.indexOf('aria-label="New project"');
+  const projects = APP_SIDEBAR.indexOf('aria-label={t("components.newProject")}');
   const projectsMenu = APP_SIDEBAR.indexOf(
     't("shell.organize.organizeProjects")',
   );

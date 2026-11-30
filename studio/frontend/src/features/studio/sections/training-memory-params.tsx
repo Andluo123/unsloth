@@ -164,7 +164,7 @@ export function TrainingMemoryParams(): ReactElement {
     <TabsContent value="memory" className="mt-3 flex flex-col gap-3">
       {showVisionImageSize && (
         <ParamsRow
-          label="Image Size"
+          label={t("studio.imageSize")}
           tooltip={
             <>
               Resize images by maximum side length. Default uses the model image

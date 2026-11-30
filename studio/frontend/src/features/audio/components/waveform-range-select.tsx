@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -76,6 +77,7 @@ export function WaveformRangeSelect({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const duration = durationS && durationS > 0 ? durationS : 0;
   const limits: RangeLimits = useMemo(
     () => ({ durationS: duration, maxRanges, beyondEndS }),
@@ -304,7 +306,7 @@ export function WaveformRangeSelect({
                   disabled={disabled}
                   aria-label={`${rangeLabel(index, range)}${beyond > 0 ? `, ${beyond} seconds past the end` : ""}`}
                   aria-keyshortcuts="Delete Backspace ArrowLeft ArrowRight"
-                  title="Arrow keys move it, Shift+arrow by a second, Delete removes it"
+                  title={t("audio.arrowKeysMoveItShift")}
                   className={cn(
                     "rounded-l-full py-0.5 pl-2.5 pr-1 font-mono text-ui-11p5 tabular-nums text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     focused === index && "underline underline-offset-2",
@@ -318,7 +320,7 @@ export function WaveformRangeSelect({
                 <button
                   type="button"
                   disabled={disabled}
-                  title="Remove range"
+                  title={t("audio.removeRange")}
                   aria-label={`Remove range ${index + 1}`}
                   className="flex items-center rounded-r-full py-1 pl-0.5 pr-2 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => remove(index)}

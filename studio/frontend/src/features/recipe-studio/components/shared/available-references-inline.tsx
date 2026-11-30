@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n";
 import { type ReactElement, useLayoutEffect, useRef, useState } from "react";
 import type { AvailableVariableEntry } from "../../utils/variables";
 
@@ -14,6 +15,7 @@ const MAX_ROWS = 2;
 export function AvailableReferencesInline({
   entries,
 }: AvailableReferencesInlineProps): ReactElement | null {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   const [collapsedCount, setCollapsedCount] = useState(entries.length);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -66,9 +68,7 @@ export function AvailableReferencesInline({
 
   return (
     <div className="space-y-1">
-      <p className="text-ui-10 font-medium text-muted-foreground">
-        Available references
-      </p>
+      <p className="text-ui-10 font-medium text-muted-foreground">{t("recipe-studio.availableReferences")}</p>
       <div ref={wrapperRef} className="relative">
         {!expanded && (
           <div className="invisible pointer-events-none absolute inset-0 -z-10">

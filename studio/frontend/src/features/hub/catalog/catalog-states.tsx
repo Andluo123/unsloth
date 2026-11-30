@@ -311,13 +311,12 @@ export function DiscoverFetchMoreFooter({
   failureText?: string;
   onRetry?: () => void;
 }) {
+  const t = useT();
   return (
     <div className="relative z-10 flex flex-col items-center gap-2 rounded-lg bg-card px-4 py-4 text-center">
       {/* Only warn about hidden results when a filter is actually narrowing them. */}
       {hasActiveFilters && (
-        <p className="text-ui-11p5 leading-4 text-muted-foreground">
-          Some results may be hidden by your filters.
-        </p>
+        <p className="text-ui-11p5 leading-4 text-muted-foreground">{t("hub.someResultsMayBeHiddenBy")}</p>
       )}
       {/* Rows stay on screen when the feed fails, so without this the outage is
           invisible and there is nothing left to click once the toast goes. The
@@ -352,6 +351,7 @@ export function InventoryErrorState({
   isDataset: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="flex min-h-[calc(260px*var(--ui-space-scale,1))] flex-col items-center justify-center gap-3 px-6 text-center">
       <div className="inline-flex size-11 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300">
@@ -362,9 +362,7 @@ export function InventoryErrorState({
         />
       </div>
       <div className="space-y-1">
-        <p className="text-ui-14 font-semibold tracking-tight text-foreground">
-          Couldn't load your library
-        </p>
+        <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("hub.couldnTLoadYourLibrary")}</p>
         <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
           Something went wrong reading your downloaded{" "}
           {isDataset ? "datasets" : "models"}. Check that the backend is running

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -33,6 +34,7 @@ export function DatetimeDialog({
   config,
   onUpdate,
 }: DatetimeDialogProps): ReactElement {
+  const t = useT();
   const startId = `${config.id}-datetime-start`;
   const endId = `${config.id}-datetime-end`;
   const unitId = `${config.id}-datetime-unit`;
@@ -54,7 +56,7 @@ export function DatetimeDialog({
             <FieldLabel
               label="Start"
               htmlFor={startId}
-              hint="Earliest datetime allowed."
+              hint={t("recipe-studio.earliestDatetimeAllowed")}
             />
             <Input
               id={startId}
@@ -70,7 +72,7 @@ export function DatetimeDialog({
             <FieldLabel
               label="End"
               htmlFor={endId}
-              hint="Latest datetime allowed."
+              hint={t("recipe-studio.latestDatetimeAllowed")}
             />
             <Input
               id={endId}
@@ -87,14 +89,14 @@ export function DatetimeDialog({
           <FieldLabel
             label="Unit"
             htmlFor={unitId}
-            hint="Sampling granularity for generated timestamps."
+            hint={t("recipe-studio.samplingGranularityForGeneratedTimestamps")}
           />
           <Select
             value={config.datetime_unit ?? ""}
             onValueChange={(value) => updateField("datetime_unit", value)}
           >
             <SelectTrigger className="nodrag w-full" id={unitId}>
-              <SelectValue placeholder="Select unit" />
+              <SelectValue placeholder={t("recipe-studio.selectUnit")} />
             </SelectTrigger>
             <SelectContent>
               {DATETIME_UNITS.map((unit) => (

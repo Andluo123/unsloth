@@ -2,6 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useVllmAvailable, useVllmPlatform } from "@/features/model-picker";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 import { isChatGgufTask, reconcileGgufPinsAfterDelete } from "@/features/model-picker/components/model-selector/reconcile-gguf-pins";
 
 import {
@@ -228,6 +230,7 @@ export function StatChip({
   value: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -353,10 +356,11 @@ function StatusDot({
 }
 
 function PartialStatusDot({ downloading }: { downloading: boolean }) {
+  const t = useT();
   return downloading ? (
     <StatusDot tone="downloading" label="Downloading" />
   ) : (
-    <StatusDot tone="warning" label="Partial download" />
+    <StatusDot tone="warning" label={translate("hub.partialDownload")} />
   );
 }
 
@@ -367,6 +371,7 @@ function TooltipLegendRow({
   toneClass: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex items-start gap-1.5 leading-snug">
       <span
@@ -413,9 +418,7 @@ export function buildRowStatusTooltip({
   }
   if (isAdapter) {
     lines.push(
-      <TooltipLegendRow key="adapter" toneClass="bg-format-adapter">
-        Adapter format.
-      </TooltipLegendRow>,
+      <TooltipLegendRow key="adapter" toneClass="bg-format-adapter">{translate("hub.adapterFormat")}</TooltipLegendRow>,
     );
   }
 
@@ -435,15 +438,11 @@ export function buildRowStatusTooltip({
     );
   } else if (isSharedAsset) {
     lines.push(
-      <TooltipLegendRow key="asset" toneClass="bg-status-asset">
-        Shared assets. Supporting files used by compatible models.
-      </TooltipLegendRow>,
+      <TooltipLegendRow key="asset" toneClass="bg-status-asset">{translate("hub.sharedAssetsSupportingFilesUsedBy")}</TooltipLegendRow>,
     );
   } else if (isAvailableOnDevice) {
     lines.push(
-      <TooltipLegendRow key="success" toneClass="bg-status-success">
-        On device. Ready to use locally.
-      </TooltipLegendRow>,
+      <TooltipLegendRow key="success" toneClass="bg-status-success">{translate("hub.onDeviceReadyToUseLocally")}</TooltipLegendRow>,
     );
   }
 
@@ -458,9 +457,7 @@ export function buildRowStatusTooltip({
             {unsupportedReason}
           </span>
         )}
-        <span className="mt-0.5 block text-(--tooltip-muted)">
-          Still downloadable to your Hugging Face cache.
-        </span>
+        <span className="mt-0.5 block text-(--tooltip-muted)">{translate("hub.stillDownloadableToYourHuggingFace")}</span>
       </TooltipLegendRow>,
     );
   }
@@ -482,6 +479,7 @@ export const DiscoverModelRow = memo(function DiscoverModelRow({
   isDataset: boolean;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const vllmAvailable = useVllmAvailable();
   const vllmPlatform = useVllmPlatform();
   const support = useMemo(
@@ -550,13 +548,13 @@ export const DiscoverModelRow = memo(function DiscoverModelRow({
                 />
               )}
               {unsupported && (
-                <StatusDot tone="danger" label="May not be supported yet" />
+                <StatusDot tone="danger" label={translate("hub.mayNotBeSupportedYet")} />
               )}
               {row.isAvailableOnDevice && row.isPartialOnDevice && (
                 <PartialStatusDot downloading={downloading} />
               )}
               {row.isAvailableOnDevice && !row.isPartialOnDevice && (
-                <StatusDot tone="success" label="On device" />
+                <StatusDot tone="success" label={translate("hub.onDevice")} />
               )}
             </div>
             <div className="flex shrink-0 items-center gap-2.5">
@@ -575,7 +573,7 @@ export const DiscoverModelRow = memo(function DiscoverModelRow({
               <span className="truncate">{row.owner}</span>
               {row.owner.toLowerCase() === "unsloth" && (
                 <span
-                  aria-label="Verified Unsloth"
+                  aria-label={translate("hub.verifiedUnsloth")}
                   className="hub-verified-badge size-3.5 shrink-0 text-verified"
                 />
               )}
@@ -611,6 +609,7 @@ export const InventoryRow = memo(function InventoryRow({
   onSelect: (id: string) => void;
   onChange?: () => void;
 }) {
+  const t = useT();
   const rowModelId =
     row.kind === "cache"
       ? row.repoId
@@ -728,12 +727,12 @@ export const InventoryRow = memo(function InventoryRow({
       {partialRepoId ? (
         <PartialStatusDot downloading={downloading} />
       ) : row.companionPrefetch ? (
-        <StatusDot tone="asset" label="Shared assets" />
+        <StatusDot tone="asset" label={translate("hub.sharedAssets")} />
       ) : (
-        <StatusDot tone="success" label="On device" />
+        <StatusDot tone="success" label={translate("hub.onDevice")} />
       )}
       {unsupported && (
-        <StatusDot tone="danger" label="May not be supported yet" />
+        <StatusDot tone="danger" label={translate("hub.mayNotBeSupportedYet")} />
       )}
     </>
   );
@@ -744,10 +743,10 @@ export const InventoryRow = memo(function InventoryRow({
         {partialRepoId ? (
           <PartialStatusDot downloading={downloading} />
         ) : row.companionPrefetch ? (
-          <StatusDot tone="asset" label="Shared assets" />
+          <StatusDot tone="asset" label={translate("hub.sharedAssets")} />
         ) : null}
         {unsupported && (
-          <StatusDot tone="danger" label="May not be supported yet" />
+          <StatusDot tone="danger" label={translate("hub.mayNotBeSupportedYet")} />
         )}
       </span>
     ) : null;
@@ -757,7 +756,7 @@ export const InventoryRow = memo(function InventoryRow({
       <span className="truncate">{subLabel}</span>
       {subLabel.toLowerCase() === "unsloth" && (
         <span
-          aria-label="Verified Unsloth"
+          aria-label={translate("hub.verifiedUnsloth")}
           className="hub-verified-badge size-3.5 shrink-0 text-verified"
         />
       )}
@@ -914,7 +913,7 @@ export const InventoryRow = memo(function InventoryRow({
                 <span className="truncate">{subLabel}</span>
                 {subLabel.toLowerCase() === "unsloth" && (
                   <span
-                    aria-label="Verified Unsloth"
+                    aria-label={translate("hub.verifiedUnsloth")}
                     className="hub-verified-badge size-3 shrink-0 text-verified"
                   />
                 )}

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TrashIcon } from "@/lib/hugeicons-derived";
+import { useT } from "@/i18n";
 import {
   Edit03Icon,
   PlusSignIcon,
@@ -384,6 +385,7 @@ export function ChatMcpServersDialog({
   open,
   onOpenChange,
 }: ChatMcpServersDialogProps) {
+  const t = useT();
   const [servers, setServers] = useState<McpServerConfig[]>([]);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -939,7 +941,7 @@ export function ChatMcpServersDialog({
         aria-busy={decodingCommand}
       >
         <DialogHeader>
-          <DialogTitle>MCP Servers</DialogTitle>
+          <DialogTitle>{t("chat.mcpServers")}</DialogTitle>
           <DialogDescription>
             Register remote (HTTP) or local (stdio command) MCP servers.
           </DialogDescription>
@@ -957,9 +959,7 @@ export function ChatMcpServersDialog({
           <div className="flex flex-col gap-4">
             {view.kind === "create" && (
               <div className="flex items-center justify-between gap-3 rounded-lg border border-dashed px-3 py-2">
-                <span className="text-xs text-muted-foreground">
-                  Import servers from a config file.
-                </span>
+                <span className="text-xs text-muted-foreground">{t("chat.importServersFromAConfigFile")}</span>
                 <Button
                   type="button"
                   size="sm"
@@ -967,7 +967,7 @@ export function ChatMcpServersDialog({
                   className="shrink-0"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={importing || formPending}
-                  title="Import servers from a mcpServers JSON config (Claude Desktop, Cursor, VS Code…)"
+                  title={t("chat.importServersFromAMcpservers")}
                 >
                   {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
                   Import config
@@ -975,7 +975,7 @@ export function ChatMcpServersDialog({
               </div>
             )}
             <div className="grid gap-2">
-              <Label htmlFor="mcp-display-name">Display name</Label>
+              <Label htmlFor="mcp-display-name">{t("chat.displayName")}</Label>
               <Input
                 id="mcp-display-name"
                 value={form.displayName}
@@ -983,7 +983,7 @@ export function ChatMcpServersDialog({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, displayName: e.target.value }))
                 }
-                placeholder="e.g. GitHub MCP"
+                placeholder={t("chat.eGGithubMcp")}
               />
             </div>
             <div className="grid gap-2">
@@ -1031,9 +1031,7 @@ export function ChatMcpServersDialog({
                   aria-live="polite"
                   className="flex items-center gap-2 text-xs text-muted-foreground"
                 >
-                  <Spinner />
-                  Reading local command…
-                </span>
+                  <Spinner />{t("chat.readingLocalCommand")}</span>
               )}
             </div>
 
@@ -1078,9 +1076,7 @@ export function ChatMcpServersDialog({
             {form.transport === "http" && (
               <div className="flex items-start justify-between gap-3">
                 <div className="flex flex-col gap-0.5">
-                  <Label className="text-sm" htmlFor="mcp-oauth">
-                    Use OAuth sign-in
-                  </Label>
+                  <Label className="text-sm" htmlFor="mcp-oauth">{t("chat.useOauthSignIn")}</Label>
                   <span className="text-xs text-muted-foreground">
                     For servers that require browser-based authentication
                     (GitHub, Linear, etc.). A browser window will open on first
@@ -1102,7 +1098,7 @@ export function ChatMcpServersDialog({
             {form.transport === "http" && form.useOauth && (
               <div className="grid gap-3 rounded-lg border p-3">
                 <div className="grid gap-2">
-                  <Label htmlFor="mcp-oauth-client-id">OAuth client ID</Label>
+                  <Label htmlFor="mcp-oauth-client-id">{t("chat.oauthClientId")}</Label>
                   <Input
                     id="mcp-oauth-client-id"
                     value={form.oauthClientId}
@@ -1112,13 +1108,11 @@ export function ChatMcpServersDialog({
                         oauthClientId: e.target.value,
                       }))
                     }
-                    placeholder="Optional pre-registered client ID"
+                    placeholder={t("chat.optionalPreRegisteredClientId")}
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="mcp-oauth-client-secret">
-                    OAuth client secret
-                  </Label>
+                  <Label htmlFor="mcp-oauth-client-secret">{t("chat.oauthClientSecret")}</Label>
                   <Input
                     id="mcp-oauth-client-secret"
                     type="password"
@@ -1207,7 +1201,7 @@ export function ChatMcpServersDialog({
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={importing}
-                title="Import servers from a mcpServers JSON config (Claude Desktop, Cursor, VS Code…)"
+                title={t("chat.importServersFromAMcpservers")}
               >
                 {importing ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
                 Import config
@@ -1222,9 +1216,7 @@ export function ChatMcpServersDialog({
                 <Spinner />
               </div>
             ) : servers.filter((server) => !server.builtin_id).length === 0 ? (
-              <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">
-                No custom MCP servers configured yet.
-              </div>
+              <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{t("chat.noCustomMcpServersConfiguredYet")}</div>
             ) : (
               <ul className="flex flex-col divide-y rounded-xl border">
                 {servers.filter((server) => !server.builtin_id).map((server) => (
@@ -1244,7 +1236,7 @@ export function ChatMcpServersDialog({
                       <Switch
                         checked={server.is_enabled}
                         onCheckedChange={(next) => toggleEnabled(server, next)}
-                        aria-label="Enable server"
+                        aria-label={t("chat.enableServer")}
                         disabled={importing || busyIds.has(server.id)}
                       />
                       <Button
@@ -1252,8 +1244,8 @@ export function ChatMcpServersDialog({
                         variant="ghost"
                         size="icon"
                         onClick={() => refreshTools(server)}
-                        aria-label="Refresh tools"
-                        title="Refresh tools from this server"
+                        aria-label={t("chat.refreshTools")}
+                        title={t("chat.refreshToolsFromThisServer")}
                         disabled={importing || busyIds.has(server.id)}
                       >
                         {refreshingIds.has(server.id) ? (
@@ -1267,7 +1259,7 @@ export function ChatMcpServersDialog({
                         variant="ghost"
                         size="icon"
                         onClick={() => void startEdit(server)}
-                        aria-label="Edit server"
+                        aria-label={t("chat.editServer")}
                         disabled={importing || busyIds.has(server.id)}
                       >
                         <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
@@ -1277,7 +1269,7 @@ export function ChatMcpServersDialog({
                         variant="ghost"
                         size="icon"
                         onClick={() => setConfirmingDelete(server)}
-                        aria-label="Delete server"
+                        aria-label={t("chat.deleteServer")}
                         disabled={importing || busyIds.has(server.id)}
                       >
                         <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
@@ -1298,7 +1290,7 @@ export function ChatMcpServersDialog({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete MCP server</AlertDialogTitle>
+            <AlertDialogTitle>{t("chat.deleteMcpServer")}</AlertDialogTitle>
             <AlertDialogDescription>
               Delete{" "}
               <span className="font-medium text-foreground">

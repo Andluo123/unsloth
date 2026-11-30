@@ -12,9 +12,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useStopRunningChatsDialogStore } from "../stores/stop-running-chats-dialog-store";
+import { useT } from "@/i18n";
 
 /** Chats share one llama-server, so a swap ends all of them: confirm explicitly. */
 export function StopRunningChatsDialog() {
+  const t = useT();
   const open = useStopRunningChatsDialogStore((s) => s.open);
   const count = useStopRunningChatsDialogStore((s) => s.count);
   const titles = useStopRunningChatsDialogStore((s) => s.titles);
@@ -77,9 +79,7 @@ export function StopRunningChatsDialog() {
           </ul>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => resolve(false)}>
-            Keep generating
-          </AlertDialogCancel>
+          <AlertDialogCancel onClick={() => resolve(false)}>{t("chat.keepGenerating")}</AlertDialogCancel>
           <AlertDialogAction onClick={() => resolve(true)}>
             {unloads ? "Stop and unload" : "Stop and reload"}
           </AlertDialogAction>

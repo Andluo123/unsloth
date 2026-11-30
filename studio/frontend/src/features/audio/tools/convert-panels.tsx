@@ -9,6 +9,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 import { ParamSlider } from "@/features/chat";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -69,6 +71,7 @@ function MoreSettings({
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="grid gap-3">
       <button
@@ -136,23 +139,23 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
         {v2 ? (
           <>
             <ParamSlider
-              label="Sound like the target"
+              label={translate("audio.soundLikeTheTarget")}
               value={value.similarity}
               min={SEED_VC_GUIDANCE_RANGE.min}
               max={SEED_VC_GUIDANCE_RANGE.max}
               step={0.05}
               disabled={disabled}
-              info="Higher follows the target voice more closely."
+              info={translate("audio.higherFollowsTheTargetVoice")}
               onChange={(similarity) => onChange({ ...value, similarity })}
             />
             <ParamSlider
-              label="Keep words clear"
+              label={translate("audio.keepWordsClear")}
               value={value.intelligibility}
               min={SEED_VC_GUIDANCE_RANGE.min}
               max={SEED_VC_GUIDANCE_RANGE.max}
               step={0.05}
               disabled={disabled}
-              info="Higher keeps the words easier to understand."
+              info={translate("audio.higherKeepsTheWordsEasier")}
               onChange={(intelligibility) =>
                 onChange({ ...value, intelligibility })
               }
@@ -166,7 +169,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
             max={SEED_VC_GUIDANCE_RANGE.max}
             step={0.05}
             disabled={disabled}
-            info="How strongly the output is pushed toward the target voice."
+            info={translate("audio.howStronglyTheOutputIs")}
             onChange={(guidance) => onChange({ ...value, guidance })}
           />
         )}
@@ -182,7 +185,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
             step={0.05}
             disabled={disabled}
             format={(v) => `${v.toFixed(2)}×`}
-            info="Below 1 speeds the result up, above 1 slows it down."
+            info={translate("audio.below1SpeedsTheResult")}
             onChange={(length) => onChange({ ...value, length })}
           />
           <ParamSlider
@@ -192,7 +195,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
             max={SEED_VC_STEPS_RANGE.max}
             step={1}
             disabled={disabled}
-            info="More steps can sound cleaner but take longer."
+            info={translate("audio.moreStepsCanSoundCleaner")}
             onChange={(steps) => onChange({ ...value, steps })}
           />
           {v2 ? (
@@ -211,9 +214,7 @@ export const seedVcPanel: AudioToolPanel<SeedVcValue> = {
                   }
                 />
               </FieldLabel>
-              <p className="text-ui-12 leading-normal text-muted-foreground">
-                Makes the voice hard to recognise instead of copying the target.
-              </p>
+              <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.makesTheVoiceHardToRecognise")}</p>
             </div>
           ) : null}
         </MoreSettings>
@@ -227,27 +228,27 @@ export const rvcPanel: AudioToolPanel<RvcValue> = {
   Component: ({ value, onChange, disabled }) => (
     <PanelSection title="RVC">
       <ParamSlider
-        label="Index blend"
+        label={translate("audio.indexBlend")}
         value={value.blend}
         min={0}
         max={1}
         step={0.05}
         disabled={disabled}
-        info="Higher brings in more of the voice's accent and texture; too high can blur words."
+        info={translate("audio.higherBringsInMoreOf")}
         onChange={(blend) => onChange({ ...value, blend })}
       />
       <ParamSlider
-        label="Protect consonants"
+        label={translate("audio.protectConsonants")}
         value={value.protect}
         min={0}
         max={0.5}
         step={0.01}
         disabled={disabled}
-        info="Keeps breaths and soft consonants from the recording. 0.5 turns it off."
+        info={translate("audio.keepsBreathsAndSoftConsonants")}
         onChange={(protect) => onChange({ ...value, protect })}
       />
       <ParamSlider
-        label="Volume envelope mix"
+        label={translate("audio.volumeEnvelopeMix")}
         value={value.rms}
         min={0}
         max={1}
@@ -271,7 +272,7 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
         max={CHATTERBOX_CONVERT_GUIDANCE_RANGE.max}
         step={0.05}
         disabled={disabled}
-        info="How strongly the output is pushed toward the target voice."
+        info={translate("audio.howStronglyTheOutputIs")}
         onChange={(guidance) => onChange({ ...value, guidance })}
       />
       <MoreSettings
@@ -285,7 +286,7 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
           max={CHATTERBOX_CONVERT_STEPS_RANGE.max}
           step={1}
           disabled={disabled}
-          info="More steps can sound cleaner but take longer."
+          info={translate("audio.moreStepsCanSoundCleaner")}
           onChange={(steps) => onChange({ ...value, steps })}
         />
       </MoreSettings>

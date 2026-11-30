@@ -510,7 +510,7 @@ const AttachmentTextDialog: FC<
   if (!ready) {
     body =
       state.status === "error" ? (
-        <p className="m-auto text-sm text-muted-foreground">This file could not be read.</p>
+        <p className="m-auto text-sm text-muted-foreground">{t("components.thisFileCouldNotBe")}</p>
       ) : (
         <Spinner className="m-auto size-6" />
       );

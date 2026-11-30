@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SectionBox } from "@/components/section-box";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -31,6 +32,7 @@ function imageLoraLabel(lora: DiffusionLoraInfo, clashes: boolean): string {
 }
 
 export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
+  const t = useT();
   const [loras, setLoras] = useState<DiffusionLoraInfo[] | null>(null);
   const [loraId, setLoraId] = useState("");
   const [saveDirectory, setSaveDirectory] = useState("image-loras");
@@ -98,8 +100,8 @@ export function ImageLoraExportCard({ preselect }: { preselect?: string }) {
     <SectionBox
       icon={ImageAdd02Icon}
       chipTint="var(--chart-1)"
-      title="Export an image LoRA"
-      description="Save a copy of an image generation LoRA you trained (or added) on the Images page: the .safetensors adapter plus its .json metadata. Any Unsloth install lists it again from a custom models folder."
+      title={t("export.exportAnImageLora")}
+      description={t("export.saveACopyOfAn")}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-4 @md/train-section:grid-cols-2">

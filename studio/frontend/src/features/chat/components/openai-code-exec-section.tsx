@@ -6,6 +6,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -68,6 +69,7 @@ export function OpenAICodeExecSection({
   activeThreadId,
   onProviderChange,
 }: OpenAICodeExecSectionProps) {
+  const t = useT();
 
   const hasCredential = Boolean(apiKey || provider.hasApiKey);
   const [containers, setContainers] = useState<OpenAIContainerSummary[]>([]);
@@ -364,10 +366,7 @@ export function OpenAICodeExecSection({
           >
             Idle timeout
           </label>
-          <InfoHint>
-            Minutes a newly-created container stays alive between calls.
-            OpenAI caps this at 20.
-          </InfoHint>
+          <InfoHint>{t("chat.minutesANewlyCreatedContainerStays")}</InfoHint>
         </div>
         <Input
           id="openai-container-ttl"
@@ -391,7 +390,7 @@ export function OpenAICodeExecSection({
             className="-mr-1 h-6 w-6 p-0 text-muted-foreground"
             onClick={() => void refresh()}
             disabled={isLoading || !hasCredential}
-            aria-label="Refresh container list"
+            aria-label={t("chat.refreshContainerList")}
           >
             <RefreshGlyph
               className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
@@ -401,9 +400,7 @@ export function OpenAICodeExecSection({
         {sortedContainers.length === 0 ? (
           // Quiet placeholder with the same muted border as row cards so an empty section does not look
           // like an active control. The first container is lazy-created on first send.
-          <div className="flex h-9 w-full items-center rounded-full border border-dashed border-border/60 bg-muted/20 px-2 text-xs text-muted-foreground">
-            None yet - one will be created on first send.
-          </div>
+          <div className="flex h-9 w-full items-center rounded-full border border-dashed border-border/60 bg-muted/20 px-2 text-xs text-muted-foreground">{t("chat.noneYetOneWillBeCreated")}</div>
         ) : (
           <ul className="flex max-h-52 flex-col gap-1 overflow-auto">
             {sortedContainers.map((c) => {
@@ -565,10 +562,7 @@ export function OpenAICodeExecSection({
               </span>
               ?
             </AlertDialogTitle>
-            <AlertDialogDescription>
-              Threads using this container will fall back to auto-create on
-              their next turn. This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{t("chat.threadsUsingThisContainerWillFall")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>

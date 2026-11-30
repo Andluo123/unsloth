@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useHttpPartialsResumable, useRepoDownload } from "../download-manager";
+import { useT } from "@/i18n";
 import { deleteCachedDataset } from "../inventory";
 import { DotTag } from "./dot-tag";
 import { PathInfoButton } from "./path-info-button";
@@ -43,6 +44,7 @@ export function DatasetDownloadSection({
   knownBytes?: number | null;
   onChange?: () => void;
 }) {
+  const t = useT();
   const hfToken = useHfTokenStore((s) => s.token);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const { deleting, runDelete } = useCardDelete({
@@ -106,7 +108,7 @@ export function DatasetDownloadSection({
           onOpenChange={(o) => {
             if (!o && !deleting) setDeleteOpen(false);
           }}
-          title="Delete cached dataset?"
+          title={t("hub.deleteCachedDataset")}
           deleting={deleting}
           onConfirm={() => void runDelete()}
           description={
@@ -125,7 +127,7 @@ export function DatasetDownloadSection({
     >
       <div className="relative flex h-9 min-w-0 flex-1 items-center pl-3 pr-2">
         <span className="flex items-center gap-1.5 text-ui-12 text-muted-foreground">
-          {isDownloaded && <DotTag tone="success" label="On device" />}
+          {isDownloaded && <DotTag tone="success" label={t("hub.onDevice")} />}
           {!isDownloaded && isPartial && !downloading && (
             <Tooltip>
               <TooltipTrigger asChild>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo, useRef, useState } from "react";
 
@@ -37,6 +38,7 @@ export function LoraAddMenu({
   takenIds: ReadonlySet<string>;
   onAdd: (spec: LoraSpecInput, focusRow: boolean) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const keepFocusOnRow = useRef(false);
@@ -102,16 +104,14 @@ export function LoraAddMenu({
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            aria-label="Search LoRAs"
-            placeholder="Search LoRAs or paste owner/name"
+            aria-label={t("images.searchLoras")}
+            placeholder={t("images.searchLorasOrPasteOwner")}
           />
           {/* Only the catalog scrolls and shrinks, so the footer stays visible in a short window; the flex column runs through cmdk's sizer div. */}
           <CommandList className="flex max-h-none min-h-0 flex-col overflow-hidden [&>[cmdk-list-sizer]]:flex [&>[cmdk-list-sizer]]:min-h-0 [&>[cmdk-list-sizer]]:flex-col">
             {/* Not CommandEmpty: the Hugging Face row below is always an item, so cmdk never counts zero. */}
             {groups.length === 0 && !custom && (
-              <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-                No LoRA matches.
-              </p>
+              <p className="px-3 py-4 text-center text-sm text-muted-foreground">{t("images.noLoraMatches")}</p>
             )}
             <div className="hover-scrollbar max-h-64 min-h-0 overflow-y-auto overscroll-contain">
               {groups.map((group) => (
@@ -169,9 +169,7 @@ export function LoraAddMenu({
                   onSelect={() => add({ id: "", weight: 1 }, true)}
                   className="cursor-pointer"
                 >
-                  <span className="min-w-0 flex-1 truncate text-muted-foreground">
-                    Enter a Hugging Face repo or file…
-                  </span>
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{t("images.enterAHuggingFaceRepoOr")}</span>
                 </CommandItem>
               )}
             </CommandGroup>

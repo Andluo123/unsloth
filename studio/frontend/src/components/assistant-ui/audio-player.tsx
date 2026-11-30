@@ -4,6 +4,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { downloadUrl, isDownloadCancelled } from "@/lib/native-files";
 import { toast } from "@/lib/toast";
 import { Download01Icon } from "@hugeicons/core-free-icons";
@@ -21,6 +22,7 @@ export const AudioPlayer: FC<AudioPlayerProps> = ({
   src,
   filename = "generated-audio.wav",
 }) => {
+  const t = useT();
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -127,7 +129,7 @@ export const AudioPlayer: FC<AudioPlayerProps> = ({
         size="icon"
         className="size-7 shrink-0 text-muted-foreground"
         onClick={handleDownload}
-        title="Download audio"
+        title={t("components.downloadAudio")}
       >
         <HugeiconsIcon icon={Download01Icon} className="size-3.5" />
       </Button>

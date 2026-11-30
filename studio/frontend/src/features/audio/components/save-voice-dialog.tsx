@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,7 @@ export function SaveVoiceDialog({
   voiceId?: string;
   onSubmit: (details: VoiceDetails) => Promise<void>;
 }) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="corner-squircle dialog-soft-surface gap-5 sm:max-w-md">
@@ -70,6 +72,7 @@ function SaveVoiceForm({
   onCancel: () => void;
   onSubmit: (details: VoiceDetails) => Promise<void>;
 }) {
+  const t = useT();
   const [name, setName] = useState(initial.name.slice(0, 80));
   const [transcript, setTranscript] = useState(initial.transcript);
   const [language, setLanguage] = useState(initial.language);
@@ -134,9 +137,9 @@ function SaveVoiceForm({
         />
       </Field>
       <Field
-        label="What's said in the clip"
+        label={t("audio.whatSSaidInThe")}
         htmlFor="save-voice-transcript"
-        hint="Optional. Saves transcribing the clip again next time."
+        hint={t("audio.optionalSavesTranscribingTheClip")}
       >
         <Textarea
           id="save-voice-transcript"

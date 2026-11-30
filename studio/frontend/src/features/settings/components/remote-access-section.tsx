@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -84,6 +85,7 @@ function AccessStatus({ status }: { status: RemoteAccessStatus | null }) {
 }
 
 function RemoteUrlQrButton({ url }: { url: string }) {
+  const t = useT();
   return (
     <Dialog>
       <DialogTrigger asChild={true}>
@@ -94,10 +96,8 @@ function RemoteUrlQrButton({ url }: { url: string }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-xs">
         <DialogHeader>
-          <DialogTitle>Open on your phone</DialogTitle>
-          <DialogDescription>
-            Scan to open the remote URL in your phone’s browser.
-          </DialogDescription>
+          <DialogTitle>{t("settings.openOnYourPhone")}</DialogTitle>
+          <DialogDescription>{t("settings.scanToOpenTheRemoteUrl")}</DialogDescription>
         </DialogHeader>
         <div className="mx-auto mt-2 rounded-lg bg-white p-3">
           <QRCode value={url} size={192} />
@@ -133,6 +133,7 @@ function StatusMessage({
 }
 
 function RemoteUrlPanel({ url }: { url: string | null }) {
+  const t = useT();
   const multi = useLoginMode() === "multi";
   if (!url) {
     return null;
@@ -140,7 +141,7 @@ function RemoteUrlPanel({ url }: { url: string | null }) {
   return (
     <div className="flex flex-col gap-1.5 border-t border-border/60 p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium text-foreground">Remote URL</span>
+        <span className="text-sm font-medium text-foreground">{t("settings.remoteUrl")}</span>
         <RemoteUrlQrButton url={url} />
       </div>
       <UrlPill url={url} />
@@ -149,10 +150,7 @@ function RemoteUrlPanel({ url }: { url: string | null }) {
           ? "Anyone with this URL reaches the sign-in page, and every account and API key works here. Signing in as the owner gives full control, including running code on this computer through tools."
           : "Anyone with this URL reaches the sign-in page. Signing in gives full control, including running code on this computer through tools. API keys also work here."}
       </span>
-      <span className="text-xs text-muted-foreground leading-snug">
-        While remote access is on, MCP servers that run local commands are
-        paused.
-      </span>
+      <span className="text-xs text-muted-foreground leading-snug">{t("settings.whileRemoteAccessIsOnMcp")}</span>
     </div>
   );
 }
@@ -165,13 +163,14 @@ function RemotePasswordRow({
   status: RemoteAccessStatus | null;
   onDone: () => void;
 }) {
+  const t = useT();
   const multi = useLoginMode() === "multi";
   if (!(isTauri && status)) {
     return null;
   }
   return (
     <SettingsRow
-      label="Remote password"
+      label={t("settings.remotePassword")}
       description={
         multi
           ? "This changes the installation owner's password. Every other account signs in with its own."
@@ -184,6 +183,7 @@ function RemotePasswordRow({
 }
 
 export function RemoteAccessSection() {
+  const t = useT();
   const [status, setStatus] = useState<RemoteAccessStatus | null>(null);
   const [busy, setBusy] = useState<RemoteAccessOperation | null>(null);
   const [pollRevision, setPollRevision] = useState(0);
@@ -322,7 +322,7 @@ export function RemoteAccessSection() {
 
   return (
     <section
-      data-settings-label="Remote access"
+      data-settings-label={t("settings.remoteAccess")}
       className="overflow-hidden rounded-xl border border-border/70"
     >
       <div className="flex items-start justify-between gap-4 bg-muted/30 p-4">
@@ -336,14 +336,11 @@ export function RemoteAccessSection() {
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="settings-heading text-base font-semibold font-heading">
-                Remote access
+                {t("settings.remoteAccess")}
               </h2>
               <AccessStatus status={status} />
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Use Unsloth and its APIs from other devices over a secure,
-              temporary Cloudflare URL.
-            </p>
+            <p className="text-xs text-muted-foreground leading-relaxed">{t("settings.useUnslothAndItsApisFrom2")}</p>
           </div>
         </div>
         <Button
@@ -370,14 +367,14 @@ export function RemoteAccessSection() {
         <RemotePasswordRow status={status} onDone={refreshStatus} />
 
         <SettingsRow
-          label="Start automatically"
-          description="Create a new remote URL each time Unsloth starts. Stopping now won’t turn this off."
+          label={t("settings.startAutomatically")}
+          description={t("settings.createANewRemoteUrl")}
         >
           <Switch
             checked={status?.autoStart ?? false}
             disabled={busy !== null || remoteAccessAutoStartReadOnly(status)}
             onCheckedChange={setAutoStart}
-            aria-label="Start automatically"
+            aria-label={t("settings.startAutomatically")}
           />
         </SettingsRow>
       </div>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useRef, useState } from "react";
+import { useT } from "@/i18n";
 import {
   imeOwnsInputKeydown,
   inputImeHandlers,
@@ -109,6 +110,7 @@ export function ThreadSidebar({
   onNewCompare: () => void;
   showCompare: boolean;
 }) {
+  const t = useT();
   const { items } = useChatSidebarItems();
   const storeThreadId = useChatRuntimeStore((s) => s.activeThreadId);
   const activeId =
@@ -206,7 +208,7 @@ export function ThreadSidebar({
               <SidebarMenuItem>
                 <SidebarMenuButton onClick={onNewThread}>
                   <HugeiconsIcon icon={PencilEdit02Icon} />
-                  <span>New Chat</span>
+                  <span>{t("chat.newChat2")}</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               {showCompare ? (
@@ -228,7 +230,7 @@ export function ThreadSidebar({
                 <button
                   type="button"
                   className="flex items-center justify-center rounded-full p-0.5 text-muted-foreground hover:bg-accent focus:outline-none focus-visible:ring-0"
-                  title="Export options"
+                  title={t("chat.exportOptions")}
                 >
                   <HugeiconsIcon icon={MoreHorizontalIcon} className="size-3.5" />
                 </button>
@@ -245,9 +247,7 @@ export function ThreadSidebar({
                 </DropdownMenuSub>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />
-                    Export Recents + Projects
-                  </DropdownMenuSubTrigger>
+                    <HugeiconsIcon icon={Download01Icon} className="mr-2 size-4" />{t("chat.exportRecentsProjects")}</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent avoidCollisions={false} className="w-52">
                     <BulkExportItems onExport={(fmt, merged) => void handleBulkExport("all", fmt, merged)} />
                   </DropdownMenuSubContent>
@@ -266,7 +266,7 @@ export function ThreadSidebar({
                     {item.isFork ? (
                       <span
                         className="mr-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-ui-10 font-semibold uppercase tracking-wide text-primary"
-                        title="Forked from another chat"
+                        title={t("chat.forkedFromAnotherChat")}
                       >
                         fork
                       </span>
@@ -277,7 +277,7 @@ export function ThreadSidebar({
                     <DropdownMenuTrigger asChild>
                       <SidebarMenuAction showOnHover className="focus:outline-none focus-visible:ring-0" onClick={(e) => e.stopPropagation()}>
                         <HugeiconsIcon icon={MoreHorizontalIcon} className="size-4" />
-                        <span className="sr-only">More options</span>
+                        <span className="sr-only">{t("chat.moreOptions")}</span>
                       </SidebarMenuAction>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent side="bottom" align="end" className="w-44">
@@ -329,7 +329,7 @@ export function ThreadSidebar({
           className="flex items-center gap-2 rounded-full px-2 py-1.5 text-xs font-medium text-foreground bg-wash-10 transition-colors hover:bg-wash-20"
         >
           <HugeiconsIcon icon={BookOpen02Icon} className="size-4 shrink-0" strokeWidth={2} />
-          <span>Learn more in docs</span>
+          <span>{t("chat.learnMoreInDocs")}</span>
         </a>
         <a
           href="https://unsloth.ai/docs/new/changelog"
@@ -348,7 +348,7 @@ export function ThreadSidebar({
           onEscapeKeyDown={(e) => { if (e.isComposing || e.keyCode === 229) e.preventDefault(); }}
         >
           <DialogHeader>
-            <DialogTitle>Rename chat</DialogTitle>
+            <DialogTitle>{t("chat.renameChat")}</DialogTitle>
           </DialogHeader>
           <Input
             value={renameDraft}

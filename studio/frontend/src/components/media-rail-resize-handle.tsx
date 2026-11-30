@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { useT } from "@/i18n";
 
 import { PanelResizeHandle } from "@/components/ui/panel-resize-handle";
 import {
@@ -29,6 +30,7 @@ export function MediaRailResizeHandle({
   placement?: "rail" | "page";
   className?: string;
 }) {
+  const t = useT();
   const rail = useMediaRailWidth(kind);
   const anchorRef = useRef<HTMLSpanElement>(null);
   const root = () =>
@@ -81,8 +83,8 @@ export function MediaRailResizeHandle({
       target={root}
       cssVar="--media-rail-width"
       measure={() => width}
-      label="Resize settings panel"
-      toggleLabel="Resize settings panel"
+      label={t("components.resizeSettingsPanel")}
+      toggleLabel={t("components.resizeSettingsPanel")}
       hideTooltip={true}
       dataSlot="media-rail-resize-handle"
       className="pointer-events-auto"

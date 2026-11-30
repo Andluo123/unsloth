@@ -407,6 +407,7 @@ export function QuantOptionsMenu({
   buttonClassName?: string;
   iconClassName?: string;
 }) {
+  const t = useT();
   const pinnedKeys = usePinnedModelsStore((s) => s.pinned);
   const togglePinned = usePinnedModelsStore((s) => s.togglePinned);
   const pinned = pinnedKeys.includes(pinKey(repoId, quant));
@@ -510,7 +511,7 @@ export function QuantOptionsMenu({
             strokeWidth={1.75}
             className="size-icon"
           />
-          <span>Copy identifier</span>
+          <span>{t("hub.copyIdentifier")}</span>
         </DropdownMenuItem>
         {downloaded && (
           <DropdownMenuItem
@@ -524,7 +525,7 @@ export function QuantOptionsMenu({
               strokeWidth={1.75}
               className="size-icon"
             />
-            <span>Copy path</span>
+            <span>{t("hub.copyPath")}</span>
           </DropdownMenuItem>
         )}
         {canDelete && (
@@ -572,6 +573,7 @@ const GgufVariantMenuRow = memo(function GgufVariantMenuRow({
   onSelect: (quant: string) => void;
   onDelete: (quant: string) => void;
 }) {
+  const t = useT();
   const selectVariant = useCallback(() => {
     onSelect(item.quant);
   }, [item.quant, onSelect]);
@@ -624,7 +626,7 @@ const GgufVariantMenuRow = memo(function GgufVariantMenuRow({
             companionBytes={item.footprint?.companionBytes ?? 0}
           />
         ) : (
-          item.downloaded && <DotTag tone="success" label="On device" />
+          item.downloaded && <DotTag tone="success" label={t("hub.onDevice")} />
         )}
         {!item.downloaded && item.partial && (
           <Tooltip>
@@ -714,6 +716,7 @@ export function GgufDownloadCard({
   showMemoryBar?: boolean;
   mediaPage?: MediaStudioPage;
 }) {
+  const t = useT();
   const mediaRuntime = mediaPage !== undefined;
   const hfToken = useHfTokenStore((s) => s.token);
   const online = useOnlineStatus();
@@ -1102,7 +1105,7 @@ export function GgufDownloadCard({
       <GgufDownloadStatusCard
         job={job}
         loading={true}
-        message="Loading available quantizations…"
+        message={t("hub.loadingAvailableQuantizations")}
       />
     );
   }
@@ -1114,7 +1117,7 @@ export function GgufDownloadCard({
           job={job}
           tone="muted"
           partial={true}
-          message="Partial download present. Couldn't load quantizations."
+          message={t("hub.partialDownloadPresentCouldnT")}
           actionLabel="Reload"
           onAction={() => void refresh()}
         />
@@ -1142,7 +1145,7 @@ export function GgufDownloadCard({
               onOpenChange={(o) => {
                 if (!o && !deleting) setDeleteTarget(null);
               }}
-              title="Delete quantization?"
+              title={t("hub.deleteQuantization")}
               deleting={deleting}
               blocked={(deleteImpact?.blocked_by.length ?? 0) > 0}
               onConfirm={() => void runDelete()}
@@ -1162,7 +1165,7 @@ export function GgufDownloadCard({
               onOpenChange={(o) => {
                 if (!o) setUpdateTarget(null);
               }}
-              title="Update quantization?"
+              title={t("hub.updateQuantization")}
               updating={false}
               onConfirm={handleConfirmUpdate}
               description={
@@ -1204,9 +1207,7 @@ export function GgufDownloadCard({
                     unifiedBudget={unifiedLoadBudgetGb != null}
                   />
                 ) : (
-                  <span className="text-ui-12p5 text-muted-foreground">
-                    Select quantization
-                  </span>
+                  <span className="text-ui-12p5 text-muted-foreground">{t("hub.selectQuantization")}</span>
                 )}
                 {selectedAwaitsCompanions ? (
                   <CompanionsPendingTag
@@ -1218,7 +1219,7 @@ export function GgufDownloadCard({
                     // Dot only on phones.
                     <DotTag
                       tone="success"
-                      label="On device"
+                      label={t("hub.onDevice")}
                       className="max-sm:border-0 max-sm:px-0"
                       labelClassName="max-sm:sr-only"
                     />
@@ -1436,9 +1437,7 @@ export function GgufDownloadCard({
           type="button"
           onClick={() => void refresh()}
           className="self-start px-1 text-ui-11 text-status-warning underline-offset-2 transition-colors hover:underline"
-        >
-          Couldn't refresh quantizations. Retry
-        </button>
+        >{t("hub.couldnTRefreshQuantizationsRetry")}</button>
       )}
     </div>
   );

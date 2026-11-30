@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -46,6 +47,7 @@ export function OpenAICodexConnect({
   ensureProvider,
   initialFlow = null,
 }: Props) {
+  const t = useT();
   const [flow, setFlow] = useState<CodexOAuthFlow | null>(initialFlow);
   useTimeFormat();
   const [callbackUrl, setCallbackUrl] = useState("");
@@ -174,7 +176,7 @@ export function OpenAICodexConnect({
   return (
     <section className="space-y-3 rounded-xl border border-border/70 bg-background/45 p-4">
       <div>
-        <p className="text-sm font-medium">ChatGPT subscription</p>
+        <p className="text-sm font-medium">{t("chat.chatgptSubscription")}</p>
         <p className="text-xs text-muted-foreground">
           {connected
             ? "Connected securely on this Unsloth installation."
@@ -185,9 +187,9 @@ export function OpenAICodexConnect({
       </div>
       {flow?.method === "device" && flow.status === "pending" ? (
         <div data-reload-snapshot-sensitive className="space-y-2 text-sm">
-          <p>Enter this code in ChatGPT:</p>
+          <p>{t("chat.enterThisCodeInChatgpt")}</p>
           <code className="block w-fit rounded-full bg-muted px-3 py-2 font-mono text-base">{flow.user_code}</code>
-          <p className="text-xs text-muted-foreground">Device login may need to be enabled in ChatGPT security or workspace settings.</p>
+          <p className="text-xs text-muted-foreground">{t("chat.deviceLoginMayNeedTo")}</p>
 
           <Button
             type="button"
@@ -195,7 +197,7 @@ export function OpenAICodexConnect({
             variant="outline"
             onClick={() => void copyToClipboard(flow.user_code || "")}
           >
-            Copy code
+            {t("components.copyCode")}
           </Button>
 
           <p className="text-xs text-muted-foreground">
@@ -213,7 +215,7 @@ export function OpenAICodexConnect({
         </div>
       ) : null}
       {flow?.status === "cancelled" ? (
-        <p className="text-xs text-muted-foreground">Authorization cancelled.</p>
+        <p className="text-xs text-muted-foreground">{t("chat.authorizationCancelled")}</p>
       ) : null}
 
       {visibleError ? <p role="alert" className="text-xs text-destructive">{visibleError}</p> : null}
@@ -223,13 +225,13 @@ export function OpenAICodexConnect({
             <Button variant="dark" type="button" size="sm" disabled={busy} onClick={() => void start("browser")}>
               {authStatus === "reauthorization_required" ? "Reconnect in browser" : "Connect in browser"}
             </Button>
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void start("device")}>Use device code</Button>
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void start("device")}>{t("chat.useDeviceCode")}</Button>
             {flow?.status === "pending" ? (
               <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void cancel()}>Cancel</Button>
             ) : null}
           </>
         ) : (
-          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void disconnect()}>Disconnect locally</Button>
+          <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void disconnect()}>{t("chat.disconnectLocally")}</Button>
         )}
       </div>
     </section>

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -55,6 +56,7 @@ function ConvertInputs({
   historyClips: readonly AudioGalleryClip[];
   disabled: boolean;
 }) {
+  const t = useT();
   const store = useAudioConvertStore.getState();
   const { caps, source, pitchSupport } = convert;
   const maxMinutes = Math.round((caps?.source_max_seconds ?? 300) / 60);
@@ -73,17 +75,17 @@ function ConvertInputs({
           onStatusChange={convert.setSourceStatus}
           usesFirstSeconds={caps?.source_max_seconds ?? 300}
           maxRecordSeconds={caps?.source_max_seconds ?? 300}
-          expiredMessage="This recording expired. Add it again."
-          recordHint="Speak or sing what to convert."
+          expiredMessage={t("audio.thisRecordingExpiredAddIt")}
+          recordHint={t("audio.speakOrSingWhatTo")}
         />
       </div>
 
       <div data-tour="audio-convert-target">
         {caps?.target === "builtin" ? (
           <Field
-            label="Target voice"
+            label={t("audio.targetVoice")}
             htmlFor="convert-builtin-voice"
-            hint="This model converts to its built-in voices only."
+            hint={t("audio.thisModelConvertsToIts")}
           >
             <Select
               value={convert.builtinVoice}
@@ -109,26 +111,24 @@ function ConvertInputs({
         ) : (
           <AudioSourceInput
             id="convert-target"
-            label="Target voice"
-            hint="A few seconds of the voice the recording should take."
+            label={t("audio.targetVoice")}
+            hint={t("audio.aFewSecondsOfThe")}
             value={convert.target}
             onChange={store.setTarget}
             disabled={disabled}
             handleRef={convert.targetHandle}
             onStatusChange={convert.setTargetStatus}
             usesFirstSeconds={30}
-            expiredMessage="This voice clip expired. Add it again."
+            expiredMessage={t("audio.thisVoiceClipExpiredAdd")}
           />
         )}
       </div>
 
       {caps && caps.modes.length > 1 ? (
         <div className="grid gap-2">
-          <span className="text-ui-13 font-medium text-foreground">
-            The recording is
-          </span>
+          <span className="text-ui-13 font-medium text-foreground">{t("audio.theRecordingIs")}</span>
           <PillTabs
-            ariaLabel="Speech or singing"
+            ariaLabel={t("audio.speechOrSinging")}
             value={convert.mode}
             onValueChange={(mode) =>
               store.setMode(mode === "singing" ? "singing" : "speech")
@@ -164,9 +164,7 @@ function ConvertInputs({
           {pitchSupport.auto &&
           convert.pitchAuto &&
           !pitchSupport.shiftWithAuto ? (
-            <p className="text-ui-12 leading-normal text-muted-foreground">
-              Turn off to set the pitch shift yourself.
-            </p>
+            <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.turnOffToSetThePitch")}</p>
           ) : (
             <ParamSlider
               label={
@@ -199,6 +197,7 @@ function SourceTextField({
   convert: ConvertGeneration;
   disabled: boolean;
 }) {
+  const t = useT();
   const store = useAudioConvertStore.getState();
   const { transcriber, source } = convert;
   const sourceUsable =
@@ -236,7 +235,7 @@ function SourceTextField({
         disabled={transcriber.transcribing}
         aria-busy={transcriber.transcribing}
         onChange={(event) => store.setSourceText(event.target.value)}
-        placeholder="Type the words in the recording, or press Transcribe."
+        placeholder={t("audio.typeTheWordsInThe")}
         className="min-h-16"
       />
       {transcriber.error ? (
@@ -252,9 +251,7 @@ function SourceTextField({
           </Button>
         </p>
       ) : (
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          Taking the target's style rebuilds the delivery from these words.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.takingTheTargetSStyleRebuilds")}</p>
       )}
     </div>
   );
@@ -412,6 +409,7 @@ export function ConvertOutput({
   recommendedModels?: readonly ModelOption[];
   onPickModel?: (id: string) => void;
 }) {
+  const t = useT();
   const compareSide = useAudioConvertStore((state) => state.compareSide);
   const setCompareSide = useAudioConvertStore((state) => state.setCompareSide);
   const sourceSide = useSourceSide(props.selectedClip);
@@ -425,7 +423,7 @@ export function ConvertOutput({
       renderPlayer={(clip, src, focusRef) => (
         <ABCompare
           key={clip.id}
-          ariaLabel="Compare the source and the converted voice"
+          ariaLabel={t("audio.compareTheSourceAndThe")}
           a={{ label: "Source", ...sourceSide }}
           b={{
             label: "Converted",
@@ -444,7 +442,7 @@ export function ConvertOutput({
           <RecommendedModelPicks models={recommendedModels} onPick={onPickModel} />
         )
       }
-      emptyTitle="Converted recordings will appear here"
+      emptyTitle={t("audio.convertedRecordingsWillAppearHere")}
       emptyText={
         modelReady
           ? "Add a recording and the target voice, and press Generate."

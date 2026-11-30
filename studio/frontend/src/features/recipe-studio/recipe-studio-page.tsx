@@ -6,6 +6,7 @@ import {
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 import {
   Background,
   BackgroundVariant,
@@ -111,6 +112,7 @@ export function RecipeStudioPage({
   initialSavedAt,
   onPersistRecipe,
 }: RecipeStudioPageProps): ReactElement {
+  const t = useT();
   const {
     nodes,
     edges,
@@ -695,16 +697,9 @@ export function RecipeStudioPage({
                 />
               </div>
               <div className="mt-4 space-y-2">
-                <p className="text-ui-11 font-semibold uppercase tracking-wide text-primary">
-                  Best place to start
-                </p>
-                <p className="text-sm font-semibold text-foreground">
-                  Start with source data
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Most synthetic-data recipes begin with a document, dataset, or
-                  file before adding generation and checks.
-                </p>
+                <p className="text-ui-11 font-semibold uppercase tracking-wide text-primary">{t("recipe-studio.bestPlaceToStart")}</p>
+                <p className="text-sm font-semibold text-foreground">{t("recipe-studio.startWithSourceData")}</p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.mostSyntheticDataRecipesBeginWith")}</p>
               </div>
               <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
                 <Button
@@ -716,18 +711,14 @@ export function RecipeStudioPage({
                   <HugeiconsIcon
                     icon={DocumentAttachmentIcon}
                     className="size-4"
-                  />
-                  Start with source data
-                </Button>
+                  />{t("recipe-studio.startWithSourceData")}</Button>
                 <Button
                   type="button"
                   variant="outline"
                   className="corner-squircle"
                   onClick={openRootBlockSheet}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} className="size-4" />
-                  Browse all steps
-                </Button>
+                  <HugeiconsIcon icon={PlusSignIcon} className="size-4" />{t("recipe-studio.browseAllSteps")}</Button>
               </div>
             </div>
           </div>
@@ -791,10 +782,8 @@ export function RecipeStudioPage({
     editorContent = (
       <div className="flex h-full items-center justify-center px-6">
         <div className="rounded-2xl border border-border/70 bg-background/80 px-5 py-4 text-center shadow-border backdrop-blur-[1px]">
-          <p className="text-sm font-medium text-foreground">Loading recipe</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Restoring the studio graph and saved settings.
-          </p>
+          <p className="text-sm font-medium text-foreground">{t("recipe-studio.loadingRecipe")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("recipe-studio.restoringTheStudioGraphAndSaved")}</p>
         </div>
       </div>
     );

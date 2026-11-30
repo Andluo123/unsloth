@@ -4,6 +4,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { useTheme } from "@/features/settings/stores/theme-store";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { openLink } from "@/lib/open-link";
@@ -97,6 +98,7 @@ export interface McpAppFrameProps {
 }
 
 export function McpAppFrame(props: McpAppFrameProps) {
+  const t = useT();
   const { serverId, toolName, ui, threadId, sessionId, className } = props;
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { resolved: theme } = useTheme();
@@ -462,7 +464,7 @@ export function McpAppFrame(props: McpAppFrameProps) {
       {asking ? (
         <div
           role="group"
-          aria-label="Tool request from this app"
+          aria-label={t("chat.toolRequestFromThisApp")}
           className="mt-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-ui-12p5"
         >
           <div>

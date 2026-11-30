@@ -2,6 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect } from "react";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 import {
   AUTH_SESSION_CLEARED_EVENT,
   AUTH_SESSION_MARK_KEY,
@@ -69,7 +71,7 @@ export function useTrainingDownloads(enabled: boolean): void {
                     ? `Downloading ${job.repoId.split("/").at(-1)}…`
                     : `Preparing ${job.repoId.split("/").at(-1)} download…`
               }
-              message="Preparing model files for training…"
+              message={translate("hub.preparingModelFilesForTraining")}
               progressPercent={known ? job.fraction * 100 : null}
               progressLabel={
                 known

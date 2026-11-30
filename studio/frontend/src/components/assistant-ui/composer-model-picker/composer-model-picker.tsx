@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ModelMemoryBarFor } from "@/components/model-memory-bar";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenuItem,
@@ -1521,6 +1522,7 @@ function SearchField({
   InputHTMLAttributes<HTMLInputElement>,
   "value" | "onChange" | "onKeyDown"
 >) {
+  const t = useT();
   const [draft, setDraft] = useState(value);
   const committed = useRef(value);
   // A reset from outside (a new tab, a pick) replaces the draft; the echo of our own commit does not.
@@ -1573,7 +1575,7 @@ function SearchField({
       {draft ? (
         <button
           type="button"
-          aria-label="Clear search"
+          aria-label={t("components.clearSearch")}
           // Keeps focus in the search box.
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
@@ -1593,6 +1595,7 @@ export function ComposerModelPicker({
   side = "top",
   align = "end",
 }: { side?: "top" | "bottom"; align?: "start" | "end" }) {
+  const t = useT();
   const rawSource = useComposerModelPickerSource();
   // Chat cannot load an audio model, so its pick opens the page that runs it; a ref, as routing
   // reads inventory this render has not built.
@@ -4536,12 +4539,12 @@ export function ComposerModelPicker({
               {row.loaded ? (
                 <LoadedDot />
               ) : isChosen && row.kind === "external" ? (
-                <LoadedDot label="In use" />
+                <LoadedDot label={t("components.inUse")} />
               ) : row.kind === "hub" && row.onDevice ? (
-                <Hint label="On device">
+                <Hint label={t("components.onDevice")}>
                   <span
                     role="img"
-                    aria-label="On device"
+                    aria-label={t("components.onDevice")}
                     className="grid size-[calc(14px*var(--ui-space-scale,1))] shrink-0 place-items-center"
                   >
                     <span className="size-[calc(5px*var(--ui-space-scale,1))] rounded-full bg-status-success" />
@@ -4714,7 +4717,7 @@ export function ComposerModelPicker({
                   />
                   <ModelLoadSettingsAction
                     ariaLabel={`Run settings for ${row.label}`}
-                    tooltip="Load settings"
+                    tooltip={t("components.loadSettings")}
                     savedFor={savedTarget}
                     onConfigure={() => openSettings(row)}
                     className={cn(ACTION_ROUND, actionClass, TOUCH_IN_MENU)}
@@ -4780,7 +4783,7 @@ export function ComposerModelPicker({
                   />
                   <ModelLoadSettingsAction
                     ariaLabel={`Settings for ${row.label}`}
-                    tooltip="Model settings"
+                    tooltip={t("components.modelSettings")}
                     onConfigure={() => openConnectedSettings(row)}
                     className={cn(ACTION_ROUND, actionClass, TOUCH_IN_MENU)}
                     iconClassName="composer-row-icon"
@@ -4960,7 +4963,7 @@ export function ComposerModelPicker({
         ) : null}
         <ModelLoadSettingsAction
           ariaLabel={`Run settings for ${row.label} ${variant.quant}`}
-          tooltip="Load settings"
+          tooltip={t("components.loadSettings")}
           savedFor={quantConfigTarget}
           onConfigure={() => openConfig(quantConfigTarget)}
           className={cn(button, reveal, TOUCH_ACTION)}
@@ -5122,9 +5125,7 @@ export function ComposerModelPicker({
     if (offer.quants === null) {
       return (
         <div className="flex h-[calc(30px*var(--ui-space-scale,1))] shrink-0 items-center gap-2 pl-[calc(40px*var(--ui-space-scale,1))] text-ui-13 text-muted-foreground">
-          <Spinner className="size-[calc(14px*var(--ui-space-scale,1))]" />
-          Loading quantizations
-        </div>
+          <Spinner className="size-[calc(14px*var(--ui-space-scale,1))]" />{t("components.loadingQuantizations")}</div>
       );
     }
     if (offer.failed || offer.quants.length === 0) {
@@ -5341,7 +5342,7 @@ export function ComposerModelPicker({
             collapsed={collapsedSections.has(sectionKey(row.tab))}
             onToggle={() => toggleSection(row.tab)}
             trailing={
-              <Hint label="Connection settings">
+              <Hint label={t("components.connectionSettings")}>
                 <button
                   type="button"
                   tabIndex={-1}
@@ -5501,7 +5502,7 @@ export function ComposerModelPicker({
                 {modelLoading || pending ? (
                   <Spinner className="size-[calc(14px*var(--ui-space-scale,1))] shrink-0" />
                 ) : chosenName && chosenEjectable ? (
-                  <Hint label="Eject model">
+                  <Hint label={t("components.ejectModel")}>
                     {/* biome-ignore lint/a11y/useKeyWithClickEvents: mouse-only shortcut; keyboard and screen readers eject from the panel. */}
                     <span
                       aria-hidden={true}
@@ -5583,7 +5584,7 @@ export function ComposerModelPicker({
             {modelLoading || pending ? (
               <Spinner className="size-[calc(14px*var(--ui-space-scale,1))] shrink-0" />
             ) : chosenName && chosenEjectable ? (
-              <Hint label="Eject model">
+              <Hint label={t("components.ejectModel")}>
                 {/* biome-ignore lint/a11y/useKeyWithClickEvents: mouse-only shortcut; keyboard and screen readers eject from the panel. */}
                 <span
                   aria-hidden={true}
@@ -5744,7 +5745,7 @@ export function ComposerModelPicker({
               <div
                 ref={setTabStrip}
                 role="tablist"
-                aria-label="Model sources"
+                aria-label={t("components.modelSources")}
                 className="composer-tab-strip flex min-w-0 flex-1 items-center gap-1 overflow-x-auto"
                 onWheel={(event) => {
                   // A mouse wheel scrolls the tabs sideways; a trackpad already does.
@@ -5810,7 +5811,7 @@ export function ComposerModelPicker({
                 <Hint label="Collapse">
                   <button
                     type="button"
-                    aria-label="Collapse the model list"
+                    aria-label={t("components.collapseTheModelList")}
                     aria-expanded={true}
                     onClick={() => toggleExpanded(false)}
                     className="grid size-[calc(26px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground max-md:size-9"
@@ -5846,7 +5847,7 @@ export function ComposerModelPicker({
                           ? "Search connected models"
                           : `Search ${viewedTab?.label ?? ""} models`
                 }
-                aria-label="Search models"
+                aria-label={t("components.searchModels")}
                 aria-controls="composer-model-picker-list"
                 aria-activedescendant={
                   highlight && active >= 0 && active < shownRows.length
@@ -5941,7 +5942,7 @@ export function ComposerModelPicker({
                 <Hint label="Connections">
                   <button
                     type="button"
-                    aria-label="Open connection settings"
+                    aria-label={t("components.openConnectionSettings")}
                     onClick={() => {
                       setOpen(false);
                       useSettingsDialogStore
@@ -5983,7 +5984,7 @@ export function ComposerModelPicker({
                   {formatGroup(formatFilter, false)}
                   <DropdownMenuSeparator />
                   <Hint
-                    label="Hides models larger than this device's memory budget. Downloaded models stay visible."
+                    label={t("components.hidesModelsLargerThanThis")}
                     side="left"
                   >
                     <DropdownMenuItem
@@ -6012,14 +6013,12 @@ export function ComposerModelPicker({
                             className="size-2 !text-primary-foreground [&_*]:!text-primary-foreground"
                           />
                         ) : null}
-                      </span>
-                      Only show models that fit
-                    </DropdownMenuItem>
+                      </span>{t("components.onlyShowModelsThatFit")}</DropdownMenuItem>
                   </Hint>
                 </NonModalDropdownMenu>
               ) : null}
               {source && connectionId ? (
-                <Hint label="Connection settings">
+                <Hint label={t("components.connectionSettings")}>
                   <button
                     type="button"
                     aria-label={`Open ${viewedTab?.label ?? ""} connection settings`}
@@ -6042,10 +6041,10 @@ export function ComposerModelPicker({
                 viewed !== DEVICE_TAB &&
                 viewed !== RECOMMENDED_TAB &&
                 viewed !== CONNECTED_TAB ? (
-                <Hint label="Model hub">
+                <Hint label={t("components.modelHub")}>
                   <button
                     type="button"
-                    aria-label="Open the Model hub"
+                    aria-label={t("components.openTheModelHub")}
                     onClick={() => {
                       setOpen(false);
                       void navigate({
@@ -6168,7 +6167,7 @@ export function ComposerModelPicker({
             ) : null}
             {showPreserve ? (
               <SwitchRow
-                label="Preserve thinking"
+                label={t("components.preserveThinking")}
                 checked={reasoning.preserve}
                 disabled={reasoning.disabled}
                 onChange={reasoning.setPreserve}
@@ -6176,7 +6175,7 @@ export function ComposerModelPicker({
             ) : null}
             {showFastSwitch ? (
               <SwitchRow
-                label="Fast mode"
+                label={t("components.fastMode")}
                 checked={reasoning.fast}
                 onChange={reasoning.setFast}
               />
@@ -6187,12 +6186,12 @@ export function ComposerModelPicker({
                   title="Effort"
                   accessory={
                     reasoning.supportsFast ? (
-                      <Hint label="Fast mode">
+                      <Hint label={t("components.fastMode")}>
                         <button
                           type="button"
                           role="switch"
                           aria-checked={reasoning.fast}
-                          aria-label="Fast mode"
+                          aria-label={t("components.fastMode")}
                           onClick={() => reasoning.setFast(!reasoning.fast)}
                           className={cn(
                             "grid size-[calc(32px*var(--ui-space-scale,1))] shrink-0 place-items-center rounded-full transition-colors hover:bg-sidebar-accent",

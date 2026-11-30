@@ -169,7 +169,7 @@ test("a companion-only inventory row never gets the green On device dot", () => 
   const rows = readSrc("features/hub/catalog/models-catalog-rows.tsx");
   assert.match(
     rows,
-    /<PartialStatusDot downloading=\{downloading\} \/>\s*\) : row\.companionPrefetch \? \(\s*<StatusDot tone="asset" label="Shared assets" \/>\s*\) : \(\s*<StatusDot tone="success" label="On device" \/>/,
+    /<PartialStatusDot downloading=\{downloading\} \/>\s*\) : row\.companionPrefetch \? \(\s*<StatusDot tone="asset" label={t("hub.sharedAssets")} \/>\s*\) : \(\s*<StatusDot tone="success" label="On device" \/>/,
   );
 });
 

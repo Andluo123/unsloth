@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { openLink } from "@/lib/open-link";
+import { useT } from "@/i18n";
 import { LinkSquare02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useExternalLinkConfirm } from "../stores/external-link-confirm";
@@ -25,6 +26,7 @@ function hostOf(url: string): string {
 }
 
 export function ExternalLinkConfirmDialog() {
+  const t = useT();
   const pendingUrl = useExternalLinkConfirm((s) => s.pendingUrl);
   const dismiss = useExternalLinkConfirm((s) => s.dismiss);
   const open = pendingUrl !== null;
@@ -46,12 +48,9 @@ export function ExternalLinkConfirmDialog() {
                 className="size-4.5 text-muted-foreground"
               />
             </span>
-            <AlertDialogTitle>Open external link</AlertDialogTitle>
+            <AlertDialogTitle>{t("hub.openExternalLink")}</AlertDialogTitle>
           </div>
-          <AlertDialogDescription>
-            You are about to leave Unsloth and open this page in your browser.
-            Only continue if you trust the destination.
-          </AlertDialogDescription>
+          <AlertDialogDescription>{t("hub.youAreAboutToLeaveUnsloth")}</AlertDialogDescription>
         </AlertDialogHeader>
         {pendingUrl && (
           <div className="min-w-0 rounded-lg bg-muted/50 px-3.5 py-3 text-left">

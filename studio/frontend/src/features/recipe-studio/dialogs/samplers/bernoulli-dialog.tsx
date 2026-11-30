@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import type { ReactElement } from "react";
 import type { SamplerConfig } from "../../types";
 import { NameField } from "../shared/name-field";
@@ -16,6 +17,7 @@ export function BernoulliDialog({
   config,
   onUpdate,
 }: BernoulliDialogProps): ReactElement {
+  const t = useT();
   const pId = `${config.id}-bernoulli-p`;
   return (
     <div className="space-y-4">
@@ -27,7 +29,7 @@ export function BernoulliDialog({
         <FieldLabel
           label="Probability (p)"
           htmlFor={pId}
-          hint="Success probability in [0, 1]."
+          hint={t("recipe-studio.successProbabilityIn01")}
         />
         <Input
           id={pId}

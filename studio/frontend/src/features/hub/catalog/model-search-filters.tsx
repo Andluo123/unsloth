@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -642,6 +643,7 @@ export function ModelSearchFiltersControl({
   onDevice?: OnDeviceFilters;
   className?: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const unslothOnly = uploaders.length === 1 && uploaders[0] === "unsloth";
   const onDeviceModels = onDevice !== undefined && !datasets;
@@ -774,7 +776,7 @@ export function ModelSearchFiltersControl({
           {modelSections && (
             <SegmentedRow
               label="Uploader"
-              about="Unsloth lists Unsloth's own uploads. All uploaders searches every account on the Hub; a search starts there."
+              about={t("hub.unslothListsUnslothSOwn")}
               value={unslothOnly ? "unsloth" : "all"}
               options={[
                 ["unsloth", "Unsloth"],
@@ -788,8 +790,8 @@ export function ModelSearchFiltersControl({
             />
           )}
           <SwitchField
-            label="Datasets only"
-            about="Lists datasets instead of models."
+            label={t("hub.datasetsOnly")}
+            about={t("hub.listsDatasetsInsteadOfModels")}
             checked={datasets}
             onCheckedChange={onDatasetsChange}
           />

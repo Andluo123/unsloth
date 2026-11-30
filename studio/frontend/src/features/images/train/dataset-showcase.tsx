@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n";
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -35,6 +36,7 @@ function ShowcaseTile({
   onBrowse: () => void;
   onRemove: (filename: string) => void;
 }) {
+  const t = useT();
   const [url, setUrl] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -92,7 +94,7 @@ function ShowcaseTile({
             )}
           </button>
         </TooltipTrigger>
-        <TooltipContent>Browse and caption these images</TooltipContent>
+        <TooltipContent>{t("images.browseAndCaptionTheseImages")}</TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild={true}>
@@ -110,7 +112,7 @@ function ShowcaseTile({
             )}
           </button>
         </TooltipTrigger>
-        <TooltipContent>Remove this image from the dataset</TooltipContent>
+        <TooltipContent>{t("images.removeThisImageFromThe")}</TooltipContent>
       </Tooltip>
     </div>
   );

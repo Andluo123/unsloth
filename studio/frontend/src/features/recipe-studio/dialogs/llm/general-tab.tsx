@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Collapsible,
@@ -81,6 +82,7 @@ export function LlmGeneralTab({
   modelAliasAnchorRef,
   onUpdate,
 }: LlmGeneralTabProps): ReactElement {
+  const t = useT();
   const configs = useRecipeStudioStore((state) => state.configs);
   const modelAliasId = `${config.id}-model-alias`;
   const toolAliasId = `${config.id}-tool-alias`;
@@ -180,9 +182,7 @@ export function LlmGeneralTab({
       />
       {needsSetupHelp ? (
         <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3 text-xs text-muted-foreground">
-          <p className="text-sm font-semibold text-foreground">
-            Set up the model once, then come back here
-          </p>
+          <p className="text-sm font-semibold text-foreground">{t("recipe-studio.setUpTheModelOnceThen")}</p>
           <div className="mt-2 space-y-1.5">
             {!hasModelProviders && (
               <p className="flex items-start gap-2">
@@ -190,7 +190,7 @@ export function LlmGeneralTab({
                   icon={ChevronRightStandardIcon}
                   className="mt-0.5 size-3.5 shrink-0 text-primary"
                 />
-                <span>Add a Provider connection step in AI generation → Setup.</span>
+                <span>{t("recipe-studio.addAProviderConnectionStep")}</span>
               </p>
             )}
             {!hasModelConfigs && (
@@ -199,27 +199,22 @@ export function LlmGeneralTab({
                   icon={ChevronRightStandardIcon}
                   className="mt-0.5 size-3.5 shrink-0 text-primary"
                 />
-                <span>Add a Model preset step, connect it, then choose it below.</span>
+                <span>{t("recipe-studio.addAModelPresetStep")}</span>
               </p>
             )}
           </div>
         </div>
       ) : needsModelChoice ? (
         <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3 text-xs text-muted-foreground">
-          <p className="text-sm font-semibold text-foreground">
-            Start by choosing a model preset
-          </p>
-          <p className="mt-1">
-            Once that is in place, write the prompt and add optional tool access
-            if this step needs tools.
-          </p>
+          <p className="text-sm font-semibold text-foreground">{t("recipe-studio.startByChoosingAModelPreset")}</p>
+          <p className="mt-1">{t("recipe-studio.onceThatIsInPlaceWrite")}</p>
         </div>
       ) : null}
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Model preset"
+          label={t("recipe-studio.modelPreset")}
           htmlFor={modelAliasId}
-          hint="Choose the reusable model setup for this step."
+          hint={t("recipe-studio.chooseTheReusableModelSetup")}
         />
         <div ref={modelAliasAnchorRef}>
           <Combobox
@@ -234,7 +229,7 @@ export function LlmGeneralTab({
             <ComboboxInput
               id={modelAliasId}
               className="nodrag w-full"
-              placeholder="Choose a model preset"
+              placeholder={t("recipe-studio.chooseAModelPreset")}
               onBlur={(event) => {
                 const inputValue = event.target.value;
                 if (inputValue !== config.model_alias) {
@@ -243,7 +238,7 @@ export function LlmGeneralTab({
               }}
             />
             <ComboboxContent anchor={modelAliasAnchorRef}>
-              <ComboboxEmpty>No model configs found</ComboboxEmpty>
+              <ComboboxEmpty>{t("recipe-studio.noModelConfigsFound")}</ComboboxEmpty>
               <ComboboxList>
                 {(alias: string) => (
                   <ComboboxItem key={alias} value={alias}>
@@ -256,17 +251,14 @@ export function LlmGeneralTab({
         </div>
       </div>
       {!hasToolProfiles && (
-        <p className="text-xs text-muted-foreground">
-          Need tools for this step? Add a Tool access step in AI generation →
-          Setup.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("recipe-studio.needToolsForThisStepAdd")}</p>
       )}
       {(hasToolProfiles || Boolean(config.tool_alias?.trim())) && (
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Tool access (optional)"
+            label={t("recipe-studio.toolAccessOptional")}
             htmlFor={toolAliasId}
-            hint="Choose saved tool access for this step. Leave empty if this step should not use tools."
+            hint={t("recipe-studio.chooseSavedToolAccessFor")}
           />
           <div ref={toolAliasAnchorRef}>
             <Combobox
@@ -281,7 +273,7 @@ export function LlmGeneralTab({
               <ComboboxInput
                 id={toolAliasId}
                 className="nodrag w-full"
-                placeholder="Choose tool access"
+                placeholder={t("recipe-studio.chooseToolAccess")}
                 onBlur={(event) => {
                   const inputValue = event.target.value;
                   if (inputValue !== (config.tool_alias ?? "")) {
@@ -290,7 +282,7 @@ export function LlmGeneralTab({
                 }}
               />
               <ComboboxContent anchor={toolAliasAnchorRef}>
-                <ComboboxEmpty>No tool access found</ComboboxEmpty>
+                <ComboboxEmpty>{t("recipe-studio.noToolAccessFound")}</ComboboxEmpty>
                 <ComboboxList>
                   {(alias: string) => (
                     <ComboboxItem key={alias} value={alias}>
@@ -306,16 +298,16 @@ export function LlmGeneralTab({
       {config.llm_type === "code" && (
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Code language"
+            label={t("recipe-studio.codeLanguage")}
             htmlFor={codeLangId}
-            hint="Choose the language this AI step should generate."
+            hint={t("recipe-studio.chooseTheLanguageThisAi")}
           />
           <Select
             value={config.code_lang ?? "python"}
             onValueChange={(value) => onUpdate({ code_lang: value })}
           >
             <SelectTrigger className="nodrag w-full" id={codeLangId}>
-              <SelectValue placeholder="Select language" />
+              <SelectValue placeholder={t("recipe-studio.selectLanguage")} />
             </SelectTrigger>
             <SelectContent>
               {CODE_LANG_OPTIONS.map((lang) => (
@@ -331,7 +323,7 @@ export function LlmGeneralTab({
         <FieldLabel
           label="Prompt"
           htmlFor={promptId}
-          hint="Write the prompt for this step. Insert other fields with {{ field_name }}."
+          hint={t("recipe-studio.writeThePromptForThis")}
         />
         <Textarea
           id={promptId}
@@ -354,9 +346,9 @@ export function LlmGeneralTab({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-3">
             <FieldLabel
-              label="Use image context"
+              label={t("recipe-studio.useImageContext")}
               htmlFor={imageContextToggleId}
-              hint="Attach one image field from your source data to this AI step."
+              hint={t("recipe-studio.attachOneImageFieldFrom")}
             />
             <Switch
               id={imageContextToggleId}
@@ -379,9 +371,9 @@ export function LlmGeneralTab({
           {imageContext.enabled && (
             <div className="grid gap-1.5">
               <FieldLabel
-                label="Image field"
+                label={t("recipe-studio.imageField")}
                 htmlFor={imageContextColumnId}
-                hint="Choose the source-data field that contains the image."
+                hint={t("recipe-studio.chooseTheSourceDataField")}
               />
               <Select
                 value={imageContext.column_name || undefined}
@@ -399,7 +391,7 @@ export function LlmGeneralTab({
                   className="nodrag w-full"
                   id={imageContextColumnId}
                 >
-                  <SelectValue placeholder="Select image column" />
+                  <SelectValue placeholder={t("recipe-studio.selectImageColumn")} />
                 </SelectTrigger>
                 <SelectContent>
                   {imageContextColumnOptions.map((columnName) => (
@@ -416,9 +408,9 @@ export function LlmGeneralTab({
       {config.llm_type === "structured" && (
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Response format"
+            label={t("recipe-studio.responseFormat")}
             htmlFor={outputFormatId}
-            hint="Describe the JSON shape you want back."
+            hint={t("recipe-studio.describeTheJsonShapeYou")}
           />
           <Textarea
             id={outputFormatId}
@@ -436,7 +428,7 @@ export function LlmGeneralTab({
       >
         <CollapsibleTrigger asChild={true}>
           <CollapsibleSectionTriggerButton
-            label="Trace and extra controls"
+            label={t("recipe-studio.traceAndExtraControls")}
             open={advancedOpen}
           />
         </CollapsibleTrigger>
@@ -445,7 +437,7 @@ export function LlmGeneralTab({
             <FieldLabel
               label="Instructions (optional)"
               htmlFor={systemPromptId}
-              hint="Add extra guidance that should apply before the prompt."
+              hint={t("recipe-studio.addExtraGuidanceThatShould")}
             />
             <Textarea
               id={systemPromptId}
@@ -467,9 +459,9 @@ export function LlmGeneralTab({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Save trace details"
+              label={t("recipe-studio.saveTraceDetails")}
               htmlFor={traceModeId}
-              hint="Adds a trace field you can inspect later."
+              hint={t("recipe-studio.addsATraceFieldYou")}
             />
             <Select
               value={config.with_trace ?? "none"}
@@ -481,7 +473,7 @@ export function LlmGeneralTab({
               }
             >
               <SelectTrigger className="nodrag w-full" id={traceModeId}>
-                <SelectValue placeholder="Select trace mode" />
+                <SelectValue placeholder={t("recipe-studio.selectTraceMode")} />
               </SelectTrigger>
               <SelectContent>
                 {TRACE_MODE_OPTIONS.map((traceMode) => (
@@ -494,9 +486,9 @@ export function LlmGeneralTab({
           </div>
           <div className="flex items-center justify-between gap-3">
             <FieldLabel
-              label="Save reasoning text"
+              label={t("recipe-studio.saveReasoningText")}
               htmlFor={reasoningToggleId}
-              hint="Adds a reasoning field when the model returns one."
+              hint={t("recipe-studio.addsAReasoningFieldWhen")}
             />
             <Switch
               id={reasoningToggleId}

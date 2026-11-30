@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 import {
   Attachment01Icon,
   PlusSignIcon,
@@ -717,6 +718,7 @@ function ChatFilesPanel({
   dropDisabledReason?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   const collapsed = useChatPreferencesStore((s) => s.filesPanelCollapsed);
   const setCollapsed = useChatPreferencesStore((s) => s.setFilesPanelCollapsed);
   // Show all leaves the saved collapse alone, so Show less returns to the cards it started from.
@@ -770,9 +772,7 @@ function ChatFilesPanel({
     >
       {acceptsDrop ? (
         <div className="unsloth-files-panel-drop-overlay" aria-hidden={true}>
-          <HugeiconsIcon icon={PlusSignIcon} className="size-5" />
-          Drop to chat with these files
-        </div>
+          <HugeiconsIcon icon={PlusSignIcon} className="size-5" />{t("rag.dropToChatWithTheseFiles")}</div>
       ) : null}
       <div className="flex min-h-8 items-center gap-2 pl-1">
         <HugeiconsIcon
@@ -908,6 +908,7 @@ function AttachmentTargetMenu({
   sharesWithProject: boolean;
   onSelect: (target: ProjectAttachmentTarget) => void;
 }) {
+  const t = useT();
   const current = sharesWithProject ? "project" : "thread";
   return (
     <DropdownMenu>
@@ -916,8 +917,8 @@ function AttachmentTargetMenu({
         <button
           type="button"
           disabled={disabled}
-          aria-label="Choose where attached files go"
-          title="Choose where attached files go"
+          aria-label={t("rag.chooseWhereAttachedFilesGo")}
+          title={t("rag.chooseWhereAttachedFilesGo")}
           className="composer-pill-btn attachment-target-pill shrink-0 gap-1 !text-foreground/70 pl-3 pr-1.5"
         >
           <span className="text-ui-12">
@@ -934,7 +935,7 @@ function AttachmentTargetMenu({
         align="end"
         className="unsloth-plus-menu w-[calc(328px*var(--ui-space-scale,1))]"
       >
-        <DropdownMenuLabel>New files go to</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("rag.newFilesGoTo")}</DropdownMenuLabel>
         {ATTACHMENT_TARGETS.map((target) => (
           <DropdownMenuItem
             key={target.value}
@@ -978,6 +979,7 @@ export function ThreadDocumentsBar({
   threadId: string | null;
   onIndexingChange?: (active: boolean) => void;
 }) {
+  const t = useT();
   const ragEnabled = useChatRuntimeStore((s) => s.ragEnabled);
   const ragSource = useChatRuntimeStore((s) => s.ragSource);
   const setRagSource = useChatRuntimeStore((s) => s.setRagSource);
@@ -1374,7 +1376,7 @@ export function ThreadDocumentsBar({
             title={ragToolDisabled ? "Project sources not used" : "Project sources"}
             count={countSuffix}
             onClose={() => setRagPanelHidden(true)}
-            closeLabel="Hide sources"
+            closeLabel={t("rag.hideSources")}
             note={
               <span
                 className="hidden truncate text-ui-12 text-muted-foreground @[32rem]/files-panel:inline"
@@ -1422,10 +1424,10 @@ export function ThreadDocumentsBar({
       <ChatFilesPanel
         key="files"
         icon={FileSearchIcon}
-        title="Chat with files"
+        title={t("rag.chatWithFiles")}
         titleSuffix="(RAG)"
         count={countSuffix}
-        info="Add or drop documents, spreadsheets, slides, e-books, email or code. The model searches them as you chat and cites what it uses."
+        info={t("rag.addOrDropDocumentsSpreadsheets")}
         onDropItems={queueAttach}
         dropDisabledReason={busyReason}
         onClose={() => setRagPanelHidden(true)}
@@ -1434,7 +1436,7 @@ export function ThreadDocumentsBar({
           ragToolDisabled && fileCount > 0 ? (
             <span
               className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-ui-11 text-muted-foreground"
-              title="The selected model can't search documents, so these files aren't used. Pick a model with tool support to use them."
+              title={t("rag.theSelectedModelCanT")}
             >
               Not used
             </span>
@@ -1531,7 +1533,7 @@ export function ThreadDocumentsBar({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove from project sources</AlertDialogTitle>
+            <AlertDialogTitle>{t("rag.removeFromProjectSources")}</AlertDialogTitle>
             <AlertDialogDescription>
               Remove "{removingShared?.filename}"? Every chat in this project
               loses it, and the file and its indexed content are deleted. This

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import { formatBytes } from "@/features/hub";
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
@@ -110,17 +111,18 @@ function RowActions({
   onCopy: (path: string) => void;
   onAdd: (path: string) => void;
 }): ReactElement {
+  const t = useT();
   return (
     <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
       {file && (
         <IconButton
-          label="Add to chat"
+          label={t("chat.addToChat")}
           icon={PlusSignIcon}
           onClick={() => onAdd(path)}
         />
       )}
       <IconButton
-        label="Copy path"
+        label={t("chat.copyPath")}
         icon={Copy01Icon}
         onClick={() => onCopy(path)}
       />
@@ -223,6 +225,7 @@ export function ProjectFilesPanel({
 }: {
   projectId: string;
 }): ReactElement {
+  const t = useT();
   const [dirs, setDirs] = useState<Record<string, DirState>>({});
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const [mode, setMode] = useState<"all" | "changes">("all");
@@ -389,7 +392,7 @@ export function ProjectFilesPanel({
       body = (
         <>
           {search.data.results.length === 0 ? (
-            <StatusRow>No files match</StatusRow>
+            <StatusRow>{t("chat.noFilesMatch")}</StatusRow>
           ) : (
             search.data.results.map((result) => (
               <FlatFileRow
@@ -401,9 +404,7 @@ export function ProjectFilesPanel({
             ))
           )}
           {search.data.truncated && (
-            <StatusRow>
-              The folder is large, so only part of it was searched.
-            </StatusRow>
+            <StatusRow>{t("chat.theFolderIsLargeSoOnly")}</StatusRow>
           )}
         </>
       );
@@ -413,7 +414,7 @@ export function ProjectFilesPanel({
     body = (
       <>
         {list.length === 0 ? (
-          <StatusRow>No changes</StatusRow>
+          <StatusRow>{t("chat.noChanges")}</StatusRow>
         ) : (
           list.map((change) => (
             <FlatFileRow
@@ -549,8 +550,8 @@ export function ProjectFilesPanel({
           />
           <input
             type="text"
-            aria-label="Search files"
-            placeholder="Search files"
+            aria-label={t("chat.searchFiles")}
+            placeholder={t("chat.searchFiles")}
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"

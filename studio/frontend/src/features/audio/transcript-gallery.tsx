@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { audioWorkflowTab } from "./workflows";
+import { useT } from "@/i18n";
 import {
   useCallback,
   useEffect,
@@ -81,6 +82,7 @@ export function TranscriptExportItems({
   label: (format: TranscriptExportFormat) => ReactNode;
   onExport: (format: TranscriptExportFormat) => void;
 }) {
+  const t = useT();
   return TRANSCRIPT_EXPORT_FORMATS.map((format) => {
     const blocked = !timed && (format === "srt" || format === "vtt");
     return (
@@ -91,9 +93,7 @@ export function TranscriptExportItems({
       >
         {label(format)}
         {blocked ? (
-          <span className="ml-auto pl-3 text-ui-11p5 text-muted-foreground">
-            Needs timestamps
-          </span>
+          <span className="ml-auto pl-3 text-ui-11p5 text-muted-foreground">{t("audio.needsTimestamps")}</span>
         ) : null}
       </DropdownMenuItem>
     );
@@ -165,6 +165,7 @@ export function TranscriptGallery({
   canSelect: () => boolean;
   sendHandlersFor: TranscriptSendHandlers;
 }) {
+  const t = useT();
   const [records, setRecords] = useState<TranscriptRecord[]>([]);
   const [archived, setArchived] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -274,7 +275,7 @@ export function TranscriptGallery({
             size="icon"
             className={triggerClassName}
             title="More"
-            aria-label="Transcript actions"
+            aria-label={t("audio.transcriptActions")}
           >
             <HugeiconsIcon icon={MoreVerticalIcon} className="size-3.5" />
           </Button>
@@ -355,9 +356,7 @@ export function TranscriptGallery({
               <DropdownMenuItem onClick={() => setArchived(false)}>
                 Transcripts
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setArchived(true)}>
-                Archived transcripts
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(true)}>{t("audio.archivedTranscripts")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         }
@@ -384,7 +383,7 @@ export function TranscriptGallery({
         {!topRow && !archived && !loading && records.length === 0 ? (
           <ClipsCardEmpty
             icon={audioWorkflowTab("transcribe").icon}
-            title="Transcripts will appear here"
+            title={t("audio.transcriptsWillAppearHere")}
             text={emptyText}
           />
         ) : null}
@@ -436,9 +435,7 @@ export function TranscriptGallery({
           </div>
         ))}
         {archived && !loading && !records.length ? (
-          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">
-            No archived transcripts.
-          </p>
+          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">{t("audio.noArchivedTranscripts")}</p>
         ) : null}
         {cursor && (
           <Button
@@ -456,11 +453,8 @@ export function TranscriptGallery({
       <AlertDialog open={active && confirmingClear} onOpenChange={setConfirmingClear}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete all transcripts?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This permanently deletes all transcripts on this page. Archived transcripts are kept. This
-              cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("audio.deleteAllTranscripts")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("audio.thisPermanentlyDeletesAllTranscriptsOn")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

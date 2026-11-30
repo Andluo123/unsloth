@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { getLocale } from "@/i18n";
 import { toast } from "@/lib/toast";
@@ -74,6 +75,7 @@ export function YoutubeTranscriptPrompt({
   url: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const aui = useAui();
   const [fetching, setFetching] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -118,7 +120,7 @@ export function YoutubeTranscriptPrompt({
   return (
     <div
       className="relative z-0 mx-7 mb-[calc(-8px*var(--ui-space-scale,1))] rounded-t-xl rounded-b-none border border-border/45 bg-background/90 px-5 py-2 text-muted-foreground shadow-none backdrop-blur-md dark:bg-card/85"
-      aria-label="Attach YouTube transcript"
+      aria-label={t("chat.attachYoutubeTranscript")}
     >
       <div className="grid h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -151,9 +153,7 @@ export function YoutubeTranscriptPrompt({
               size="sm"
               className="text-xs"
               onClick={() => void attach()}
-            >
-              Attach transcript
-            </Button>
+            >{t("chat.attachTranscript")}</Button>
           </div>
         )}
       </div>

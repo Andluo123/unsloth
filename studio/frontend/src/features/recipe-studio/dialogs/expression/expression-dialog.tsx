@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/i18n";
 import type { ReactElement } from "react";
 import { useMemo } from "react";
 import { useRecipeStudioStore } from "../../stores/recipe-studio";
@@ -30,6 +31,7 @@ export function ExpressionDialog({
   config,
   onUpdate,
 }: ExpressionDialogProps): ReactElement {
+  const t = useT();
   const configs = useRecipeStudioStore((state) => state.configs);
   const dtypeId = `${config.id}-dtype`;
   const exprId = `${config.id}-expr`;
@@ -60,9 +62,9 @@ export function ExpressionDialog({
       />
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Output type"
+          label={t("recipe-studio.outputType")}
           htmlFor={dtypeId}
-          hint="Choose how this formula should be stored in the final dataset."
+          hint={t("recipe-studio.chooseHowThisFormulaShould")}
         />
         <Select
           value={config.dtype}
@@ -71,7 +73,7 @@ export function ExpressionDialog({
           }
         >
           <SelectTrigger className="nodrag w-full" id={dtypeId}>
-            <SelectValue placeholder="Select type" />
+            <SelectValue placeholder={t("recipe-studio.selectType")} />
           </SelectTrigger>
           <SelectContent>
             {DTYPE_OPTIONS.map((dtype) => (
@@ -86,7 +88,7 @@ export function ExpressionDialog({
         <FieldLabel
           label="Formula"
           htmlFor={exprId}
-          hint="Build this field from other fields."
+          hint={t("recipe-studio.buildThisFieldFromOther")}
         />
         <Textarea
           id={exprId}

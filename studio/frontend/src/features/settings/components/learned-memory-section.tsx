@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/alert-dialog";
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -110,6 +111,7 @@ async function requestMemory(query: string, patch?: object): Promise<Memory> {
 }
 
 export function LearnedMemorySection() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const scrollTarget = useSettingsDialogStore((state) => state.scrollTarget);
   useEffect(() => {
@@ -143,7 +145,7 @@ export function LearnedMemorySection() {
     <div ref={ref}>
       <SettingsSection
         title="Memory"
-        description="Remember your preferences and project details across chats."
+        description={t("settings.rememberYourPreferencesAndProject")}
       >
         <MemoryEditor
           key={`${projectId}:${threadId}:${incognito}`}
@@ -156,7 +158,7 @@ export function LearnedMemorySection() {
                 setProjectId(value === "personal" ? "" : value)
               }
             >
-              <SelectTrigger aria-label="Memories for" className="w-48">
+              <SelectTrigger aria-label={t("settings.memoriesFor")} className="w-48">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
@@ -180,6 +182,7 @@ function MemoryEditor({
   threadId,
   scopeControl,
 }: { projectId: string; threadId?: string; scopeControl: ReactNode }) {
+  const t = useT();
   const factId = useId();
   const [memory, setMemory] = useState<Memory | null>(null);
   const [draft, setDraft] = useState(newMemoryDraft);
@@ -275,11 +278,11 @@ function MemoryEditor({
   return (
     <div className="flex flex-col">
       <SettingsRow
-        label="Use memory"
-        description="Use saved memories and remember useful details as you chat. Turning this off keeps your saved memories."
+        label={t("settings.useMemory")}
+        description={t("settings.useSavedMemoriesAndRemember")}
       >
         <Switch
-          aria-label="Use memory"
+          aria-label={t("settings.useMemory")}
           disabled={!memory || busy}
           checked={memory?.enabled ?? false}
           onCheckedChange={(enabled) => void save({ enabled })}
@@ -287,11 +290,11 @@ function MemoryEditor({
       </SettingsRow>
       {threadId && (
         <SettingsRow
-          label="Memory in this chat"
-          description="Controls reading and saving facts in the current chat."
+          label={t("settings.memoryInThisChat")}
+          description={t("settings.controlsReadingAndSavingFacts")}
         >
           <Switch
-            aria-label="Memory in this chat"
+            aria-label={t("settings.memoryInThisChat")}
             disabled={!memory?.enabled || busy}
             checked={Boolean(memory?.enabled && memory.thread_enabled)}
             onCheckedChange={(threadEnabled) =>
@@ -300,7 +303,7 @@ function MemoryEditor({
           />
         </SettingsRow>
       )}
-      <SettingsRow label="Memories for">{scopeControl}</SettingsRow>
+      <SettingsRow label={t("settings.memoriesFor")}>{scopeControl}</SettingsRow>
       {omitted > 0 && (
         <p aria-live="polite" className="text-xs">
           {omitted} older memories won't be included in this chat because its
@@ -340,23 +343,20 @@ function MemoryEditor({
           </div>
         ))}
       {memory && count === 0 && (
-        <p className="py-3 text-xs text-muted-foreground">
-          No saved memories yet. Add one below, or ask the model to remember
-          something when memory is on.
-        </p>
+        <p className="py-3 text-xs text-muted-foreground">{t("settings.noSavedMemoriesYetAddOne")}</p>
       )}
       <div className="flex flex-col gap-2 py-3">
         <label htmlFor={factId} className="text-sm font-medium">
           {draft.kind === "edit"
-            ? "Edit memory"
-            : "What would you like remembered?"}
+            ? t("settings.editMemory")
+            : t("settings.whatWouldYouLikeRemembered")}
         </label>
         <Textarea
           id={factId}
           fieldSizing="fixed"
           rows={3}
           className="max-h-[calc(240px*var(--ui-space-scale,1))] resize-y text-sm md:text-sm"
-          placeholder="e.g. I prefer concise answers with code examples."
+          placeholder={t("settings.eGIPreferConcise")}
           value={draft.value}
           disabled={!memory || busy}
           onChange={(event) =>
@@ -386,19 +386,18 @@ function MemoryEditor({
               onClick={() => void saveDraft()}
             >
               {busy
-                ? "Saving…"
+                ? t("common.saving")
                 : draft.kind === "edit"
-                  ? "Save changes"
-                  : "Add memory"}
+                  ? t("common.saveChanges")
+                  : t("settings.addMemory")}
             </Button>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
           {memory && !memory.enabled
-            ? "Memory is off. Turn it on to use these in your chats. "
+            ? t("settings.memoryIsOffPrefix")
             : ""}
-          Deleting a chat doesn't delete its saved memories. Temporary chats
-          never use memory.
+          {t("settings.deletingAChatDoesNotDelete")}
         </p>
         {count > 0 && (
           <div className="flex justify-end">
@@ -407,9 +406,7 @@ function MemoryEditor({
               size="sm"
               disabled={busy}
               onClick={() => setConfirmClear(true)}
-            >
-              Delete all memories
-            </Button>
+            >{t("settings.deleteAllMemories")}</Button>
           </div>
         )}
       </div>
@@ -440,9 +437,7 @@ function MemoryEditor({
                   if (saved) setDraft(newMemoryDraft());
                 });
               }}
-            >
-              Delete memories
-            </AlertDialogAction>
+            >{t("settings.deleteMemories")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

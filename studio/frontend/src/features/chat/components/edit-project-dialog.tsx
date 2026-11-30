@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -89,6 +90,7 @@ function ProjectMcpServers({
   onChange: (value: string[] | null) => void;
   disabled: boolean;
 }) {
+  const t = useT();
   const [servers, setServers] = useState<McpServerConfig[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -120,22 +122,14 @@ function ProjectMcpServers({
             if (checked !== true) onChange(null);
             else if (servers) onChange(servers.map((server) => server.id));
           }}
-        />
-        Use a specific set of servers for this project
-      </label>
-      <p className="text-ui-13 text-muted-foreground">
-        Applies when MCP is on in a chat. Servers disabled globally stay off.
-      </p>
+        />{t("chat.useASpecificSetOfServers")}</label>
+      <p className="text-ui-13 text-muted-foreground">{t("chat.appliesWhenMcpIsOnIn")}</p>
       {loadFailed ? (
-        <p role="status" className="text-ui-13 text-muted-foreground">
-          Could not load MCP servers.
-        </p>
+        <p role="status" className="text-ui-13 text-muted-foreground">{t("chat.couldNotLoadMcpServers")}</p>
       ) : value !== null && servers ? (
         <div className="max-h-28 space-y-1 overflow-y-auto">
           {servers.length === 0 ? (
-            <p className="text-ui-13 text-muted-foreground">
-              No MCP servers enabled globally.
-            </p>
+            <p className="text-ui-13 text-muted-foreground">{t("chat.noMcpServersEnabledGlobally")}</p>
           ) : (
             servers.map((server) => (
               <label
@@ -173,6 +167,7 @@ export function EditProjectDialog({
   onOpenChange: (open: boolean) => void;
   onDelete: (project: ProjectRecord) => void;
 }) {
+  const t = useT();
   const [name, setName] = useState(project?.name ?? "");
   const [instructions, setInstructions] = useState(project?.instructions ?? "");
   const [mcpServerIds, setMcpServerIds] = useState(project?.mcpServerIds ?? null);
@@ -276,11 +271,8 @@ export function EditProjectDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-ui-21">Edit project</DialogTitle>
-          <DialogDescription className="sr-only">
-            Rename this project, set instructions, choose its working folder,
-            and manage source folders for document search.
-          </DialogDescription>
+          <DialogTitle className="text-ui-21">{t("chat.editProject")}</DialogTitle>
+          <DialogDescription className="sr-only">{t("chat.renameThisProjectSetInstructionsChoose")}</DialogDescription>
         </DialogHeader>
         {/* The same name field the create dialog uses. */}
         <div className="flex items-stretch overflow-hidden rounded-full border border-border bg-background transition-colors focus-within:border-ring has-[input:disabled]:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
@@ -313,8 +305,8 @@ export function EditProjectDialog({
             autoFocus={true}
             disabled={busy || folderBusy}
             maxLength={120}
-            placeholder="Project name"
-            aria-label="Project name"
+            placeholder={t("chat.projectName")}
+            aria-label={t("chat.projectName")}
             className="min-w-0 flex-1 bg-transparent py-4 pr-4 pl-3.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           />
         </div>
@@ -325,16 +317,14 @@ export function EditProjectDialog({
           >
             Instructions
           </label>
-          <p className="text-ui-13 text-muted-foreground">
-            Sent with every chat in this project, ahead of the conversation.
-          </p>
+          <p className="text-ui-13 text-muted-foreground">{t("chat.sentWithEveryChatInThis")}</p>
           <Textarea
             id="edit-project-instructions"
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             disabled={busy || folderBusy}
             rows={4}
-            placeholder="How should the model answer in this project?"
+            placeholder={t("chat.howShouldTheModelAnswer")}
             className="mt-0.5 resize-none rounded-xl"
           />
         </div>
@@ -353,12 +343,9 @@ export function EditProjectDialog({
         {/* The Sources tab's own manager, so a folder linked here is linked there. */}
         <div className="flex flex-col gap-1.5">
           <h3 className="text-ui-15 font-medium text-foreground">
-            Source folders
+            {t("rag.sourceFolders")}
           </h3>
-          <p className="text-ui-13 text-muted-foreground">
-            Keep supported documents in sync for chats to search. Linking does
-            not grant access to edit the original files.
-          </p>
+          <p className="text-ui-13 text-muted-foreground">{t("chat.keepSupportedDocumentsInSyncFor")}</p>
           <div className="mt-0.5">
             <LinkedFoldersManager
               scope={{ type: "project", id: project.id }}

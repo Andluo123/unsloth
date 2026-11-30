@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -83,6 +84,7 @@ export function OnDeviceFoldersDialog({
   /** For lists outside the shared inventory (the Images LoRA list); the inventory itself refreshes on its own. */
   onInventoryChange?: () => void;
 }) {
+  const t = useT();
   const isOwner = useIsAccountOwner();
   const { folders, loaded, loading, error: listError } = useScanFolders(open);
   const { localModels } = useDeviceInventorySources(["localModels"], {
@@ -293,11 +295,8 @@ export function OnDeviceFoldersDialog({
           overlayClassName="bg-black/20 backdrop-blur-none"
         >
           <DialogHeader className="shrink-0 border-b border-border/60 px-5 py-4">
-            <DialogTitle className="text-ui-15">Model folders</DialogTitle>
-            <DialogDescription className="text-ui-12 text-muted-foreground">
-              Unsloth lists models from your Models folder and from any custom
-              folders you add. Nothing is moved or copied.
-            </DialogDescription>
+            <DialogTitle className="text-ui-15">{t("hub.modelFolders")}</DialogTitle>
+            <DialogDescription className="text-ui-12 text-muted-foreground">{t("hub.unslothListsModelsFromYourModels")}</DialogDescription>
           </DialogHeader>
 
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
@@ -315,15 +314,13 @@ export function OnDeviceFoldersDialog({
                   className="size-3.5 text-muted-foreground"
                 />
                 Models folder
-                <span className="font-normal text-muted-foreground">
-                  New downloads are saved here
-                </span>
+                <span className="font-normal text-muted-foreground">{t("hub.newDownloadsAreSavedHere")}</span>
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 <Input
                   readOnly={true}
-                  aria-label="Models folder"
+                  aria-label={t("hub.modelsFolder")}
                   value={
                     downloadCache?.cacheHome ??
                     (downloadCacheLoaded ? "Unavailable" : "Loading...")
@@ -393,9 +390,7 @@ export function OnDeviceFoldersDialog({
                     type="button"
                     onClick={() => setDownloadDir(null)}
                     className="font-medium text-foreground underline-offset-2 hover:underline"
-                  >
-                    Use the Models folder
-                  </button>
+                  >{t("hub.useTheModelsFolder")}</button>
                 </p>
               ) : null}
             </section>
@@ -421,7 +416,7 @@ export function OnDeviceFoldersDialog({
                     <TooltipTrigger asChild={true}>
                       <button
                         type="button"
-                        aria-label="What can a custom folder hold?"
+                        aria-label={t("hub.whatCanACustomFolder")}
                         className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                       >
                         <HugeiconsIcon
@@ -446,7 +441,7 @@ export function OnDeviceFoldersDialog({
                   <TooltipTrigger asChild={true}>
                     <button
                       type="button"
-                      aria-label="Refresh folders"
+                      aria-label={t("hub.refreshFolders")}
                       onClick={() =>
                         void refreshScanFolders().catch(() => undefined)
                       }
@@ -480,12 +475,12 @@ export function OnDeviceFoldersDialog({
                       setPath(event.target.value);
                       if (inputError) setInputError(null);
                     }}
-                    aria-label="Folder path"
+                    aria-label={t("hub.folderPath")}
                     aria-invalid={inputError ? true : undefined}
                     aria-describedby={
                       inputError ? "custom-folder-error" : undefined
                     }
-                    placeholder="Paste a folder path"
+                    placeholder={t("hub.pasteAFolderPath")}
                     spellCheck={false}
                     autoComplete="off"
                     className="field-soft h-control min-w-0 flex-1 rounded-full px-3 font-mono text-ui-12 placeholder:font-sans"
@@ -539,9 +534,7 @@ export function OnDeviceFoldersDialog({
               <div className="max-h-72 overflow-y-auto">
                 {!loaded && loading ? (
                   <div className="flex h-24 items-center justify-center gap-2 text-ui-12 text-muted-foreground">
-                    <Spinner className="size-3.5" />
-                    Loading folders...
-                  </div>
+                    <Spinner className="size-3.5" />{t("hub.loadingFolders")}</div>
                 ) : !loaded && listError ? (
                   <div className="flex h-24 items-center justify-center px-4 text-center text-ui-12 text-destructive">
                     {listError}
@@ -553,13 +546,8 @@ export function OnDeviceFoldersDialog({
                       strokeWidth={1.75}
                       className="size-5 text-muted-foreground/60"
                     />
-                    <p className="text-ui-12 font-medium text-foreground">
-                      No custom folders yet
-                    </p>
-                    <p className="max-w-sm text-ui-11 text-muted-foreground">
-                      Add a folder where you keep models, such as an LM Studio,
-                      Ollama or ComfyUI folder, or an external drive.
-                    </p>
+                    <p className="text-ui-12 font-medium text-foreground">{t("hub.noCustomFoldersYet")}</p>
+                    <p className="max-w-sm text-ui-11 text-muted-foreground">{t("hub.addAFolderWhereYouKeep")}</p>
                   </div>
                 ) : (
                   <ul aria-labelledby="custom-folders-heading">
@@ -593,8 +581,8 @@ export function OnDeviceFoldersDialog({
         onOpenChange={setDownloadBrowserOpen}
         onSelect={(selectedPath) => void saveDownloadLocation(selectedPath)}
         initialPath={downloadCache?.cacheHome}
-        title="Choose the Models folder"
-        confirmLabel="Use for new downloads"
+        title={t("hub.chooseTheModelsFolder")}
+        confirmLabel={t("hub.useForNewDownloads")}
         showModelHints={false}
       />
     </>
@@ -616,6 +604,7 @@ function FolderRow({
   onRecursive: (folder: ScanFolderInfo, recursive: boolean) => void;
   onRemove: (folder: ScanFolderInfo) => void;
 }) {
+  const t = useT();
   const name = folderDisplayName(folder.path);
   const problem = scanFolderStatusCopy(folder.status);
   const removing = pending === `remove:${folder.id}`;
@@ -681,9 +670,7 @@ function FolderRow({
               )}
             </label>
           </TooltipTrigger>
-          <TooltipContent side="bottom" className="tooltip-compact">
-            Also scan sub-folders
-          </TooltipContent>
+          <TooltipContent side="bottom" className="tooltip-compact">{t("hub.alsoScanSubFolders")}</TooltipContent>
         </Tooltip>
         {isTauri ? (
           <Tooltip>
@@ -701,9 +688,7 @@ function FolderRow({
                 />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="left" className="tooltip-compact">
-              Open in file manager
-            </TooltipContent>
+            <TooltipContent side="left" className="tooltip-compact">{t("hub.openInFileManager")}</TooltipContent>
           </Tooltip>
         ) : null}
         <Tooltip>

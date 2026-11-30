@@ -8,6 +8,7 @@ import {
   Plant01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 import type { ReactElement } from "react";
 import type { SeedConfig } from "../../types";
 import { HfDatasetCombobox } from "../shared/hf-dataset-combobox";
@@ -36,6 +37,7 @@ export function InlineSeed({
   config,
   onUpdate,
 }: InlineSeedProps): ReactElement {
+  const t = useT();
   const mode = config.seed_source_type ?? "hf";
 
   if (mode === "github_repo") {
@@ -106,9 +108,7 @@ export function InlineSeed({
             placeholder="org/repo"
           />
         </InlineField>
-        <p className="text-ui-11 text-muted-foreground">
-          Load columns in dialog.
-        </p>
+        <p className="text-ui-11 text-muted-foreground">{t("recipe-studio.loadColumnsInDialog")}</p>
       </div>
     );
   }

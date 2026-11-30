@@ -32,7 +32,7 @@ export const MessageMenuTime: FC<{ onShowDetails: () => void }> = ({
       <TooltipTrigger asChild={true}>
         <ActionBarMorePrimitive.Item
           onSelect={onShowDetails}
-          aria-label="See response details"
+          aria-label={t("components.seeResponseDetails")}
           className="group/menu-time flex w-fit max-w-full cursor-pointer items-center rounded-md text-muted-foreground outline-none"
         >
           {date && (

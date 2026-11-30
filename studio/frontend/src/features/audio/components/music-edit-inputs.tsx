@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/i18n";
 import { ParamSlider } from "@/features/chat";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
 import { type JSX, type Ref, useEffect, useState } from "react";
@@ -57,6 +58,7 @@ export function MusicEditInputs({
   onSourceStatusChange,
   sourceHandleRef,
 }: MusicEditInputsProps): JSX.Element {
+  const t = useT();
   const actions = editActions(rule);
   const action: MusicEditAction | null =
     draft.action && actions.includes(draft.action) ? draft.action : null;
@@ -94,7 +96,7 @@ export function MusicEditInputs({
     <div className="grid gap-4">
       <AudioSourceInput
         id={SOURCE_ID}
-        label="Clip to edit"
+        label={t("audio.clipToEdit")}
         hint={
           rule.max_source_s
             ? `Up to ${formatEditLimit(rule.max_source_s)} of music.`
@@ -112,8 +114,8 @@ export function MusicEditInputs({
         allowHistory={true}
         allowSavedVoice={false}
         usesFirstSeconds={null}
-        expiredMessage="This clip expired. Add it again."
-        recordHint="Play or sing the part you want to change."
+        expiredMessage={t("audio.thisClipExpiredAddIt")}
+        recordHint={t("audio.playOrSingThePart")}
         handleRef={sourceHandleRef}
         onStatusChange={onSourceStatusChange}
         renderWaveform={(preview) =>
@@ -155,7 +157,7 @@ export function MusicEditInputs({
             What to do
           </span>
           <PillTabs
-            ariaLabel="What to do with the clip"
+            ariaLabel={t("audio.whatToDoWithThe")}
             value={action ?? ""}
             onValueChange={(next) => {
               const nextAction = next as MusicEditAction;
@@ -198,14 +200,12 @@ export function MusicEditInputs({
           ) : null}
         </div>
       ) : (
-        <p className="text-ui-12 leading-snug text-muted-foreground">
-          This model cannot edit clips. Load ACE-Step or Stable Audio to edit.
-        </p>
+        <p className="text-ui-12 leading-snug text-muted-foreground">{t("audio.thisModelCannotEditClipsLoad")}</p>
       )}
 
       {editUsesStrength(action) && defaultStrength !== undefined ? (
         <ParamSlider
-          label="How much to change"
+          label={t("audio.howMuchToChange")}
           value={draft.strength ?? defaultStrength}
           min={0}
           max={1}
@@ -213,13 +213,13 @@ export function MusicEditInputs({
           onChange={(strength) => onChange({ strength })}
           format={(v) => v.toFixed(2)}
           disabled={disabled}
-          info="Lower keeps more of the original."
+          info={t("audio.lowerKeepsMoreOfThe")}
         />
       ) : null}
 
       {action === "extend" ? (
         <ParamSlider
-          label="Add seconds"
+          label={t("audio.addSeconds")}
           value={Math.min(EXTEND_MAX_S, Math.max(EXTEND_MIN_S, draft.extendS))}
           min={EXTEND_MIN_S}
           max={EXTEND_MAX_S}
@@ -227,7 +227,7 @@ export function MusicEditInputs({
           onChange={(extendS) => onChange({ extendS })}
           onDraft={setDraggedExtendS}
           disabled={disabled}
-          info="New music is added after the clip's end."
+          info={t("audio.newMusicIsAddedAfter")}
         />
       ) : null}
 

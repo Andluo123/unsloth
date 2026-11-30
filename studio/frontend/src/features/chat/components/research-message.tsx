@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Citation } from "@/components/assistant-ui/citation-utils";
+import { useT } from "@/i18n";
 import { DocumentSourcesGroup } from "@/components/assistant-ui/rag-sources";
 import {
   type SourceData,
@@ -28,6 +29,7 @@ import { researchStatusLabel } from "./research-activity-panel";
 import { Tick02Icon } from "@/lib/tick-icon";
 
 export function ResearchMessage(): ReactElement | null {
+  const t = useT();
   const metadata = useAuiState(
     ({ message }) =>
       (message.metadata as { custom?: ResearchMessageMetadata } | undefined)
@@ -121,7 +123,7 @@ export function ResearchMessage(): ReactElement | null {
               ? `Deep research failed · ${sourceCount} sources`
               : `Deep research completed · ${sourceCount} sources`}
           </span>
-          <span className="text-primary">View activity</span>
+          <span className="text-primary">{t("chat.viewActivity")}</span>
         </button>
         <MarkdownPreview
           markdown={run.report}
@@ -130,7 +132,7 @@ export function ResearchMessage(): ReactElement | null {
         />
         <SourcesGroup sources={sources} allowRemoteIcons={false} />
         <DocumentSourcesGroup sources={documentSources} />
-        <DocumentSourcesGroup sources={mcpSources} label="MCP Sources" />
+        <DocumentSourcesGroup sources={mcpSources} label={t("chat.mcpSources")} />
       </div>
     );
   }

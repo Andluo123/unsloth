@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -105,13 +106,12 @@ export function ExampleDatasetCards({
   onImport: (ex: DiffusionDatasetExample) => void;
   className?: string;
 }) {
+  const t = useT();
   if (examples.length === 0) return null;
 
   return (
     <div className={cn("grid gap-2", className)}>
-      <span className="text-ui-11 font-medium text-muted-foreground">
-        Or start from an example dataset
-      </span>
+      <span className="text-ui-11 font-medium text-muted-foreground">{t("images.orStartFromAnExampleDataset")}</span>
       <div className="grid gap-2">
         {examples.map((ex) => (
           <div

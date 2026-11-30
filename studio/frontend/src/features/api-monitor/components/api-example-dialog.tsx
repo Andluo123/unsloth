@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { authFetch } from "@/features/auth";
+import { useT } from "@/i18n";
 import { useFreshApiKeyStore } from "@/features/settings/stores/fresh-api-key-store";
 import { type ReactElement, useEffect, useState } from "react";
 import {
@@ -30,6 +31,7 @@ export function ApiExampleDialog({
   model: string;
   samplingModelId: string;
 }): ReactElement {
+  const t = useT();
   const [sampling, setSampling] = useState<ApiSamplingDefaults | null>(null);
   const choices = useApiExampleChoices(baseUrl, "python");
   const freshKey = useFreshApiKeyStore((s) => s.key);
@@ -58,7 +60,7 @@ export function ApiExampleDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="corner-squircle dialog-soft-surface gap-5 sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>API example</DialogTitle>
+          <DialogTitle>{t("api-monitor.apiExample")}</DialogTitle>
           <DialogDescription>
             A request to <span className="font-mono">{model}</span> with the
             sampling it gets when a request leaves these out. Send your own

@@ -155,19 +155,17 @@ export function LibraryAttachmentPicker({ onClose }: { onClose: () => void }) {
     >
       <DialogContent className="gap-4 sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Attach from Library</DialogTitle>
-          <DialogDescription>
-            Choose a saved file to attach to this message.
-          </DialogDescription>
+          <DialogTitle>{t("components.attachFromLibrary")}</DialogTitle>
+          <DialogDescription>{t("components.chooseASavedFileToAttach")}</DialogDescription>
         </DialogHeader>
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Search Library files..."
+            placeholder={t("components.searchLibraryFiles")}
             value={query}
             onValueChange={setQuery}
             disabled={pending}
           />
-          <CommandList aria-label="Library files">
+          <CommandList aria-label={t("components.libraryFiles")}>
             {loading || pending ? (
               <Spinner
                 className="mx-auto my-4 size-5"
@@ -175,7 +173,7 @@ export function LibraryAttachmentPicker({ onClose }: { onClose: () => void }) {
               />
             ) : null}
             {!loading && !pending ? (
-              <CommandEmpty>No files found.</CommandEmpty>
+              <CommandEmpty>{t("components.noFilesFound")}</CommandEmpty>
             ) : null}
             {results.map((item) => (
               <CommandItem

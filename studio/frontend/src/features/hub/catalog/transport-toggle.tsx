@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { SegmentedPill } from "@/components/segmented-control";
+import { useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -34,6 +35,7 @@ const OPTIONS: { value: "auto" | "http" | "xet"; label: string; hint: string }[]
   ];
 
 export function TransportToggle() {
+  const t = useT();
   const [mode, setMode] = useTransportMode();
   const pillId = useId();
   const { capabilities, isLoading } = useDownloadTransportCapabilities();
@@ -52,7 +54,7 @@ export function TransportToggle() {
 
   return (
     <fieldset
-      aria-label="Download transport"
+      aria-label={t("hub.downloadTransport")}
       className="hub-tag-soft isolate m-0 inline-flex h-[calc(26px*var(--ui-space-scale,1))] min-w-0 items-center gap-0.5 rounded-full border-0 p-0.5 text-ui-11"
     >
       {OPTIONS.map((opt) => {

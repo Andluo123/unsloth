@@ -190,7 +190,7 @@ test("leaving Transcribe releases the sidecar it loaded", () => {
 });
 
 test("selected and fallback clip actions remain named and downloadable", () => {
-  assert.match(source, /aria-label="Download audio clip"/);
+  assert.match(source, /aria-label=\{t\("audio.downloadAudioClip"\)\}/);
   assert.match(
     source,
     /onDelete=\{\(\) => void handleDeleteClip\(clip\.id\)\}/,

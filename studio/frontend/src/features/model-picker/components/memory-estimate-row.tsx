@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -225,6 +226,7 @@ function MemoryEstimateHeader({
   contentId: string;
   onExpandedChange: (next: boolean) => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -235,9 +237,7 @@ function MemoryEstimateHeader({
       className="group flex min-h-8 w-full items-center justify-between gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">
-          Estimated Memory Usage
-        </span>
+        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">{t("model-picker.estimatedMemoryUsage")}</span>
         <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">
           Beta
         </span>
@@ -302,6 +302,7 @@ export function MemoryEstimateRow({
   expanded: boolean;
   onExpandedChange: (next: boolean) => void;
 }) {
+  const t = useT();
   const contentId = useId();
   if (!estimate?.available) {
     if (!loading) return null;
@@ -430,7 +431,7 @@ export function MemoryEstimateRow({
           note={weightsNote || undefined}
         />
         <MemoryBreakdownLine
-          label="KV cache"
+          label={t("model-picker.kvCache")}
           value={
             estimate.kvEstimable
               ? formatMemoryGb(estimate.kvBytes - estimate.kvCheckpointBytes)
@@ -441,18 +442,18 @@ export function MemoryEstimateRow({
         />
         {estimate.kvEstimable && estimate.kvCheckpointBytes > 0 && (
           <MemoryBreakdownLine
-            label="Context checkpoints"
+            label={t("model-picker.contextCheckpoints")}
             value={formatMemoryGb(estimate.kvCheckpointBytes)}
             note="host RAM, filled as conversations grow"
           />
         )}
         <MemoryBreakdownLine
-          label="Compute buffers"
+          label={t("model-picker.computeBuffers")}
           value={formatMemoryGb(estimate.computeBytes)}
         />
         {estimate.projectorRuntimeBytes > 0 && (
           <MemoryBreakdownLine
-            label="Vision encoder"
+            label={t("model-picker.visionEncoder")}
             value={formatMemoryGb(estimate.projectorRuntimeBytes)}
           />
         )}
@@ -460,14 +461,14 @@ export function MemoryEstimateRow({
             already inside Weights, so the note says so rather than adding it twice. */}
         {(estimate.lookupTableBytes ?? 0) > 0 && (
           <MemoryBreakdownLine
-            label="Lookup tables"
+            label={t("model-picker.lookupTables")}
             value={formatMemoryGb(estimate.lookupTableBytes ?? 0)}
             note={estimate.lookupTableOnDisk ? "on disk" : "in RAM, part of Weights"}
           />
         )}
         {estimate.drafterRuntimeBytes > 0 && (
           <MemoryBreakdownLine
-            label="Draft cache"
+            label={t("model-picker.draftCache")}
             value={formatMemoryGb(estimate.drafterRuntimeBytes)}
             note={draftCacheNote}
           />
@@ -475,7 +476,7 @@ export function MemoryEstimateRow({
         {gpuRows.length > 0 ? (
           <details className="group/placement text-ui-11 leading-relaxed text-muted-foreground">
             <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 rounded-md text-ui-12 font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-              <span>Weights + cache per GPU</span>
+              <span>{t("model-picker.weightsCachePerGpu")}</span>
               <HugeiconsIcon
                 icon={ChevronDownStandardIcon}
                 aria-hidden="true"

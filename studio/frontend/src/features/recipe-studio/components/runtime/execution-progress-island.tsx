@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import {
@@ -101,6 +102,7 @@ export function ExecutionProgressIsland({
   onMinimizedChange,
   onViewExecutions,
 }: ExecutionProgressIslandProps): ReactElement {
+  const t = useT();
   const complete = execution.status === "completed";
   const inProgress = isExecutionInProgress(execution.status);
   const sourceSummary = formatGitHubSourceSummary(execution);
@@ -243,9 +245,7 @@ export function ExecutionProgressIsland({
               size="sm"
               className="w-full text-ui-11"
               onClick={onViewExecutions}
-            >
-              View run details
-            </Button>
+            >{t("recipe-studio.viewRunDetails")}</Button>
           </div>
         </>
       )}

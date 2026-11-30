@@ -1139,6 +1139,7 @@ function MaskCanvas({
   /** A "Mask from text" result; each new key is drawn into the mask once, then the brush keeps editing it. */
   applyMask?: AppliedMask | null;
 }) {
+  const t = useT();
   const dispRef = useRef<HTMLCanvasElement | null>(null);
   const maskRef = useRef<HTMLCanvasElement | null>(null);
   const dims = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
@@ -1274,7 +1275,7 @@ function MaskCanvas({
     <div className="relative overflow-hidden rounded-lg border border-border bg-muted/30">
       <img
         src={image}
-        alt="Inpaint source"
+        alt={t("images.inpaintSource")}
         className="block w-full select-none"
         draggable={false}
       />
@@ -1425,6 +1426,7 @@ function RecipePopover({
   onRestore: (image: GalleryImage, exactCaption?: boolean) => void;
   active: boolean;
 }) {
+  const t = useT();
   // PopoverContent portals to body, so the inert page wrapper cannot contain it.
   const [open, setOpen] = useState(false);
   const recipePlacement =
@@ -1448,7 +1450,7 @@ function RecipePopover({
         className="flex max-h-[var(--radix-popover-content-available-height)] w-80 flex-col gap-0 overflow-hidden p-0"
       >
         <div className="shrink-0 border-b border-border/60 px-4 py-2.5">
-          <p className="text-sm font-semibold">Generation settings</p>
+          <p className="text-sm font-semibold">{t("images.generationSettings")}</p>
           <p className="text-ui-11 text-muted-foreground">{formatTimestamp(image.created_at)}</p>
         </div>
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3 text-xs">
@@ -1465,7 +1467,7 @@ function RecipePopover({
             <RecipeRow label="Transformer" value={image.transformer_quant} />
           ) : null}
           {image.text_encoder_quant ? (
-            <RecipeRow label="TE quant" value={image.text_encoder_quant} />
+            <RecipeRow label={t("images.teQuant")} value={image.text_encoder_quant} />
           ) : null}
           {image.memory_mode ||
           (image.offload_policy && image.offload_policy !== "none") ? (
@@ -1495,12 +1497,12 @@ function RecipePopover({
           ) : null}
           {image.transformer_cache ? (
             <RecipeRow
-              label="Step cache"
+              label={t("images.stepCache")}
               value={formatResolvedValue("transformer_cache", image.transformer_cache)}
             />
           ) : null}
           {image.cpu_offload ? (
-            <RecipeRow label="CPU offload" value={formatResolvedValue("cpu_offload", true)} />
+            <RecipeRow label={t("images.cpuOffload")} value={formatResolvedValue("cpu_offload", true)} />
           ) : null}
           {image.baked_loras?.length ? (
             <RecipeRow label="Baked" value={image.baked_loras.join(", ")} wrap />
@@ -1524,7 +1526,7 @@ function RecipePopover({
             <RecipeRow label="Upscaler" value={HIRES_UPSCALER_LABELS[image.upscale_model] ?? image.upscale_model.replace(/^local:/, "")} />
           ) : null}
           {image.hires_scale != null ? (
-            <RecipeRow label="Hires fix" value={hiresSummary(hiresFromRecipe(image))} wrap />
+            <RecipeRow label={t("images.hiresFix")} value={hiresSummary(hiresFromRecipe(image))} wrap />
           ) : null}
           {image.reference_image_count != null &&
           (image.workflow === "reference" || image.workflow === "edit") ? (
@@ -1532,7 +1534,7 @@ function RecipePopover({
           ) : null}
           {image.localized_edit ? (
             <RecipeRow
-              label="Edit mode"
+              label={t("images.editMode")}
               value={image.localized_edit.charAt(0).toUpperCase() + image.localized_edit.slice(1)}
             />
           ) : null}
@@ -1541,13 +1543,13 @@ function RecipePopover({
             <RecipeRow
               label="Time"
               value={`${image.generation_seconds.toFixed(image.generation_seconds < 1 ? 2 : 1)} s${(image.generation_count ?? 1) > 1 ? ` (batch of ${image.generation_count})` : ""}`}
-              title="Elapsed time until images are ready to save; may include waiting and processing"
+              title={t("images.elapsedTimeUntilImagesAre")}
             />
           ) : null}
           {!viaConnection && <RecipeRow label="Steps" value={String(image.steps)} />}
           {!viaConnection && <RecipeRow label="Guidance" value={String(image.guidance)} />}
           {fastCfgLabel(image.cfg_interval_end) ? (
-            <RecipeRow label="Fast CFG" value={fastCfgLabel(image.cfg_interval_end) ?? ""} />
+            <RecipeRow label={t("images.fastCfg")} value={fastCfgLabel(image.cfg_interval_end) ?? ""} />
           ) : null}
           {samplerRecipeLabel(image.sampler, image.schedule_type) ? (
             <RecipeRow
@@ -1565,9 +1567,7 @@ function RecipePopover({
         </div>
         <div className="shrink-0 border-t border-border/60 px-3 py-2.5">
           <Button size="sm" className="w-full gap-1.5" onClick={() => onRestore(image)}>
-            <HugeiconsIcon icon={UndoIcon} className="size-4" />
-            Restore these settings
-          </Button>
+            <HugeiconsIcon icon={UndoIcon} className="size-4" />{t("images.restoreTheseSettings")}</Button>
           {/* The caption that actually ran, with Enhance prompt off, so the run reproduces without the upsampler. */}
           {image.prompt_enhancement === "applied" && hasEnhancedPrompt(image) ? (
             <Button
@@ -1575,9 +1575,7 @@ function RecipePopover({
               variant="ghost"
               className="mt-1 w-full gap-1.5"
               onClick={() => onRestore(image, true)}
-            >
-              Restore with the enhanced prompt
-            </Button>
+            >{t("images.restoreWithTheEnhancedPrompt")}</Button>
           ) : null}
         </div>
       </PopoverContent>
@@ -1599,6 +1597,7 @@ function BuildRow({ label, value, badge }: { label: string; value: string; badge
 
 /** What the LOADED model runs, from status; the Advanced selects show what was asked for. */
 function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
+  const t = useT();
   if (!status?.loaded) return null;
   const offload = status.offload_policy ?? "none";
   const placement = offload === "group" ? denoiserPlacement(status.denoiser_offload) : null;
@@ -1608,10 +1607,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
     <div className="flex flex-col gap-1 rounded-lg border border-border/60 px-2.5 py-2 text-ui-11">
       <div className="flex items-center gap-1 pb-0.5 text-xs font-medium text-muted-foreground">
         Loaded build
-        <InfoHint>
-          What the loaded model is actually running, reported by the backend. A control whose
-          requested value could not be used shows it next to that control, with the reason.
-        </InfoHint>
+        <InfoHint>{t("images.whatTheLoadedModelIsActually")}</InfoHint>
       </div>
       <BuildRow
         label="Transformer"
@@ -1623,7 +1619,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
         badge={<ResolvedBadge status={status} controlKey="transformer_quant" />}
       />
       <BuildRow
-        label="Text encoder"
+        label={t("images.textEncoder")}
         value={
           status.text_encoder_quant
             ? formatResolvedValue("text_encoder_quant", status.text_encoder_quant)
@@ -1634,7 +1630,7 @@ function LoadedBuildSummary({ status }: { status: DiffusionStatus | null }) {
       />
       {status.component_files && Object.keys(status.component_files).length > 0 ? (
         <BuildRow
-          label="Text encoder / VAE files"
+          label={t("images.textEncoderVaeFiles")}
           value={Object.entries(status.component_files)
             .map(([component, file]) => `${component}: ${file}`)
             .join(", ")}
@@ -3177,9 +3173,7 @@ export function ImagesPage({
             useSettingsDialogStore.getState().openArchivedMedia("images");
           }}
           className="w-full cursor-pointer text-left"
-        >
-          You can view archived images in Settings
-        </button>,
+        >{t("images.youCanViewArchivedImagesIn")}</button>,
         { closeButton: true },
       );
     },
@@ -5653,14 +5647,14 @@ export function ImagesPage({
   const referenceDetailControl =
     referenceResolutions.length > 0 && referenceResolution != null ? (
       <Field
-        label="Reference detail"
-        hint="The resolution every input image is resized to (by area) before the model reads it. Separate from the output size: higher keeps more detail from the inputs and costs more memory and time for every image. High (2048) with many images needs a large GPU."
+        label={t("images.referenceDetail")}
+        hint={t("images.theResolutionEveryInputImage")}
       >
         <Select
           value={String(referenceResolution)}
           onValueChange={(v) => setReferenceResolution(Number(v))}
         >
-          <SelectTrigger aria-label="Reference detail">
+          <SelectTrigger aria-label={t("images.referenceDetail")}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -5677,8 +5671,8 @@ export function ImagesPage({
   const sizeControls = (
     <>
       <Field
-        label="Aspect ratio"
-        hint="Pick a ratio to lock the proportions, then set the size below. Flip swaps width and height."
+        label={t("images.aspectRatio")}
+        hint={t("images.pickARatioToLock")}
       >
         <AspectRatioSelect
           value={aspect}
@@ -6465,8 +6459,8 @@ export function ImagesPage({
     <>
       <AdvancedSelect {...familySelect} badge={<ResolvedBadge status={status} controlKey="family_override" />} />
       <AdvancedSelect
-        label="On model selection"
-        hint="Choose Download only to prepare the selected model and its required assets without loading it. Applies to the next model you select; progress and cancellation appear in Downloads."
+        label={t("images.onModelSelection")}
+        hint={t("images.chooseDownloadOnlyToPrepare")}
         value={modelSelectionAction}
         onValueChange={(v) => setModelSelectionAction(v as typeof modelSelectionAction)}
         options={[
@@ -6492,7 +6486,7 @@ export function ImagesPage({
       )}
       <AdvancedSelect
         label="Speed"
-        hint="Auto picks per model: GGUF compiles at load; a dense model keeps the first two images exact and eager, then compiles from the 3rd (~2x from there). eager = fused kernels, no compile. default/max add torch.compile (max also TF32 + fused QKV, plus the step cache on 20+ step models)."
+        hint={t("images.autoPicksPerModelGguf")}
         badge={<ResolvedBadge status={status} controlKey="speed_mode" />}
         value={speedMode}
         onValueChange={(v) => setSpeedMode(v as typeof speedMode)}
@@ -6509,7 +6503,7 @@ export function ImagesPage({
           && !isNativeEngineStatus(status)) ? (
         <AdvancedSelect
           label="Precision"
-          hint="How the model computes. Auto picks per model and GPU: usually INT8 (or FP8 where the card has it), quantising the transformer onto low-precision tensor cores, but it keeps BF16 for models where quantising was measured as no faster or visibly different, so Auto is not always the fastest choice. The loaded build reports what Auto picked. A GGUF pick reaches it by loading the FULL base model instead of the GGUF, and falls back to the GGUF as-is when the device, VRAM or disk can't take it; an official pipeline is already dense and is quantised in place, falling back to plain BF16. Off runs the checkpoint as-is."
+          hint={t("images.howTheModelComputesAuto")}
           badge={<ResolvedBadge status={status} controlKey="transformer_quant" />}
           value={transformerQuant}
           onValueChange={(v) => setTransformerQuant(v as typeof transformerQuant)}
@@ -6538,13 +6532,11 @@ export function ImagesPage({
           <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
             Precision
           </span>
-          <span className="text-xs text-muted-foreground/60">
-            Runs this checkpoint's own precision
-          </span>
+          <span className="text-xs text-muted-foreground/60">{t("images.runsThisCheckpointSOwnPrecision")}</span>
         </div>
       )}
       <AdvancedSelect
-        label="Text encoder precision"
+        label={t("images.textEncoderPrecision")}
         hint={`Shrinks the text encoder to save memory, at some cost to image quality. Default lets the model choose, which on Qwen-Image 2.1 means its hosted FP8 encoder (8.75 GB rather than 16.3); pick Dense (bf16) to pin the released encoder. FP8 (storage) is the safe pick and the only one that works with CPU offload. FP8 (compute) needs an RTX 40 series or newer.${nvfp4Diffusion ? " NVFP4 is the smallest." : ""} The loaded build below reports what was applied.`}
         badge={<ResolvedBadge status={status} controlKey="text_encoder_quant" />}
         value={textEncoderQuant}
@@ -6563,7 +6555,7 @@ export function ImagesPage({
         )}
       />
       <AdvancedTextField
-        label="Text encoder file(s)"
+        label={t("images.textEncoderFileS")}
         hint={COMPONENT_FILES_HINT}
         multiline
         placeholder="../text_encoders/clip_l.safetensors"
@@ -6571,7 +6563,7 @@ export function ImagesPage({
         onValueChange={setTextEncoderFiles}
       />
       <AdvancedTextField
-        label="VAE file"
+        label={t("images.vaeFile")}
         hint={COMPONENT_FILES_HINT}
         placeholder="../vae/ae.safetensors"
         value={vaeFile}
@@ -6634,8 +6626,8 @@ export function ImagesPage({
         />
       )}
       <AdvancedSelect
-        label="Step cache"
-        hint="Static skip extrapolates middle steps on a fixed schedule (12+ steps) and keeps the compile and CUDA graph. Auto uses it for text-to-image, at or above the step count it was measured at, on the models where it stayed close to the full render: Qwen-Image, Qwen-Image-2.1, FLUX.1 Krea dev, FLUX.2 klein base 4B on every speed tier but Off/Eager, and FLUX.1 dev and HunyuanImage 2.1 on Max only. First-Block-Cache reuses the transformer tail across steps (~1.4x, larger quality cost); Auto turns it on for other many-step models on Max only. UNSLOTH_DIFFUSION_AUTO_STEP_SKIP=0 stops Auto from picking Static skip."
+        label={t("images.stepCache")}
+        hint={t("images.staticSkipExtrapolatesMiddleSteps")}
         badge={<ResolvedBadge status={status} controlKey="transformer_cache" />}
         value={transformerCache}
         onValueChange={(v) => setTransformerCache(v as typeof transformerCache)}
@@ -6663,7 +6655,7 @@ export function ImagesPage({
               : "Let chat load an image generator when you ask for an image, then resume with the same chat model."}</InfoHint>
           </span>
           <Switch
-            aria-label="Swap models for chat images"
+            aria-label={t("images.swapModelsForChatImages")}
             checked={swapSetting.enabled}
             disabled={savingSwap || swapSetting.managed_by_env}
             onCheckedChange={toggleChatImageSwap}
@@ -6694,7 +6686,7 @@ export function ImagesPage({
           checked={livePreview && !livePreviewUnavailable}
           onCheckedChange={(on) => setLivePreviewOff(!on)}
           disabled={livePreviewUnavailable}
-          aria-label="Live preview"
+          aria-label={t("images.livePreview")}
         />
       </div>
       {sdCaps && (
@@ -6713,13 +6705,13 @@ export function ImagesPage({
               <Switch
                 checked={sdChoice.promptWeighting}
                 onCheckedChange={(on) => setSdChoice((c) => ({ ...c, promptWeighting: on }))}
-                aria-label="Prompt weighting"
+                aria-label={t("images.promptWeighting")}
               />
             </div>
           )}
           {sdCaps.clip_skip && (
             <SliderField
-              label="CLIP skip"
+              label={t("images.clipSkip")}
               hint={`AUTOMATIC1111 numbering: 1 uses the model's own text-encoder layer. SDXL already reads the penultimate layer, so 1 and 2 render the same (Pony and Illustrious cards often say 2). ${sdCaps.clip_skip.max > 2 ? "3 and up read earlier layers." : ""}`}
               value={sdChoice.clipSkip}
               min={1}
@@ -6730,7 +6722,7 @@ export function ImagesPage({
           )}
           {sdCaps.cfg_rescale && (
             <SliderField
-              label="CFG rescale"
+              label={t("images.cfgRescale")}
               hint={
                 controlnetEngaged
                   ? "Not available with a ControlNet: the SDXL ControlNet pipeline has no CFG rescale. Set the ControlNet strength to 0 or clear it to use this."
@@ -6749,8 +6741,8 @@ export function ImagesPage({
           {sdCaps.variation_seed && workflow === "create" && (
             <>
               <SliderField
-                label="Variation strength"
-                hint="Blends the seed's starting noise toward the variation seed's (AUTOMATIC1111 Variation seed): 0 = off, small values keep the composition, 1 = the variation seed alone. Text to image only. A batch keeps one seed and steps the variation seed."
+                label={t("images.variationStrength")}
+                hint={t("images.blendsTheSeedSStarting")}
                 value={sdChoice.variationStrength}
                 min={0}
                 max={1}
@@ -6758,12 +6750,12 @@ export function ImagesPage({
                 onChange={(v) => setSdChoice((c) => ({ ...c, variationStrength: v }))}
               />
               {sdChoice.variationStrength > 0 && (
-                <Field label="Variation seed" hint="Leave empty for a random variation seed each run.">
+                <Field label={t("images.variationSeed")} hint={t("images.leaveEmptyForARandom")}>
                   <Input
-                    placeholder="Random if empty"
+                    placeholder={t("images.randomIfEmpty")}
                     value={sdChoice.variationSeed}
                     onChange={(e) => setSdChoice((c) => ({ ...c, variationSeed: e.target.value }))}
-                    aria-label="Variation seed"
+                    aria-label={t("images.variationSeed")}
                   />
                 </Field>
               )}
@@ -6827,7 +6819,7 @@ export function ImagesPage({
                 catalog={IMAGE_CATALOG}
                 opaqueKind={opaqueKind}
                 hubCapability="image-gen"
-                placeholder="Select image model"
+                placeholder={t("images.selectImageModel")}
                 open={active && selectorOpen}
                 onOpenChange={(o) => setSelectorOpen(active && o)}
               />
@@ -6839,14 +6831,14 @@ export function ImagesPage({
                     type="button"
                     variant="outline"
                     size="sm"
-                    aria-label="Cancel load"
+                    aria-label={t("images.cancelLoad")}
                     className="!h-[calc(34px*var(--ui-space-scale,1))] shrink-0 rounded-full text-xs"
                     onClick={() => void handleCancelLoad()}
                   >
                     Cancel load
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Stop loading this model</TooltipContent>
+                <TooltipContent>{t("images.stopLoadingThisModel")}</TooltipContent>
               </Tooltip>
             )}
             {pageMode !== "train" && busy === "loading" && closedLoad && (
@@ -6964,14 +6956,14 @@ export function ImagesPage({
             {workflow === "transform" && (
               <>
                 <Field
-                  label="Source image"
-                  hint="The image to transform. Generation redraws it guided by your prompt; the Strength below controls how far."
+                  label={t("images.sourceImage")}
+                  hint={t("images.theImageToTransformGeneration")}
                 >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
+                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={t("images.sourceImage")} />
                 </Field>
                 <SliderField
                   label="Strength"
-                  hint="How much to redraw the source. Low keeps the original composition; high reimagines it from the prompt."
+                  hint={t("images.howMuchToRedrawThe")}
                   value={strength}
                   min={0.1}
                   max={1}
@@ -6985,8 +6977,8 @@ export function ImagesPage({
               <>
                 {!initImage ? (
                   <Field
-                    label="Source image"
-                    hint="The image to edit. After uploading, paint over the area you want to regenerate; the rest is kept."
+                    label={t("images.sourceImage")}
+                    hint={t("images.theImageToEditAfter")}
                   >
                     <ImageDropzone value={null} onChange={handleInitChange} />
                   </Field>
@@ -6994,7 +6986,7 @@ export function ImagesPage({
                   <>
                     <Field
                       label="Mask"
-                      hint="Brush over the region to regenerate (shown in red). Those pixels are repainted from your prompt; everything else is preserved."
+                      hint={t("images.brushOverTheRegionTo")}
                     >
                       <MaskCanvas
                         image={initImage}
@@ -7006,8 +6998,8 @@ export function ImagesPage({
                     </Field>
                     <MaskFromTextPanel image={initImage} onMask={onTextMask} />
                     <SliderField
-                      label="Brush size"
-                      hint="Brush radius as a percent of the image's shorter side."
+                      label={t("images.brushSize")}
+                      hint={t("images.brushRadiusAsAPercent")}
                       value={brushPct}
                       min={2}
                       max={25}
@@ -7052,7 +7044,7 @@ export function ImagesPage({
                     </div>
                     <SliderField
                       label="Strength"
-                      hint="How much to redraw the masked region. Low blends with the source; high fully reimagines it from the prompt."
+                      hint={t("images.howMuchToRedrawThe2")}
                       value={strength}
                       min={0.1}
                       max={1}
@@ -7060,8 +7052,8 @@ export function ImagesPage({
                       onChange={setStrength}
                     />
                     <SliderField
-                      label="Mask blur"
-                      hint="Softens the mask edge by this many pixels so the repainted region blends into the source. 0 keeps the hard edge."
+                      label={t("images.maskBlur")}
+                      hint={t("images.softensTheMaskEdgeBy")}
                       value={maskBlur}
                       min={0}
                       max={MASK_BLUR_MAX}
@@ -7080,13 +7072,13 @@ export function ImagesPage({
                           <Switch
                             checked={inpaintOnlyMasked}
                             onCheckedChange={setInpaintOnlyMasked}
-                            aria-label="Only masked"
+                            aria-label={t("images.onlyMasked")}
                           />
                         </div>
                         {inpaintOnlyMasked && (
                           <SliderField
                             label="Padding"
-                            hint="Pixels of context kept around the mask when repainting only the masked area."
+                            hint={t("images.pixelsOfContextKeptAround")}
                             value={inpaintPadding}
                             min={0}
                             max={INPAINT_PADDING_MAX}
@@ -7104,21 +7096,21 @@ export function ImagesPage({
             {workflow === "extend" && (
               <>
                 <Field
-                  label="Source image"
-                  hint="The image to outpaint. The canvas grows on the selected sides and the new area is filled from your prompt; the original is kept."
+                  label={t("images.sourceImage")}
+                  hint={t("images.theImageToOutpaintThe")}
                 >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
+                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={t("images.sourceImage")} />
                 </Field>
                 <SliderField
-                  label="Expand by"
-                  hint="How far to grow each selected side, as a percent of the image's size."
+                  label={t("images.expandBy")}
+                  hint={t("images.howFarToGrowEach")}
                   value={extendPct}
                   min={10}
                   max={100}
                   step={5}
                   onChange={setExtendPct}
                 />
-                <Field label="Sides" hint="Which edges to extend.">
+                <Field label="Sides" hint={t("images.whichEdgesToExtend")}>
                   <div className="grid grid-cols-2 gap-1.5">
                     {(
                       [
@@ -7156,14 +7148,14 @@ export function ImagesPage({
             {workflow === "upscale" && (
               <>
                 <Field
-                  label="Source image"
-                  hint="The image to upscale. It is enlarged by the factor below, then re-detailed at higher resolution guided by your prompt; keep the prompt describing the same content."
+                  label={t("images.sourceImage")}
+                  hint={t("images.theImageToUpscaleIt")}
                 >
-                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject="Source image" />
+                  <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={t("images.sourceImage")} />
                 </Field>
                 <SliderField
                   label="Scale"
-                  hint="How much larger to make the image. The output size is the source size times this factor (capped and rounded to a multiple of 16)."
+                  hint={t("images.howMuchLargerToMake")}
                   value={upscaleFactor}
                   min={1.5}
                   max={4}
@@ -7171,8 +7163,8 @@ export function ImagesPage({
                   onChange={setUpscaleFactor}
                 />
                 <SliderField
-                  label="Detail strength"
-                  hint="How much new detail to add while upscaling. Low keeps the image faithful to the source; high adds more (and may drift). 0.35 is a good hires-fix default."
+                  label={t("images.detailStrength")}
+                  hint={t("images.howMuchNewDetailTo")}
                   value={upscaleStrength}
                   min={0.1}
                   max={0.6}
@@ -7187,7 +7179,7 @@ export function ImagesPage({
               <>
                 <Field
                   label={unifiedEdit ? `${imageWord} 1` : "Reference image"}
-                  hint="A reference the model draws on (subject, style, or composition) while generating a NEW image from your prompt at the size below. Unlike Transform, it is not a redraw of this image, so there is no strength."
+                  hint={t("images.aReferenceTheModelDraws")}
                 >
                   <ImageDropzone value={initImage} onChange={handleInitChange} cropSubject={unifiedEdit ? `${imageWord} 1` : "Reference image"} />
                 </Field>
@@ -7204,7 +7196,7 @@ export function ImagesPage({
               <>
                 <Field
                   label={multiImageEdit ? "Image 1 (source)" : "Source image"}
-                  hint="The image to edit. Describe the change in the prompt below (e.g. 'make it night', 'add a red hat', 'change the background to a beach')."
+                  hint={t("images.theImageToEditDescribe")}
                 >
                   <ImageDropzone
                     value={initImage}
@@ -7254,9 +7246,7 @@ export function ImagesPage({
                         className="w-full"
                         onClick={() => handleInitChange(null)}
                       >
-                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
-                        Remove source image
-                      </Button>
+                        <HugeiconsIcon icon={TrashIcon} className="size-3.5" />{t("images.removeSourceImage")}</Button>
                     </div>
                   </Field>
                 ) : (
@@ -7274,7 +7264,7 @@ export function ImagesPage({
                 {conditioning?.localized_edit_modes?.length ? (
                   <Field
                     label="Localize"
-                    hint="Point the edit at a region. It guides a generative edit: the model redraws the whole image and is asked to change the marked area, so pixels outside it are not guaranteed to stay identical."
+                    hint={t("images.pointTheEditAtA")}
                   >
                     <Select
                       value={localizedMode ?? "off"}
@@ -7288,15 +7278,15 @@ export function ImagesPage({
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="off">Off (whole image)</SelectItem>
+                        <SelectItem value="off">{t("images.offWholeImage")}</SelectItem>
                         {conditioning.localized_edit_modes.includes("annotate") && (
-                          <SelectItem value="annotate">Colour annotations</SelectItem>
+                          <SelectItem value="annotate">{t("images.colourAnnotations")}</SelectItem>
                         )}
                         {conditioning.localized_edit_modes.includes("paint") && (
-                          <SelectItem value="paint">White paint on the source</SelectItem>
+                          <SelectItem value="paint">{t("images.whitePaintOnTheSource")}</SelectItem>
                         )}
                         {conditioning.localized_edit_modes.includes("mask") && (
-                          <SelectItem value="mask">Separate mask (Image 2)</SelectItem>
+                          <SelectItem value="mask">{t("images.separateMaskImage2")}</SelectItem>
                         )}
                       </SelectContent>
                     </Select>
@@ -7305,7 +7295,7 @@ export function ImagesPage({
                 {localizedMode && (
                   <>
                     {localizedMode === "annotate" && (
-                      <Field label="Annotation colour">
+                      <Field label={t("images.annotationColour")}>
                         <div className="flex gap-2">
                           {ANNOTATION_COLORS.map((c) => (
                             <button
@@ -7325,7 +7315,7 @@ export function ImagesPage({
                       </Field>
                     )}
                     <SliderField
-                      label="Brush size"
+                      label={t("images.brushSize")}
                       value={brushPct}
                       min={1}
                       max={25}
@@ -7352,9 +7342,7 @@ export function ImagesPage({
                           setPrompt((p) => withLocalizedHint(p, localizedMode, localizedColors))
                         }
                       >
-                        <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-                        Add region wording
-                      </Button>
+                        <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("images.addRegionWording")}</Button>
                     </div>
                   </>
                 )}
@@ -7363,19 +7351,19 @@ export function ImagesPage({
                   "Another input the instruction can refer to by its number, such as a person, product or style to bring into the source.",
                 )}
                 <Field
-                  label="Output size"
-                  hint="Match Image 1 keeps the source's proportions at the chosen size. Custom uses the aspect ratio and resolution below. The size shown is the size generated."
+                  label={t("images.outputSize")}
+                  hint={t("images.matchImage1KeepsThe")}
                 >
                   <div className="flex items-center gap-2">
                     <Select
                       value={editSizing}
                       onValueChange={(v) => setEditSizing(v as EditSizing)}
                     >
-                      <SelectTrigger aria-label="Output size" className="flex-1">
+                      <SelectTrigger aria-label={t("images.outputSize")} className="flex-1">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="source">Match Image 1</SelectItem>
+                        <SelectItem value="source">{t("images.matchImage1")}</SelectItem>
                         <SelectItem value="custom">Custom</SelectItem>
                       </SelectContent>
                     </Select>
@@ -7384,7 +7372,7 @@ export function ImagesPage({
                         value={String(matchResolution)}
                         onValueChange={(v) => setMatchResolution(Number(v))}
                       >
-                        <SelectTrigger aria-label="Match size" className="w-[calc(120px*var(--ui-space-scale,1))]">
+                        <SelectTrigger aria-label={t("images.matchSize")} className="w-[calc(120px*var(--ui-space-scale,1))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -7415,9 +7403,7 @@ export function ImagesPage({
                     size="sm"
                     className="w-full"
                     onClick={() => setPrompt((p) => withTransparencyPrompt(p))}
-                  >
-                    Ask for a transparent background
-                  </Button>
+                  >{t("images.askForATransparentBackground")}</Button>
                 )}
               </>
             )}
@@ -7491,10 +7477,8 @@ export function ImagesPage({
             )}
             {!external && !loraCapable && offersNativeLoraReload(status) && (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                <span>LoRAs are off on this load; the native engine applies them to this GGUF.</span>
-                <Button size="sm" variant="secondary" className="shrink-0 text-xs" disabled={busy !== null} onClick={handleNativeReload}>
-                  Reload with native engine
-                </Button>
+                <span>{t("images.lorasAreOffOnThis")}</span>
+                <Button size="sm" variant="secondary" className="shrink-0 text-xs" disabled={busy !== null} onClick={handleNativeReload}>{t("images.reloadWithNativeEngine")}</Button>
               </div>
             )}
             {!external && !loraCapable && offersCompiledLoraReload(status) && (
@@ -7514,7 +7498,7 @@ export function ImagesPage({
             {loraCapable && (
               <Field
                 label="LoRAs"
-                hint="Style or character adapters applied on top of the model. Pick one from Add LoRA, enter a Hugging Face repo id, or add a folder of LoRA files, then set the strength (1.0 = full effect, 0 disables). Stack several."
+                hint={t("images.styleOrCharacterAdaptersApplied")}
               >
                 <div className="space-y-2">
                   {availableLoras.length > 0 && (
@@ -7540,7 +7524,7 @@ export function ImagesPage({
                           // One-shot, so a later row mounting at this index (recipe restore) stays unfocused.
                           onFocus={i === focusLoraRow ? () => setFocusLoraRow(null) : undefined}
                           list={availableLoras.length > 0 ? "diffusion-lora-suggestions" : undefined}
-                          placeholder="owner/name or owner/name:file.safetensors"
+                          placeholder={t("images.ownerNameOrOwnerName")}
                           spellCheck={false}
                           autoCapitalize="none"
                           autoCorrect="off"
@@ -7595,7 +7579,7 @@ export function ImagesPage({
                       type="button"
                       variant="ghost"
                       size="sm"
-                      title="Add a custom models folder. Image LoRA .safetensors files in it show up here."
+                      title={t("images.addACustomModelsFolder")}
                       onClick={() => setLoraFoldersOpen(true)}
                     >
                       <HugeiconsIcon icon={FolderAddIcon} className="size-3.5" />
@@ -7623,7 +7607,7 @@ export function ImagesPage({
             {controlnetCapable && availableControlNets.length > 0 && workflow === "create" && (
               <Field
                 label="ControlNet"
-                hint="Condition the image on a control map (edges / depth / pose). Union models cover many types. Use 'Canny' to trace edges from your image, or 'Passthrough' if it is already a control map."
+                hint={t("images.conditionTheImageOnA")}
               >
                 <div className="space-y-2 rounded-lg border border-border bg-muted/30 p-2">
                   <Select value={controlnetId || undefined} onValueChange={setControlnetId}>
@@ -7640,9 +7624,9 @@ export function ImagesPage({
                   </Select>
                   {controlnetId && (
                     <>
-                      <ImageDropzone value={controlImage} onChange={setControlImage} cropSubject="Control image" />
+                      <ImageDropzone value={controlImage} onChange={setControlImage} cropSubject={t("images.controlImage")} />
                       <div className="flex items-center gap-2">
-                        <span className="shrink-0 text-xs text-muted-foreground">Control type</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{t("images.controlType")}</span>
                         <Select value={controlType} onValueChange={setControlType}>
                           <SelectTrigger className="h-8 flex-1 text-xs">
                             <SelectValue />
@@ -7708,8 +7692,8 @@ export function ImagesPage({
               </>
             )}
             <SliderField
-              label="Batch size"
-              hint="How many images to make at once. Faster than running them one by one, but uses more VRAM. They share a seed but each one is different."
+              label={t("images.batchSize")}
+              hint={t("images.howManyImagesToMake")}
               value={batchSize}
               min={1}
               max={32}
@@ -7718,7 +7702,7 @@ export function ImagesPage({
             />
             <SliderField
               label="Runs"
-              hint="How many times to repeat the generation, one after another. Each run uses the next seed, so the images differ and can be reproduced."
+              hint={t("images.howManyTimesToRepeat")}
               value={count}
               min={1}
               max={RUNS_SLIDER_MAX}
@@ -7729,7 +7713,7 @@ export function ImagesPage({
             {samplerOptions.length > 1 && (
               <Field
                 label="Sampler"
-                hint="How each denoising step is taken. Model default keeps the scheduler the model ships with. Community checkpoints often name one, such as DPM++ 2M with Karras."
+                hint={t("images.howEachDenoisingStepIs")}
                 className="pt-2"
               >
                 <div className="flex items-center gap-2">
@@ -7752,7 +7736,7 @@ export function ImagesPage({
                     value={samplerChoice.scheduleType}
                     onValueChange={(v) => changeSamplerChoice({ scheduleType: v })}
                   >
-                    <SelectTrigger className="h-8 w-32 text-xs" aria-label="Schedule type">
+                    <SelectTrigger className="h-8 w-32 text-xs" aria-label={t("images.scheduleType")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -7792,12 +7776,12 @@ export function ImagesPage({
               <>
                 <Field
                   label="Seed"
-                  hint="Leave empty for a fresh random seed each run."
+                  hint={t("images.leaveEmptyForAFresh")}
                   className="pt-2"
                 >
                   <div className="flex items-center gap-2">
                     <Input
-                      placeholder="Random if empty"
+                      placeholder={t("images.randomIfEmpty")}
                       value={seed}
                       onChange={(e) => setSeed(e.target.value)}
                       className="flex-1"
@@ -7808,8 +7792,8 @@ export function ImagesPage({
                       variant="ghost"
                       size="icon"
                       className="size-9 rounded-full text-muted-foreground hover:text-foreground"
-                      aria-label="Random seed"
-                      title="Random seed each run"
+                      aria-label={t("images.randomSeed")}
+                      title={t("images.randomSeedEachRun")}
                       disabled={seed === ""}
                       onClick={() => setSeed("")}
                     >
@@ -7820,7 +7804,7 @@ export function ImagesPage({
                       variant="ghost"
                       size="icon"
                       className="size-9 rounded-full text-muted-foreground hover:text-foreground"
-                      aria-label="Reuse last seed"
+                      aria-label={t("images.reuseLastSeed")}
                       title={lastSeed === null ? "No image generated yet" : `Reuse last seed (${lastSeed})`}
                       disabled={lastSeed === null}
                       onClick={() => {
@@ -7939,7 +7923,7 @@ export function ImagesPage({
                         Reapply
                       </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Reload the current model with the advanced options</TooltipContent>
+                    <TooltipContent>{t("images.reloadTheCurrentModelWith")}</TooltipContent>
                   </Tooltip>
                 )}
               </>
@@ -8007,7 +7991,7 @@ export function ImagesPage({
             {stagePreviewSrc ? (
               <img
                 src={stagePreviewSrc}
-                alt="Live preview of the image being generated"
+                alt={t("images.livePreviewOfTheImage")}
                 data-testid="images-live-preview"
                 style={{ maxWidth: width, maxHeight: height }}
                 className="media-stage-shadow size-full object-contain shadow-sm"
@@ -8112,16 +8096,16 @@ export function ImagesPage({
                 <div className="absolute bottom-4 right-4 flex items-center gap-0.5 rounded-full bg-background/80 p-1 shadow-lg ring-1 ring-border backdrop-blur [&_[data-slot=button]]:border-0 [&_[data-slot=button]:focus-visible]:bg-muted">
                   {srcErrors[selected.id] ? (
                     <>
-                      <span role="alert" className="sr-only">Full-resolution download failed.</span>
+                      <span role="alert" className="sr-only">{t("images.fullResolutionDownloadFailed")}</span>
                       <Button
                         variant="ghost"
                         size="sm"
                         className="gap-1.5"
-                        title="Full-resolution download failed. Retry downloading."
+                        title={t("images.fullResolutionDownloadFailedRetry")}
                         onClick={() => void ensureSrc(selected)}
                       >
                         <HugeiconsIcon icon={Refresh01Icon} className="size-4" />
-                        Retry download
+                        {t("hub.retryDownload")}
                       </Button>
                     </>
                   ) : (
@@ -8130,9 +8114,9 @@ export function ImagesPage({
                       variant="ghost"
                       className="gap-1.5"
                       disabled
-                      title="Loading full-resolution image…"
+                      title={t("images.loadingFullResolutionImage")}
                     >
-                      <Spinner className="size-4" label="Loading full-resolution image" />
+                      <Spinner className="size-4" label={t("images.loadingFullResolutionImage2")} />
                       Loading image…
                     </Button>
                   )}
@@ -8189,8 +8173,8 @@ export function ImagesPage({
                 <button
                   type="button"
                   data-testid="images-live-tile"
-                  aria-label="Follow the running generation"
-                  title="Follow the running generation"
+                  aria-label={t("images.followTheRunningGeneration")}
+                  title={t("images.followTheRunningGeneration")}
                   onClick={() => setPickedDuringRun(false)}
                   className="flex size-16 shrink-0 animate-pulse items-center justify-center overflow-hidden rounded-lg bg-muted/50 outline-none ring-2 ring-wash-30 focus-visible:ring-ring"
                 >

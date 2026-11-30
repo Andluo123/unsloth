@@ -4,6 +4,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { FIND_SKIP_ATTRIBUTE } from "@/features/find-in-page";
 import { cn } from "@/lib/utils";
 import type { ToolCallMessagePartComponent } from "@assistant-ui/react";
@@ -301,6 +302,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
   result,
   status,
 }) => {
+  const t = useT();
   const { openOverlay } = useGeneratedImageOverlay();
   const parsedArgs = (args as ImageGenerationArgs) ?? {};
   const prompt = toolArgText(parsedArgs.prompt);
@@ -494,7 +496,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                   imageDimensions ? "size-full" : "max-w-full",
                 )}
                 onClick={showPreview}
-                aria-label="Open generated image preview"
+                aria-label={t("components.openGeneratedImagePreview")}
               >
                 <img
                   src={imagePart.image}
@@ -530,7 +532,7 @@ const ImageGenerationToolUIImpl: ToolCallMessagePartComponent = ({
                   size="icon-sm"
                   className="pointer-events-auto rounded-full bg-black/70 text-white hover:bg-black/85"
                   onClick={handleDownload}
-                  aria-label="Download generated image"
+                  aria-label={t("components.downloadGeneratedImage")}
                 >
                   <HugeiconsIcon icon={Download01Icon} className="size-4" />
                 </Button>

@@ -7,6 +7,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
+import { useT } from "@/i18n";
 import { useIsAccountOwner } from "@/features/auth";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -33,6 +34,7 @@ export function ProjectFolderChip({
   project: ProjectRecord;
   onChange: () => void;
 }) {
+  const t = useT();
   const isOwner = useIsAccountOwner();
   if (!isOwner) return null;
   const folder = projectFolderState(project);
@@ -115,7 +117,7 @@ export function ProjectFolderChip({
           strokeWidth={1.75}
           className="size-icon"
         />
-        <span>Copy path</span>
+        <span>{t("chat.copyPath")}</span>
       </DropdownMenuItem>
       <OpenProjectFolderItem projectId={project.id} />
       <DropdownMenuItem onSelect={onChange}>

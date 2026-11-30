@@ -6,6 +6,7 @@ import {
   useDownloadManagerStore,
 } from "./download-manager-controller";
 import { presentedProgress } from "./download-presentation";
+import { useT } from "@/i18n";
 import { DownloadProgressBar } from "./download-progress-bar";
 import { assetLabel } from "./required-assets";
 import type { Plan } from "./use-hub-download-queue";
@@ -25,6 +26,7 @@ export function hubPlanStepLabel(plan: Plan, running: boolean): string {
 // The bar is the running step's, with the same numbers as its row in the downloads panel: a
 // plan-wide total beside that row read as the two disagreeing (#14061).
 export function HubPlanProgress({ plan }: { plan: Plan }) {
+  const t = useT();
   const entry = plan.remaining[0];
   const job = useDownloadManagerStore((s) =>
     Object.values(s.jobs).find(
@@ -45,9 +47,7 @@ export function HubPlanProgress({ plan }: { plan: Plan }) {
             type="button"
             disabled={job.state === "cancelling"}
             onClick={() => void downloadManager.cancel(job.key)}
-          >
-            Cancel download
-          </button>
+          >{t("hub.cancelDownload")}</button>
         )}
       </div>
       <DownloadProgressBar

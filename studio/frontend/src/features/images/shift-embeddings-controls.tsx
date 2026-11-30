@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { InfoHint } from "@/components/ui/info-hint";
 import { Input } from "@/components/ui/input";
@@ -60,13 +61,14 @@ export function ShiftField({
   value: ShiftValue;
   onChange: (next: ShiftValue) => void;
 }) {
+  const t = useT();
   if (!control) return null;
   if (control.node === "sd3") {
     return (
       <div className="flex flex-col gap-1.5 pt-2">
         <Label
           label="Shift"
-          hint="Moves denoising effort toward the early, composition-forming steps (higher) or the late, detail steps (lower). Same as ComfyUI's ModelSamplingSD3 / AuraFlow shift. Leave empty for the model's default."
+          hint={t("images.movesDenoisingEffortTowardThe")}
         />
         <NumberBox
           ariaLabel="Shift"
@@ -82,7 +84,7 @@ export function ShiftField({
     <div className="flex flex-col gap-1.5 pt-2">
       <Label
         label="Shift (base / max)"
-        hint="Resolution-dependent shift, as ComfyUI's ModelSamplingFlux: base shift applies at 256 latent tokens, max shift at 4096 (1024x1024), interpolated for your size. Higher spends more steps on composition. Empty boxes keep the value Unsloth already uses for this model (shown in grey)."
+        hint={t("images.resolutionDependentShiftAsComfyui")}
       />
       <div className="flex items-center gap-2">
         <NumberBox
@@ -113,11 +115,12 @@ export function FastCfgField({
   enabled: boolean;
   onChange: (next: boolean) => void;
 }) {
+  const t = useT();
   if (!available) return null;
   return (
     <div className="flex items-center justify-between pt-2">
-      <Label label="Fast CFG" hint={FAST_CFG_HINT} />
-      <Switch checked={enabled} onCheckedChange={onChange} aria-label="Fast CFG" />
+      <Label label={t("images.fastCfg")} hint={FAST_CFG_HINT} />
+      <Switch checked={enabled} onCheckedChange={onChange} aria-label={t("images.fastCfg")} />
     </div>
   );
 }
@@ -132,6 +135,7 @@ export function EmbeddingsField({
   enabled: boolean;
   onInsert: (trigger: string, target: "prompt" | "negative") => void;
 }) {
+  const t = useT();
   // Keyed by family, so a list fetched for the previous model is never shown for this one.
   const [listing, setListing] = useState<{
     family: string;
@@ -170,7 +174,7 @@ export function EmbeddingsField({
         }
       />
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No embeddings for this model yet.</p>
+        <p className="text-xs text-muted-foreground">{t("images.noEmbeddingsForThisModel")}</p>
       ) : (
         <div className="flex flex-wrap gap-1.5">
           {items.map((e) => (

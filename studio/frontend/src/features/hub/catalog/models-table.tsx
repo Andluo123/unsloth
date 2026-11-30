@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronLeftStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { SegmentedPill } from "@/components/segmented-control";
 import { useVllmAvailable, useVllmPlatform } from "@/features/model-picker";
 import {
@@ -116,6 +117,7 @@ export function HubListHeader({
   isRefreshing?: boolean;
   actions?: ReactNode;
 }) {
+  const t = useT();
   const viewPillId = useId();
   const accessibleLabel =
     count && count > 0 ? `${title} (${count.toLocaleString()})` : undefined;
@@ -130,7 +132,7 @@ export function HubListHeader({
           <button
             type="button"
             onClick={onBack}
-            aria-label="Back to feed"
+            aria-label={t("hub.backToFeed")}
             className="hub-section-chevron -ml-3 inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground"
           >
             <HugeiconsIcon
@@ -168,9 +170,7 @@ export function HubListHeader({
                 />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="bottom" className="tooltip-compact">
-              Refresh from Hugging Face
-            </TooltipContent>
+            <TooltipContent side="bottom" className="tooltip-compact">{t("hub.refreshFromHuggingFace")}</TooltipContent>
           </Tooltip>
         )}
       </div>
@@ -180,19 +180,19 @@ export function HubListHeader({
           {onViewChange && (
             <div
               className="hub-tab-toggle relative inline-flex h-8 shrink-0 items-center rounded-full"
-              aria-label="Results layout"
+              aria-label={t("hub.resultsLayout")}
             >
               <ViewToggleButton
                 pillId={viewPillId}
                 active={view === "two"}
-                label="Two columns"
+                label={t("hub.twoColumns")}
                 icon={LayoutTwoColumnIcon}
                 onClick={() => onViewChange("two")}
               />
               <ViewToggleButton
                 pillId={viewPillId}
                 active={view === "split"}
-                label="Split view"
+                label={t("hub.splitView")}
                 icon={ViewSidebarLeftIcon}
                 onClick={() => onViewChange("split")}
               />
@@ -223,6 +223,7 @@ function TitleMarkers({
   unsupported: boolean;
   onDevice: boolean;
 }) {
+  const t = useT();
   return (
     <span className="flex shrink-0 items-center gap-1.5">
       {format === "gguf" && (
@@ -243,7 +244,7 @@ function TitleMarkers({
       {partial && !downloading && (
         <span
           role="img"
-          aria-label="Partial download"
+          aria-label={t("hub.partialDownload")}
           className={cn(STATUS_DOT_CLASS, "bg-status-warning")}
         />
       )}
@@ -257,14 +258,14 @@ function TitleMarkers({
       {unsupported && (
         <span
           role="img"
-          aria-label="May not be supported yet"
+          aria-label={t("hub.mayNotBeSupportedYet")}
           className={cn(STATUS_DOT_CLASS, "bg-status-danger")}
         />
       )}
       {onDevice && (
         <span
           role="img"
-          aria-label="On device"
+          aria-label={t("hub.onDevice")}
           className={cn(STATUS_DOT_CLASS, "bg-status-success")}
         />
       )}
@@ -273,12 +274,13 @@ function TitleMarkers({
 }
 
 function VerifiedOwner({ owner }: { owner: string }) {
+  const t = useT();
   return (
     <span className="flex min-w-0 items-center gap-1">
       <span className="truncate">{owner}</span>
       {owner.toLowerCase() === "unsloth" && (
         <span
-          aria-label="Verified Unsloth"
+          aria-label={t("hub.verifiedUnsloth")}
           className="hub-verified-badge size-3.5 shrink-0 text-verified"
         />
       )}

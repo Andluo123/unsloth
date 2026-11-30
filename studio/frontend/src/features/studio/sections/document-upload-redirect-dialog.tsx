@@ -50,7 +50,7 @@ export function DocumentUploadRedirectDialog({
                 className="size-5 text-foreground/90"
               />
             </div>
-            <Badge variant="outline">Recipe Studio</Badge>
+            <Badge variant="outline">{t("studio.recipeStudio")}</Badge>
           </div>
           <div className="space-y-1">
             <DialogTitle>

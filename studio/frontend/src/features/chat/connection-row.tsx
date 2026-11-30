@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { TrashIcon } from "@/lib/hugeicons-derived";
@@ -96,6 +97,7 @@ export function ConnectionRow({
   onDelete: () => void;
   onEnabledChange: (enabled: boolean) => void;
 }) {
+  const t = useT();
   const readOnly = provider.sharedByOwner === true;
   // One description line, as other settings rows have: the fix when something is wrong, else the models.
   const healthy = status.tone === "ok" || status.tone === "muted";
@@ -163,7 +165,7 @@ export function ConnectionRow({
             disabled={busy || checking}
             aria-busy={checking}
             onClick={onCheck}
-            title="Check connection"
+            title={t("chat.checkConnection")}
             aria-label={`Check ${provider.name}`}
           >
             {checking ? (
@@ -182,7 +184,7 @@ export function ConnectionRow({
               className="size-7 hover:text-foreground"
               disabled={busy}
               onClick={onEdit}
-              title="Edit connection"
+              title={t("chat.editConnection")}
               aria-label={`Edit ${provider.name} settings`}
             >
               <HugeiconsIcon icon={Edit03Icon} className="size-4" />
@@ -194,7 +196,7 @@ export function ConnectionRow({
               className="size-7 hover:text-destructive"
               disabled={busy}
               onClick={onDelete}
-              title="Delete connection"
+              title={t("chat.deleteConnection")}
               aria-label={`Delete ${provider.name}`}
             >
               <HugeiconsIcon icon={TrashIcon} className="size-4" />

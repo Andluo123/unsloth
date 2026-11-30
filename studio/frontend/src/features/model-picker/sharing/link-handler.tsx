@@ -6,6 +6,7 @@ import {
   LazyImportFailure,
 } from "@/components/lazy-import-boundary";
 import type { ChatSearch } from "@/features/chat";
+import { useT } from "@/i18n";
 import {
   Suspense,
   lazy,
@@ -28,6 +29,7 @@ const SharedRunConfigLinkEditor = lazy(() =>
 export function SharedRunConfigLinkHandler({
   chatSearch,
 }: { chatSearch: ChatSearch | null }) {
+  const t = useT();
   const pending = useSyncExternalStore(
     runConfigInbox.subscribe,
     runConfigInbox.getSnapshot,
@@ -54,8 +56,8 @@ export function SharedRunConfigLinkHandler({
       key={pending.id}
       fallback={
         <LazyImportFailure
-          message="Shared run settings could not load. Reload Unsloth and reopen the link to try again."
-          reloadLabel="Reload Unsloth"
+          message={t("model-picker.sharedRunSettingsCouldNot")}
+          reloadLabel={t("model-picker.reloadUnsloth")}
           dismissLabel="Dismiss"
           onDismiss={() => runConfigInbox.clear(pending.id)}
           testId="shared-run-settings-unavailable"

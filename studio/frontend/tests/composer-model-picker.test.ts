@@ -197,7 +197,7 @@ test("thinking without effort levels is a switch, as Preserve thinking is", () =
     /const showThinkingSwitch =\s*!pane && reasoning\.supportsReasoning && !showEffort;/,
   );
   assert.match(picker, /<SwitchRow\s+label="Thinking"/);
-  assert.match(picker, /<SwitchRow\s+label="Preserve thinking"/);
+  assert.match(picker, /<SwitchRow\s+label={t("components.preserveThinking")}/);
   assert.match(picker, /<EffortSlider\s+title="Effort"/);
   const slider = readSrc(
     "components/assistant-ui/composer-model-picker/effort-slider.tsx",
@@ -819,7 +819,7 @@ test("the composer's Run settings keep Always load and the save status in their 
     "features/model-picker/components/model-config-page.tsx",
   );
   assert.doesNotMatch(page, /alwaysLoad=\{/);
-  assert.match(page, /aria-label="Always load with these settings"/);
+  assert.match(page, /aria-label={t("model-picker.alwaysLoadWithTheseSettings")}/);
   const css = readSrc("index.css");
   // The footer sits at the panel's foot when the settings are short.
   assert.match(

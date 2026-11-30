@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   Dialog,
   DialogFooter,
@@ -26,6 +27,7 @@ export function ImportDialog({
   onImport,
   container,
 }: ImportDialogProps): ReactElement {
+  const t = useT();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const payloadId = "recipe-import-payload";
@@ -53,13 +55,13 @@ export function ImportDialog({
         viewportClassName="overflow-auto"
       >
         <DialogHeader>
-          <DialogTitle>Import recipe</DialogTitle>
+          <DialogTitle>{t("recipe-studio.importRecipe")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Recipe JSON"
+            label={t("recipe-studio.recipeJson")}
             htmlFor={payloadId}
-            hint="Paste JSON exported from Recipe Studio."
+            hint={t("recipe-studio.pasteJsonExportedFromRecipe")}
           />
           <Textarea
             id={payloadId}
@@ -76,7 +78,7 @@ export function ImportDialog({
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={handleImport}>
-            Import recipe
+            {t("recipe-studio.importRecipe")}
           </Button>
         </DialogFooter>
       </RecipeDialogContent>

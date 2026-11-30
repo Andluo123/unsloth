@@ -3,6 +3,7 @@
 
 // eslint-disable-next-line no-restricted-imports -- The hub index would put the Hub pages in the startup bundle.
 import { formatBytes } from "@/features/hub/lib/format";
+import { useT } from "@/i18n";
 import {
   consumeNativePathToken,
   nativeFileName,
@@ -146,6 +147,7 @@ export function ProjectSourceDropzone({
   /** Native drops settle asynchronously; Create must wait or it commits without them. */
   onPendingChange?: (pending: boolean) => void;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   // Count enter/leave pairs: children fire dragleave on the parent.
   const dragDepth = useRef(0);
@@ -367,7 +369,7 @@ export function ProjectSourceDropzone({
         {staged.length === 0 ? (
           <button
             type="button"
-            aria-label="Add sources"
+            aria-label={t("rag.addSources")}
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
             className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl px-6 py-12 text-center transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -377,9 +379,7 @@ export function ProjectSourceDropzone({
               strokeWidth={1.75}
               className="size-6 text-muted-foreground"
             />
-            <span className="text-sm text-muted-foreground">
-              Add documents for chats in this project to search
-            </span>
+            <span className="text-sm text-muted-foreground">{t("rag.addDocumentsForChatsInThis")}</span>
           </button>
         ) : (
           <div className="flex flex-col gap-1 p-2">

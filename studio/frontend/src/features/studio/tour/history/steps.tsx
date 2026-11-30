@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 import { studioNavStep } from "../steps/nav";
 
 export const studioHistoryTourSteps: TourStep[] = [
@@ -11,11 +12,7 @@ export const studioHistoryTourSteps: TourStep[] = [
     target: "studio-history",
     title: "Past runs",
     body: (
-      <>
-        Every finished or stopped run, with its config and loss curves. Open one
-        to see how it went, resume it from its last checkpoint, or send its
-        checkpoints to Export.
-      </>
+      <>{translate("studio.everyFinishedOrStoppedRunWith")}</>
     ),
   },
 ];

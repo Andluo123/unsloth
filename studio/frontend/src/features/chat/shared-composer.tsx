@@ -579,6 +579,7 @@ function PendingImageThumb({
   file: File;
   onRemove: () => void;
 }): ReactElement {
+  const t = useT();
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -598,7 +599,7 @@ function PendingImageThumb({
         type="button"
         onClick={onRemove}
         className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-white text-muted-foreground shadow-sm hover:bg-destructive hover:text-destructive-foreground"
-        aria-label="Remove attachment"
+        aria-label={t("chat.removeAttachment")}
       >
         <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
       </button>
@@ -2706,9 +2707,7 @@ export function SharedComposer({
           {recentPrompts.length > 0 || recentLists.length > 0 ? (
             <DropdownMenuSeparator />
           ) : null}
-          <DropdownMenuItem onSelect={() => setPromptStorageOpen(true)}>
-            All saved prompts…
-          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPromptStorageOpen(true)}>{t("chat.allSavedPrompts")}</DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
     ),
@@ -2763,7 +2762,7 @@ export function SharedComposer({
         <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(232px*var(--ui-space-scale,1))]">
           <DropdownMenuItem onSelect={() => setNewProjectOpen(true)}>
             <HugeiconsIcon icon={FolderAddIcon} strokeWidth={2} />
-            New project
+            {t("components.newProject")}
           </DropdownMenuItem>
           <DropdownMenuLabel>Recents</DropdownMenuLabel>
           {recentProjects.length > 0 ? (
@@ -2777,9 +2776,7 @@ export function SharedComposer({
               </DropdownMenuItem>
             ))
           ) : (
-            <DropdownMenuItem disabled={true}>
-              No recent projects
-            </DropdownMenuItem>
+            <DropdownMenuItem disabled={true}>{t("chat.noRecentProjects")}</DropdownMenuItem>
           )}
         </DropdownMenuSubContent>
       </DropdownMenuSub>
@@ -2833,7 +2830,7 @@ export function SharedComposer({
             strokeWidth={2}
             className="size-6 text-primary"
           />
-          <span className="text-sm font-medium text-primary">Drop files here</span>
+          <span className="text-sm font-medium text-primary">{t("chat.dropFilesHere")}</span>
         </div>
         {/* Always mounted and hidden while empty, the way the assistant-ui composer's own
             attachment strip is, so "no attachments" and "this markup moved" are different
@@ -2868,7 +2865,7 @@ export function SharedComposer({
                   );
                 }}
                 className="flex size-4 items-center justify-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
-                aria-label="Remove audio"
+                aria-label={t("chat.removeAudio")}
               >
                 <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
               </button>
@@ -2920,8 +2917,8 @@ export function SharedComposer({
               <DropdownMenuTrigger asChild={true}>
                 <button
                   type="button"
-                  aria-label="Tools and attachments"
-                  data-pill-label="Add files and more"
+                  aria-label={t("chat.toolsAndAttachments")}
+                  data-pill-label={t("chat.addFilesAndMore")}
                   className="unsloth-composer-plus"
                 >
                   <HugeiconsIcon icon={PlusSignIcon} className="size-[calc(22px*var(--ui-space-scale,1))] stroke-[1.75px]" />
@@ -3053,7 +3050,7 @@ export function SharedComposer({
               className="composer-pill-btn"
               data-active="true"
               data-keep-label="true"
-              aria-label="Exit compare chat"
+              aria-label={t("chat.exitCompareChat")}
             >
               <PillGlyph>
                 <HugeiconsIcon icon={LayoutTwoColumnIcon} strokeWidth={2} className="size-[calc(14px*var(--ui-space-scale,1))]" />
@@ -3234,7 +3231,7 @@ export function SharedComposer({
 
                   skillMentions.close();
                 }}
-                placeholder="Send to both models..."
+                placeholder={t("chat.sendToBothModels")}
                 // dir="auto" detects RTL from the first strong character; no effect on LTR scripts. Kept next to
                 // the placeholder: the IME smoke reads this pair out of the source.
                 dir="auto"
@@ -3293,7 +3290,7 @@ export function SharedComposer({
                       type="button"
                       disabled={reasoningDisabled}
                       className="unsloth-thinking-pill"
-                      data-pill-label="Thinking settings"
+                      data-pill-label={t("chat.thinkingSettings")}
                       data-active={thinkingActiveLook ? "true" : "false"}
                       aria-label={thinkEffortAriaLabel({
                         modelLoaded,
@@ -3531,7 +3528,7 @@ export function SharedComposer({
                     resetPromptQueue();
                     stop();
                   }}
-                  aria-label="Stop prompt queue"
+                  aria-label={t("chat.stopPromptQueue")}
                   className="btn-fill flex items-center gap-1.5 rounded-full border border-transparent px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground "
                 >
                   <HugeiconsIcon icon={StopIcon} className="size-2.5 shrink-0 fill-current" />
@@ -3546,7 +3543,7 @@ export function SharedComposer({
                 variant="primary"
                 size="icon"
                 className="aui-composer-cancel ml-1.5 size-9 rounded-full"
-                aria-label="Stop generating"
+                aria-label={t("chat.stopGenerating")}
                 onClick={stop}
               >
                 <HugeiconsIcon icon={StopIcon} className="composer-glyph-snap size-3.5 fill-current" />

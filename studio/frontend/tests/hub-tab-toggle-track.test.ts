@@ -139,7 +139,7 @@ test("pressing a borrowed pill returns it to the selection colour", () => {
 
 test("Search Hub is a borrowed pill, so it opts into the hover", () => {
   const button = PICKERS.match(
-    /aria-label="Search more models on the Hub"[\s\S]{0,200}?className="([^"]*)"/,
+    /aria-label={t("model-picker.searchMoreModelsOnThe")}[\s\S]{0,200}?className="([^"]*)"/,
   );
   assert.ok(button, "Search Hub button not found");
   assert.match(button[1] ?? "", /\bhub-tab-toggle-pill\b/);

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { useT } from "@/i18n";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export function GenerationQueuePanel({
   onMove: (job: ImageQueueJob, index: number) => void;
   onClear: () => void;
 }) {
+  const t = useT();
   const running = runningJob(jobs);
   const queued = queuedJobs(jobs);
   if (!running && queued.length === 0) return null;
@@ -37,24 +39,24 @@ export function GenerationQueuePanel({
       <ol className="max-h-48 overflow-y-auto pb-1">
         {running && (
           <QueueRow job={running} label={<Spinner className="size-3" />}>
-            <RowButton label="Stop this job" onClick={() => onCancel(running)}>
+            <RowButton label={t("images.stopThisJob")} onClick={() => onCancel(running)}>
               <X className="size-3.5" />
             </RowButton>
           </QueueRow>
         )}
         {queued.map((job, index) => (
           <QueueRow key={job.id} job={job} label={index + 1}>
-            <RowButton label="Move up" disabled={index === 0} onClick={() => onMove(job, index - 1)}>
+            <RowButton label={t("images.moveUp")} disabled={index === 0} onClick={() => onMove(job, index - 1)}>
               <ArrowUp className="size-3.5" />
             </RowButton>
             <RowButton
-              label="Move down"
+              label={t("images.moveDown")}
               disabled={index === queued.length - 1}
               onClick={() => onMove(job, index + 1)}
             >
               <ArrowDown className="size-3.5" />
             </RowButton>
-            <RowButton label="Remove from queue" onClick={() => onCancel(job)}>
+            <RowButton label={t("images.removeFromQueue")} onClick={() => onCancel(job)}>
               <X className="size-3.5" />
             </RowButton>
           </QueueRow>

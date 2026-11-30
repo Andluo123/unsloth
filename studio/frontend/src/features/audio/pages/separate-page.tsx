@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { RecommendedModelPicks } from "../components/recommended-model-picks";
+import { useT } from "@/i18n";
 import { audioWorkflowTab } from "../workflows";
 import {
   GalleryItemMenu,
@@ -131,6 +132,7 @@ function SeparateInputs({
   pageModelLoaded: boolean;
   pageModelId: string | null;
 }) {
+  const t = useT();
   const setSource = useAudioSeparateStore((state) => state.setSource);
   const outputs = separateOutputStems(
     pageModelLoaded ? separate.family : null,
@@ -143,14 +145,14 @@ function SeparateInputs({
         <AudioSourceInput
           id="separate-source"
           label="Recording"
-          hint="A song, a voice memo or any audio. Up to 10 minutes."
+          hint={t("audio.aSongAVoiceMemo")}
           value={separate.source}
           onChange={setSource}
           disabled={disabled}
           allowSavedVoice={false}
           usesFirstSeconds={null}
           expiredMessage={SEPARATE_TRACK_EXPIRED_MESSAGE}
-          recordHint="Record up to 10 minutes."
+          recordHint={t("audio.recordUpTo10Minutes")}
           // A second under the cap: the timer fires late, and the server allows no overrun.
           maxRecordSeconds={SEPARATE_MAX_SECONDS - 1}
           handleRef={separate.sourceHandle}
@@ -159,9 +161,7 @@ function SeparateInputs({
       </div>
       {outputs ? <StemChips stems={outputs} /> : null}
       {pageModelLoaded ? null : (
-        <p className="text-ui-12 leading-normal text-muted-foreground">
-          Loading a model here replaces the model in the main slot.
-        </p>
+        <p className="text-ui-12 leading-normal text-muted-foreground">{t("audio.loadingAModelHereReplacesThe")}</p>
       )}
       {pageModelLoaded && separate.cpuWarning ? (
         <p className="text-ui-12 leading-normal text-muted-foreground">
@@ -417,6 +417,7 @@ export function SeparateOutput({
       name: string,
     ) => void;
   }) {
+  const t = useT();
   const groups = useMemo(
     () => groupSeparationClips(clips, hasMore),
     [clips, hasMore],
@@ -586,7 +587,7 @@ export function SeparateOutput({
           </div>
         ) : fallbackClip ? (
           <ClipsCardEmpty
-            text="Stems saved, waiting for the history to list them."
+            text={t("audio.stemsSavedWaitingForThe")}
             actions={
               <div>
                 <Button
@@ -594,9 +595,7 @@ export function SeparateOutput({
                   size="sm"
                   onClick={handleDownloadFallbackClip}
                 >
-                  <HugeiconsIcon icon={Download01Icon} className="size-3.5" />
-                  Download the first stem
-                </Button>
+                  <HugeiconsIcon icon={Download01Icon} className="size-3.5" />{t("audio.downloadTheFirstStem")}</Button>
               </div>
             }
           />

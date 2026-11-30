@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { useT } from "@/i18n";
 import { useChatRuntimeStore } from "@/features/chat";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
@@ -37,6 +38,7 @@ export function BrowserAgentMenuItem() {
 
 /** Shown while browser use is on; a click turns it off. `glyph` wraps the icon like the other pills. */
 export function BrowserAgentPill({ glyph }: { glyph: (icon: ReactNode) => ReactNode }) {
+  const t = useT();
   const disabled = useBrowserAgentDisabled();
   const enabled = useBrowserAgentStore((state) => state.enabled);
   if (!enabled) return null;
@@ -48,7 +50,7 @@ export function BrowserAgentPill({ glyph }: { glyph: (icon: ReactNode) => ReactN
       className="composer-pill-btn"
       data-pill-label="Browser"
       data-active={disabled ? "false" : "true"}
-      aria-label="Disable browser use"
+      aria-label={t("browser.disableBrowserUse")}
     >
       {glyph(
         <HugeiconsIcon

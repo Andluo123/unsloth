@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -196,6 +197,7 @@ function BlockSheetButton({
   disabled?: boolean;
   badge?: string;
 }): ReactElement {
+  const t = useT();
   return (
     <button
       type="button"
@@ -267,6 +269,7 @@ export function BlockSheet({
   onCopy,
   onImport,
 }: BlockSheetProps): ReactElement {
+  const t = useT();
   const sheetTitle = getSheetTitle(sheetView);
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -456,8 +459,8 @@ export function BlockSheet({
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => onViewChange("root")}
-                  aria-label="Back to step groups"
-                  title="Back to step groups"
+                  aria-label={t("recipe-studio.backToStepGroups")}
+                  title={t("recipe-studio.backToStepGroups")}
                 >
                   <ArrowLeftIcon className="size-4" />
                 </Button>
@@ -472,9 +475,9 @@ export function BlockSheet({
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search steps..."
+                placeholder={t("recipe-studio.searchSteps")}
                 className="corner-squircle h-9 pl-8"
-                aria-label="Search steps"
+                aria-label={t("recipe-studio.searchSteps2")}
               />
             </div>
           </SheetHeader>
@@ -491,13 +494,8 @@ export function BlockSheet({
                     </div>
                     <div className="min-w-0 flex-1 space-y-2">
                       <div>
-                        <p className="text-sm font-semibold text-foreground">
-                          Need a place to start?
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          Open Source data first, then add generation and checks
-                          on top of it.
-                        </p>
+                        <p className="text-sm font-semibold text-foreground">{t("recipe-studio.needAPlaceToStart")}</p>
+                        <p className="text-xs text-muted-foreground">{t("recipe-studio.openSourceDataFirstThenAdd")}</p>
                       </div>
                       <Button
                         type="button"
@@ -505,9 +503,7 @@ export function BlockSheet({
                         variant="ghost"
                         className="corner-squircle justify-start px-0 text-primary hover:bg-transparent hover:text-primary/80"
                         onClick={() => onViewChange("seed")}
-                      >
-                        Start with source data
-                      </Button>
+                      >{t("recipe-studio.startWithSourceData")}</Button>
                     </div>
                   </div>
                 </div>
@@ -583,13 +579,8 @@ export function BlockSheet({
                 featuredSeedBlock && (
                   <div className="pb-2">
                     <div className="px-3 pb-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Recommended first step
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Best when you want to turn PDFs, ebooks, Office files,
-                        or text files into source rows.
-                      </p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("recipe-studio.recommendedFirstStep")}</p>
+                      <p className="text-xs text-muted-foreground">{t("recipe-studio.bestWhenYouWantToTurn")}</p>
                     </div>
                     <BlockSheetButton
                       icon={featuredSeedBlock.icon}
@@ -616,13 +607,8 @@ export function BlockSheet({
                 !hasSearch &&
                 otherSeedBlocks.length > 0 && (
                   <div className="px-3 pt-2 pb-2">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      Other source options
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Use a dataset or structured file when your source is
-                      already tabular.
-                    </p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("recipe-studio.otherSourceOptions")}</p>
+                    <p className="text-xs text-muted-foreground">{t("recipe-studio.useADatasetOrStructuredFile")}</p>
                   </div>
                 )}
               {isScopedBlockView &&
@@ -632,9 +618,7 @@ export function BlockSheet({
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Create
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Start with the kind of output you want to generate.
-                    </p>
+                    <p className="text-xs text-muted-foreground">{t("recipe-studio.startWithTheKindOfOutput")}</p>
                   </div>
                 )}
               {isScopedBlockView &&
@@ -658,9 +642,7 @@ export function BlockSheet({
                     <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Setup
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Add these only when you need a new model or tool setup.
-                    </p>
+                    <p className="text-xs text-muted-foreground">{t("recipe-studio.addTheseOnlyWhenYouNeed")}</p>
                   </div>
                 )}
               {isScopedBlockView &&
@@ -719,12 +701,8 @@ export function BlockSheet({
                     className="flex w-full items-center justify-between gap-3 rounded-lg border border-border/60 px-3 py-3 text-left transition hover:bg-muted/25"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-foreground">
-                        Edit final dataset shape
-                      </p>
-                      <p className="break-words text-xs text-muted-foreground">
-                        Rename, reorder, or reshape your final output.
-                      </p>
+                      <p className="text-sm font-medium text-foreground">{t("recipe-studio.editFinalDatasetShape")}</p>
+                      <p className="break-words text-xs text-muted-foreground">{t("recipe-studio.renameReorderOrReshapeYourFinal")}</p>
                     </div>
                     <HugeiconsIcon
                       icon={CodeIcon}
@@ -734,9 +712,7 @@ export function BlockSheet({
                 </div>
               )}
               {showNoMatches && (
-                <p className="px-3 py-2 text-xs text-muted-foreground">
-                  No matching steps.
-                </p>
+                <p className="px-3 py-2 text-xs text-muted-foreground">{t("recipe-studio.noMatchingSteps")}</p>
               )}
             </div>
           </div>
@@ -748,8 +724,8 @@ export function BlockSheet({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={onImport}
-        aria-label="Paste recipe JSON"
-        title="Paste recipe JSON"
+        aria-label={t("recipe-studio.pasteRecipeJson")}
+        title={t("recipe-studio.pasteRecipeJson")}
       >
         <HugeiconsIcon
           icon={Upload01Icon}

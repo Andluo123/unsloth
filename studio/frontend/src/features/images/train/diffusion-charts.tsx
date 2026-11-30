@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type ReactElement, useMemo } from "react";
+import { useT } from "@/i18n";
 
 import type { TrainingSeriesPoint } from "@/features/training";
 // Reuse the presentational cards directly; ChartsSection also renders LR and Eval Loss.
@@ -42,6 +43,7 @@ export function DiffusionCharts({
   lossHistory: TrainingSeriesPoint[];
   gradNormHistory: TrainingSeriesPoint[];
 }): ReactElement {
+  const t = useT();
   const lossItems = useMemo(() => toLossItems(lossHistory), [lossHistory]);
   const smoothed = useMemo(
     () => (lossItems.length > 0 ? ema(lossItems, SMOOTHING) : []),
@@ -113,10 +115,7 @@ export function DiffusionCharts({
           showAvgLine={true}
           scale="linear"
         />
-        <p className="px-1 text-ui-11 leading-snug text-muted-foreground">
-          Per-step loss is noisy by design: every step samples a random noise level. Watch
-          the smoothed line for the trend, not the raw jitter.
-        </p>
+        <p className="px-1 text-ui-11 leading-snug text-muted-foreground">{t("images.perStepLossIsNoisyBy")}</p>
       </div>
       <GradNormChartCard
         data={gradData}

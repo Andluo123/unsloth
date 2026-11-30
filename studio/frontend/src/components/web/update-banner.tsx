@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { ReleaseNotesPanel } from "@/components/update/release-notes-panel";
 import { type DeviceType, usePlatformStore } from "@/config/env";
 import { useNotificationGate } from "@/hooks/use-notification-frequency";
@@ -36,6 +37,7 @@ export function WebUpdateBanner({
   enabled = true,
   positioned = true,
 }: WebUpdateBannerProps): ReactElement | null {
+  const t = useT();
   const { status, dismiss, snooze } = useWebUpdateCheck({ enabled });
   const open = useNotificationGate("unsloth", status != null && !isTauri);
   const deviceType = usePlatformStore((s) => s.deviceType);
@@ -106,7 +108,7 @@ export function WebUpdateBanner({
               type="button"
               onClick={dismiss}
               className="absolute top-2.5 right-3 flex size-6 items-center justify-center rounded-full text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground"
-              aria-label="Dismiss update notification"
+              aria-label={t("components.dismissUpdateNotification")}
             >
               <svg
                 aria-hidden="true"
@@ -132,9 +134,7 @@ export function WebUpdateBanner({
                 strokeWidth={1.75}
               />
               <div className="min-w-0">
-                <p className="font-heading text-base font-medium text-foreground">
-                  New Unsloth version
-                </p>
+                <p className="font-heading text-base font-medium text-foreground">{t("components.newUnslothVersion")}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   {status.currentVersion} &rarr;{" "}
                   <span className="font-medium text-foreground">
@@ -171,9 +171,7 @@ export function WebUpdateBanner({
                   className="h-auto whitespace-nowrap rounded-full px-2.5 py-2 text-ui-13 font-medium text-foreground"
                   onClick={snooze}
                   data-testid="web-update-snooze-button"
-                >
-                  Remind me later
-                </Button>
+                >{t("components.remindMeLater")}</Button>
                 <Button
                   size="sm"
                   variant="primary"

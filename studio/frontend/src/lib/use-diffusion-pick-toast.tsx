@@ -2,6 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useState } from "react";
+import { translate } from "@/i18n";
+import { useT } from "@/i18n";
 
 import { ModelLoadDescription } from "@/features/chat";
 import { MODEL_LOAD_TOAST_CLASSNAMES } from "@/features/chat/components/model-load-status";
@@ -18,7 +20,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
     return (
       <ModelLoadDescription
         title={modelName ? `Downloading ${modelName}…` : "Downloading model…"}
-        message="The model loads once its files are downloaded."
+        message={translate("app.theModelLoadsOnceIts")}
         progressPercent={
           progress ? (progress.downloadedBytes / progress.totalBytes) * 100 : null
         }
@@ -34,7 +36,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
     return (
       <ModelLoadDescription
         title={modelName ? `Download queued: ${modelName}` : "Download queued"}
-        message="It starts once the current download finishes."
+        message={translate("app.itStartsOnceTheCurrent")}
       />
     );
   }
@@ -42,7 +44,7 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
     return (
       <ModelLoadDescription
         title={modelName ? `Downloaded ${modelName}` : "Model downloaded"}
-        message="It loads once the other downloads finish."
+        message={translate("app.itLoadsOnceTheOther")}
       />
     );
   }
@@ -50,14 +52,14 @@ function describePick(phase: PickToastPhase, progress: PickToastProgress | null,
     return (
       <ModelLoadDescription
         title={modelName ? `Downloaded ${modelName}` : "Model downloaded"}
-        message="It loads when you return to this page."
+        message={translate("app.itLoadsWhenYouReturn")}
       />
     );
   }
   return (
     <ModelLoadDescription
       title={modelName ? `Preparing ${modelName} download…` : "Preparing download…"}
-      message="Checking which files this model needs."
+      message={translate("app.checkingWhichFilesThisModel")}
     />
   );
 }

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import {
   makeRepoPinRank,
   pinCoversId,
@@ -294,6 +295,7 @@ export function DownloadedList({
   onInventoryChange?: () => void;
   showFormatDots?: boolean;
 }) {
+  const t = useT();
   const pinnedIds = usePinnedModelsStore((s) => s.pinned);
   const movePinned = usePinnedModelsStore((s) => s.movePinned);
   const beginPinnedDrag = usePinnedModelsStore((s) => s.beginPinnedDrag);
@@ -416,9 +418,7 @@ export function DownloadedList({
   if (!downloadedReady && !hasInventoryRows) {
     return (
       <div className="flex min-h-[calc(240px*var(--ui-space-scale,1))] items-center justify-center gap-3 text-ui-13 text-muted-foreground">
-        <Spinner className="size-4" />
-        Loading local inventory...
-      </div>
+        <Spinner className="size-4" />{t("hub.loadingLocalInventory")}</div>
     );
   }
 
@@ -436,8 +436,8 @@ export function DownloadedList({
       return (
         <EmptyState
           icon={Search01Icon}
-          title="No matching models on device"
-          body="No downloaded or local model matches the selected type filter."
+          title={t("hub.noMatchingModelsOnDevice")}
+          body={t("hub.noDownloadedOrLocalModel")}
           action={
             onClearFilters && (
               <button

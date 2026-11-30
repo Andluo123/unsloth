@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useId, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { toast } from "sonner";
 import { InfoHint } from "@/components/ui/info-hint";
 import { usePlatformStore } from "@/config/env";
@@ -29,6 +30,7 @@ export function VramBudgetControl({
   modelLoading = false,
   image = false,
 }: { modelLoading?: boolean; image?: boolean }) {
+  const t = useT();
   // macOS sizes Metal from _APPLE_UNIFIED_MEMORY_FRACTION and ignores this budget.
   const isMac = usePlatformStore((s) => s.deviceType === "mac");
   const [settings, setSettings] = useState<VramBudgetSettings | null>(null);
@@ -163,7 +165,7 @@ export function VramBudgetControl({
   return (
     <div className="space-y-1">
       <AdvancedGpuSlider
-        label="VRAM Budget"
+        label={t("settings.vramBudget")}
         value={percent}
         min={vramFractionToPercent(settings.minFraction)}
         max={vramFractionToPercent(settings.maxFraction)}
@@ -178,19 +180,12 @@ export function VramBudgetControl({
               Shared across models. Changes apply on the next model load.
               Default {defaultPercent}%.
             </div>
-            <div>
-              Sets how much GPU memory Unsloth may use. Each engine also
-              reserves memory for running the model, so 100% does not guarantee
-              full GPU residency.
-            </div>
+            <div>{t("settings.setsHowMuchGpuMemoryUnsloth")}</div>
           </div>
         }
       />
       {image && (
-        <p className="text-ui-11 text-muted-foreground">
-          Shared across models. Applies on the next load or Reapply. Image
-          models keep additional memory headroom.
-        </p>
+        <p className="text-ui-11 text-muted-foreground">{t("settings.sharedAcrossModelsAppliesOnThe")}</p>
       )}
       {shownPercent !== defaultPercent && (
         <p
@@ -213,15 +208,10 @@ export function VramBudgetControl({
           disabled={locked || modelLoading}
           onClick={resetBudget}
           className="text-ui-11 text-muted-foreground underline underline-offset-2 hover:text-foreground"
-        >
-          Reset to the server default
-        </button>
+        >{t("settings.resetToTheServerDefault")}</button>
       )}
       {settings.reloadRequired && (
-        <p className="text-ui-11 text-muted-foreground">
-          The loaded model was sized with a different budget. Reload it to apply
-          this one.
-        </p>
+        <p className="text-ui-11 text-muted-foreground">{t("settings.theLoadedModelWasSizedWith")}</p>
       )}
     </div>
   );

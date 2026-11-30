@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { isTauri } from "@/lib/api-base";
 import {
   FOLDER_SYNC_HELP,
-  SOURCE_FOLDER_DESCRIPTION,
+  sourceFolderDescription,
   folderSyncLabel,
   folderSyncProgress,
   sourceFolderUnavailableMessage,
@@ -158,6 +159,7 @@ export function LinkedFoldersManager({
   variant?: "panel" | "card";
   onSourcesChanged?: () => void;
 }) {
+  const t = useT();
   const manager = useLinkedFolders(scope, onSourcesChanged);
   const [removeIndexFolder, setRemoveIndexFolder] = useState<{
     id: string;
@@ -205,9 +207,7 @@ export function LinkedFoldersManager({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onSelect={() => void manager.remove(folder.id, false)}
-          >
-            Unlink and keep indexed files
-          </DropdownMenuItem>
+          >{t("rag.unlinkAndKeepIndexedFiles")}</DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             onSelect={() =>
@@ -216,9 +216,7 @@ export function LinkedFoldersManager({
                 name: folder.displayName,
               })
             }
-          >
-            Unlink and remove indexed files
-          </DropdownMenuItem>
+          >{t("rag.unlinkAndRemoveIndexedFiles")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -233,7 +231,7 @@ export function LinkedFoldersManager({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Unlink folder and remove indexed documents?</AlertDialogTitle>
+          <AlertDialogTitle>{t("rag.unlinkFolderAndRemoveIndexed")}</AlertDialogTitle>
           <AlertDialogDescription>
             This will unlink &quot;{removeIndexFolder?.name}&quot; and remove all
             documents it manages from the index. The files on disk will not be
@@ -249,9 +247,7 @@ export function LinkedFoldersManager({
               setRemoveIndexFolder(null);
               if (folder) void manager.remove(folder.id, true);
             }}
-          >
-            Unlink and remove
-          </AlertDialogAction>
+          >{t("rag.unlinkAndRemove")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -265,7 +261,7 @@ export function LinkedFoldersManager({
           {manager.loading && manager.folders.length === 0 ? (
             <div className={cn(rowClass, "text-ui-13 text-muted-foreground")}>
               <Spinner className="size-4 shrink-0" />
-              <span>Loading folders…</span>
+              <span>{t("rag.loadingFolders")}</span>
             </div>
           ) : (
             manager.folders.map((folder) => {
@@ -333,7 +329,7 @@ export function LinkedFoldersManager({
               disabled={!manager.desktopSupported || manager.mutating}
               onClick={() => void manager.link()}
               // The title is the tooltip saying why it is disabled, which would otherwise be read as the name.
-              aria-label="Add folder"
+              aria-label={t("rag.addFolder")}
               title={
                 manager.desktopSupported
                   ? "Choose a local folder"
@@ -353,7 +349,7 @@ export function LinkedFoldersManager({
                   className="size-4 shrink-0 text-muted-foreground"
                 />
               )}
-              <span>Add folder</span>
+              <span>{t("rag.addFolder")}</span>
             </button>
           ) : null}
         </div>
@@ -373,11 +369,11 @@ export function LinkedFoldersManager({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-sm font-medium text-foreground">
-            Source folders
+            {t("rag.sourceFolders")}
           </h3>
           <p className="text-xs leading-snug text-muted-foreground">
             {manager.desktopSupported
-              ? SOURCE_FOLDER_DESCRIPTION
+              ? sourceFolderDescription()
               : `${sourceFolderUnavailableMessage(isTauri)} Existing source folders continue to sync.`}
           </p>
         </div>
@@ -413,8 +409,8 @@ export function LinkedFoldersManager({
         <div className="rounded-lg border border-dashed px-4 py-5 text-center text-xs text-muted-foreground">
           {/* The unscoped list has no Add: a folder is linked to one project or knowledge base. */}
           {scope
-            ? "No source folders."
-            : "No source folders. Link one from a project or knowledge base."}
+            ? t("rag.noSourceFolders")
+            : t("rag.noSourceFoldersLinkOne")}
         </div>
       ) : (
         <ul className="flex flex-col gap-1.5">

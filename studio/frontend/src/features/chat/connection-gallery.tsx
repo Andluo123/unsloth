@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
@@ -134,6 +135,7 @@ export function ConnectionGallery({
   loading: boolean;
   onPick: (providerType: string) => void;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [showEvenMore, setShowEvenMore] = useState(false);
   const groups = useMemo(
@@ -153,8 +155,8 @@ export function ConnectionGallery({
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search providers"
-            aria-label="Search providers"
+            placeholder={t("chat.searchProviders")}
+            aria-label={t("chat.searchProviders")}
             className="h-control pl-9"
           />
         </div>

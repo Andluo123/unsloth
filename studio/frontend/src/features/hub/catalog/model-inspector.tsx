@@ -7,6 +7,7 @@ import {
   useVllmPlatform,
 } from "@/features/model-picker";
 import { useHfEndpoint, useHubName } from "@/lib/hf-endpoint";
+import { useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -90,6 +91,7 @@ export function ViewRepositoryButton({
   repoId: string;
   isDataset: boolean;
 }) {
+  const t = useT();
   const online = useOnlineStatus();
   const hfEndpoint = useHfEndpoint();
   const hubName = useHubName();
@@ -111,7 +113,7 @@ export function ViewRepositoryButton({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View repository"
+            aria-label={t("hub.viewRepository")}
             className={cn(baseClass, "hover:bg-muted hover:text-foreground")}
             onClick={(event) => {
               event.stopPropagation();
@@ -124,7 +126,7 @@ export function ViewRepositoryButton({
           </a>
         ) : (
           <span
-            aria-label="View repository unavailable offline"
+            aria-label={t("hub.viewRepositoryUnavailableOffline")}
             aria-disabled="true"
             className={cn(baseClass, "cursor-not-allowed opacity-45")}
           >
@@ -140,6 +142,7 @@ export function ViewRepositoryButton({
 }
 
 export function CopyRepoButton({ repoId }: { repoId: string }) {
+  const t = useT();
   const { copied, copy } = useCopyFeedback();
 
   const handleCopy = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -153,7 +156,7 @@ export function CopyRepoButton({ repoId }: { repoId: string }) {
       <TooltipTrigger asChild={true}>
         <button
           type="button"
-          aria-label="Copy repository ID"
+          aria-label={t("hub.copyRepositoryId")}
           onClick={handleCopy}
           className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
@@ -246,6 +249,7 @@ export function BaseModelSearchChip({
   searchTerm: string;
   onSearchHub?: (query: string) => void;
 }) {
+  const t = useT();
   const content = (
     <>
       <HugeiconsIcon
@@ -277,9 +281,7 @@ export function BaseModelSearchChip({
           </span>
         )}
       </TooltipTrigger>
-      <TooltipContent side="bottom" className="tooltip-compact">
-        Search this base model in Hub
-      </TooltipContent>
+      <TooltipContent side="bottom" className="tooltip-compact">{t("hub.searchThisBaseModelInHub")}</TooltipContent>
     </Tooltip>
   );
 }
@@ -302,6 +304,7 @@ function ModelStatusChips({
   /** An FP8 checkpoint this torch build may run only by dequantizing per-channel FP8 to 16-bit. */
   fp8DequantOnly?: boolean;
 }) {
+  const t = useT();
   // Images/Video pages run these, so they are not unsupported even though chat cannot.
   const showUnsupported =
     !isDataset &&
@@ -344,7 +347,7 @@ function ModelStatusChips({
         <Tooltip>
           <TooltipTrigger asChild={true}>
             <span tabIndex={0} className="inline-flex outline-none">
-              <StatusChip tone="danger" label="May not be supported" />
+              <StatusChip tone="danger" label={t("hub.mayNotBeSupported")} />
             </span>
           </TooltipTrigger>
           <TooltipContent
@@ -358,9 +361,7 @@ function ModelStatusChips({
                 {unslothSupport.reason}
               </span>
             )}
-            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
-              Still downloadable to your Hugging Face cache.
-            </span>
+            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">{t("hub.stillDownloadableToYourHuggingFace")}</span>
           </TooltipContent>
         </Tooltip>
       )}
@@ -368,7 +369,7 @@ function ModelStatusChips({
         <Tooltip>
           <TooltipTrigger asChild={true}>
             <span tabIndex={0} className="inline-flex outline-none">
-              <StatusChip tone="warning" label="Requires vLLM" />
+              <StatusChip tone="warning" label={t("hub.requiresVllm")} />
             </span>
           </TooltipTrigger>
           <TooltipContent
@@ -391,7 +392,7 @@ function ModelStatusChips({
         <Tooltip>
           <TooltipTrigger asChild={true}>
             <span tabIndex={0} className="inline-flex outline-none">
-              <StatusChip tone="warning" label="GGUF-only device" />
+              <StatusChip tone="warning" label={t("hub.ggufOnlyDevice")} />
             </span>
           </TooltipTrigger>
           <TooltipContent
@@ -401,9 +402,7 @@ function ModelStatusChips({
           >
             This device has no supported GPU or usable MLX, so only GGUF models
             can run here.
-            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
-              Still downloadable to your Hugging Face cache.
-            </span>
+            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">{t("hub.stillDownloadableToYourHuggingFace")}</span>
           </TooltipContent>
         </Tooltip>
       )}
@@ -411,7 +410,7 @@ function ModelStatusChips({
         <Tooltip>
           <TooltipTrigger asChild={true}>
             <span tabIndex={0} className="inline-flex outline-none">
-              <StatusChip tone="warning" label="FP8 may run via dequant" />
+              <StatusChip tone="warning" label={t("hub.fp8MayRunViaDequant")} />
             </span>
           </TooltipTrigger>
           <TooltipContent
@@ -422,9 +421,7 @@ function ModelStatusChips({
             This torch build has no row-wise FP8 GEMM, so a per-channel FP8
             checkpoint runs via dequant to 16-bit here: it loads, without the
             FP8 speed or memory saving.
-            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
-              Block-scaled FP8 checkpoints keep their own FP8 kernel.
-            </span>
+            <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">{t("hub.blockScaledFp8CheckpointsKeepTheir")}</span>
           </TooltipContent>
         </Tooltip>
       )}
@@ -496,6 +493,7 @@ export const ModelInspector = memo(function ModelInspector({
   runtime: ModelInspectorRuntime;
   actions: ModelInspectorActions;
 }) {
+  const t = useT();
   const {
     isActive,
     activeGgufVariant,
@@ -704,7 +702,7 @@ export const ModelInspector = memo(function ModelInspector({
               <span className="truncate">{model.owner}</span>
               {model.owner.toLowerCase() === "unsloth" && (
                 <span
-                  aria-label="Verified Unsloth"
+                  aria-label={t("hub.verifiedUnsloth")}
                   className="hub-verified-badge size-[calc(18px*var(--ui-space-scale,1))] shrink-0 text-verified"
                 />
               )}
@@ -848,15 +846,10 @@ export const ModelInspector = memo(function ModelInspector({
 
       <div className="pb-5 pt-5">
         {selectionHiddenByFilters && (
-          <p className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-ui-11p5 leading-snug text-muted-foreground">
-            Current selection is hidden by the active filters or search.
-          </p>
+          <p className="mb-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-ui-11p5 leading-snug text-muted-foreground">{t("hub.currentSelectionIsHiddenByThe")}</p>
         )}
         {metadataUnavailable && (
-          <p className="mb-3 text-ui-11p5 leading-snug text-muted-foreground">
-            Couldn't load full details from Hugging Face. Some fields may be
-            incomplete.
-          </p>
+          <p className="mb-3 text-ui-11p5 leading-snug text-muted-foreground">{t("hub.couldnTLoadFullDetailsFrom")}</p>
         )}
         <StatGrid>
           <StatRow label="Updated" value={updatedLabel} icon={Calendar03Icon} />

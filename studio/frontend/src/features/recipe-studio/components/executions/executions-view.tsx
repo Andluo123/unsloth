@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useT } from "@/i18n";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   CheckmarkCircle02Icon,
@@ -66,6 +67,7 @@ export function ExecutionsView({
   onCancelExecution,
   onLoadDatasetPage,
 }: ExecutionsViewProps): ReactElement {
+  const t = useT();
   const formatEta = (value: number | null | undefined): string =>
     typeof value === "number" && Number.isFinite(value)
       ? `${value.toLocaleString()} s`
@@ -170,9 +172,7 @@ export function ExecutionsView({
         }
         if (imagePreview?.kind === "too_large") {
           return (
-            <p className="text-xs text-muted-foreground">
-              Image too large to preview
-            </p>
+            <p className="text-xs text-muted-foreground">{t("recipe-studio.imageTooLargeToPreview")}</p>
           );
         }
         const value = formatCellValue(rawValue);
@@ -399,9 +399,7 @@ export function ExecutionsView({
       />
       <section className="min-w-0 flex-1 overflow-auto p-4">
         {!selectedExecution ? (
-          <div className="rounded-xl border border-dashed border-border/60 p-4 text-sm text-muted-foreground">
-            Select an execution.
-          </div>
+          <div className="rounded-xl border border-dashed border-border/60 p-4 text-sm text-muted-foreground">{t("recipe-studio.selectAnExecution")}</div>
         ) : (
           <div className="space-y-4">
             {showProgressPanel && (
@@ -451,7 +449,7 @@ export function ExecutionsView({
                     Processed batch: {batchIdx ?? "--"}/{batchTotal}
                   </p>
                 )}
-                {isStale && <Badge variant="outline">Recipe changed since this run</Badge>}
+                {isStale && <Badge variant="outline">{t("recipe-studio.recipeChangedSinceThisRun")}</Badge>}
               </div>
             )}
 
@@ -485,7 +483,7 @@ export function ExecutionsView({
                       variant="outline"
                       disabled={downloadingDataset}
                       aria-label={downloadingDataset ? "Downloading dataset" : "Download dataset"}
-                      title="Download dataset as JSONL"
+                      title={t("recipe-studio.downloadDatasetAsJsonl")}
                       onClick={() => {
                         if (!selectedExecution) {
                           return;
@@ -519,7 +517,7 @@ export function ExecutionsView({
                       onClick={() => setPublishDialogOpen(true)}
                     >
                       <HugeiconsIcon icon={Share01Icon} className="mr-2 size-4" />
-                      Publish to Hugging Face
+                      {t("recipe-studio.publishToHuggingFace")}
                     </Button>
                   )}
                   {canCancel && (

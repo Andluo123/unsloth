@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { MenuTickIcon } from "@/lib/tick-icon";
 import { McpServerIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -96,6 +97,7 @@ export function McpComposerButton({
 }: {
   side?: "top" | "bottom";
 } = {}) {
+  const t = useT();
   const modelLoaded = useChatRuntimeStore(
     (s) => !!s.params.checkpoint && !s.modelLoading,
   );
@@ -383,7 +385,7 @@ export function McpComposerButton({
           >
             <span
               role="button"
-              aria-label="Turn off MCP"
+              aria-label={t("chat.turnOffMcp")}
               tabIndex={-1}
               onPointerDown={(e) => {
                 if (e.currentTarget.closest('[data-pill-compact="true"]'))
@@ -416,11 +418,9 @@ export function McpComposerButton({
           avoidCollisions={true}
           className="unsloth-plus-menu mcp-menu w-[calc(232px*var(--ui-space-scale,1))]"
         >
-          <DropdownMenuLabel>MCP Servers</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("chat.mcpServers")}</DropdownMenuLabel>
           {usable ? null : (
-            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-              The loaded model cannot use MCP tools
-            </DropdownMenuLabel>
+            <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">{t("chat.theLoadedModelCannotUseMcp")}</DropdownMenuLabel>
           )}
           {presets.map((preset) => {
             const norm = normalizeMcpUrl(preset.url);
@@ -475,9 +475,7 @@ export function McpComposerButton({
               setMenuOpen(false);
               setDialogOpen(true);
             }}
-          >
-            Manage MCP servers
-          </DropdownMenuItem>
+          >{t("chat.manageMcpServers")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog
@@ -492,10 +490,8 @@ export function McpComposerButton({
           showCloseButton={!blenderBusy}
         >
           <DialogHeader>
-            <DialogTitle>Blender MCP</DialogTitle>
-            <DialogDescription>
-              Let the model control Blender through MCP.
-            </DialogDescription>
+            <DialogTitle>{t("chat.blenderMcp")}</DialogTitle>
+            <DialogDescription>{t("chat.letTheModelControlBlenderThrough")}</DialogDescription>
           </DialogHeader>
           {blenderOpen && (
             <BlenderMcpSetup

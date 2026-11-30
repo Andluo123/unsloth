@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Download01Icon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { PauseIcon, StopIcon } from "@/lib/media-control-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactNode, useCallback, useRef, useState } from "react";
@@ -38,6 +39,7 @@ export function SendToItems({ handlers }: { handlers: ClipSendHandlers }) {
 }
 
 export function ClipSendToMenu({ handlers }: { handlers: ClipSendHandlers }) {
+  const t = useT();
   if (!Object.values(handlers).some(Boolean)) return null;
   return (
     <DropdownMenuSub>
@@ -46,7 +48,7 @@ export function ClipSendToMenu({ handlers }: { handlers: ClipSendHandlers }) {
           strokeWidth={1.75}
           className="size-icon"
         />
-        Send to
+        {t("audio.sendTo")}
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <SendToItems handlers={handlers} />
@@ -85,6 +87,7 @@ export function ClipCard({
   onFocused?: () => void;
   player?: ReactNode;
 }) {
+  const t = useT();
   const control = useRef<WaveformControl | null>(null);
   const [playing, setPlaying] = useState(false);
   const onPosition = useCallback(
@@ -140,7 +143,7 @@ export function ClipCard({
             variant="ghost"
             size="icon-sm"
             title="Download"
-            aria-label="Download audio clip"
+            aria-label={t("audio.downloadAudioClip")}
             disabled={!onDownload}
             onClick={onDownload ?? undefined}
             className="rounded-full text-muted-foreground"
@@ -183,6 +186,7 @@ export function PendingClipCard({
   canStop: boolean;
   onStop: () => void;
 }) {
+  const t = useT();
   return (
     <div className={CLIPS_TOP_ROW} aria-busy="true">
       <div className="flex items-center gap-3">
@@ -225,7 +229,7 @@ export function PendingClipCard({
           peaks={null}
           durationS={null}
           src={null}
-          label="clip in progress"
+          label={t("audio.clipInProgress")}
           size="lg"
           hidePlay={true}
         />

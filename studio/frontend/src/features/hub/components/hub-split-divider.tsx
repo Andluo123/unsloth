@@ -16,6 +16,7 @@ import {
   acquireDragOverlay,
   releaseDragOverlay,
 } from "@/components/ui/panel-drag-overlay";
+import { useT } from "@/i18n";
 
 import {
   SPLIT_LIST_MIN_PX,
@@ -80,6 +81,7 @@ export function HubSplitDivider({
   width,
   onWidthChange,
 }: HubSplitDividerProps) {
+  const t = useT();
   const dragRef = useRef<{
     startX: number;
     startWidth: number;
@@ -206,11 +208,11 @@ export function HubSplitDivider({
         data-slot="hub-split-divider"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize model list"
+        aria-label={t("hub.resizeModelList")}
         aria-valuenow={Math.round(bounds.now)}
         aria-valuemin={SPLIT_LIST_MIN_PX}
         aria-valuemax={Math.round(bounds.max)}
-        title="Drag to resize, double-click to reset"
+        title={t("hub.dragToResizeDoubleClick")}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}

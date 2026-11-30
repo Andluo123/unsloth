@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,6 +35,7 @@ function modelDisplayName(modelName: string | null): string {
 }
 
 export function TransformersUpgradeDialog() {
+  const t = useT();
   const open = useTransformersUpgradeDialogStore((s) => s.open);
   const modelName = useTransformersUpgradeDialogStore((s) => s.modelName);
   const upgrade = useTransformersUpgradeDialogStore((s) => s.upgrade);
@@ -79,7 +81,7 @@ export function TransformersUpgradeDialog() {
             </div>
             <div className="min-w-0 flex-1 space-y-3">
               <div className="space-y-1">
-                <AlertDialogTitle>New model architecture</AlertDialogTitle>
+                <AlertDialogTitle>{t("transformers-upgrade.newModelArchitecture")}</AlertDialogTitle>
                 <AlertDialogDescription>
                   <span className="font-medium text-foreground">
                     {displayName}
@@ -150,9 +152,7 @@ export function TransformersUpgradeDialog() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-auto">
-                    <DropdownMenuItem onSelect={() => resolve(true)}>
-                      Continue with custom code
-                    </DropdownMenuItem>
+                    <DropdownMenuItem onSelect={() => resolve(true)}>{t("transformers-upgrade.continueWithCustomCode")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
@@ -178,9 +178,7 @@ export function TransformersUpgradeDialog() {
               </AlertDialogAction>
             </>
           ) : customCode ? (
-            <AlertDialogAction onClick={() => resolve(true)}>
-              Continue with custom code
-            </AlertDialogAction>
+            <AlertDialogAction onClick={() => resolve(true)}>{t("transformers-upgrade.continueWithCustomCode")}</AlertDialogAction>
           ) : null}
         </AlertDialogFooter>
       </AlertDialogContent>

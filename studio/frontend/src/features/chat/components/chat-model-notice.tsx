@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ArrowTurnBackwardIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -112,6 +113,7 @@ export function ChatModelNotice({
   onSwitch,
   onAutoSwitch,
 }: ChatModelNoticeProps) {
+  const t = useT();
   const createdModel = useChatCreatedModel(threadId);
   const resident =
     createdModel != null &&
@@ -205,11 +207,11 @@ export function ChatModelNotice({
         align="start"
         sideOffset={6}
         collisionPadding={12}
-        aria-label="Last used model"
+        aria-label={t("chat.lastUsedModel")}
         className="menu-soft-surface w-64 gap-1 rounded-lg p-1"
       >
         <div className="space-y-1 px-3 py-2">
-          <p className="text-ui-12 text-muted-foreground">Last used model</p>
+          <p className="text-ui-12 text-muted-foreground">{t("chat.lastUsedModel")}</p>
           <p className="break-words text-ui-13 font-medium">{label}</p>
         </div>
         <PopoverPrimitive.Close asChild={true}>

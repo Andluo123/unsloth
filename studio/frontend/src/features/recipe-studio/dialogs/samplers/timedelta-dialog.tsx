@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -28,6 +29,7 @@ export function TimedeltaDialog({
   datetimeOptions,
   onUpdate,
 }: TimedeltaDialogProps): ReactElement {
+  const t = useT();
   const dtMinId = `${config.id}-timedelta-min`;
   const dtMaxId = `${config.id}-timedelta-max`;
   const unitId = `${config.id}-timedelta-unit`;
@@ -49,7 +51,7 @@ export function TimedeltaDialog({
           <FieldLabel
             label="dt_min"
             htmlFor={dtMinId}
-            hint="Minimum offset from reference datetime."
+            hint={t("recipe-studio.minimumOffsetFromReferenceDatetime")}
           />
           <Input
             id={dtMinId}
@@ -63,7 +65,7 @@ export function TimedeltaDialog({
           <FieldLabel
             label="dt_max"
             htmlFor={dtMaxId}
-            hint="Maximum offset from reference datetime."
+            hint={t("recipe-studio.maximumOffsetFromReferenceDatetime")}
           />
           <Input
             id={dtMaxId}
@@ -78,7 +80,7 @@ export function TimedeltaDialog({
         <FieldLabel
           label="Unit"
           htmlFor={unitId}
-          hint="Offset unit. D/h/m/s."
+          hint={t("recipe-studio.offsetUnitDHM")}
         />
         <Select
           value={config.timedelta_unit ?? "D"}
@@ -87,7 +89,7 @@ export function TimedeltaDialog({
           }
         >
           <SelectTrigger className="nodrag w-full" id={unitId}>
-            <SelectValue placeholder="Select unit" />
+            <SelectValue placeholder={t("recipe-studio.selectUnit")} />
           </SelectTrigger>
           <SelectContent>
             {TIMEDELTA_UNITS.map((unit) => (
@@ -100,9 +102,9 @@ export function TimedeltaDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Reference datetime column"
+          label={t("recipe-studio.referenceDatetimeColumn")}
           htmlFor={referenceId}
-          hint="Datetime column used as anchor before offset."
+          hint={t("recipe-studio.datetimeColumnUsedAsAnchor")}
         />
         <Select
           value={config.reference_column_name?.trim() || NONE_VALUE}
@@ -111,7 +113,7 @@ export function TimedeltaDialog({
           }
         >
           <SelectTrigger className="nodrag w-full" id={referenceId}>
-            <SelectValue placeholder="Select datetime column" />
+            <SelectValue placeholder={t("recipe-studio.selectDatetimeColumn")} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={NONE_VALUE}>None</SelectItem>

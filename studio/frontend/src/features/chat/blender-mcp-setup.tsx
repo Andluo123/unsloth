@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
   onBusyChange: (busy: boolean) => void;
   onClose?: () => void;
 }) {
+  const t = useT();
   const [config, setConfig] = useState<McpBuiltinConfig | null>(null);
   const [port, setPort] = useState("9876");
   const [blenderPath, setBlenderPath] = useState("");
@@ -127,7 +129,7 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
   }
 
   return (
-    <section className="space-y-4 rounded-xl border p-4" aria-label="Blender MCP">
+    <section className="space-y-4 rounded-xl border p-4" aria-label={t("chat.blenderMcp")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-sm font-medium">Blender</h3>
@@ -154,25 +156,23 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
       {config?.installed === false && !config.is_enabled && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs leading-relaxed text-muted-foreground">Blender was not found on this computer. Install it, or set its path in Advanced settings.</p>
-          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide("blender", onClose)}>Guide to Install</Button>
+          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide("blender", onClose)}>{t("chat.guideToInstall")}</Button>
         </div>
       )}
       {duplicate && <p className="text-xs leading-relaxed text-amber-600">A custom Blender server also exists. Disable it in Manage MCP servers if you prefer Unsloth’s managed setup.</p>}
       {config && !config.is_enabled && (
         <div className="flex items-start gap-3">
           <Checkbox id="blender-mcp-consent" className="mt-0.5" checked={consent} disabled={locked} onCheckedChange={(checked) => setConsent(checked === true)} />
-          <Label htmlFor="blender-mcp-consent" className="text-xs font-normal leading-relaxed">
-            Allow unsandboxed Python, scene changes and background Blender tool processes. Results may be sent to your model provider. Cancelling may not undo changes.
-          </Label>
+          <Label htmlFor="blender-mcp-consent" className="text-xs font-normal leading-relaxed">{t("chat.allowUnsandboxedPythonSceneChangesAnd")}</Label>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {config && !config.is_enabled && (
-          <Button size="sm" disabled={locked || !config.available || !validPort || !consent} onClick={() => void act("enable")}>Enable Blender MCP</Button>
+          <Button size="sm" disabled={locked || !config.available || !validPort || !consent} onClick={() => void act("enable")}>{t("chat.enableBlenderMcp")}</Button>
         )}
-        <Button size="sm" variant="outline" disabled={locked || !config?.available || !validPort || (!config.is_enabled && !consent)} onClick={() => void act("test")}>Test connection</Button>
+        <Button size="sm" variant="outline" disabled={locked || !config?.available || !validPort || (!config.is_enabled && !consent)} onClick={() => void act("test")}>{t("chat.testConnection")}</Button>
         {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>Disable</Button>}
-        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />Setting up / checking MCP…</span>}
+        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />{t("chat.settingUpCheckingMcp")}</span>}
       </div>
       <Collapsible className="border-t pt-3">
         <CollapsibleTrigger className="group flex items-center gap-1 rounded-full py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -182,13 +182,13 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4 text-sm leading-relaxed text-muted-foreground">
           <p>Use Blender {config?.min_blender_version ?? "5.1.0"}+ on the Unsloth backend machine.</p>
-          <Button size="sm" variant="outline" onClick={() => openLink("https://www.blender.org/lab/mcp-server/")}>Download Blender add-on</Button>
+          <Button size="sm" variant="outline" onClick={() => openLink("https://www.blender.org/lab/mcp-server/")}>{t("chat.downloadBlenderAddOn")}</Button>
           <ol className="list-decimal space-y-3 pl-5">
-            <li>In Blender, enable <strong className="font-medium text-foreground">Online Access</strong> in Preferences → System.</li>
-            <li>Drag the website’s install button into Blender to add the <strong className="font-medium text-foreground">Blender Lab</strong> repository.</li>
+            <li>In Blender, enable <strong className="font-medium text-foreground">{t("chat.onlineAccess")}</strong> in Preferences → System.</li>
+            <li>Drag the website’s install button into Blender to add the <strong className="font-medium text-foreground">{t("chat.blenderLab")}</strong> repository.</li>
             <li>Drag it in again and confirm the add-on installation. Or, after adding the repository, search <strong className="font-medium text-foreground">MCP</strong> in Preferences → Get Extensions.</li>
           </ol>
-          <p>Enable the add-on, keep Blender open, then test the connection above.</p>
+          <p>{t("chat.enableTheAddOnKeep")}</p>
         </div>
         </CollapsibleContent>
       </Collapsible>
@@ -200,15 +200,15 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4">
-          <p className="text-xs leading-relaxed text-muted-foreground">Loopback only (127.0.0.1). Match the add-on’s port. Unsloth needs Python 3.10+.</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{t("chat.loopbackOnly12700")}</p>
           <div className="grid gap-3 sm:grid-cols-[100px_1fr]">
             <div className="space-y-1">
               <Label htmlFor="blender-mcp-port">Port</Label>
               <Input id="blender-mcp-port" inputMode="numeric" value={port} disabled={locked || !config} onChange={(event) => { setPort(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="blender-mcp-path">Blender executable (optional)</Label>
-              <Input id="blender-mcp-path" value={blenderPath} disabled={locked || !config} placeholder="Auto-detect Blender" onChange={(event) => { setBlenderPath(event.target.value); setMessage(null); setConnection(null); }} />
+              <Label htmlFor="blender-mcp-path">{t("chat.blenderExecutableOptional")}</Label>
+              <Input id="blender-mcp-path" value={blenderPath} disabled={locked || !config} placeholder={t("chat.autoDetectBlender")} onChange={(event) => { setBlenderPath(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
           </div>
           <Button size="sm" variant="outline" disabled={locked || !config || !validPort} onClick={() => void act("save")}>Save &amp; disable</Button>

@@ -561,9 +561,7 @@ export function DatasetPreviewDialog({
             <div className="rounded-md corner-squircle p-2 ring-1 ring-indigo-200 bg-indigo-50 text-indigo-600 dark:ring-indigo-800 dark:bg-indigo-950 dark:text-indigo-400 shrink-0">
               <HugeiconsIcon icon={Database02Icon} className="size-4" />
             </div>
-            <DialogTitle className="font-heading text-lg font-semibold tracking-tight">
-              Dataset Preview
-            </DialogTitle>
+            <DialogTitle className="font-heading text-lg font-semibold tracking-tight">{t("studio.datasetPreview")}</DialogTitle>
           </div>
         </DialogHeader>
 
@@ -579,9 +577,7 @@ export function DatasetPreviewDialog({
                   : t("studio.dataset.previewLoading")}
               </p>
               {isHfDataset && (
-                <p className="text-xs text-muted-foreground/60">
-                  This may take a moment for large datasets
-                </p>
+                <p className="text-xs text-muted-foreground/60">{t("studio.thisMayTakeAMomentFor")}</p>
               )}
             </div>
           )}
@@ -596,9 +592,7 @@ export function DatasetPreviewDialog({
               </div>
               <div className="text-center space-y-1">
                 <p className="text-sm font-medium text-destructive">{error}</p>
-                <p className="text-xs text-muted-foreground">
-                  Make sure the backend is running and reachable.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("studio.makeSureTheBackendIsRunning")}</p>
               </div>
             </div>
           )}
@@ -615,7 +609,7 @@ export function DatasetPreviewDialog({
                   }
                 />
                 <MetaRow
-                  label="Total Rows"
+                  label={t("studio.totalRows")}
                   value={
                     data.total_rows != null
                       ? data.total_rows.toLocaleString()
@@ -647,7 +641,7 @@ export function DatasetPreviewDialog({
                     className="mt-0.5 size-4 shrink-0"
                   />
                   <div className="space-y-0.5">
-                    <p className="font-medium">Ready for training</p>
+                    <p className="font-medium">{t("studio.readyForTraining")}</p>
                     {readyDetail && <p>{readyDetail}</p>}
                   </div>
                 </div>
@@ -692,10 +686,7 @@ export function DatasetPreviewDialog({
                 </p>
 
                 {mode === "preview" && mappingEnabled && (
-                  <p className="mt-2 text-ui-11 text-muted-foreground/70 text-center">
-                    Mapping is saved automatically. You can start training
-                    anytime.
-                  </p>
+                  <p className="mt-2 text-ui-11 text-muted-foreground/70 text-center">{t("studio.mappingIsSavedAutomaticallyYouCan")}</p>
                 )}
 
                 {showMappingFooter && (

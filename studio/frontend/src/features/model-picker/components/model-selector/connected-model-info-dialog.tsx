@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { modelCatalogVersion, subscribeModelCatalog } from "@/features/chat";
+import { useT } from "@/i18n";
 import type { ProviderApiType } from "@/features/chat/api/providers-api";
 // eslint-disable-next-line no-restricted-imports -- Connection contract has no React dependencies.
 import type { CustomReasoningConfig } from "@/features/chat/custom-reasoning";
@@ -75,6 +76,7 @@ export function ConnectedModelInfoDialog({
   isReasoningProvider?: boolean;
   reasoningConfig?: CustomReasoningConfig;
 }) {
+  const t = useT();
   // The catalogue can land after this renders.
   useSyncExternalStore(subscribeModelCatalog, modelCatalogVersion);
   const entry = resolveModelCatalogEntry(providerType, modelId);
@@ -120,7 +122,7 @@ export function ConnectedModelInfoDialog({
         </DialogHeader>
 
         <div className="-mt-2 divide-y divide-border/50">
-          <Field label="Model ID">
+          <Field label={t("model-picker.modelId")}>
             {/* break-all, not break-words: an id has no spaces to break at. */}
             <span className="break-all font-mono">{modelId}</span>
           </Field>
@@ -134,20 +136,20 @@ export function ConnectedModelInfoDialog({
           {generates.length > 0 ? (
             <Field label="Generates">{generates.join(" · ")}</Field>
           ) : null}
-          <Field label="Context window">
+          <Field label={t("model-picker.contextWindow")}>
             {entry?.contextLength ? (
               <span className="tabular-nums">
                 {tokens(entry.contextLength)}
               </span>
             ) : (
-              <Unset>Not published</Unset>
+              <Unset>{t("model-picker.notPublished")}</Unset>
             )}
           </Field>
-          <Field label="Max output">
+          <Field label={t("model-picker.maxOutput")}>
             {publishedMaxOutput ? (
               <span className="tabular-nums">{tokens(publishedMaxOutput)}</span>
             ) : (
-              <Unset>Follows the connection</Unset>
+              <Unset>{t("model-picker.followsTheConnection")}</Unset>
             )}
           </Field>
           <Field label="Reasoning">

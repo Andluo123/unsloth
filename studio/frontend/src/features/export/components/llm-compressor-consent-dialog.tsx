@@ -12,11 +12,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { LineBox } from "@/components/ui/line-box";
+import { useT } from "@/i18n";
 import { PackageIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useLlmCompressorConsentStore } from "../stores/llm-compressor-consent-store";
 
 export function LlmCompressorConsentDialog() {
+  const t = useT();
   const open = useLlmCompressorConsentStore((s) => s.open);
   const probe = useLlmCompressorConsentStore((s) => s.probe);
   const resolve = useLlmCompressorConsentStore((s) => s.resolve);
@@ -82,9 +84,7 @@ export function LlmCompressorConsentDialog() {
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           {!blocked ? (
-            <AlertDialogAction variant="dark" onClick={() => resolve(true)}>
-              Install and continue
-            </AlertDialogAction>
+            <AlertDialogAction variant="dark" onClick={() => resolve(true)}>{t("export.installAndContinue")}</AlertDialogAction>
           ) : null}
         </AlertDialogFooter>
       </AlertDialogContent>

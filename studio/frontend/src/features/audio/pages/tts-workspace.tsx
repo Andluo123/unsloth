@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type ReactNode, useState } from "react";
+import { useT } from "@/i18n";
 import { AdvancedDisclosure } from "@/components/advanced-disclosure";
 import {
   GalleryItemMenu,
@@ -127,6 +128,7 @@ export function BlockerNote({
   id: string;
   blocker: GenerateBlocker;
 }) {
+  const t = useT();
   const [first, ...rest] = blocker.actions ?? [];
   if (!first) {
     return (
@@ -166,9 +168,7 @@ export function BlockerNote({
                 type="button"
                 variant="link"
                 className={link}
-              >
-                or another option
-              </Button>
+              >{t("audio.orAnotherOption")}</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="center">
               {rest.map((action) => (
@@ -248,6 +248,7 @@ export function TtsRailFields({
     inputs?: ReactNode;
     claimedOptions?: ReadonlySet<string>;
   }) {
+  const t = useT();
   const audioOptionSpecs = claimedOptions?.size
     ? allAudioOptionSpecs.filter((spec) => !claimedOptions.has(spec.name))
     : allAudioOptionSpecs;
@@ -277,7 +278,7 @@ export function TtsRailFields({
           />
           {musicGeneration ? null : (
             <PromptExamples
-              label="Example sentences"
+              label={t("audio.exampleSentences")}
               examples={SPEECH_TEXT_EXAMPLES}
               empty={!prompt.trim()}
               onPick={setPrompt}
@@ -311,11 +312,9 @@ export function TtsRailFields({
         <div className="flex flex-col gap-6">
           {/* Field inlined: its label needs a form control, and PillTabs is a tablist. */}
           <div className="grid gap-2">
-            <span className="text-ui-13 font-medium text-foreground">
-              Load model into
-            </span>
+            <span className="text-ui-13 font-medium text-foreground">{t("audio.loadModelInto")}</span>
             <PillTabs
-              ariaLabel="Load model into"
+              ariaLabel={t("audio.loadModelInto")}
               value={audioDevice === "cpu" ? "cpu" : "auto"}
               disabled={busy !== null}
               onValueChange={(value) => {
@@ -357,7 +356,7 @@ export function TtsRailFields({
           ) : null}
           {musicGeneration ? (
             <ParamSlider
-              label="Max duration (seconds)"
+              label={t("audio.maxDurationSeconds")}
               value={musicSeconds}
               min={musicRange.min}
               max={musicRange.max}
@@ -372,7 +371,7 @@ export function TtsRailFields({
             />
           ) : mossFrameLimit !== null ? (
             <ParamSlider
-              label="Max duration (seconds)"
+              label={t("audio.maxDurationSeconds")}
               value={mossMaxSeconds}
               min={1}
               max={mossMaxSecondsLimit}
@@ -383,7 +382,7 @@ export function TtsRailFields({
             />
           ) : samplingControls ? (
             <ParamSlider
-              label="Max tokens"
+              label={t("audio.maxTokens")}
               value={maxTokens}
               min={256}
               max={TTS_MAX_TOKENS}
@@ -407,9 +406,7 @@ export function TtsRailFields({
                   size="sm"
                   className="self-start"
                   onClick={handleAudioOptionsReset}
-                >
-                  Reset model options
-                </Button>
+                >{t("audio.resetModelOptions")}</Button>
               ) : null}
             </>
           ) : null}
@@ -453,6 +450,7 @@ export function TtsFooter({
     secondaryAction?: ReactNode;
     loadNote?: string | null;
   }) {
+  const t = useT();
   return (
     <div className="flex w-full flex-col gap-2.5">
       {busy === "generating" && generationPresentation ? (
@@ -471,7 +469,7 @@ export function TtsFooter({
           </output>
           <Progress
             indeterminate
-            aria-label="Audio task in progress"
+            aria-label={t("audio.audioTaskInProgress")}
             className="h-1.5"
           />
         </>

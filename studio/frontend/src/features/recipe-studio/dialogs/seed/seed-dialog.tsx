@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Collapsible,
@@ -150,6 +151,7 @@ export function GithubRepoSeedForm({
   config: SeedConfig;
   onUpdate: (patch: Partial<SeedConfig>) => void;
 }): ReactElement {
+  const t = useT();
   const [repoDraft, setRepoDraft] = useState("");
   const [serverHasEnvToken, setServerHasEnvToken] = useState<boolean | null>(
     null,
@@ -240,9 +242,9 @@ export function GithubRepoSeedForm({
     <div className="space-y-4">
       <div className="grid gap-1.5">
         <FieldLabel
-          label="GitHub repositories"
+          label={t("recipe-studio.githubRepositories")}
           htmlFor={repoInputId}
-          hint="Paste owner/name entries or GitHub URLs. Newlines, commas, and spaces are accepted."
+          hint={t("recipe-studio.pasteOwnerNameEntriesOr")}
         />
         <div
           className={cn(
@@ -314,14 +316,12 @@ export function GithubRepoSeedForm({
       <div className="grid gap-1.5">
         <div className="flex items-start justify-between gap-2">
           <FieldLabel
-            label="GitHub token (optional)"
+            label={t("recipe-studio.githubTokenOptional")}
             htmlFor={tokenId}
-            hint="Prefer the server GH_TOKEN / GITHUB_TOKEN env var. Use public_repo for public repos or repo for private repos."
+            hint={t("recipe-studio.preferTheServerGhToken")}
           />
           {usingEnvToken && (
-            <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-ui-10 font-medium text-emerald-700 dark:text-emerald-300">
-              Using server env var
-            </span>
+            <span className="shrink-0 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-ui-10 font-medium text-emerald-700 dark:text-emerald-300">{t("recipe-studio.usingServerEnvVar")}</span>
           )}
         </div>
         <Input
@@ -343,10 +343,7 @@ export function GithubRepoSeedForm({
             : "Blank is safest for saved/shared recipes because Unsloth will read the server environment at run time."}
         </p>
         {hasToken && (
-          <p className="rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-300">
-            Personal access tokens are sensitive. Prefer server env vars when
-            possible, and avoid sharing recipes that contain a PAT.
-          </p>
+          <p className="rounded-lg bg-amber-500/10 px-2 py-1.5 text-xs text-amber-700 dark:text-amber-300">{t("recipe-studio.personalAccessTokensAreSensitivePrefer")}</p>
         )}
       </div>
 
@@ -356,9 +353,9 @@ export function GithubRepoSeedForm({
         </legend>
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Items per repo"
+            label={t("recipe-studio.itemsPerRepo")}
             htmlFor={limitId}
-            hint="How many issues/PRs/commits to fetch from each repo (1-5000)."
+            hint={t("recipe-studio.howManyIssuesPrsCommits")}
           />
           <Input
             id={limitId}
@@ -425,13 +422,13 @@ export function GithubRepoSeedForm({
                 onUpdate({ github_include_comments: v === true })
               }
             />
-            <span>Include issue/PR comments</span>
+            <span>{t("recipe-studio.includeIssuePrComments")}</span>
           </label>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Max comments / item"
+              label={t("recipe-studio.maxCommentsItem")}
               htmlFor={commentsId}
-              hint="Comments are concatenated into the comments column for issues and PRs."
+              hint={t("recipe-studio.commentsAreConcatenatedIntoThe")}
             />
             <Input
               id={commentsId}
@@ -446,10 +443,7 @@ export function GithubRepoSeedForm({
               }
               aria-describedby={commentsHelpId}
             />
-            <p id={commentsHelpId} className="text-xs text-muted-foreground">
-              Comments increase GraphQL cost and can make Check/Run look quiet
-              while GitHub pages and rate-limit waits stream in logs.
-            </p>
+            <p id={commentsHelpId} className="text-xs text-muted-foreground">{t("recipe-studio.commentsIncreaseGraphqlCostAndCan")}</p>
           </div>
         </div>
       </fieldset>
@@ -577,6 +571,7 @@ export function SeedDialog({
   onUpdate,
   open,
 }: SeedDialogProps): ReactElement {
+  const t = useT();
   const [inspectError, setInspectError] = useState<string | null>(null);
   const [isInspecting, setIsInspecting] = useState(false);
   const advancedOpen = config.advancedOpen === true;
@@ -961,7 +956,7 @@ export function SeedDialog({
                 <FieldLabel
                   label="Dataset"
                   htmlFor={datasetId}
-                  hint="Hugging Face dataset repo id (org/repo)."
+                  hint={t("recipe-studio.huggingFaceDatasetRepoId")}
                 />
                 <div className="flex items-center gap-2">
                   <HfDatasetCombobox
@@ -996,9 +991,9 @@ export function SeedDialog({
 
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="HF token (optional)"
+                  label={t("recipe-studio.hfTokenOptional")}
                   htmlFor={tokenId}
-                  hint="Only needed for private/gated datasets."
+                  hint={t("recipe-studio.onlyNeededForPrivateGated")}
                 />
                 <Input
                   id={tokenId}
@@ -1017,8 +1012,8 @@ export function SeedDialog({
           {mode === "local" && (
             <div className="grid gap-1.5">
               <FieldLabel
-                label="Structured file"
-                hint="Upload CSV, JSON, JSONL, or Parquet seed file."
+                label={t("recipe-studio.structuredFile")}
+                hint={t("recipe-studio.uploadCsvJsonJsonlOr")}
               />
               <div className="flex items-center gap-2">
                 <Input
@@ -1081,13 +1076,11 @@ export function SeedDialog({
           {mode !== "unstructured" && mode !== "github_repo" && (
             <div className="space-y-2 rounded-lg corner-squircle border border-border/60 p-3">
               <FieldLabel
-                label="Drop specific seed columns"
-                hint="Dropped columns stay usable in prompts/expressions but are omitted from final dataset."
+                label={t("recipe-studio.dropSpecificSeedColumns")}
+                hint={t("recipe-studio.droppedColumnsStayUsableIn")}
               />
               {previewColumns.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Load columns to select which seed fields to drop.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.loadColumnsToSelectWhichSeed")}</p>
               ) : (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {previewColumns.map((columnName) => {
@@ -1129,16 +1122,16 @@ export function SeedDialog({
           >
             <CollapsibleTrigger asChild={true}>
               <CollapsibleSectionTriggerButton
-                label="Advanced source options"
+                label={t("recipe-studio.advancedSourceOptions")}
                 open={advancedOpen}
               />
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2 space-y-3">
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="Sampling strategy"
+                  label={t("recipe-studio.samplingStrategy")}
                   htmlFor={samplingId}
-                  hint="Ordered keeps row order. Shuffle randomizes sampled rows."
+                  hint={t("recipe-studio.orderedKeepsRowOrderShuffle")}
                 />
                 <Select
                   value={config.sampling_strategy}
@@ -1149,7 +1142,7 @@ export function SeedDialog({
                   }
                 >
                   <SelectTrigger className="nodrag w-full" id={samplingId}>
-                    <SelectValue placeholder="Select sampling" />
+                    <SelectValue placeholder={t("recipe-studio.selectSampling")} />
                   </SelectTrigger>
                   <SelectContent>
                     {SAMPLING_OPTIONS.map((option) => (
@@ -1163,9 +1156,9 @@ export function SeedDialog({
 
               <div className="grid gap-1.5">
                 <FieldLabel
-                  label="Selection strategy"
+                  label={t("recipe-studio.selectionStrategy")}
                   htmlFor={selectionId}
-                  hint="Select all, a row range, or partition block."
+                  hint={t("recipe-studio.selectAllARowRange")}
                 />
                 <Select
                   value={config.selection_type}
@@ -1174,7 +1167,7 @@ export function SeedDialog({
                   }
                 >
                   <SelectTrigger className="nodrag w-full" id={selectionId}>
-                    <SelectValue placeholder="Select selection" />
+                    <SelectValue placeholder={t("recipe-studio.selectSelection")} />
                   </SelectTrigger>
                   <SelectContent>
                     {SELECTION_OPTIONS.map((option) => (
@@ -1190,9 +1183,9 @@ export function SeedDialog({
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Chunk size"
+                      label={t("recipe-studio.chunkSize")}
                       htmlFor={chunkSizeId}
-                      hint="Characters per chunk."
+                      hint={t("recipe-studio.charactersPerChunk")}
                     />
                     <Input
                       id={chunkSizeId}
@@ -1212,9 +1205,9 @@ export function SeedDialog({
                   </div>
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Chunk overlap"
+                      label={t("recipe-studio.chunkOverlap")}
                       htmlFor={chunkOverlapId}
-                      hint="Shared chars between adjacent chunks."
+                      hint={t("recipe-studio.sharedCharsBetweenAdjacentChunks")}
                     />
                     <Input
                       id={chunkOverlapId}
@@ -1240,7 +1233,7 @@ export function SeedDialog({
                   <div className="grid gap-1.5">
                     <FieldLabel
                       label="Start"
-                      hint="Inclusive start row index for index_range."
+                      hint={t("recipe-studio.inclusiveStartRowIndexFor")}
                     />
                     <Input
                       className="nodrag"
@@ -1254,7 +1247,7 @@ export function SeedDialog({
                   <div className="grid gap-1.5">
                     <FieldLabel
                       label="End"
-                      hint="Inclusive end row index for index_range."
+                      hint={t("recipe-studio.inclusiveEndRowIndexFor")}
                     />
                     <Input
                       className="nodrag"
@@ -1271,7 +1264,7 @@ export function SeedDialog({
               {config.selection_type === "partition_block" && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="grid gap-1.5">
-                    <FieldLabel label="Index" hint="Partition index to load." />
+                    <FieldLabel label="Index" hint={t("recipe-studio.partitionIndexToLoad")} />
                     <Input
                       className="nodrag"
                       inputMode="numeric"
@@ -1284,7 +1277,7 @@ export function SeedDialog({
                   <div className="grid gap-1.5">
                     <FieldLabel
                       label="Partitions"
-                      hint="Total number of partitions."
+                      hint={t("recipe-studio.totalNumberOfPartitions")}
                     />
                     <Input
                       className="nodrag"
@@ -1315,9 +1308,7 @@ export function SeedDialog({
                     {previewEmpty.description}
                   </EmptyDescription>
                 </EmptyHeader>
-                <EmptyContent className="text-xs text-muted-foreground">
-                  Preview appears here after loading source metadata.
-                </EmptyContent>
+                <EmptyContent className="text-xs text-muted-foreground">{t("recipe-studio.previewAppearsHereAfterLoadingSource")}</EmptyContent>
               </Empty>
             </div>
           ) : (

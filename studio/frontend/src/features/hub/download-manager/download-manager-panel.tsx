@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useHubDownloadQueue, useQueuedHubEntries } from "./use-hub-download-queue";
+import { useT } from "@/i18n";
 import {
   Tooltip,
   TooltipContent,
@@ -142,8 +143,9 @@ function RowTitle({ job }: { job: RowSubject }) {
 }
 
 function RowDetail({ job }: { job: RowSubject }) {
+  const t = useT();
   if (isTrainingDownloadVariant(job.variant)) {
-    return <div className="text-ui-10p5 text-muted-foreground">Current files; additional model files may follow.</div>;
+    return <div className="text-ui-10p5 text-muted-foreground">{t("hub.currentFilesAdditionalModelFiles")}</div>;
   }
   return job.presentation ? (
     <div className="truncate text-ui-10p5 text-muted-foreground">
@@ -173,11 +175,12 @@ function PendingStartRow({ start }: { start: PendingStart }) {
 }
 
 function StatusLine({ job }: { job: ManagedDownload }) {
+  const t = useT();
   if (job.state === "complete") {
     return <span className="text-status-success">Downloaded</span>;
   }
   if (job.state === "cancelled") {
-    return <span>Cancelled. Partial files kept.</span>;
+    return <span>{t("hub.cancelledPartialFilesKept")}</span>;
   }
   if (job.state === "error") {
     return (
@@ -200,6 +203,7 @@ function DownloadRow({
   jobKey: string;
   pendingStart?: PendingStart;
 }) {
+  const t = useT();
   const job = useDownloadManagerStore((state) => state.jobs[jobKey]);
   if (!job) return null;
   const starting = pendingStart !== undefined;
@@ -237,7 +241,7 @@ function DownloadRow({
             <TooltipTrigger asChild={true}>
               <button
                 type="button"
-                aria-label="Retry download"
+                aria-label={t("hub.retryDownload")}
                 onClick={() => void retryDownload(job)}
                 className={cn(
                   "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors",
@@ -252,7 +256,7 @@ function DownloadRow({
               </button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
-              Retry download
+              {t("hub.retryDownload")}
             </TooltipContent>
           </Tooltip>
         )}
@@ -296,7 +300,7 @@ function DownloadRow({
       ) : null}
       {!starting && job.details?.length ? (
         <details className="text-ui-11">
-          <summary>Installation details</summary>
+          <summary>{t("hub.installationDetails")}</summary>
           <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all">
             {job.details.join("\n")}
           </pre>
@@ -316,6 +320,7 @@ function DownloadRow({
 export function DownloadManagerPanel({
   positioned = true,
 }: { positioned?: boolean } = {}) {
+  const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const enabled = canUseDownloadManager(pathname);
   useEngines(enabled, true);
@@ -396,7 +401,7 @@ export function DownloadManagerPanel({
             </span>
             <button
               type="button"
-              aria-label="Collapse downloads"
+              aria-label={t("hub.collapseDownloads")}
               onClick={() => setCollapsed(true)}
               className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]"
             >

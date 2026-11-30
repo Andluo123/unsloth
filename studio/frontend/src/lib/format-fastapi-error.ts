@@ -2,7 +2,14 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved.
 
 /** 422 `detail` arrays would stringify as `[object Object]` (#5409). Falls back through: array
- * detail -> string detail -> message -> null. */
+ * detail -> string detail -> message -> null.
+ *
+ * Kept free of the locale store so a node test can import it: the localized text for a coded
+ * failure is supplied by `./backend-error-l10n`, which the app installs once at startup.
+ */
+
+import { problemOfBody } from "./backend-error.ts";
+import type { BackendProblem } from "./backend-error.ts";
 
 export type FastApiValidationError = {
   loc?: unknown[];
@@ -10,17 +17,25 @@ export type FastApiValidationError = {
 };
 
 export function formatFastApiDetail(detail: unknown): string | null {
-  if (typeof detail === "string" && detail) return detail;
-  if (!Array.isArray(detail)) return null;
+  if (typeof detail === "string" && detail) {
+    return detail;
+  }
+  if (!Array.isArray(detail)) {
+    return null;
+  }
   const parts = detail
     .map((entry) => {
-      if (!entry || typeof entry !== "object") return "";
+      if (!entry || typeof entry !== "object") {
+        return "";
+      }
       const { loc, msg } = entry as FastApiValidationError;
       const path = Array.isArray(loc)
         ? loc.filter((segment) => segment !== "body").join(".")
         : "";
       const message = typeof msg === "string" ? msg : "";
-      if (path && message) return `${path}: ${message}`;
+      if (path && message) {
+        return `${path}: ${message}`;
+      }
       return path || message;
     })
     .filter(Boolean);
@@ -31,7 +46,9 @@ export function formatFastApiDetail(detail: unknown): string | null {
 const MAX_ERROR_BODY_DEPTH = 4;
 
 function formatErrorBody(body: unknown, depth: number): string | null {
-  if (!body || typeof body !== "object") return null;
+  if (!body || typeof body !== "object") {
+    return null;
+  }
 
   const payload = body as {
     detail?: unknown;
@@ -39,7 +56,9 @@ function formatErrorBody(body: unknown, depth: number): string | null {
     error?: unknown;
   };
   const formatted = formatFastApiDetail(payload.detail);
-  if (formatted) return formatted;
+  if (formatted) {
+    return formatted;
+  }
   // The same route may return a flat envelope or nest it inside `detail`.
   if (
     depth < MAX_ERROR_BODY_DEPTH &&
@@ -48,7 +67,9 @@ function formatErrorBody(body: unknown, depth: number): string | null {
     !Array.isArray(payload.detail)
   ) {
     const nested = formatErrorBody(payload.detail, depth + 1);
-    if (nested) return nested;
+    if (nested) {
+      return nested;
+    }
   }
   if (typeof payload.message === "string" && payload.message) {
     return payload.message;
@@ -66,15 +87,42 @@ export function formatApiErrorBody(body: unknown): string | null {
   return formatErrorBody(body, 0);
 }
 
+/** Renders a coded failure in the active locale; installed once by the app. */
+export type ProblemLocalizer = (
+  problem: BackendProblem | null,
+  fallback: string,
+) => string;
+
+let localizeProblem: ProblemLocalizer | null = null;
+
+/** Install the locale-bound renderer (`./backend-error-l10n`), or null to keep English. */
+export function setProblemLocalizer(localizer: ProblemLocalizer | null): void {
+  localizeProblem = localizer;
+}
+
 export async function readFastApiError(
   response: Response,
   fallbackPrefix: string = "Request failed",
 ): Promise<string> {
+  let text: string | null = null;
+  let body: unknown = null;
   try {
-    const formatted = formatApiErrorBody(await response.json());
-    if (formatted) return formatted;
+    body = await response.json();
+    text = formatApiErrorBody(body);
   } catch {
     // fall through
+  }
+  // The backend tags a coded failure in the header or the envelope; the localized text
+  // outranks its English detail, and an unknown code keeps that detail.
+  const kind = problemOfBody(response, body);
+  if (localizeProblem) {
+    const localized = localizeProblem(kind, text ?? "");
+    if (localized) {
+      return localized;
+    }
+  }
+  if (text) {
+    return text;
   }
   return `${fallbackPrefix} (${response.status})`;
 }

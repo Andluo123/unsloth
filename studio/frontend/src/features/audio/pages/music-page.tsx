@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { ParamSlider } from "@/features/chat";
@@ -80,6 +81,7 @@ function VariationsSlider({
   disabled: boolean;
   notice: string | null;
 }) {
+  const t = useT();
   const max = variationsMax(rule);
   if (max === null) return null;
   return (
@@ -94,7 +96,7 @@ function VariationsSlider({
         disabled={disabled}
         onChange={onChange}
         commitWhileDragging
-        info="Several takes of the same request, kept together in history."
+        info={t("audio.severalTakesOfTheSame")}
       />
       {notice ? (
         <p className="text-ui-12 leading-normal text-muted-foreground">
@@ -122,6 +124,7 @@ function SongInputs({
   setDescription: (next: string) => void;
   disabled: boolean;
 }) {
+  const t = useT();
   const patch = useAudioMusicStore.getState().patchDraft;
   const instrumental = instrumentalChoice(rule, music.song.instrumental);
   const showLyrics = lyricsShown(rule, instrumental.value);
@@ -148,7 +151,7 @@ function SongInputs({
           />
         </Field>
         <PromptExamples
-          label="Example descriptions"
+          label={t("audio.exampleDescriptions")}
           examples={
             instrumental.value
               ? MUSIC_EXAMPLES.instrumental
@@ -205,9 +208,7 @@ function SongInputs({
             <p
               id="music-lyrics-hint"
               className="text-ui-12 leading-normal text-muted-foreground"
-            >
-              Section tags shape the song.
-            </p>
+            >{t("audio.sectionTagsShapeTheSong")}</p>
           ) : (
             <p
               id="music-lyrics-hint"
@@ -227,9 +228,7 @@ function SongInputs({
                     ),
                   )
                 }
-              >
-                Try example lyrics
-              </Button>
+              >{t("audio.tryExampleLyrics")}</Button>
             </p>
           )}
         </div>
@@ -260,6 +259,7 @@ function SfxInputs({
   music: MusicGeneration;
   disabled: boolean;
 }) {
+  const t = useT();
   const patch = useAudioMusicStore.getState().patchDraft;
   return (
     <>
@@ -270,15 +270,15 @@ function SfxInputs({
             value={music.sfx.prompt}
             disabled={disabled}
             onChange={(event) => patch("sfx", { prompt: event.target.value })}
-            placeholder="What you want to hear, and where…"
+            placeholder={t("audio.whatYouWantToHear")}
             className="min-h-16"
           />
         </Field>
         <PromptExamples
-          label="Example sounds"
+          label={t("audio.exampleSounds")}
           examples={MUSIC_EXAMPLES.sfx}
           empty={!music.sfx.prompt.trim()}
-          hint="What you want to hear, and where."
+          hint={t("audio.whatYouWantToHear")}
           onPick={(prompt) => patch("sfx", { prompt })}
           disabled={disabled}
         />
@@ -317,6 +317,7 @@ export function MusicStudioInputs({
   historyClips: readonly AudioGalleryClip[];
   disabled: boolean;
 }) {
+  const t = useT();
   const { capabilities, rule } = music;
   if (!capabilities || !rule) return null;
   const modes = capabilities.modes.map((mode) => mode.id);
@@ -326,7 +327,7 @@ export function MusicStudioInputs({
       {modes.length > 1 ? (
         <div className="grid gap-2">
           <PillTabs
-            ariaLabel="What to make"
+            ariaLabel={t("audio.whatToMake")}
             value={rule.id}
             onValueChange={(mode) => music.setMusicMode(mode as MusicMode)}
             disabled={disabled}
@@ -424,6 +425,7 @@ export function MusicOutput({
   recommendedModels?: readonly { id: string; name: string }[];
   onPickModel?: (id: string) => void;
 }) {
+  const t = useT();
   return (
     <TtsOutput
       {...props}
@@ -441,9 +443,7 @@ export function MusicOutput({
         modelReady || loading ? undefined : onPickModel && recommendedModels.length > 0 ? (
           <RecommendedModelPicks models={recommendedModels} onPick={onPickModel} />
         ) : (
-          <Button type="button" variant="outline" size="sm" onClick={onChooseModel}>
-            Choose music model
-          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={onChooseModel}>{t("audio.chooseMusicModel")}</Button>
         )
       }
     />

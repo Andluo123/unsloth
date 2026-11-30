@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -291,6 +292,7 @@ function RunDialogBody({
   onValidate,
   onClose,
 }: RunDialogBodyProps): ReactElement {
+  const t = useT();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const kindLabel = kind === "preview" ? "Test run" : "Full run";
   const normalizedFullRunName = fullRunName.trim();
@@ -330,15 +332,13 @@ function RunDialogBody({
     <>
       <DialogHeader className="space-y-2">
         <DialogTitle>{kindLabel}</DialogTitle>
-        <p className="text-sm text-muted-foreground">
-          Choose a quick test or a full run. Advanced settings are optional.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("recipe-studio.chooseAQuickTestOrA")}</p>
       </DialogHeader>
 
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Run type"
-          hint="Start with a quick check or generate the full dataset."
+          label={t("recipe-studio.runType")}
+          hint={t("recipe-studio.startWithAQuickCheck")}
         />
         <div className="grid grid-cols-2 gap-2">
           <Button
@@ -365,22 +365,20 @@ function RunDialogBody({
       {kind === "full" && (
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Run name"
+            label={t("recipe-studio.runName")}
             htmlFor="run-name"
-            hint="Name shown in your run history."
+            hint={t("recipe-studio.nameShownInYourRun")}
           />
           <Input
             id="run-name"
             type="text"
             value={fullRunName}
             onChange={(event) => onFullRunNameChange(event.target.value)}
-            placeholder="Sprint dataset v2"
+            placeholder={t("recipe-studio.sprintDatasetV2")}
             aria-invalid={isFullRunNameMissing}
           />
           {isFullRunNameMissing ? (
-            <p className="text-xs text-destructive">
-              Give this full run a name before you start.
-            </p>
+            <p className="text-xs text-destructive">{t("recipe-studio.giveThisFullRunAName")}</p>
           ) : null}
         </div>
       )}
@@ -428,14 +426,12 @@ function RunDialogBody({
           {kind === "full" && (
             <AdvancedSettingsSection
               title="Batching"
-              description="Use batches when you want to split a larger run into smaller pieces."
+              description={t("recipe-studio.useBatchesWhenYouWant")}
             >
               <div className="flex items-start justify-between gap-3 text-sm">
                 <div className="space-y-0.5">
-                  <span className="font-medium">Enable batching</span>
-                  <p className="text-xs text-muted-foreground">
-                    Split a larger run into smaller chunks.
-                  </p>
+                  <span className="font-medium">{t("recipe-studio.enableBatching")}</span>
+                  <p className="text-xs text-muted-foreground">{t("recipe-studio.splitALargerRunIntoSmaller")}</p>
                 </div>
                 <Switch
                   className="mt-[var(--ui-title-cap-inset)]"
@@ -446,21 +442,19 @@ function RunDialogBody({
                 />
               </div>
               {rows >= 1000 && !settings.batchEnabled ? (
-                <p className="text-xs text-muted-foreground">
-                  Larger runs are usually easier to manage in batches.
-                </p>
+                <p className="text-xs text-muted-foreground">{t("recipe-studio.largerRunsAreUsuallyEasierTo")}</p>
               ) : null}
             </AdvancedSettingsSection>
           )}
           <AdvancedSettingsSection
             title="Throughput"
-            description="Control how much work runs at the same time."
+            description={t("recipe-studio.controlHowMuchWorkRuns")}
           >
             <div className="grid gap-4 md:grid-cols-2">
               <DraftInputField
                 id="run-llm-parallel"
-                label="AI requests at once"
-                hint="Leave empty to use each saved model's own setting."
+                label={t("recipe-studio.aiRequestsAtOnce")}
+                hint={t("recipe-studio.leaveEmptyToUseEach")}
                 inputMode="numeric"
                 value={llmParallelDraft}
                 onChange={setLlmParallelDraft}
@@ -484,12 +478,12 @@ function RunDialogBody({
                   onSettingsChange({ llmParallelRequests: next });
                   setLlmParallelDraft(String(next));
                 }}
-                placeholder="Use saved model setting"
+                placeholder={t("recipe-studio.useSavedModelSetting")}
               />
               <DraftInputField
                 id="run-non-inference-workers"
-                label="CPU workers"
-                hint="Used for steps like source data, generated fields, and formulas."
+                label={t("recipe-studio.cpuWorkers")}
+                hint={t("recipe-studio.usedForStepsLikeSource")}
                 inputMode="numeric"
                 value={workersDraft}
                 onChange={setWorkersDraft}
@@ -508,8 +502,8 @@ function RunDialogBody({
                 <>
                   <DraftInputField
                     id="run-batch-size"
-                    label="Batch size"
-                    hint="How many rows to generate in each batch."
+                    label={t("recipe-studio.batchSize")}
+                    hint={t("recipe-studio.howManyRowsToGenerate")}
                     inputMode="numeric"
                     value={batchSizeDraft}
                     onChange={setBatchSizeDraft}
@@ -526,10 +520,8 @@ function RunDialogBody({
                   />
                   <div className="flex items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm text-foreground">
                     <div className="space-y-0.5">
-                      <p className="font-medium">Merge batches into one file</p>
-                      <p className="text-xs text-muted-foreground">
-                        Combine every batch output into one final file.
-                      </p>
+                      <p className="font-medium">{t("recipe-studio.mergeBatchesIntoOneFile")}</p>
+                      <p className="text-xs text-muted-foreground">{t("recipe-studio.combineEveryBatchOutputIntoOne")}</p>
                     </div>
                     <Switch
                       className="mt-[var(--ui-title-cap-inset)]"
@@ -544,14 +536,14 @@ function RunDialogBody({
             </div>
           </AdvancedSettingsSection>
           <AdvancedSettingsSection
-            title="Retries and recovery"
-            description="Choose how hard the run should try before it gives up."
+            title={t("recipe-studio.retriesAndRecovery")}
+            description={t("recipe-studio.chooseHowHardTheRun")}
           >
             <div className="grid gap-4 md:grid-cols-2">
               <DraftInputField
                 id="run-shutdown-window"
-                label="Failure check window"
-                hint="How many recent attempts to inspect before stopping early."
+                label={t("recipe-studio.failureCheckWindow")}
+                hint={t("recipe-studio.howManyRecentAttemptsTo")}
                 inputMode="numeric"
                 value={windowDraft}
                 onChange={setWindowDraft}
@@ -568,8 +560,8 @@ function RunDialogBody({
               />
               <DraftInputField
                 id="run-shutdown-rate"
-                label="Stop after too many failures"
-                hint="Example: 0.5 stops when about half of recent attempts fail."
+                label={t("recipe-studio.stopAfterTooManyFailures")}
+                hint={t("recipe-studio.example05StopsWhen")}
                 inputMode="decimal"
                 value={shutdownRateDraft}
                 onChange={setShutdownRateDraft}
@@ -586,8 +578,8 @@ function RunDialogBody({
               />
               <DraftInputField
                 id="run-max-restarts"
-                label="Full retries"
-                hint="How many times to retry when a model answer fails checks."
+                label={t("recipe-studio.fullRetries")}
+                hint={t("recipe-studio.howManyTimesToRetry")}
                 inputMode="numeric"
                 value={restartsDraft}
                 onChange={setRestartsDraft}
@@ -605,8 +597,8 @@ function RunDialogBody({
               />
               <DraftInputField
                 id="run-correction-steps"
-                label="Correction attempts"
-                hint="How many follow-up fixes to try before starting over."
+                label={t("recipe-studio.correctionAttempts")}
+                hint={t("recipe-studio.howManyFollowUpFixes")}
                 inputMode="numeric"
                 value={correctionsDraft}
                 onChange={setCorrectionsDraft}
@@ -626,11 +618,8 @@ function RunDialogBody({
               />
               <div className="flex items-start justify-between gap-3 rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm text-foreground md:col-span-2">
                 <div className="space-y-0.5">
-                  <p className="font-medium">Keep running through failures</p>
-                  <p className="text-xs text-muted-foreground">
-                    Useful for longer runs when you want as many rows as
-                    possible.
-                  </p>
+                  <p className="font-medium">{t("recipe-studio.keepRunningThroughFailures")}</p>
+                  <p className="text-xs text-muted-foreground">{t("recipe-studio.usefulForLongerRunsWhenYou")}</p>
                 </div>
                 <Switch
                   className="mt-[var(--ui-title-cap-inset)]"

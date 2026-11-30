@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tick02Icon } from "@/lib/tick-icon";
+import { useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ProjectIcon } from "@/lib/project-icon";
@@ -39,6 +40,7 @@ export function ProjectSwitcher({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }): ReactElement {
+  const t = useT();
   const recentProjects = useMemo(() => {
     // The server lists by edit time, which a chat never moves: most recently used is what recent means.
     const recent = sortProjectsByActivity(projects).slice(0, RECENT_PROJECT_LIMIT);
@@ -137,9 +139,7 @@ export function ProjectSwitcher({
           );
         })}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onViewAllProjects}>
-          View all projects
-        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={onViewAllProjects}>{t("chat.viewAllProjects")}</DropdownMenuItem>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

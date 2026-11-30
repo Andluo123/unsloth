@@ -2231,6 +2231,7 @@ app.add_middleware(
         "X-Unsloth-Conflict-Kind",
         "X-Unsloth-Chat-Revision",
         "X-Unsloth-Refusal",
+        "X-Unsloth-Problem",
         "x-typesafe-request-id",
         "X-Unsloth-Monitor-ID",
         "Retry-After",

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
+import { useT } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -101,6 +102,7 @@ function McpServerCard({
   ) => void;
   onRemoveProviderEnv: (index: number, envIndex: number) => void;
 }): ReactElement {
+  const t = useT();
   const args = provider.args && provider.args.length > 0 ? provider.args : [""];
   const envVars =
     provider.env && provider.env.length > 0
@@ -170,7 +172,7 @@ function McpServerCard({
           )}
 
           <div className="grid gap-1.5">
-            <FieldLabel label="Server name" hint="Name shown in this tool access setup." />
+            <FieldLabel label={t("recipe-studio.serverName")} hint={t("recipe-studio.nameShownInThisTool")} />
             <Input
               className="nodrag"
               value={provider.name}
@@ -194,16 +196,16 @@ function McpServerCard({
             }
           >
               <TabsList className="w-full">
-                <TabsTrigger value="stdio">Local command</TabsTrigger>
-                <TabsTrigger value="streamable_http">HTTP endpoint</TabsTrigger>
-                <TabsTrigger value="sse">SSE endpoint</TabsTrigger>
+                <TabsTrigger value="stdio">{t("recipe-studio.localCommand")}</TabsTrigger>
+                <TabsTrigger value="streamable_http">{t("recipe-studio.httpEndpoint")}</TabsTrigger>
+                <TabsTrigger value="sse">{t("recipe-studio.sseEndpoint")}</TabsTrigger>
               </TabsList>
           </Tabs>
 
           {provider.provider_type === "stdio" ? (
             <div className="space-y-4">
               <div className="grid gap-1.5">
-                <FieldLabel label="Command" hint="Command used to start the tool server." />
+                <FieldLabel label="Command" hint={t("recipe-studio.commandUsedToStartThe")} />
                 <Input
                   className="nodrag"
                   value={provider.command ?? ""}
@@ -216,7 +218,7 @@ function McpServerCard({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <FieldLabel label="Arguments" hint="Optional command arguments." />
+                  <FieldLabel label="Arguments" hint={t("recipe-studio.optionalCommandArguments")} />
                   <Button
                     type="button"
                     size="xs"
@@ -251,7 +253,7 @@ function McpServerCard({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
-                  <FieldLabel label="Environment variables" hint="Optional values passed to the tool server." />
+                  <FieldLabel label={t("recipe-studio.environmentVariables")} hint={t("recipe-studio.optionalValuesPassedToThe")} />
                   <Button
                     type="button"
                     size="xs"
@@ -303,7 +305,7 @@ function McpServerCard({
           ) : (
             <div className="space-y-4">
               <div className="grid gap-1.5">
-                <FieldLabel label="Endpoint" hint="URL for the tool server." />
+                <FieldLabel label="Endpoint" hint={t("recipe-studio.urlForTheToolServer")} />
                 <Input
                   className="nodrag"
                   value={provider.endpoint ?? ""}
@@ -316,8 +318,8 @@ function McpServerCard({
               <div className="grid gap-2 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <FieldLabel
-                    label="API key environment variable"
-                    hint="Optional environment variable that stores the API key."
+                    label={t("recipe-studio.apiKeyEnvironmentVariable")}
+                    hint={t("recipe-studio.optionalEnvironmentVariableThatStores")}
                   />
                   <Input
                     className="nodrag"
@@ -333,8 +335,8 @@ function McpServerCard({
                 </div>
                 <div className="grid gap-1.5">
                   <FieldLabel
-                    label="API key"
-                    hint="Optional API key."
+                    label={t("recipe-studio.apiKey")}
+                    hint={t("recipe-studio.optionalApiKey")}
                   />
                   <Input
                     className="nodrag"
@@ -362,6 +364,7 @@ export function ToolProfileDialog({
   config,
   onUpdate,
 }: ToolProfileDialogProps): ReactElement {
+  const t = useT();
   const providers = config.mcp_providers;
   const [activeTab, setActiveTab] = useState<"profile" | "servers">(
     providers.length > 0 ? "profile" : "servers",
@@ -624,7 +627,7 @@ export function ToolProfileDialog({
 
       <TabsContent value="profile" className="space-y-4 pt-3">
         <NameField
-          label="Tool access name"
+          label={t("recipe-studio.toolAccessName")}
           value={config.name}
           onChange={(value) => onUpdate({ name: value })}
         />
@@ -632,24 +635,20 @@ export function ToolProfileDialog({
         {!hasProviders ? (
           <div className="space-y-3">
             <EmptyState
-              title="Add a server to start choosing tools"
-              description="Set up a server first, then come back here to choose which tools this step can use."
+              title={t("recipe-studio.addAServerToStart")}
+              description={t("recipe-studio.setUpAServerFirst")}
             />
             <Button
               type="button"
               variant="outline"
               onClick={() => setActiveTab("servers")}
             >
-              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-              Add servers first
-            </Button>
+              <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("recipe-studio.addServersFirst")}</Button>
           </div>
         ) : (
           <>
             <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3">
-              <p className="text-sm font-semibold text-foreground">
-                Pick which tools this setup may use
-              </p>
+              <p className="text-sm font-semibold text-foreground">{t("recipe-studio.pickWhichToolsThisSetupMay")}</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 1. Load tool names from your servers. 2. Leave the list empty to
                 allow all tools, or add only the ones this step should use.
@@ -658,12 +657,8 @@ export function ToolProfileDialog({
             <div className="space-y-3 rounded-xl border border-border/60 bg-muted/10 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-foreground">
-                    Available tools
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Load tool names so you can pick from a list instead of guessing.
-                  </p>
+                  <p className="text-sm font-semibold text-foreground">{t("recipe-studio.availableTools")}</p>
+                  <p className="text-xs text-muted-foreground">{t("recipe-studio.loadToolNamesSoYouCan")}</p>
                 </div>
                 <Button
                   className="mt-[var(--ui-title-cap-inset)]"
@@ -681,9 +676,7 @@ export function ToolProfileDialog({
 
               {Object.keys(toolsByProvider).length === 0 &&
                 Object.keys(providerErrors).length === 0 && (
-                  <p className="text-xs text-muted-foreground">
-                    Load tools to browse what's available.
-                  </p>
+                  <p className="text-xs text-muted-foreground">{t("recipe-studio.loadToolsToBrowseWhatS")}</p>
                 )}
 
               {Object.entries(toolsByProvider).map(([providerName, toolNames]) => (
@@ -719,8 +712,8 @@ export function ToolProfileDialog({
 
             <div className="grid gap-1.5">
               <FieldLabel
-                label="Tools this setup may use"
-                hint="Leave this empty to allow every tool from these servers."
+                label={t("recipe-studio.toolsThisSetupMayUse")}
+                hint={t("recipe-studio.leaveThisEmptyToAllow")}
               />
               <ChipInput
                 values={config.allow_tools ?? []}
@@ -739,14 +732,14 @@ export function ToolProfileDialog({
                     ),
                   })
                 }
-                placeholder="Type tool name and press Enter"
+                placeholder={t("recipe-studio.typeToolNameAndPress")}
               />
             </div>
 
             <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
               <CollapsibleTrigger asChild={true}>
                 <CollapsibleSectionTriggerButton
-                  label="Tool-call limits"
+                  label={t("recipe-studio.toolCallLimits")}
                   open={advancedOpen}
                 />
               </CollapsibleTrigger>
@@ -754,8 +747,8 @@ export function ToolProfileDialog({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="grid gap-1.5">
                     <FieldLabel
-                      label="Max tool-use turns"
-                      hint="How many back-and-forth tool calls an AI step can make."
+                      label={t("recipe-studio.maxToolUseTurns")}
+                      hint={t("recipe-studio.howManyBackAndForth")}
                     />
                     <Input
                       className="nodrag"
@@ -771,7 +764,7 @@ export function ToolProfileDialog({
                   <div className="grid gap-1.5">
                     <FieldLabel
                       label="Timeout (seconds)"
-                      hint="How long to wait when loading or calling tools."
+                      hint={t("recipe-studio.howLongToWaitWhen")}
                     />
                     <Input
                       className="nodrag"
@@ -793,18 +786,13 @@ export function ToolProfileDialog({
 
       <TabsContent value="servers" className="space-y-4 pt-3">
         <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3">
-          <p className="text-sm font-semibold text-foreground">
-            Add one or more tool servers
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            After your servers are ready, switch to Choose tools to load names
-            and decide which ones this setup should allow.
-          </p>
+          <p className="text-sm font-semibold text-foreground">{t("recipe-studio.addOneOrMoreToolServers")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("recipe-studio.afterYourServersAreReadySwitch")}</p>
         </div>
         <div className="flex items-center justify-between gap-3">
           <FieldLabel
-            label="Tool servers"
-            hint="These servers belong to this tool access setup and can be reused by linked AI steps."
+            label={t("recipe-studio.toolServers")}
+            hint={t("recipe-studio.theseServersBelongToThis")}
           />
           <Button type="button" size="xs" variant="outline" onClick={addProvider}>
             <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
@@ -814,8 +802,8 @@ export function ToolProfileDialog({
 
         {!hasProviders ? (
           <EmptyState
-            title="No tool servers yet"
-            description="Add one or more servers here, then go back to Access to load and choose tools."
+            title={t("recipe-studio.noToolServersYet")}
+            description={t("recipe-studio.addOneOrMoreServers")}
           />
         ) : (
           <div className="space-y-3">

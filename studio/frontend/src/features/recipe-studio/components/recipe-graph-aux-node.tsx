@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
+import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -76,6 +77,7 @@ function AuxNodeBase({
   id,
   data,
 }: NodeProps<RecipeGraphAuxNodeType>): ReactElement | null {
+  const t = useT();
   const config = useRecipeStudioStore((state) => state.configs[data.llmId]);
   const configs = useRecipeStudioStore((state) => state.configs);
   const updateConfig = useRecipeStudioStore((state) => state.updateConfig);
@@ -216,14 +218,14 @@ function AuxNodeBase({
       <BaseNodeContent className="gap-2 px-3 py-2">
         <Input
           className="nodrag h-7 w-full text-xs"
-          placeholder="Score name"
+          placeholder={t("recipe-studio.scoreName")}
           value={score.name}
           disabled={executionLocked}
           onChange={(event) => updateScore({ name: event.target.value })}
         />
         <Textarea
           className="corner-squircle nodrag nowheel max-h-32 min-h-[calc(56px*var(--ui-space-scale,1))] w-full resize-none overflow-y-auto text-xs"
-          placeholder="Score description"
+          placeholder={t("recipe-studio.scoreDescription")}
           value={score.description}
           disabled={executionLocked}
           onChange={(event) => updateScore({ description: event.target.value })}

@@ -2038,6 +2038,7 @@ function forkSourceTitle(sourceThreadId: string): Promise<string | null> {
 // Closes the history a fork inherited. Rendered by the message it follows, since the row slot
 // is propless and the boundary arrives through the store.
 const ForkContinuationRule: FC = () => {
+  const t = useT();
   const threadId = useChatRuntimeStore((s) => s.activeThreadId);
   const messageId = useAuiState(({ message }) => message.id);
   // Two plain values so rows do not re-render when an unrelated thread publishes.
@@ -2086,7 +2087,7 @@ const ForkContinuationRule: FC = () => {
         <button
           type="button"
           data-slot="fork-continuation-link"
-          title="Open the chat this was forked from"
+          title={t("components.openTheChatThisWas")}
           // Checked on click (tombstones are per tab); only a definite "no" stops it.
           onClick={async () => {
             const source = await readBackendChatThread(sourceThreadId);
@@ -2545,6 +2546,7 @@ const GeneratedImageViewportOverlay: FC<{
   hideComposer?: boolean;
   bottomOffsetPx?: number | null;
 }> = ({ hideComposer, bottomOffsetPx }) => {
+  const t = useT();
   const { overlay, closeOverlay } = useGeneratedImageOverlay();
 
   useEffect(() => {
@@ -2566,7 +2568,7 @@ const GeneratedImageViewportOverlay: FC<{
         type="button"
         className="pointer-events-auto absolute inset-0 bg-background/65 dark:bg-background/55"
         onClick={closeOverlay}
-        aria-label="Close generated image preview"
+        aria-label={t("components.closeGeneratedImagePreview")}
       />
       <section
         className={cn(
@@ -2582,7 +2584,7 @@ const GeneratedImageViewportOverlay: FC<{
             ? { bottom: bottomOffsetPx }
             : undefined
         }
-        aria-label="Generated image preview"
+        aria-label={t("components.generatedImagePreview")}
       >
         <div className="pointer-events-auto relative flex min-h-0 w-full max-w-[calc(1100px*var(--ui-space-scale,1))] flex-1 flex-col items-center justify-center gap-3 rounded-3xl bg-muted/10 p-3 ring-1 ring-border/20">
           <div className="absolute inset-x-3 top-3 z-10 flex justify-end">
@@ -2598,7 +2600,7 @@ const GeneratedImageViewportOverlay: FC<{
                     filename: overlay.filename,
                   })
                 }
-                aria-label="Download generated image"
+                aria-label={t("components.downloadGeneratedImage")}
               >
                 <HugeiconsIcon icon={Download01Icon} className="size-3.5" />
               </Button>
@@ -2608,7 +2610,7 @@ const GeneratedImageViewportOverlay: FC<{
                 size="icon-sm"
                 className="size-7 rounded-full"
                 onClick={closeOverlay}
-                aria-label="Close generated image preview"
+                aria-label={t("components.closeGeneratedImagePreview")}
               >
                 <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
               </Button>
@@ -2625,18 +2627,14 @@ const GeneratedImageViewportOverlay: FC<{
             className="w-full max-w-[min(100%,46rem)] shrink-0 text-center"
             title={overlay.title}
           >
-            <p className="truncate text-xs font-semibold text-foreground/80">
-              Generated image
-            </p>
+            <p className="truncate text-xs font-semibold text-foreground/80">{t("components.generatedImage")}</p>
             {overlay.metadata ? (
               <p className="truncate text-ui-11 font-medium text-muted-foreground">
                 {overlay.metadata}
               </p>
             ) : null}
             {hideComposer ? null : (
-              <p className="mx-auto mt-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                Type edits below, then send
-              </p>
+              <p className="mx-auto mt-2 inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">{t("components.typeEditsBelowThenSend")}</p>
             )}
           </div>
         </div>
@@ -2831,13 +2829,14 @@ const ThreadComposerDock: FC<{
 };
 
 const ThreadScrollToBottom: FC = () => {
+  const t = useT();
   // Our own scroll provider, not ThreadPrimitive.ScrollToBottom. The button toggles via CSS:
   // unmounting would trip the hook's MutationObserver as a content change.
   const isAtBottom = useIsThreadAtBottom();
   const scrollToBottom = useScrollThreadToBottom();
   return (
     <TooltipIconButton
-      tooltip="Scroll to bottom"
+      tooltip={t("components.scrollToBottom")}
       variant="outline"
       onClick={() => scrollToBottom("auto")}
       className={cn(
@@ -3090,6 +3089,7 @@ const ComposerAnimated: FC<{
 };
 
 const PendingAudioChip: FC = () => {
+  const t = useT();
   const audioName = useChatRuntimeStore((s) => s.pendingAudioName);
   const clearPendingAudio = useChatRuntimeStore((s) => s.clearPendingAudio);
   if (!audioName) {
@@ -3104,7 +3104,7 @@ const PendingAudioChip: FC = () => {
           type="button"
           onClick={clearPendingAudio}
           className="flex size-4 items-center justify-center rounded-full hover:bg-destructive hover:text-destructive-foreground"
-          aria-label="Remove audio"
+          aria-label={t("components.removeAudio")}
         >
           <HugeiconsIcon icon={Cancel01Icon} className="size-3" />
         </button>
@@ -3131,6 +3131,7 @@ const Composer: FC<{
   menuSide?: "top" | "bottom";
   disableQueue?: boolean;
 }> = ({ disabled, threadId, menuSide, disableQueue }) => {
+  const t = useT();
   const aui = useAui();
   const isDictating = useAuiState((s) => s.composer.dictation != null);
   const pageDragging = useContext(PageDragContext);
@@ -6484,7 +6485,7 @@ const Composer: FC<{
         className="size-6 text-primary"
       />
       <span className="text-sm font-medium text-primary">
-        Drop files here
+        {t("chat.dropFilesHere")}
       </span>
     </div>
   );
@@ -7378,9 +7379,7 @@ const ComposerToolsMenu: FC<{
           {recentPrompts.length > 0 || recentLists.length > 0 ? (
             <DropdownMenuSeparator />
           ) : null}
-          <DropdownMenuItem onSelect={() => setPromptStorageOpen(true)}>
-            All saved prompts…
-          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPromptStorageOpen(true)}>{t("components.allSavedPrompts")}</DropdownMenuItem>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
     ),
@@ -7439,7 +7438,7 @@ const ComposerToolsMenu: FC<{
         <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(232px*var(--ui-space-scale,1))]">
           <DropdownMenuItem onSelect={() => setNewProjectOpen(true)}>
             <HugeiconsIcon icon={FolderAddIcon} strokeWidth={2} />
-            New project
+            {t("components.newProject")}
           </DropdownMenuItem>
           <DropdownMenuLabel>Recents</DropdownMenuLabel>
           {recentProjects.length > 0 ? (
@@ -7453,9 +7452,7 @@ const ComposerToolsMenu: FC<{
               </DropdownMenuItem>
             ))
           ) : (
-            <DropdownMenuItem disabled={true}>
-              No recent projects
-            </DropdownMenuItem>
+            <DropdownMenuItem disabled={true}>{t("components.noRecentProjects")}</DropdownMenuItem>
           )}
         </DropdownMenuSubContent>
       </DropdownMenuSub>
@@ -7482,8 +7479,8 @@ const ComposerToolsMenu: FC<{
       <DropdownMenuTrigger asChild={true}>
         <button
           type="button"
-          aria-label="Tools and attachments"
-          data-pill-label="Add files and more"
+          aria-label={t("components.toolsAndAttachments")}
+          data-pill-label={t("components.addFilesAndMore")}
           className="unsloth-composer-plus"
           data-tour="chat-plus-menu"
         >
@@ -7603,7 +7600,7 @@ const ComposerToolsMenu: FC<{
               onSelect={() => { libraryPickerRequested.current = true; }}
             >
               <HugeiconsIcon icon={Attachment01Icon} strokeWidth={2} />
-              Attach from Library
+              {t("components.attachFromLibrary")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             {overflowPlusItems.map((id) => (
@@ -7874,14 +7871,14 @@ const ComposerRightControls: FC<{
         <AuiIf condition={({ thread }) => !thread.isRunning}>
           {queueEntry?.paused && queueDisabled ? (
             <TooltipIconButton
-              tooltip="Resume queue"
+              tooltip={t("components.resumeQueue")}
               side="bottom"
               type="button"
               variant="primary"
               size="icon"
               onClick={onResumeClick}
               className="aui-composer-send ml-1.5 size-9 rounded-full"
-              aria-label="Resume queue"
+              aria-label={t("components.resumeQueue")}
             >
               <QueueResumeIcon className="composer-resume-glyph size-4" />
             </TooltipIconButton>
@@ -7891,7 +7888,7 @@ const ComposerRightControls: FC<{
               variant="primary"
               size="icon"
               className="aui-composer-cancel ml-1.5 size-9 rounded-full"
-              aria-label="Stop queued message"
+              aria-label={t("components.stopQueuedMessage")}
               onClick={stop}
             >
               <HugeiconsIcon icon={StopIcon} className="composer-glyph-snap size-3.5 fill-current" />
@@ -7942,7 +7939,7 @@ const ComposerRightControls: FC<{
                   variant="primary"
                   size="icon"
                   className="aui-composer-cancel size-9 rounded-full"
-                  aria-label="Stop generating"
+                  aria-label={t("components.stopGenerating")}
                   // Cancel only ends the reply; handlePromptQueueRunState then
                   // dispatches the next queued prompt. stop() ends the run.
                   onClick={stop}
@@ -8280,6 +8277,7 @@ const ContinueMessageBar: FC = () => {
 };
 
 const ContinueMessageBarForLastMessage: FC = () => {
+  const t = useT();
   const aui = useAui();
   const { messageId, reason, canResume, resumedChars, startContinuation } =
     useContinuation();
@@ -8371,9 +8369,7 @@ const ContinueMessageBarForLastMessage: FC = () => {
     // The run starts this tick; showing the bar would flash an already-answered question.
     return (
       <div className="aui-continue-bar mt-2 flex items-center gap-2 rounded-lg border border-border/70 bg-muted/50 p-2.5 text-sm text-muted-foreground">
-        <Loader2Icon className="size-3.5 animate-spin" strokeWidth={1.75} />
-        Continuing automatically.
-      </div>
+        <Loader2Icon className="size-3.5 animate-spin" strokeWidth={1.75} />{t("components.continuingAutomatically")}</div>
     );
   }
 
@@ -8515,6 +8511,7 @@ const ResearchMessageRunIdContext = createContext<string | null>(null);
 
 /** Edits use <THINK> and <TOOL> tags in a plain textarea while preserving tool-call metadata. */
 const AssistantMessage: FC = () => {
+  const t = useT();
   const aui = useAui();
   const focusReveal = useActionBarFocusReveal();
   const replyRef = focusReveal.ref;
@@ -8677,7 +8674,7 @@ const AssistantMessage: FC = () => {
       <span
         className="aui-assistant-reveal-sentinel"
         tabIndex={0}
-        aria-label="Message actions"
+        aria-label={t("components.messageActions")}
       />
       </MessagePrimitive.Root>
     </ResearchMessageRunIdContext.Provider>
@@ -8799,12 +8796,13 @@ const ForkChatShortcut: FC = () => {
 };
 
 const ForkMessageButton: FC = () => {
+  const t = useT();
   const messageId = useAuiState(({ message }) => message.id);
   const { forkMessage, forkDisabled } = useForkMessageAction(messageId);
 
   return (
     <TooltipIconButton
-      tooltip="Fork from here"
+      tooltip={t("components.forkFromHere")}
       disabled={forkDisabled}
       onClick={forkMessage}
     >
@@ -9034,6 +9032,7 @@ const CopyButton: FC = () => {
 };
 
 const EditAssistantMessageButton: FC = () => {
+  const t = useT();
   const messageId = useAuiState(({ message }) => message.id);
   const researchRunId = useResearchMessageRunId();
   const isRunning = useAuiState(({ thread }) => thread.isRunning);
@@ -9044,7 +9043,7 @@ const EditAssistantMessageButton: FC = () => {
 
   return (
     <TooltipIconButton
-      tooltip="Edit response"
+      tooltip={t("components.editResponse")}
       disabled={isRunning || researchActive}
       onClick={() => setEditingId(messageId)}
     >
@@ -9066,6 +9065,7 @@ const ContinueResponseMenuItem: FC = () => {
 };
 
 const ContinueResponseMenuItemForLastMessage: FC = () => {
+  const t = useT();
   const { messageId, reason, completed, canResume, startContinuation } =
     useContinuation();
   const editing = useChatRuntimeStore((s) => s.editingMessageId === messageId);
@@ -9083,9 +9083,7 @@ const ContinueResponseMenuItemForLastMessage: FC = () => {
       }}
       className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50"
     >
-      <HugeiconsIcon icon={ContinueArrowIcon} strokeWidth={1.75} className="size-icon" />
-      Continue response
-    </ActionBarMorePrimitive.Item>
+      <HugeiconsIcon icon={ContinueArrowIcon} strokeWidth={1.75} className="size-icon" />{t("components.continueResponse")}</ActionBarMorePrimitive.Item>
   );
 };
 
@@ -9127,6 +9125,7 @@ async function exportMessageMarkdown(content: string): Promise<void> {
   }
 }
 const AssistantActionBar: FC = () => {
+  const t = useT();
   const aui = useAui();
   const moreMenuTriggerRef = useRef<HTMLButtonElement>(null);
   // Not built on DropdownMenuContent, so clear the titlebar and cap the height here.
@@ -9162,7 +9161,7 @@ const AssistantActionBar: FC = () => {
         {ttsEnabled && (
           <MessagePrimitive.If speaking={false}>
             <ActionBarPrimitive.Speak asChild={true}>
-              <TooltipIconButton tooltip="Read aloud" aria-label="Read aloud">
+              <TooltipIconButton tooltip="Read aloud" aria-label={t("components.readAloud")}>
                 <HugeiconsIcon icon={ReadAloudIcon} strokeWidth={1.75} className="size-icon" />
               </TooltipIconButton>
             </ActionBarPrimitive.Speak>
@@ -9172,8 +9171,8 @@ const AssistantActionBar: FC = () => {
         <MessagePrimitive.If speaking={true}>
           <ActionBarPrimitive.StopSpeaking asChild={true}>
             <TooltipIconButton
-              tooltip="Stop reading"
-              aria-label="Stop reading"
+              tooltip={t("components.stopReading")}
+              aria-label={t("components.stopReading")}
               className="text-destructive"
             >
               <HugeiconsIcon icon={VolumeMute02Icon} strokeWidth={1.75} className="size-icon" />
@@ -9219,9 +9218,7 @@ const AssistantActionBar: FC = () => {
                     icon={Download01Icon}
                     strokeWidth={1.75}
                     className="size-icon"
-                  />
-                  Export as markdown
-                </ActionBarMorePrimitive.Item>
+                  />{t("components.exportAsMarkdown")}</ActionBarMorePrimitive.Item>
               </ActionBarPrimitive.ExportMarkdown>
               {activeProjectId && (
                 <ActionBarMorePrimitive.Item
@@ -9266,9 +9263,7 @@ const AssistantActionBar: FC = () => {
                     icon={FolderAttachmentIcon}
                     strokeWidth={1.75}
                     className="size-icon"
-                  />
-                  Save to project sources
-                </ActionBarMorePrimitive.Item>
+                  />{t("components.saveToProjectSources")}</ActionBarMorePrimitive.Item>
               )}
               <BookmarkTurnMenuItem className="aui-action-bar-more-item flex cursor-pointer select-none items-center gap-2 rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground" />
             </div>
@@ -9345,6 +9340,7 @@ const ScheduledTaskSource: FC = () => {
 const shownPrompts = new Set<string>();
 
 const UserMessage: FC = () => {
+  const t = useT();
   const focusReveal = useActionBarFocusReveal();
   const id = useAuiState(({ message }) => message.id);
   const [arriving] = useState(() => !shownPrompts.has(id));
@@ -9395,7 +9391,7 @@ const UserMessage: FC = () => {
       <span
         className="aui-user-reveal-sentinel"
         tabIndex={0}
-        aria-label="Message actions"
+        aria-label={t("components.messageActions")}
       />
     </MessagePrimitive.Root>
   );

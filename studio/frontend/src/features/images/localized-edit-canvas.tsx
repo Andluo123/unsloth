@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import type { LocalizedEditMode } from "./api";
+import { useT } from "@/i18n";
 import { ANNOTATION_COLORS, TRANSPARENCY_CHECKER } from "./edit-conditioning";
 import type { AppliedMask } from "./lib/mask-from-text";
 import { applyMaskToLayer } from "./mask-apply";
@@ -34,6 +35,7 @@ export function LocalizedEditCanvas({
   /** A "Mask from text" result for the paint and mask modes; each new key is drawn into the layer once. */
   applyMask?: AppliedMask | null;
 }) {
+  const t = useT();
   const dispRef = useRef<HTMLCanvasElement | null>(null);
   const layerRef = useRef<HTMLCanvasElement | null>(null);
   const dims = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
@@ -211,7 +213,7 @@ export function LocalizedEditCanvas({
     >
       <img
         src={image}
-        alt="Edit source"
+        alt={t("images.editSource")}
         className="block w-full select-none"
         draggable={false}
       />

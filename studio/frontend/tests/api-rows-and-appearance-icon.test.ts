@@ -36,7 +36,7 @@ test("served-model facts hug their content with one gap, icons sized from their 
   assert.match(page, /className="size-\[1em\] shrink-0 text-muted-foreground"/);
   assert.match(
     page,
-    /<Fact label="Total time, average per request" icon=\{Clock01Icon\}>/,
+    /<Fact label=\{t\("api-monitor.totalTimeAveragePerRequest"\)\} icon=\{Clock01Icon\}>/,
   );
   assert.doesNotMatch(page, /Timer01Icon/);
   assert.match(

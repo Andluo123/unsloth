@@ -8,6 +8,7 @@ import {
   useAuiState,
 } from "@assistant-ui/react";
 import { partsHaveNonEmptyText } from "@/components/assistant-ui/message-derived";
+import { useT } from "@/i18n";
 import { LibrariesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Spinner } from "@/components/ui/spinner";
@@ -52,6 +53,7 @@ export function CitationBadge({
   /** Every page cited from this document, when the badge stands for all of them. */
   pages?: readonly number[];
 }) {
+  const t = useT();
   const label = citationLabel(citation, pages);
   const { documentId, filename } = citation;
   const clickable = Boolean(documentId);
@@ -106,6 +108,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
   status,
   toolCallId,
 }) => {
+  const t = useT();
   const query = toolArgText((args as { query?: unknown })?.query);
   const isRunning = isToolCallRunning(status);
 
@@ -157,7 +160,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
               {query ? (
                 <>Searching documents for &ldquo;{query}&rdquo;&hellip;</>
               ) : (
-                <>Searching documents&hellip;</>
+                <>{t("components.searchingDocuments")}</>
               )}
             </span>
           </div>
@@ -214,7 +217,7 @@ const KnowledgeBaseToolUIImpl: ToolCallMessagePartComponent = ({
                 {resultText}
               </ScrollPane>
             ) : (
-              <div>No matching passages.</div>
+              <div>{t("components.noMatchingPassages")}</div>
             )}
             {query.length > QUERY_INLINE_MAX ? (
               <ScrollPane

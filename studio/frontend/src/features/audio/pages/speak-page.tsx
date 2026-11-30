@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ComponentProps } from "react";
+import { useT } from "@/i18n";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ParamSlider } from "@/features/chat";
@@ -35,6 +36,7 @@ export function SpeakConnectionRail({
   setSpeed: (value: number) => void;
   disabled: boolean;
 }) {
+  const t = useT();
   return (
     <>
       <Field
@@ -47,14 +49,14 @@ export function SpeakConnectionRail({
           id="audio-prompt"
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="Type the sentence to speak…"
+          placeholder={t("audio.typeTheSentenceToSpeak")}
           className="min-h-28"
         />
       </Field>
       <Field
         label="Voice"
         htmlFor="audio-connection-voice"
-        hint="A voice the connection offers. Empty uses alloy."
+        hint={t("audio.aVoiceTheConnectionOffers")}
       >
         <Input
           id="audio-connection-voice"
@@ -64,15 +66,15 @@ export function SpeakConnectionRail({
         />
       </Field>
       <Field
-        label="Style instructions"
+        label={t("audio.styleInstructions")}
         htmlFor="audio-instructions"
-        hint="Optional. Sent to models that take instructions; others ignore them."
+        hint={t("audio.optionalSentToModelsThat")}
       >
         <Textarea
           id="audio-instructions"
           value={instructions}
           onChange={(event) => setInstructions(event.target.value)}
-          placeholder="Warm, measured delivery with a calm conversational tone…"
+          placeholder={t("audio.warmMeasuredDeliveryWithA")}
           className="min-h-24"
         />
       </Field>
@@ -101,6 +103,7 @@ export function SpeakOutput(
     onPickModel?: (id: string) => void;
   },
 ) {
+  const t = useT();
   return (
     <TtsOutput
       {...props}
@@ -109,7 +112,7 @@ export function SpeakOutput(
           <RecommendedModelPicks models={recommendedModels} onPick={onPickModel} />
         )
       }
-      emptyTitle="Generated speech will appear here"
+      emptyTitle={t("audio.generatedSpeechWillAppearHere")}
       emptyText={
         modelReady
           ? "Type a sentence and press Generate."

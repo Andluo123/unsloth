@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useT } from "@/i18n";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +74,7 @@ export interface RestyleRecipe {
 }
 
 export function VideoRestylePanel({ active, restore }: { active: boolean; restore: RestyleRecipe | null }) {
+  const t = useT();
   const [video, setVideo] = useState<File | null>(null);
   const [frames, setFrames] = useState<File[]>([]);
   const [prompt, setPrompt] = useState("");
@@ -331,7 +333,7 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
 
         {setupView?.kind === "offer" && (
           <Alert data-testid="restyle-setup-offer">
-            <AlertTitle>Restyle is not set up yet</AlertTitle>
+            <AlertTitle>{t("video.restyleIsNotSetUp")}</AlertTitle>
             <AlertDescription className="grid gap-2">
               <span>{setupView.message}</span>
               {(setupError ?? setupView.error) && (
@@ -356,7 +358,7 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
 
         {setupView?.kind === "running" && (
           <Alert data-testid="restyle-setup-progress">
-            <AlertTitle>Setting up Restyle</AlertTitle>
+            <AlertTitle>{t("video.settingUpRestyle")}</AlertTitle>
             <AlertDescription className="grid gap-2">
               <span data-testid="restyle-setup-phase">{setupView.label}</span>
               {setupView.percent != null ? <Progress value={setupView.percent} /> : <Spinner className="size-4" />}
@@ -418,19 +420,19 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
             {source ?? "No input chosen"}
           </span>
           {previewing && (
-            <span className="text-xs text-muted-foreground">Reading the clip...</span>
+            <span className="text-xs text-muted-foreground">{t("video.readingTheClip")}</span>
           )}
           {preview && (
             <div className="grid gap-1.5" data-testid="restyle-preview">
               <div className="grid grid-cols-2 gap-2">
                 <img
                   src={`data:image/jpeg;base64,${preview.frame_jpeg}`}
-                  alt="A frame of the input"
+                  alt={t("video.aFrameOfTheInput")}
                   className="w-full rounded-md bg-black"
                 />
                 <img
                   src={`data:image/jpeg;base64,${preview.edges_jpeg}`}
-                  alt="The edges the model follows for that frame"
+                  alt={t("video.theEdgesTheModelFollows")}
                   className="w-full rounded-md bg-black"
                 />
               </div>
@@ -448,7 +450,7 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
             id="restyle-prompt"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Make it a red rally car at golden hour"
+            placeholder={t("video.makeItARedRally")}
             rows={4}
             disabled={busy}
           />
@@ -563,9 +565,7 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
             </div>
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">
-            The input, its edges and the restyled clip play here side by side.
-          </p>
+          <p className="text-sm text-muted-foreground">{t("video.theInputItsEdgesAndThe")}</p>
         )}
       </div>
     </div>

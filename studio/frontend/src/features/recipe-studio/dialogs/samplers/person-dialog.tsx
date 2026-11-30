@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -23,6 +24,7 @@ export function PersonDialog({
   config,
   onUpdate,
 }: PersonDialogProps): ReactElement {
+  const t = useT();
   const localeId = `${config.id}-person-locale`;
   const sexId = `${config.id}-person-sex`;
   const ageRangeId = `${config.id}-person-age-range`;
@@ -62,7 +64,7 @@ export function PersonDialog({
             <FieldLabel
               label="Locale"
               htmlFor={localeId}
-              hint="Faker locale e.g. en_US."
+              hint={t("recipe-studio.fakerLocaleEGEn")}
             />
             <Input
               id={localeId}
@@ -77,7 +79,7 @@ export function PersonDialog({
             <FieldLabel
               label="Sex"
               htmlFor={sexId}
-              hint="Optional demographic filter."
+              hint={t("recipe-studio.optionalDemographicFilter")}
             />
             <Select
               value={config.person_sex?.trim() ? config.person_sex : "any"}
@@ -97,9 +99,9 @@ export function PersonDialog({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Age range"
+              label={t("recipe-studio.ageRange")}
               htmlFor={ageRangeId}
-              hint="Range format: min-max, e.g. 18-70."
+              hint={t("recipe-studio.rangeFormatMinMaxE")}
             />
             <Input
               id={ageRangeId}
@@ -115,7 +117,7 @@ export function PersonDialog({
             <FieldLabel
               label="City"
               htmlFor={cityId}
-              hint="Optional city bias for faker generation."
+              hint={t("recipe-studio.optionalCityBiasForFaker")}
             />
             <Input
               id={cityId}
