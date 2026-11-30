@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { TRANSLATE_LANGUAGES } from "./languages.ts";
+import { translate } from "@/i18n";
 
 const SAMPLE_CHARS = 2000;
 
@@ -120,13 +121,13 @@ const LATIN: Record<string, [ReadonlySet<string>, string, RegExp?]> = {
   ],
   es: [
     words(
-      "el la los las de que y es en un una por con no para se del está muy pero como yo tú usted su al lo son sus más ser también este fue pueden entre sobre hola gracias qué cómo",
+      translate("translate.elLaLosLasDeQue"),
     ),
     "ñ¿¡",
   ],
   pt: [
     words(
-      "o os as de que e é em um uma não do da para com está você muito mas como eu isso no na mais por ou são dos ao foi das ser sua seu ele pode à também foram tem até olá obrigado obrigada",
+      translate("translate.oOsAsDeQueE"),
     ),
     "ãõ",
   ],
@@ -144,19 +145,19 @@ const LATIN: Record<string, [ReadonlySet<string>, string, RegExp?]> = {
   ],
   tr: [
     words(
-      "bir ve bu da de için ne ile çok değil ben mi var olarak sen biz ama gibi daha en veya olan büyük ancak ya her diğer sonra şekilde bazı genellikle kadar tarafından hem ilk iyi yeni merhaba teşekkür",
+      translate("translate.birVeBuDaDeI"),
     ),
     "ğşı",
   ],
   pl: [
     words(
-      "i w z na się nie to jest że do co jak ale tak jestem mnie czy jego są od po przez lub dla oraz jako dzień dobry dziękuję",
+      translate("translate.iWZNaSiNie"),
     ),
     "łąęśźżń",
   ],
   cs: [
     words(
-      "a je se na v to že s z do jsem není co jak ale tak jsou jsme mám kde si chci by být pro od po jako nebo také děkuji ahoj",
+      translate("translate.aJeSeNaVTo"),
     ),
     "řěůčšžý",
   ],
@@ -206,7 +207,7 @@ const LATIN: Record<string, [ReadonlySet<string>, string, RegExp?]> = {
   ],
   ig: [
     words(
-      "na nke ya ka ha m ị ọ anyị unu ndị niile nile bụ dị nwere maka site ma mana ebe mgbe gị onye ihe bụla ga ike ikike ụfọdụ ahụ kwa nwee",
+      translate("translate.naNkeYaKaHaM"),
     ),
     "ịụṅ",
   ],

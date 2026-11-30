@@ -81,7 +81,7 @@ import {
 } from "@/features/chat/open-document-accept";
 import { useNativeFileDrop } from "@/features/native-intents";
 import { extractDocumentText } from "@/features/rag/api/rag-api";
-import { type TranslationKey, useLocale, useT } from "@/i18n";
+import { translate, type TranslationKey, useLocale, useT } from "@/i18n";
 import { ReadAloudIcon } from "@/lib/action-bar-icons";
 import {
   AUDIO_ACCEPT_EXTENSIONS,
@@ -1657,7 +1657,7 @@ export function TranslatePage() {
     );
   };
 
-  const shortcut = `${IS_MAC ? "⌘" : "Ctrl"}+Enter`;
+  const shortcut = `${IS_MAC ? "⌘" : t("app.ctrl")}+Enter`;
   const runStatus = useRunStatusText(phase, runModelLabel);
   const [confirmDownload, setConfirmDownload] = useState<
     (typeof DEDICATED_TRANSLATE_MODELS)[number] | null
@@ -1778,7 +1778,7 @@ export function TranslatePage() {
                   onChange={(event) => setSource(event.target.value)}
                   onKeyDown={(event) => {
                     if (
-                      event.key === "Enter" &&
+                      event.key === translate("components.enter") &&
                       (event.metaKey || event.ctrlKey) &&
                       !busy
                     ) {

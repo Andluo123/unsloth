@@ -4,7 +4,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import {
   type OpenAIAutoSwitchSettings,
@@ -33,7 +33,7 @@ export const parseIdleSeconds = (draft: string): number | null => {
 const saveOnEnter =
   (save: () => void, disabled: boolean) =>
   (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter" && !event.nativeEvent.isComposing && !disabled) {
+    if (event.key === translate("components.enter") && !event.nativeEvent.isComposing && !disabled) {
       save();
     }
   };

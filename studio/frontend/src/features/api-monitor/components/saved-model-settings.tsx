@@ -260,7 +260,6 @@ export function SavedModelSettingsPanel(): ReactElement {
             );
           })}
         </ul>
-      )}
-    </section>
+      )}{t("apiMonitor.forgetting")}</section>
   );
 }

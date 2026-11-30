@@ -60,7 +60,7 @@ function AutoSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value={AUTO}>Auto</SelectItem>
+        <SelectItem value={AUTO}>{t("settings.sandbox.memoryAuto")}</SelectItem>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
             {option.label}

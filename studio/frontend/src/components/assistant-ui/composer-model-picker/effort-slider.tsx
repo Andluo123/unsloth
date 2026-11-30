@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 import type { SliderLevel } from "./picker-model";
+import { translate } from "@/i18n";
 
 const H = 18;
 const KNOB = 24;
@@ -92,7 +93,7 @@ export function EffortSlider({
       next = Math.max(0, selected - 1);
     } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       next = Math.min(count - 1, selected + 1);
-    } else if (event.key === "Home") {
+    } else if (event.key === translate("assistantUi.home")) {
       next = 0;
     } else if (event.key === "End") {
       next = count - 1;

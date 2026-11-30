@@ -12,6 +12,7 @@ import { MODAL_SURFACE, useMergedRefs, useSurfaceRef } from "@/lib/surface-regis
 import { cn } from "@/lib/utils";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useT } from "@/i18n";
 
 // The desktop titlebar paints at z-70, so a fixed sheet starts below it; 0px in browser/macOS.
 const VIEWPORT_TOP_EDGE =
@@ -37,11 +38,12 @@ function SheetClose({
 }
 
 function SheetCloseButton({ className }: { className?: string }) {
+  const t = useT();
   return (
     <SheetPrimitive.Close data-slot="sheet-close" asChild={true}>
       <Button variant="ghost" className={className} size="icon-sm">
         <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-        <span className="sr-only">Close</span>
+        <span className="sr-only">{t("imageViewer.close")}</span>
       </Button>
     </SheetPrimitive.Close>
   );

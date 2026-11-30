@@ -619,8 +619,7 @@ export function DatasetPreviewDialog({
                 <MetaRow
                   label="Columns"
                   value={
-                    <span className="flex items-center gap-1.5 flex-wrap">
-                      {columns.map((col) => (
+                    <span className="flex items-center gap-1.5 flex-wrap">{t("studio.dataset.columns")}{columns.map((col) => (
                         <Badge
                           key={col}
                           variant="outline"

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { TranscriptProgress } from "./transcript-stream";
 import "./transcription-progress.css";
+import { useT } from "@/i18n";
 
 // audio.cpp reports no progress numbers, so the server says which step it is on instead.
 const PHASE_LABELS: Record<NonNullable<TranscriptProgress["phase"]>, string> = {
@@ -26,6 +27,7 @@ export function TranscriptionProgress({
   progress: TranscriptProgress | null;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (finishedAt !== null) return;
@@ -63,7 +65,7 @@ export function TranscriptionProgress({
               : progress?.phase
                 ? PHASE_LABELS[progress.phase]
                 : "Transcribing…"
-            : "Elapsed"}
+            : t("audio.elapsed")}
         </span>
         <span className="font-mono tabular-nums" aria-label={`Elapsed time ${elapsed}`}>
           {elapsed}
@@ -75,9 +77,7 @@ export function TranscriptionProgress({
             className="ml-auto"
             onClick={onCancel}
             disabled={stopping}
-          >
-            Cancel
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
         )}
       </div>
       {running && progress?.text && (

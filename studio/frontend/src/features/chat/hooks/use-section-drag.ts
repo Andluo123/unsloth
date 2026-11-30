@@ -17,6 +17,7 @@ import {
   scrollerOf,
   sidebarOf,
 } from "./use-sidebar-drag.ts";
+import { translate } from "@/i18n";
 
 export const SECTION_ATTR = "data-sidebar-section";
 export const SECTION_DRAGGING_ATTR = "data-section-dragging";
@@ -346,7 +347,7 @@ export function useSectionDrag(
     }
 
     function onKey(keyEvent: KeyboardEvent) {
-      if (keyEvent.key !== "Escape" || escaped) return;
+      if (keyEvent.key !== translate("components.escape") || escaped) return;
       if (!started) {
         detach();
         return;

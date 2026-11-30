@@ -7,7 +7,7 @@ import {
   rememberSdxlCheckpoints,
 } from "../lib/sdxl-checkpoints";
 import { imageCheckpointSelection, type ImageCheckpointFile } from "../download-manager/required-assets";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useHubDownloadPlan, useHubQueue } from "../download-manager/use-hub-download-queue";
 import { HubPlanProgress } from "../download-manager/hub-plan-progress";
 import { useRequiredAssetsDownload, type AssetRuntime } from "./use-required-assets-download";
@@ -48,10 +48,10 @@ import {
 } from "./use-download-card-state";
 
 function formatModelLabel(modelFormat?: ModelInventoryFormat | null): string {
-  if (modelFormat === "adapter") return "Adapter";
-  if (modelFormat === "checkpoint") return "Checkpoint";
-  if (!modelFormat || modelFormat === "safetensors") return "Safetensors";
-  return "Model";
+  if (modelFormat === "adapter") return translate("chat.adapter");
+  if (modelFormat === "checkpoint") return translate("studio.wizard.checkpointLabel");
+  if (!modelFormat || modelFormat === "safetensors") return translate("assistantUi.safetensors");
+  return translate("settings.voice.dictation.customModelLabel");
 }
 
 function formatModelTone(

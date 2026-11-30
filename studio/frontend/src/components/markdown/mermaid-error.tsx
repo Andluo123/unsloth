@@ -25,9 +25,7 @@ export function MermaidError({
         type="button"
         onClick={retry}
         className="btn-fill mt-2 rounded-full px-2 py-1 text-xs "
-      >
-        Retry
-      </button>
+      >{t("sandboxSetup.retry")}</button>
     </div>
   );
 }

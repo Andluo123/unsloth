@@ -83,7 +83,7 @@ export function ViewportControls({
         size="icon"
         className={RECIPE_FLOATING_ICON_BUTTON_CLASS}
         onClick={onToggleMaximize}
-        aria-label={maximized ? "Exit full view" : "Expand to full view"}
+        aria-label={maximized ? t("browser.fullView.exit") : "Expand to full view"}
       >
         {maximized ? (
           <HugeiconsIcon icon={ContractArrowsIcon} className="size-4" />

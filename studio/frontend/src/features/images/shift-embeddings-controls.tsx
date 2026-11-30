@@ -67,11 +67,11 @@ export function ShiftField({
     return (
       <div className="flex flex-col gap-1.5 pt-2">
         <Label
-          label="Shift"
+          label={t("app.shift")}
           hint={t("images.movesDenoisingEffortTowardThe")}
         />
         <NumberBox
-          ariaLabel="Shift"
+          ariaLabel={t("app.shift")}
           value={value.shift}
           placeholder={control.shift != null ? `Model default (${roundShift(control.shift)})` : "Model default"}
           exclusiveMin

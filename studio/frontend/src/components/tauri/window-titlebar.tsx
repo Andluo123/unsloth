@@ -656,26 +656,26 @@ export function WindowTitlebar({
             aria-hidden="true"
             className="modal-pe-live pointer-events-auto fixed inset-x-2 top-0 h-1 cursor-n-resize"
             style={{ zIndex: Z_LAYER.WINDOW_RESIZE_EDGE }}
-            onPointerDown={handleResizePointerDown("North")}
+            onPointerDown={handleResizePointerDown(t("tauri.north"))}
           />
           {/* resize grips stay above dialogs and notifications. */}
           <div
             aria-hidden="true"
             className="modal-pe-live pointer-events-auto fixed inset-x-2 bottom-0 h-1 cursor-s-resize"
             style={{ zIndex: Z_LAYER.WINDOW_RESIZE_EDGE }}
-            onPointerDown={handleResizePointerDown("South")}
+            onPointerDown={handleResizePointerDown(t("tauri.south"))}
           />
           <div
             aria-hidden="true"
             className="modal-pe-live pointer-events-auto fixed inset-y-2 left-0 w-1 cursor-w-resize"
             style={{ zIndex: Z_LAYER.WINDOW_RESIZE_EDGE }}
-            onPointerDown={handleResizePointerDown("West")}
+            onPointerDown={handleResizePointerDown(t("tauri.west"))}
           />
           <div
             aria-hidden="true"
             className="modal-pe-live pointer-events-auto fixed inset-y-2 right-0 w-1 cursor-e-resize"
             style={{ zIndex: Z_LAYER.WINDOW_RESIZE_EDGE }}
-            onPointerDown={handleResizePointerDown("East")}
+            onPointerDown={handleResizePointerDown(t("tauri.east"))}
           />
           <div
             aria-hidden="true"

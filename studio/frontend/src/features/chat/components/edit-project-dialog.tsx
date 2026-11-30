@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useEffect, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -111,9 +111,7 @@ function ProjectMcpServers({
 
   return (
     <fieldset disabled={disabled} className="flex flex-col gap-1.5">
-      <legend className="text-ui-15 font-medium text-foreground">
-        MCP servers
-      </legend>
+      <legend className="text-ui-15 font-medium text-foreground">{t("settings.keyboardShortcuts.actions.openMcpServers.label")}</legend>
       <label className="flex items-center gap-2 text-ui-13">
         <Checkbox
           checked={value !== null}
@@ -295,7 +293,7 @@ export function EditProjectDialog({
                 e.stopPropagation();
                 return;
               }
-              if (e.key === "Enter") {
+              if (e.key === translate("components.enter")) {
                 e.preventDefault();
                 // The chord would reach the dialog's handler too and save twice.
                 e.stopPropagation();
@@ -314,9 +312,7 @@ export function EditProjectDialog({
           <label
             htmlFor="edit-project-instructions"
             className="text-ui-15 font-medium text-foreground"
-          >
-            Instructions
-          </label>
+          >{t("skills.instructionsLabel")}</label>
           <p className="text-ui-13 text-muted-foreground">{t("chat.sentWithEveryChatInThis")}</p>
           <Textarea
             id="edit-project-instructions"
@@ -362,24 +358,20 @@ export function EditProjectDialog({
               onOpenChange(false);
               onDelete(project);
             }}
-          >
-            Delete project
-          </Button>
+          >{t("library.chats.menu.deleteProject")}</Button>
           <span className="flex flex-wrap gap-2">
             <Button
               type="button"
               variant="ghost"
               disabled={busy || folderBusy}
               onClick={close}
-            >
-              Cancel
-            </Button>
+            >{t("browser.agentSettings.cancel")}</Button>
             <Button
               type="button"
               onClick={() => void save()}
               disabled={busy || folderBusy || !trimmedName}
             >
-              {busy ? "Saving…" : "Save"}
+              {busy ? "Saving…" : t("browser.downloadPrompt.save")}
             </Button>
           </span>
         </DialogFooter>

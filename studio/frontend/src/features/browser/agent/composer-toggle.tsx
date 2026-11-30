@@ -20,6 +20,7 @@ export function useBrowserAgentDisabled(): boolean {
 }
 
 export function BrowserAgentMenuItem() {
+  const t = useT();
   const disabled = useBrowserAgentDisabled();
   const enabled = useBrowserAgentStore((state) => state.enabled);
   const on = enabled && !disabled;
@@ -29,9 +30,7 @@ export function BrowserAgentMenuItem() {
       className={on ? "text-primary font-medium" : undefined}
       onSelect={() => useBrowserAgentStore.getState().setEnabled(!enabled)}
     >
-      <HugeiconsIcon icon={CursorInWindowIcon} strokeWidth={2} />
-      Browser use
-      {on ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="ml-auto" /> : null}
+      <HugeiconsIcon icon={CursorInWindowIcon} strokeWidth={2} />{t("browser.agentSettings.title")}{on ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="ml-auto" /> : null}
     </DropdownMenuItem>
   );
 }
@@ -59,7 +58,7 @@ export function BrowserAgentPill({ glyph }: { glyph: (icon: ReactNode) => ReactN
           strokeWidth={2}
         />,
       )}
-      <span>Browser</span>
+      <span>{t("browser.title")}</span>
     </button>
   );
 }

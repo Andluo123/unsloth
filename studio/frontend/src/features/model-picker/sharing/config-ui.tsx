@@ -16,6 +16,7 @@ import {
 import { scheduleRunConfigImport } from "./import-config";
 import { type RunConfigImport, runConfigInbox } from "./inbox";
 import { ShareRunConfigDialog } from "./share-dialog";
+import { useT } from "@/i18n";
 
 export function SharedRunConfigActions({
   target,
@@ -129,6 +130,7 @@ export function SharedRunConfigReview({
   remember?: boolean;
   hasSavedSettings?: boolean;
 }) {
+  const t = useT();
   if (!imported) {
     return null;
   }
@@ -183,8 +185,7 @@ export function SharedRunConfigReview({
                 </dd>
                 {JSON.stringify(config[key]) !==
                   JSON.stringify(currentConfig[key]) && (
-                  <dd className="col-span-2 min-w-0 whitespace-pre-wrap text-ui-11 leading-relaxed text-muted-foreground/80 [overflow-wrap:anywhere]">
-                    Requested {formatSharedConfigValue(key, config)}, adjusted
+                  <dd className="col-span-2 min-w-0 whitespace-pre-wrap text-ui-11 leading-relaxed text-muted-foreground/80 [overflow-wrap:anywhere]">{t("assistantUi.requested")}{formatSharedConfigValue(key, config)}, adjusted
                     for this device or model.
                   </dd>
                 )}

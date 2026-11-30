@@ -28,7 +28,7 @@ import {
   trainedRowCount,
 } from "@/features/training/lib/step-guidance";
 import { useTrainingParallelStore } from "@/features/training/stores/training-parallel-store";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useRef, useState } from "react";
@@ -412,7 +412,7 @@ export function ParamsSection({
                       setContextInput(String(store.contextLength));
                     }}
                     onKeyDown={(event) => {
-                      if (event.key !== "Enter") {
+                      if (event.key !== translate("components.enter")) {
                         return;
                       }
                       const value = trySetContextLength(contextInput);

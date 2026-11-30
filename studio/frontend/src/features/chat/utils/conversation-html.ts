@@ -6,6 +6,7 @@ import {
   type ConversationMarkdownMessage,
   roleLabel,
 } from "./conversation-markdown.ts";
+import { translate } from "@/i18n";
 
 export {
   CONVERSATION_HTML_EXTENSION,
@@ -169,7 +170,7 @@ export function buildConversationHtmlDocument(
   exportedAt: Date = new Date(),
 ): string {
   const safeTitle = escapeHtml(
-    title.replace(/\s+/g, " ").trim() || "Conversation",
+    title.replace(/\s+/g, " ").trim() || translate("chat.conversation"),
   );
   return `<!doctype html>
 <html>

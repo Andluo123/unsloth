@@ -8,6 +8,7 @@ import { Settings01Icon } from "@/lib/hugeicons-derived";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
 export function AdvancedDisclosure({
   open,
@@ -29,6 +30,7 @@ export function AdvancedDisclosure({
   description?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div
       className={cn(
@@ -49,9 +51,7 @@ export function AdvancedDisclosure({
           icon={Settings01Icon}
           className="size-3.5 shrink-0 text-muted-foreground"
         />
-        <span className="min-w-0 flex-1 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">
-          Advanced
-        </span>
+        <span className="min-w-0 flex-1 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">{t("settings.general.mlWarmup.advanced")}</span>
         <HugeiconsIcon
           icon={ChevronDownStandardIcon}
           className={cn(

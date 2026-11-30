@@ -4,7 +4,7 @@
 import { ChevronLeftStandardIcon } from "@/lib/chevron-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
   PlusSignIcon,
@@ -106,7 +106,7 @@ export function DictationDictionaryView({ onBack }: { onBack: () => void }) {
             value={newEntry}
             onChange={(e) => setNewEntry(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === translate("components.enter")) {
                 e.preventDefault();
                 handleAddEntry();
               }

@@ -16,7 +16,7 @@ import {
   acquireDragOverlay,
   releaseDragOverlay,
 } from "@/components/ui/panel-drag-overlay";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import {
   SPLIT_LIST_MIN_PX,
@@ -195,7 +195,7 @@ export function HubSplitDivider({
     if (next !== null) {
       event.preventDefault();
       onWidthChange(next);
-    } else if (event.key === "Home") {
+    } else if (event.key === translate("assistantUi.home")) {
       event.preventDefault();
       onWidthChange(null);
     }

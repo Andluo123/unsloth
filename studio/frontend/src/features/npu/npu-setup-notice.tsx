@@ -59,7 +59,7 @@ function NpuEnableCard({ catalog }: { catalog: NpuCatalog }) {
   const { status, enabling, enable } = catalog;
   const action =
     status.state === "failed"
-      ? "Try again"
+      ? t("browser.error.retry")
       : status.runtime_installed
         ? "Start NPU runtime"
         : "Enable NPU";

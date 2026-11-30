@@ -5,6 +5,7 @@
 // shows the wait, then hands over to the generate-progress poll once the job renders.
 
 import type { VideoGenerateProgress, VideoQueueJob } from "./api";
+import { translate } from "@/i18n";
 
 export const VIDEO_QUEUE_POLL_MS = 2000;
 
@@ -16,7 +17,7 @@ export interface QueuedVideo {
 
 /** "Queued #2, about 3 min"; the ETA part is dropped when unknown. */
 export function queuedVideoLabel(position: number | null, etaSeconds: number | null): string {
-  const head = position != null && position > 0 ? `Queued #${position}` : "Queued";
+  const head = position != null && position > 0 ? `Queued #${position}` : translate("components.queued");
   if (etaSeconds == null || !Number.isFinite(etaSeconds) || etaSeconds < 0) return head;
   if (etaSeconds < 60) return `${head}, less than a minute`;
   return `${head}, about ${Math.ceil(etaSeconds / 60)} min`;

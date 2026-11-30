@@ -9,7 +9,7 @@ import { openOnboarding } from "@/features/onboarding/store";
 import { removeTrainingUnloadGuard } from "@/features/training";
 import { hardwareGpuMemoryGb } from "@/hooks/gpu-vram";
 import { type HardwareInfo, useHardwareInfo } from "@/hooks/use-hardware-info";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import {
   ArrowUpRight01Icon,
@@ -66,7 +66,7 @@ async function fetchInstallSource(): Promise<UpdateInstallSource> {
 
   try {
     const headers = new Headers();
-    headers.set("Authorization", `Bearer ${token}`);
+    headers.set(translate("audio.authorization"), `Bearer ${token}`);
     const res = await fetch(apiUrl("/api/studio/install-source"), { headers });
     if (!res.ok) {
       return "unknown";

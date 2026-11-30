@@ -6,6 +6,7 @@
 
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
+import { useT } from "@/i18n";
 
 export const DEFAULT_HF_ENDPOINT = "https://huggingface.co";
 export const DEFAULT_DATASETS_SERVER = "https://datasets-server.huggingface.co";
@@ -223,7 +224,8 @@ export function useHubSource(): HubSource {
 }
 
 export function useHubName(): string {
-  return useHubSource() === "modelscope" ? "ModelScope" : "Hugging Face";
+  const t = useT();
+  return useHubSource() === "modelscope" ? "ModelScope" : t("picker.huggingFace");
 }
 
 /** Hugging Face repos only: a ModelScope id would get another dataset's data. */

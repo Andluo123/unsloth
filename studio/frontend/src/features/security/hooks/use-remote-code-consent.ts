@@ -7,6 +7,7 @@ import {
 } from "../api/remote-code-api";
 import { useRemoteCodeConsentDialogStore } from "../stores/remote-code-consent-dialog-store";
 import type { RemoteCodeScan } from "../types";
+import { translate } from "@/i18n";
 
 interface ConfirmArgs {
   modelName: string;
@@ -44,7 +45,7 @@ export async function confirmRemoteCodeIfNeeded({
     }
     scan = {
       blockCause: null,
-      blockSource: "Hugging Face",
+      blockSource: translate("picker.huggingFace"),
       blockTarget: null,
       requiresTrustRemoteCode: Boolean(requiresTrustRemoteCode),
       approvable: true,

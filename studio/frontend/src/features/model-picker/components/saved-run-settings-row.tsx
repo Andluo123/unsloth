@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -106,7 +106,7 @@ export function RunSettingsPicker({
     // Window capture runs before Radix's document listener, which then skips the prevented Escape.
     const keepPanel = (event: KeyboardEvent) => {
       if (
-        event.key === "Escape" &&
+        event.key === translate("components.escape") &&
         event.target instanceof Element &&
         event.target.closest("[data-run-settings-name]")
       ) {
@@ -134,10 +134,10 @@ export function RunSettingsPicker({
             onNamingChange({ ...naming, name: event.target.value })
           }
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            if (event.key === translate("components.enter")) {
               event.preventDefault();
               onNamingSubmit();
-            } else if (event.key === "Escape") {
+            } else if (event.key === translate("components.escape")) {
               event.preventDefault();
               event.stopPropagation();
               onNamingChange(null);

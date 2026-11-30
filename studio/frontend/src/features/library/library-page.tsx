@@ -20,7 +20,7 @@ import {
 import { getAuthSessionEpoch } from "@/features/auth";
 import { rangeBetween } from "@/features/chat";
 import { isMacPlatform, useSettingsDialogStore } from "@/features/settings";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { toast } from "@/lib/toast";
 import {
@@ -721,7 +721,7 @@ function LibraryView({
         if (orderedKeys.length === 0) return;
         event.preventDefault();
         setSelection(new Set(orderedKeys));
-      } else if (event.key === "Escape" && selecting) {
+      } else if (event.key === translate("components.escape") && selecting) {
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         setSelection(new Set());
       }

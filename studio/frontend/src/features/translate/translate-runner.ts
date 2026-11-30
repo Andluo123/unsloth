@@ -62,6 +62,7 @@ import {
   splitForTranslation,
   stripLeadingReasoning,
 } from "./translate-text";
+import { translate } from "@/i18n";
 
 export type TranslateRunErrorCode =
   | "noChatModel"
@@ -186,7 +187,7 @@ async function downloadModel(
 ): Promise<void> {
   const prepared = await prepareHfTokenForUse(hfToken);
   signal.throwIfAborted();
-  if (!prepared.proceed) throw new DOMException("Aborted", "AbortError");
+  if (!prepared.proceed) throw new DOMException(translate("audio.aborted"), "AbortError");
 
   const kind = DOWNLOAD_KIND.MODEL;
   const jobKey = jobKeyOf(kind, model.repo, model.variant);
@@ -214,7 +215,7 @@ async function downloadModel(
     });
     const onAbort = () => {
       unsubscribe();
-      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+      reject(signal.reason ?? new DOMException(translate("audio.aborted"), "AbortError"));
     };
     signal.addEventListener("abort", onAbort, { once: true });
   });
@@ -244,7 +245,7 @@ async function downloadModel(
       subscribeJobListeners(kind, model.repo, {
         onComplete: (variant) => ours(variant) && finish(),
         onCancelled: (variant) =>
-          ours(variant) && finish(new DOMException("Aborted", "AbortError")),
+          ours(variant) && finish(new DOMException(translate("audio.aborted"), "AbortError")),
         onError: (variant) =>
           ours(variant) && finish(new TranslateRunError("downloadFailed")),
       }),
@@ -265,7 +266,7 @@ async function downloadModel(
     // Stop means stop: the user asked for a translation, not for a model in the background.
     const onAbort = () => {
       cancelJob();
-      finish(signal.reason ?? new DOMException("Aborted", "AbortError"));
+      finish(signal.reason ?? new DOMException(translate("audio.aborted"), "AbortError"));
     };
     signal.addEventListener("abort", onAbort, { once: true });
     cleanups.push(() => signal.removeEventListener("abort", onAbort));

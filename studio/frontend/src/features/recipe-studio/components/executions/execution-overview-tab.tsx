@@ -191,8 +191,7 @@ export function ExecutionOverviewTab({
                         <TableHead>Model</TableHead>
                         <TableHead className="text-right">Input</TableHead>
                         <TableHead className="text-right">Output</TableHead>
-                      </TableRow>
-                    </TableHeader>
+                      </TableRow>{t("generationStats.timing.output")}</TableHeader>
                     <TableBody>
                       {modelUsageRows.map((usage) => (
                         <TableRow key={usage.model}>

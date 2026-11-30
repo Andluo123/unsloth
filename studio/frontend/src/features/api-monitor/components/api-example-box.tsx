@@ -69,7 +69,7 @@ export function ApiExampleBox({
       redactFromReload={hasRealKey}
       pills={
         <ExampleToggle
-          label="Language"
+          label={t("settings.appearance.language.title")}
           value={choices.language}
           options={API_EXAMPLE_LANGUAGES}
           onChange={choices.setLanguage}

@@ -6,6 +6,7 @@ import type {
   ProjectFileEntry,
   ProjectFileListing,
 } from "../api/chat-api";
+import { translate } from "@/i18n";
 
 export function joinProjectPath(parent: string, name: string): string {
   return parent ? `${parent}/${name}` : name;
@@ -24,12 +25,12 @@ export function addToChatText(path: string): string {
 }
 
 export const CHANGE_STATUS_LABELS: Record<ProjectChangeStatus, string> = {
-  modified: "Modified",
-  added: "Added",
-  deleted: "Deleted",
-  renamed: "Renamed",
-  untracked: "Untracked",
-  conflicted: "Conflicted",
+  modified: translate("library.toolbar.sortModified"),
+  added: translate("chat.added"),
+  deleted: translate("browser.pages.deleted"),
+  renamed: translate("chat.renamed"),
+  untracked: translate("chat.untracked"),
+  conflicted: translate("chat.conflicted"),
 };
 
 export type ChangeTone = "amber" | "green" | "red" | "neutral";

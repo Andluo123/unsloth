@@ -6,7 +6,7 @@ import {
   LazyImportFailure,
 } from "@/components/lazy-import-boundary";
 
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import {
   isImeComposing,
@@ -91,7 +91,7 @@ function FindBarLoading({
 
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || isImeComposing(event)) return;
+      if (event.key !== translate("components.escape") || isImeComposing(event)) return;
       if (isFindScopeBackgrounded()) return;
       if (hasOpenDismissibleSurface()) return;
       event.preventDefault();
@@ -127,7 +127,7 @@ function FindBarLoading({
         onCompositionEnd={endComposition}
         onSelect={(event) => rememberSelection(event.currentTarget)}
         onKeyDown={(event) => {
-          if (event.key !== "Enter" || isImeComposing(event.nativeEvent))
+          if (event.key !== translate("components.enter") || isImeComposing(event.nativeEvent))
             return;
           event.preventDefault();
           queueStep(event.shiftKey ? -1 : 1);

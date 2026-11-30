@@ -28,6 +28,7 @@ function ConvertToField({
   value: SamplerConfig["convert_to"];
   onValueChange: (value: ConvertTo | undefined) => void;
 }): ReactElement {
+  const t = useT();
   return (
     <Select
       value={value ?? "none"}
@@ -36,10 +37,10 @@ function ConvertToField({
       }
     >
       <SelectTrigger className="nodrag h-8 w-full text-xs">
-        <SelectValue placeholder="Convert" />
+        <SelectValue placeholder={t("settings.apiKeys.audioApi.convert")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="none">None</SelectItem>
+        <SelectItem value="none">{t("chatBackground.none")}</SelectItem>
         <SelectItem value="int">int</SelectItem>
         <SelectItem value="float">float</SelectItem>
         <SelectItem value="str">str</SelectItem>
@@ -65,7 +66,7 @@ export function InlineSampler({
             onChange={(event) => onUpdate({ low: event.target.value })}
           />
         </InlineField>
-        <InlineField label="High">
+        <InlineField label={t("settings.sandbox.levelHigh")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             type="number"
@@ -92,7 +93,7 @@ export function InlineSampler({
   if (config.sampler_type === "gaussian") {
     return (
       <div className="grid gap-3 sm:grid-cols-3">
-        <InlineField label="Mean">
+        <InlineField label={t("recipeStudio.mean")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             type="number"

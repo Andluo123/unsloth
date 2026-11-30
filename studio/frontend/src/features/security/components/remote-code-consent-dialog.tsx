@@ -190,7 +190,7 @@ export function RemoteCodeConsentDialog() {
   const blocked = scan ? !scan.approvable : false;
   const findings = scan?.findings ?? [];
   const unsafeFiles = scan?.unsafeFiles ?? [];
-  const source = scan?.blockSource ?? "Hugging Face";
+  const source = scan?.blockSource ?? t("picker.huggingFace");
   const block = blocked
     ? blockCopy(scan?.blockCause ?? null, source, Boolean(provider))
     : null;

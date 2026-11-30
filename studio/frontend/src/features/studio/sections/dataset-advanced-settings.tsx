@@ -139,7 +139,7 @@ export function DatasetAdvancedSettings({
                     <SelectItem value="auto">
                       {t("studio.dataset.auto")}
                     </SelectItem>
-                    <SelectItem value="alpaca">Alpaca</SelectItem>
+                    <SelectItem value="alpaca">{t("studio.alpaca")}</SelectItem>
                     <SelectItem value="chatml">ChatML</SelectItem>
                     <SelectItem value="sharegpt">ShareGPT</SelectItem>
                     <SelectItem value="raw">

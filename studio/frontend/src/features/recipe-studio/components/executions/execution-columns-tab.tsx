@@ -30,11 +30,11 @@ export function ExecutionColumnsTab({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Column</TableHead>
-              <TableHead>Type</TableHead>
+              <TableHead>{t("recipeStudio.column")}</TableHead>
+              <TableHead>{t("settings.data.library.type")}</TableHead>
               <TableHead>{t("recipe-studio.dataType")}</TableHead>
-              <TableHead>Unique</TableHead>
-              <TableHead>Nulls</TableHead>
+              <TableHead>{t("recipeStudio.unique")}</TableHead>
+              <TableHead>{t("recipeStudio.nulls")}</TableHead>
               <TableHead>{t("recipe-studio.inputTokAvg")}</TableHead>
               <TableHead>{t("recipe-studio.outputTokAvg")}</TableHead>
             </TableRow>

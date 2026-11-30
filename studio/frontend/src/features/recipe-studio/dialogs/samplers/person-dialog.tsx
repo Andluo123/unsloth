@@ -54,15 +54,13 @@ export function PersonDialog({
       />
       <div className="grid gap-3">
         <div className="rounded-lg border border-border/60 px-3 py-2">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">
-            Source
-          </p>
-          <p className="text-sm text-foreground">Faker</p>
+          <p className="text-xs font-semibold uppercase text-muted-foreground">{t("browser.file.source")}</p>
+          <p className="text-sm text-foreground">{t("recipeStudio.faker")}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Locale"
+              label={t("recipeStudio.locale")}
               htmlFor={localeId}
               hint={t("recipe-studio.fakerLocaleEGEn")}
             />
@@ -88,12 +86,12 @@ export function PersonDialog({
               }
             >
               <SelectTrigger className="nodrag w-full" id={sexId}>
-                <SelectValue placeholder="Any" />
+                <SelectValue placeholder={t("recipeStudio.any")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
-                <SelectItem value="Male">Male</SelectItem>
-                <SelectItem value="Female">Female</SelectItem>
+                <SelectItem value="any">{t("recipeStudio.any")}</SelectItem>
+                <SelectItem value={t("recipeStudio.male")}>{t("recipeStudio.male")}</SelectItem>
+                <SelectItem value={t("recipeStudio.female")}>{t("recipeStudio.female")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -115,7 +113,7 @@ export function PersonDialog({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="City"
+              label={t("recipeStudio.city")}
               htmlFor={cityId}
               hint={t("recipe-studio.optionalCityBiasForFaker")}
             />

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   cancelActiveStudioDictation,
   subscribeDictationLevel,
@@ -161,7 +161,7 @@ export const ChatDictationBar: FC<{
     }
     const onKeyDown = (event: KeyboardEvent) => {
       // defaultPrevented: an open dialog or menu already claimed this Escape.
-      if (event.key !== "Escape" || event.defaultPrevented) {
+      if (event.key !== translate("components.escape") || event.defaultPrevented) {
         return;
       }
       cancelActiveStudioDictation();
@@ -237,7 +237,7 @@ export const ChatDictationBar: FC<{
         <TooltipIconButton
           type="button"
           tooltip={
-            transcribing !== null ? "Cancel transcription" : "Stop recording"
+            transcribing !== null ? t("settings.voice.dictation.audioUploadCancel") : "Stop recording"
           }
           aria-label={
             transcribing !== null ? "Cancel transcription" : "Stop recording"

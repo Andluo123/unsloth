@@ -40,6 +40,7 @@ import {
   studioBackupToConversations,
 } from "./studio-backup-import";
 import { parseConversationMarkdownDocument } from "./conversation-markdown-import";
+import { translate } from "@/i18n";
 
 const WHOLE_FILE_MAX_BYTES = 64 * 1024 * 1024;
 
@@ -836,7 +837,7 @@ export async function importConversationsFromSource(
     options.onSaved?.(conversation.thread?.pairId ?? conversation.threadId);
 
   if (/\.(?:csv|md|markdown)$/i.test(source.name)) {
-    const label = /\.csv$/i.test(source.name) ? "CSV" : "Markdown";
+    const label = /\.csv$/i.test(source.name) ? "CSV" : translate("chat.markdown");
     const text = await readAllText(source, WHOLE_FILE_MAX_BYTES, label);
     for (const conversation of parseImportText(text, source.name)) {
       try {

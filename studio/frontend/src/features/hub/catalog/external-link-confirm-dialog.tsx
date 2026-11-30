@@ -63,7 +63,7 @@ export function ExternalLinkConfirmDialog() {
           </div>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               if (pendingUrl) openLink(pendingUrl);

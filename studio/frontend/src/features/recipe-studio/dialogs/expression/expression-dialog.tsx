@@ -86,7 +86,7 @@ export function ExpressionDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Formula"
+          label={t("recipeStudio.formula")}
           htmlFor={exprId}
           hint={t("recipe-studio.buildThisFieldFromOther")}
         />

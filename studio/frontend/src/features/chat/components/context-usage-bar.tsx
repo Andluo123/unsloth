@@ -6,7 +6,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { type CSSProperties, type FC, useEffect, useRef, useState } from "react";
 import {
   type ContextUsageBarInput,
@@ -112,7 +112,7 @@ function useClickPin(enabled: boolean) {
       setPinned(false);
     };
     const releaseOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPinned(false);
+      if (event.key === translate("components.escape")) setPinned(false);
     };
     document.addEventListener("pointerdown", release, true);
     document.addEventListener("keydown", releaseOnEscape, true);

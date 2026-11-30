@@ -4,7 +4,7 @@
 /** Compare grid controls and result. Lazily loaded by the Images page, so none of it is on the startup path. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -302,8 +302,7 @@ export default function ComparePanel(props: ComparePanelProps) {
                   >
                     All
                   </Button>
-                )}
-              </div>
+                )}{translate("shell.search.tabs.all")}</div>
             );
           })}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">

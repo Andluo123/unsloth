@@ -13,7 +13,7 @@ import { useAudioWorkspaceStore } from "@/features/audio/stores/audio-workspace-
 import { hasAuthToken, mustChangePassword } from "@/features/auth";
 import { useSettingsDialogStore } from "@/features/settings/stores/settings-dialog-store";
 import { usePersistedToggle } from "@/hooks/use-persisted-toggle";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { MessageCircleIcon } from "@/lib/hugeicons-derived";
@@ -328,7 +328,7 @@ export function LoadedModelsIndicator({
   );
   const showPill = collapsed && cardState !== "empty";
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (event.key !== translate("components.escape") || event.defaultPrevented) return;
     event.preventDefault();
     setLoadedModelsDismissed(true);
   };

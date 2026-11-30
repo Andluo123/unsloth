@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ClosedCaptionIcon } from "@hugeicons/core-free-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,8 +52,8 @@ import { Waveform, type WaveformControl } from "./waveform";
 import { decodePeaks } from "./waveform-decode";
 
 const VIEW_TABS = [
-  { value: "text", label: "Text" },
-  { value: "segments", label: "Segments" },
+  { value: "text", label: translate("assistantUi.text") },
+  { value: "segments", label: translate("audio.segments") },
 ];
 
 const SPEAKER_COLORS = 5;
@@ -145,9 +145,7 @@ function SpeakerChip({
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-64 gap-2 p-3">
-        <FieldLabel htmlFor={inputId} className="text-ui-13 font-medium">
-          Name
-        </FieldLabel>
+        <FieldLabel htmlFor={inputId} className="text-ui-13 font-medium">{t("browser.bookmarks.name")}</FieldLabel>
         <Input
           id={inputId}
           value={draft}
@@ -156,7 +154,7 @@ function SpeakerChip({
           autoFocus={true}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            if (event.key === translate("components.enter")) {
               event.preventDefault();
               save();
             }
@@ -169,12 +167,8 @@ function SpeakerChip({
             variant="ghost"
             size="sm"
             onClick={() => setOpen(false)}
-          >
-            Cancel
-          </Button>
-          <Button type="button" variant="secondary" size="sm" onClick={save}>
-            Save
-          </Button>
+          >{t("browser.agentSettings.cancel")}</Button>
+          <Button type="button" variant="secondary" size="sm" onClick={save}>{t("browser.downloadPrompt.save")}</Button>
         </div>
       </PopoverContent>
     </Popover>

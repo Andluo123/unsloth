@@ -30,6 +30,7 @@ import {
   getCachedSystemInfo,
   subscribeSystemInfo,
 } from "./use-system";
+import { translate } from "@/i18n";
 
 export {
   pinnableGpuContext,
@@ -154,7 +155,7 @@ const DEFAULT_GPU: GpuInfo = {
   checkpointQuantFormats: [],
   checkpointQuantDequantOnly: [],
   quantisedStreaming: false,
-  name: "Unknown",
+  name: translate("settings.sandbox.prepUnknown"),
   memoryTotalGb: 0,
   memorySharedGb: 0,
   dedicatedMemoryTotalGb: 0,
@@ -222,7 +223,7 @@ function toGpuInfo(
     unifiedMemory: devices.some((device) => device.unified_memory === true),
     available: true,
     budgetKnown: true,
-    name: devices[0]?.name ?? "Unknown",
+    name: devices[0]?.name ?? translate("settings.sandbox.prepUnknown"),
     memoryTotalGb: memoryTotals.total,
     dedicatedMemoryTotalGb: memoryTotals.dedicated,
     memorySharedGb: memoryTotals.shared,

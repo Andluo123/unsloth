@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type ChatArtifactSource = "tool" | "fence";
@@ -27,7 +28,7 @@ export interface ChatArtifactInput {
   isStreaming?: boolean;
 }
 
-const DEFAULT_ARTIFACT_TITLE = "HTML preview";
+const DEFAULT_ARTIFACT_TITLE = translate("components.htmlPreview");
 
 export function normalizeArtifactTitle(title?: string | null): string {
   const trimmed = title?.trim();

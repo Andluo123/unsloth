@@ -18,6 +18,7 @@ function SampleImage({
   jobId: string;
   image: DiffusionSampleImage;
 }): ReactElement {
+  const t = useT();
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     let url: string | null = null;
@@ -47,7 +48,7 @@ function SampleImage({
         {src ? (
           <img
             src={src}
-            alt={image.prompt || "Sample"}
+            alt={image.prompt || t("images.sample")}
             className="size-full object-cover"
           />
         ) : null}

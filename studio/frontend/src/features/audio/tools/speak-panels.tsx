@@ -9,7 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PillTabs } from "@/features/model-picker/components/model-selector/pill-tabs";
-import { translate } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type { AudioOptionSpec } from "../audio-options";
 import { AudioOptionFields } from "../audio-options-fields";
 import { formatVibeVoiceScript } from "../clone-policy";
@@ -43,12 +43,10 @@ const speakVoicePanel: AudioToolPanel<SpeakVoiceValue> = {
         <>
           {/* The voice list carries its own label. */}
           {builtinVoiceSpecs(specs, value, ctx).length === 0 ? (
-            <span className="text-ui-13 font-medium text-foreground">
-              Voice
-            </span>
+            <span className="text-ui-13 font-medium text-foreground">{translate("settings.tabs.voice")}</span>
           ) : null}
           <PillTabs
-            ariaLabel="Voice"
+            ariaLabel={translate("settings.tabs.voice")}
             value={value.source}
             onValueChange={(source) =>
               onChange({
@@ -62,7 +60,7 @@ const speakVoicePanel: AudioToolPanel<SpeakVoiceValue> = {
             className="[&>button]:px-3"
             tabs={[
               { value: "builtin", label: "Built-in" },
-              { value: "saved", label: "Saved" },
+              { value: "saved", label: translate("picker.hfToken.saved") },
             ]}
           />
         </>
@@ -96,11 +94,12 @@ const speakVoicePanel: AudioToolPanel<SpeakVoiceValue> = {
 const vibeVoiceDialoguePanel: AudioToolPanel<null> = {
   ...vibeVoiceDialogueLogic,
   Component: ({ core }) => {
+    const t = useT();
     const text = core?.text.trim() ?? "";
     const script = formatVibeVoiceScript(text);
     return (
       <div className="grid gap-2">
-        <span className="text-ui-13 font-medium text-foreground">Dialogue</span>
+        <span className="text-ui-13 font-medium text-foreground">{t("audio.dialogue")}</span>
         <p className="text-ui-12 leading-normal text-muted-foreground">{translate("audio.thisModelReadsAScriptWith")}</p>
         {text && script !== text ? (
           <pre className="max-h-24 overflow-auto whitespace-pre-wrap rounded-lg bg-muted px-3 py-2 font-mono text-ui-11p5 text-muted-foreground">
@@ -123,9 +122,7 @@ const supertonicLanguagePanel: AudioToolPanel<string> = {
       <FieldLabel
         className="text-ui-13 font-medium text-foreground"
         htmlFor="supertonic-language"
-      >
-        Language
-      </FieldLabel>
+      >{translate("settings.appearance.language.title")}</FieldLabel>
       <Select
         value={value || DEFAULT_LANGUAGE}
         onValueChange={(next) =>

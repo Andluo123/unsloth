@@ -55,9 +55,10 @@ export function useApiExampleKinds(current?: ApiExampleKind): {
   /** Settings search target: the card is unmounted off its tab. */
   searchLabel?: TranslationKey;
 }[] {
+  const t = useT();
   const isOwner = useIsAccountOwner();
   return [
-    { id: "chat", label: "Chat", icon: MessageCircleIcon },
+    { id: "chat", label: t("shell.commandPalette.chat"), icon: MessageCircleIcon },
     {
       id: "media",
       label: "Images / Video",
@@ -66,7 +67,7 @@ export function useApiExampleKinds(current?: ApiExampleKind): {
     },
     {
       id: "audio",
-      label: "Audio",
+      label: t("shell.navigation.audio"),
       icon: AiSpeechIcon,
       searchLabel: "settings.apiKeys.audioApi.title",
     },
@@ -74,7 +75,7 @@ export function useApiExampleKinds(current?: ApiExampleKind): {
       ? [
           {
             id: "training" as const,
-            label: "Training",
+            label: t("settings.profile.stats.trainingTitle"),
             icon: TestTubeOutlineIcon,
           },
         ]
@@ -83,11 +84,11 @@ export function useApiExampleKinds(current?: ApiExampleKind): {
       ? [
           {
             id: "decision" as const,
-            label: "Decision",
+            label: t("settings.decision"),
             icon: TaskDone01Icon,
             searchLabel: "settings.apiKeys.decisionApi.title" as const,
           },
-          { id: "agents" as const, label: "Agents", icon: BotIcon },
+          { id: "agents" as const, label: t("settings.tabs.agents"), icon: BotIcon },
         ]
       : []),
   ];
@@ -105,7 +106,7 @@ export function ApiExampleTabNav({
   const t = useT();
   const kinds = useApiExampleKinds(kind);
   return (
-    <nav aria-label="Example" className={cn("flex flex-wrap gap-1", className)}>
+    <nav aria-label={t("settings.apiKeys.exampleKind")} className={cn("flex flex-wrap gap-1", className)}>
       {kinds.map((entry) => (
         <button
           key={entry.id}

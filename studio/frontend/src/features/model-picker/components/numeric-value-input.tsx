@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { translate } from "@/i18n";
 
 export function snapToStep(
   value: number,
@@ -198,9 +199,9 @@ export const NumericValueInput = forwardRef<
         setDraft(next);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Enter") {
+        if (e.key === translate("components.enter")) {
           e.currentTarget.blur();
-        } else if (e.key === "Escape") {
+        } else if (e.key === translate("components.escape")) {
           cancelBlurCommitRef.current = true;
           dirtyRef.current = false;
           lastBlurCommittedRef.current = null;

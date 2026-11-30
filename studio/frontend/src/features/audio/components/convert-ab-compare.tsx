@@ -12,6 +12,7 @@ import { useClipPeaks } from "./ab-compare";
 import { CLIP_ICON_COLUMN, CLIP_PLAY_BUTTON, CLIPS_TITLE_INSET } from "./clips-card";
 import { type ABPlayback, nextPlayback } from "./convert-ab-compare-state";
 import { PlaybackTime, WaveformBars } from "./waveform";
+import { useT, translate } from "@/i18n";
 
 const SEEK_STEP_SECONDS = 5;
 
@@ -40,6 +41,7 @@ export function ABCompare({
   ariaLabel: string;
   playerRef?: Ref<HTMLButtonElement>;
 }) {
+  const t = useT();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -149,7 +151,7 @@ export function ABCompare({
             variant="ghost"
             size="icon"
             className={cn(CLIP_PLAY_BUTTON, CLIP_ICON_COLUMN)}
-            title={playing ? "Pause" : "Play"}
+            title={playing ? t("browser.video.pause") : t("browser.video.play")}
             aria-label={playing ? `Pause ${current.label}` : `Play ${current.label}`}
             onClick={toggle}
           >
@@ -178,7 +180,7 @@ export function ABCompare({
               } else if (event.key === "ArrowLeft") {
                 event.preventDefault();
                 seekTo(position - SEEK_STEP_SECONDS);
-              } else if (event.key === "Home") {
+              } else if (event.key === translate("assistantUi.home")) {
                 event.preventDefault();
                 seekTo(0);
               }

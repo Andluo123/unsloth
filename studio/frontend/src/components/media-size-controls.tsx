@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ArrowLeftRightIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useState } from "react";
@@ -40,11 +40,11 @@ export const ASPECT_RATIOS: Record<string, [number, number]> = {
 };
 export const ASPECT_OPTIONS = ["custom", ...Object.keys(ASPECT_RATIOS)];
 export const ASPECT_LABELS: Record<string, string> = {
-  "1:1": "Square",
-  "3:2": "Photo",
-  "4:3": "Landscape",
-  "16:9": "Widescreen",
-  "21:9": "Ultrawide",
+  "1:1": translate("settings.library.square"),
+  "3:2": translate("components.photo"),
+  "4:3": translate("components.landscape"),
+  "16:9": translate("components.widescreen"),
+  "21:9": translate("components.ultrawide"),
 };
 
 // The ratio key is compared long:short, so it survives orientation.
@@ -94,7 +94,7 @@ export function AspectRatioSelect({
           {extraItems}
           {ASPECT_OPTIONS.map((key) => (
             <SelectItem key={key} value={key}>
-              {key === "custom" ? "Custom" : `${ASPECT_LABELS[key]} (${key})`}
+              {key === "custom" ? t("settings.profile.greetingCustom") : `${ASPECT_LABELS[key]} (${key})`}
             </SelectItem>
           ))}
         </SelectContent>

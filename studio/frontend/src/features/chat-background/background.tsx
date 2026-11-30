@@ -25,6 +25,7 @@ import { GlassLenses } from "./lens";
 import { WallpaperArtwork } from "./artwork";
 import { useWallpaperHostFlags } from "./host-flags";
 import { type ImageTone, glassReadability, measureTone } from "./tone";
+import { useT } from "@/i18n";
 
 type Frame = { url: string; value: ChatBackgroundValue };
 // The window titlebar sits outside the wallpaper's subtree, so a ready wallpaper marks the root
@@ -47,11 +48,12 @@ export function markRoot(names: string[]): () => void {
 	};
 }
 export function ChatBackground({ active = true }: { active?: boolean }) {
+  const t = useT();
 	const { value } = useChatBackground();
 	const enabled = Boolean(value);
 	const blob = value?.blob;
 	const effect = value?.effect;
-	const themeDependent = effect !== "None" && effect !== "Dither";
+	const themeDependent = effect !== t("chatBackground.none") && effect !== t("chatBackground.dither");
 	const host = useRef<HTMLDivElement>(null);
 	const urls = useRef(new Set<string>());
 	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

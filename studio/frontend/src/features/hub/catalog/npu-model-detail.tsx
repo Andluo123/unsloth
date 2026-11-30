@@ -123,9 +123,9 @@ export function NpuModelDetail({
 
       <div className="pb-5 pt-5">
         <StatGrid>
-          <StatRow label="Checkpoint" value={model.checkpoint} icon={ChipIcon} />
+          <StatRow label={t("studio.wizard.checkpointLabel")} value={model.checkpoint} icon={ChipIcon} />
           {sizeLabel && (
-            <StatRow label="Size" value={sizeLabel} icon={PackageIcon} />
+            <StatRow label={t("library.toolbar.sortSize")} value={sizeLabel} icon={PackageIcon} />
           )}
           {contextLabel && (
             <StatRow
@@ -137,12 +137,12 @@ export function NpuModelDetail({
           {metadata && (
             <>
               <StatRow
-                label="Downloads"
+                label={t("browser.agentSettings.downloads")}
                 value={formatCompact(metadata.downloads)}
                 icon={Download01Icon}
               />
               <StatRow
-                label="Likes"
+                label={t("hub.likes")}
                 value={formatCompact(metadata.likes)}
                 icon={FavouriteIcon}
               />

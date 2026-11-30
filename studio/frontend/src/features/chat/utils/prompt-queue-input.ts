@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export const PROMPT_QUEUE_DRAG_TYPE = "application/x-unsloth-prompt-queue-item";
@@ -19,7 +20,7 @@ export function isPromptQueueChord(event: {
   ctrlKey: boolean;
   altKey?: boolean;
 }): boolean {
-  if (event.key !== "Enter" || event.shiftKey || event.altKey) return false;
+  if (event.key !== translate("components.enter") || event.shiftKey || event.altKey) return false;
   return event.metaKey || event.ctrlKey;
 }
 

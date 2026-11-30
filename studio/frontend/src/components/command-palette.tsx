@@ -28,7 +28,7 @@ import {
   useShortcutAvailable,
   useShortcutLabel,
 } from "@/features/settings/hooks/use-shortcut";
-import { useT, type TranslationKey } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useCommandPaletteStore } from "@/stores/command-palette";
 import {
@@ -273,7 +273,7 @@ function PaletteContent() {
           type="button"
           onClick={close}
           onKeyDown={(e) => {
-            if (e.key === "Enter") e.stopPropagation();
+            if (e.key === translate("components.enter")) e.stopPropagation();
           }}
           className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("common.close")}

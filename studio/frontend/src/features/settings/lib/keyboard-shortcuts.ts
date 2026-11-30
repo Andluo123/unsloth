@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { TranslationKey } from "@/i18n";
+import { translate } from "@/i18n";
 
 /**
  * To add one: SHORTCUT_DEFS entry, two i18n keys in all twelve locales, a label in settings-search.ts,
@@ -440,7 +441,7 @@ export function isBrowserUnreachableBinding(
  */
 const ACTIVATION_CODES = new Set(["Enter", "NumpadEnter", "Space"]);
 
-const ACTIVATABLE_TAGS = new Set(["BUTTON", "A", "SUMMARY", "SELECT", "OPTION"]);
+const ACTIVATABLE_TAGS = new Set(["BUTTON", "A", "SUMMARY", "SELECT", translate("components.enter")]);
 
 export function activationBelongsToFocus(
   binding: ShortcutBinding,

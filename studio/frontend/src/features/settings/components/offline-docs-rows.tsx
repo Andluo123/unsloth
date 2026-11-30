@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { FolderBrowser } from "@/features/model-picker";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { type ReactElement, useEffect, useState } from "react";
 import {
@@ -156,7 +156,7 @@ export function OfflineDocsRows(): ReactElement {
             disabled={!settings}
             onChange={(event) => setDraftPath(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && pathDirty && !busy) {
+              if (event.key === translate("components.enter") && pathDirty && !busy) {
                 savePath();
               }
             }}

@@ -121,9 +121,7 @@ export function AvailableReferencesInline({
               type="button"
               className="corner-squircle h-4 px-1.5 text-ui-10 text-muted-foreground hover:text-foreground"
               onClick={() => setExpanded(false)}
-            >
-              Show less
-            </button>
+            >{t("shell.navigation.showLess")}</button>
           )}
         </div>
       </div>

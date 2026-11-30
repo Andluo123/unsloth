@@ -54,7 +54,7 @@ export function DatetimeDialog({
         <div className="grid gap-2 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Start"
+              label={t("audio.start")}
               htmlFor={startId}
               hint={t("recipe-studio.earliestDatetimeAllowed")}
             />
@@ -87,7 +87,7 @@ export function DatetimeDialog({
         </div>
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Unit"
+            label={t("recipeStudio.unit")}
             htmlFor={unitId}
             hint={t("recipe-studio.samplingGranularityForGeneratedTimestamps")}
           />

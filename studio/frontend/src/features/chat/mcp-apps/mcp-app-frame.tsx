@@ -503,7 +503,6 @@ export function McpAppFrame(props: McpAppFrameProps) {
             </Button>
           </div>
         </div>
-      ) : null}
-    </>
+      ) : null}{t("browser.agentSettings.cancel")}</>
   );
 }

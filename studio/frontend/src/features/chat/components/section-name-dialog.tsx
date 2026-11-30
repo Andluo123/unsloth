@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 import {
   CUSTOM_SECTION_NAME_MAX,
@@ -95,7 +95,7 @@ function SectionNameForm({
         value={name}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+          if (event.key === translate("components.enter") && !event.nativeEvent.isComposing) {
             event.preventDefault();
             submit();
           }

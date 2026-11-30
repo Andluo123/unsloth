@@ -10,6 +10,7 @@ import {
   readMcpServerMutationSnapshot,
   trackMcpServerMutation,
 } from "./mcp-server-mutation-tracker";
+import { translate } from "@/i18n";
 
 export type McpImageInputMapping = {
   tool: string;
@@ -161,7 +162,7 @@ async function mcpRequest<T>(
   if (response.status === 204) return undefined as T;
   const json = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(formatApiErrorBody(json) ?? `Request failed (${response.status})`);
+    throw new Error(formatApiErrorBody(json) ?? translate("chat.requestFailed2", { v0: response.status }));
   }
   return json as T;
 }
@@ -380,7 +381,7 @@ export function readMcpUiResource(
   const query = new URLSearchParams({ uri });
   if (scope.threadId) query.set("thread_id", scope.threadId);
   if (scope.sessionId) query.set("session_id", scope.sessionId);
-  return mcpRequest(`/${serverId}/ui-resource?${query}`);
+  return mcpRequest(translate("chat.uiResource", { v0: serverId, v1: query }));
 }
 
 /** `serverId` comes from the tool part that drew the frame, never the widget. A 409 rejects with

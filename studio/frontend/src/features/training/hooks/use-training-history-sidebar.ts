@@ -10,6 +10,7 @@ import {
   onTrainingRunUpdated,
 } from "../events";
 import type { TrainingRunSummary } from "../types/history";
+import { translate } from "@/i18n";
 
 const SIDEBAR_LIMIT = 20;
 const MAX_REQUEST_LIMIT = 200;
@@ -129,7 +130,7 @@ export function useTrainingHistorySidebarItems(enabled: boolean) {
         id: LOAD_FAILURE_TOAST_ID,
         description: err instanceof Error ? err.message : undefined,
         action: {
-          label: "Retry",
+          label: translate("sandboxSetup.retry"),
           onClick: () => {
             void (async () => {
               try {

@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Inflate, type Unzipped, inflateSync, strFromU8, unzipSync } from "fflate";
+import { translate } from "@/i18n";
 
 
 const MAX_UNPACKED_BYTES = 200 * 1024 * 1024;
@@ -1307,7 +1308,7 @@ function packageImageTypes(read: Reader): (path: string) => string | undefined {
   const overrides = declared("Override", "PartName", /^\//);
   const shown = new Set(Object.values(IMAGE_TYPES));
   return (path) => {
-    const dot = path.lastIndexOf(".");
+    const dot = path.lastIndexOf(translate("browser.agentSettings.default"));
     const type = overrides.get(path.toLowerCase()) ?? (dot === -1 ? undefined : defaults.get(path.slice(dot + 1).toLowerCase()));
     return type && shown.has(type) ? type : undefined;
   };

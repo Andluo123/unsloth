@@ -2885,8 +2885,7 @@ export function ChatProvidersSettings({
                 <div
                   className={`flex flex-wrap items-start justify-between gap-3 py-3`}
                 >
-                  <div className="flex min-w-0 flex-col gap-0.5">
-                    <Label className="text-sm font-medium">Models</Label>
+                  <div className="flex min-w-0 flex-col gap-0.5">{t("chat.reloadModels")}<Label className="text-sm font-medium">Models</Label>
                     <p className="text-xs leading-snug text-muted-foreground">
                       {modelStatusLabel}
                     </p>

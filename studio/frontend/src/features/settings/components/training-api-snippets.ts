@@ -5,6 +5,7 @@ import type { TrainingStartRequest } from "@/features/training/types/api";
 import type { TrainingApiRequest } from "../stores/settings-dialog-store";
 import { psSingle, shSingle } from "./agent-command.ts";
 import type { AudioApiLang, AudioApiOs } from "./audio-api-snippets";
+import { translate } from "@/i18n";
 
 export const TRAINING_API_PLACEHOLDER_MODEL = "unsloth/Qwen3-0.6B";
 export const TRAINING_API_DEFAULT_DATASET = "train.jsonl";
@@ -220,8 +221,8 @@ export const EXAMPLE_TRAINING_API_REQUEST: TrainingApiRequest = {
 const j = (value: unknown) => JSON.stringify(value);
 
 function py(value: unknown): string {
-  if (value === null || value === undefined) return "None";
-  if (typeof value === "boolean") return value ? "True" : "False";
+  if (value === null || value === undefined) return translate("chatBackground.none");
+  if (typeof value === "boolean") return value ? translate("settings.trueText") : translate("settings.falseText");
   if (Array.isArray(value)) return `[${value.map(py).join(", ")}]`;
   if (typeof value === "object") {
     const entries = Object.entries(value as Record<string, unknown>);

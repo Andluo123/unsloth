@@ -52,7 +52,7 @@ export function ProjectSwitcher({
   }, [projects, currentProject]);
   const showLoadingRow = isLoading && projects.length === 0;
   const showEmptyRow = !isLoading && projects.length === 0;
-  const label = currentProject?.name ?? (isLoading ? "Project" : "Projects");
+  const label = currentProject?.name ?? (isLoading ? t("studio.progress.project") : t("shell.navigation.projects"));
 
   // Controlled so the body-portaled dropdown can't linger over another tab off-route.
   const active = useChatActive();
@@ -109,8 +109,7 @@ export function ProjectSwitcher({
         ) : null}
         {showEmptyRow ? (
           <DropdownMenuItem disabled={true} className="text-muted-foreground">
-            {loadFailed ? "Couldn't load projects" : "No projects yet"}
-          </DropdownMenuItem>
+            {loadFailed ? "Couldn't load projects" : "No projects yet"}{t("library.project.noProjects")}</DropdownMenuItem>
         ) : null}
         {recentProjects.map((project) => {
           const isActive = currentProject?.id === project.id;

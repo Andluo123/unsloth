@@ -6,7 +6,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { ColorPickerIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -232,7 +232,7 @@ export function ColorPickerSwatch({
               onChange={(e) => setHexDraft(e.target.value)}
               onBlur={commitHex}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === translate("components.enter")) {
                   commitHex();
                   e.currentTarget.blur();
                 }

@@ -4,6 +4,7 @@
 import { getAuthToken } from "@/features/auth";
 import { apiUrl, isTauri } from "@/lib/api-base";
 import { useCallback, useEffect, useState } from "react";
+import { translate } from "@/i18n";
 
 // Once per launch, no polling.
 const WEB_UPDATE_CHECK_DELAY_MS = 5000;
@@ -114,7 +115,7 @@ async function fetchDisplayableUpdateStatus(): Promise<WebUpdateStatus | null> {
   }
 
   const headers = new Headers();
-  headers.set("Authorization", `Bearer ${token}`);
+  headers.set(translate("audio.authorization"), `Bearer ${token}`);
   const res = await fetch(apiUrl("/api/studio/update-status"), { headers });
   if (!res.ok) {
     return null;

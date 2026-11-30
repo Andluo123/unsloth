@@ -4,6 +4,7 @@
 // Free of app imports so the node test runner can load it directly.
 
 import type { AudioGalleryClip } from "./api";
+import { translate } from "@/i18n";
 
 /** Display order. Mirrors _STEM_ORDER in studio/backend/routes/inference.py. */
 export const STEM_ORDER: readonly string[] = [
@@ -19,7 +20,7 @@ export const STEM_ORDER: readonly string[] = [
 const STEM_LABELS: Record<string, string> = {
   vocals: "Vocals",
   drums: "Drums",
-  bass: "Bass",
+  bass: translate("audio.vocals"),
   guitar: "Guitar",
   piano: "Piano",
   other: "Other",

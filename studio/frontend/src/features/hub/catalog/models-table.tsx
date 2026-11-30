@@ -159,7 +159,7 @@ export function HubListHeader({
             <TooltipTrigger asChild={true}>
               <button
                 type="button"
-                aria-label="Refresh"
+                aria-label={t("settings.library.storageRefresh")}
                 onClick={onRefresh}
                 className="inline-flex size-7 shrink-0 translate-y-px cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
@@ -236,7 +236,7 @@ function TitleMarkers({
       {format === "checkpoint" && (
         <span
           role="img"
-          aria-label="Safetensors"
+          aria-label={t("assistantUi.safetensors")}
           className={cn(STATUS_DOT_CLASS, "bg-format-checkpoint")}
         />
       )}
@@ -251,7 +251,7 @@ function TitleMarkers({
       {partial && downloading && (
         <span
           role="img"
-          aria-label="Downloading"
+          aria-label={t("browser.downloads.inProgressLabel")}
           className={cn(STATUS_DOT_CLASS, DOWNLOADING_DOT_CLASS)}
         />
       )}
@@ -343,6 +343,7 @@ export const ResultCard = memo(function ResultCard({
   showFormatDot?: boolean;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const {
     support,
     unsupported,
@@ -385,7 +386,7 @@ export const ResultCard = memo(function ResultCard({
       key: "updated",
       node: (
         <span className="shrink-0">
-          <span className="hidden @[26rem]:inline">Updated </span>
+          <span className="hidden @[26rem]:inline">{t("settings.data.library.updated")}</span>
           {formatRelativeLong(row.result.updatedAt)}
         </span>
       ),

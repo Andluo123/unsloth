@@ -2,6 +2,7 @@
 import { renderEffect } from "./effects";
 import { canvasBlob, decodeImage } from "./image";
 import type { BackgroundEffect } from "./model";
+import { translate } from "@/i18n";
 
 type Job = { promise: Promise<Blob>; release: () => void };
 const cache = new WeakMap<Blob, Map<string, Blob>>();
@@ -15,9 +16,9 @@ export function acquireRender(
 	effect: BackgroundEffect,
 	light: boolean,
 ): Job {
-	if (effect === "None")
+	if (effect === translate("chatBackground.none"))
 		return { promise: Promise.resolve(blob), release: () => {} };
-	const key = `${effect}:${effect === "Dither" ? false : light}`;
+	const key = `${effect}:${effect === translate("chatBackground.dither") ? false : light}`;
 	const cached = cache.get(blob)?.get(key);
 	if (cached) return { promise: Promise.resolve(cached), release: () => {} };
 	const pending = jobs.get(blob) ?? new Map();

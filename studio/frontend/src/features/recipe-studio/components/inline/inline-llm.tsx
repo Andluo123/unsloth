@@ -174,7 +174,7 @@ export function InlineLlm({ config, onUpdate }: InlineLlmProps): ReactElement {
             }
           >
             <SelectTrigger className="nodrag h-8 w-full text-xs">
-              <SelectValue placeholder="Language" />
+              <SelectValue placeholder={t("settings.appearance.language.title")} />
             </SelectTrigger>
             <SelectContent>
               {CODE_LANG_OPTIONS.map((lang) => (

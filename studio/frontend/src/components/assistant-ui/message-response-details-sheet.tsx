@@ -94,27 +94,27 @@ function formatDate(value: Date | number | string | undefined): string | null {
 }
 
 const TOOL_CATEGORY_LABELS: Record<string, string> = {
-  search: "Search",
-  fetch: "Fetch",
-  code: "Tools",
-  images: "Images",
+  search: translate("browser.pages.search"),
+  fetch: translate("assistantUi.fetch"),
+  code: translate("browser.tools"),
+  images: translate("shell.navigation.images"),
   mcp: "MCP",
-  docs: "Docs",
-  artifacts: "Canvas",
+  docs: translate("browser.agentSettings.docs"),
+  artifacts: translate("generationStats.timing.canvas"),
 };
 
 const TOOL_CALL_LABELS: Record<string, string> = {
-  web_search: "Search",
-  web_fetch: "Fetch",
-  code_execution: "Code",
+  web_search: translate("browser.pages.search"),
+  web_fetch: translate("assistantUi.fetch"),
+  code_execution: translate("settings.appearance.code.title"),
   python: "Python",
-  terminal: "Terminal",
-  edit_file: "Edit",
-  image_generation: "Images",
-  generate_image: "Images",
-  generate_video: "Video",
-  search_knowledge_base: "Docs",
-  render_html: "Canvas",
+  terminal: translate("settings.sandbox.terminal"),
+  edit_file: translate("shell.sections.edit"),
+  image_generation: translate("shell.navigation.images"),
+  generate_image: translate("shell.navigation.images"),
+  generate_video: translate("shell.navigation.video"),
+  search_knowledge_base: translate("browser.agentSettings.docs"),
+  render_html: translate("generationStats.timing.canvas"),
 };
 
 function uniqueValues(values: string[]): string[] {
@@ -211,7 +211,7 @@ function enabledTools(
   const active = Object.keys(TOOL_CATEGORY_LABELS)
     .filter((key) => activeKeys.has(key))
     .map((key) => TOOL_CATEGORY_LABELS[key]);
-  return active.length > 0 ? active.join(", ") : "None";
+  return active.length > 0 ? active.join(", ") : translate("chatBackground.none");
 }
 
 function calledTools(
@@ -370,6 +370,7 @@ const MessageResponseDetailsSheetContent: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }> = ({ open, onOpenChange }) => {
+  const t = useT();
   const timing = useMessageTiming();
   const {
     message,
@@ -465,11 +466,10 @@ const MessageResponseDetailsSheetContent: FC<{
           <DetailSection title="Tokens">
             <DetailRow label="Prompt" value={formatNumber(promptTokens)} mono />
             <DetailRow
-              label="Output"
+              label={t("translate.promptLabel")}
               value={formatNumber(completionTokens)}
               mono
-            />
-            <DetailRow label="Total" value={formatNumber(totalTokens)} mono />
+            />{t("generationStats.timing.output")}<DetailRow label="Total" value={formatNumber(totalTokens)} mono />
             <DetailRow
               label="Cache hits"
               value={formatNumber(

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // "mod-enter-multiline" is Enter until the draft has a line break, then "mod-enter".
@@ -27,7 +28,7 @@ export function imeKeydownBlocksComposerSubmit(
   msSinceCompositionEnd: number,
 ): boolean {
   return (
-    event.key !== "Enter" ||
+    event.key !== translate("components.enter") ||
     event.metaKey ||
     event.ctrlKey ||
     imeSessionOpen ||
@@ -77,17 +78,17 @@ export function imeOwnsInputKeydown(
   ime: InputImeState,
   options?: { modifiedEnterSubmits?: boolean },
 ): boolean {
-  if (event.key === "Enter" && (event.nativeEvent.isComposing || ime.open)) {
+  if (event.key === translate("components.enter") && (event.nativeEvent.isComposing || ime.open)) {
     ime.commitKeydownSeen = true;
   }
   const msSinceCompositionEnd = event.timeStamp - ime.endedAt;
   ime.endedAt = -Infinity;
   // A held candidate Enter repeats past compositionend: same press, never the submit.
-  if (event.key === "Enter" && event.repeat) return true;
+  if (event.key === translate("components.enter") && event.repeat) return true;
   if (event.nativeEvent.isComposing) return true;
   if (event.keyCode !== 229) {
     // Candidate-confirming Enter can arrive as keyCode 13 mid-composition; swallow it once.
-    const confirmsCandidate = ime.open && event.key === "Enter";
+    const confirmsCandidate = ime.open && event.key === translate("components.enter");
     ime.open = false;
     return confirmsCandidate;
   }
@@ -125,7 +126,7 @@ export function composerSubmitIntent(
 ): ComposerSubmitIntent | null {
   const shortcut = effectiveSendShortcut(preference, draft);
   if (
-    event.key !== "Enter" ||
+    event.key !== translate("components.enter") ||
     event.altKey ||
     event.repeat ||
     event.isComposing ||
@@ -164,7 +165,7 @@ export function composerShortcutLabels(
   const shortcut = effectiveSendShortcut(preference, draft);
   const mod = mac ? "⌘" : "Ctrl+";
   return {
-    send: shortcut === "enter" ? "Enter" : `${mod}Enter`,
+    send: shortcut === "enter" ? translate("components.enter") : `${mod}Enter`,
     opposite:
       shortcut === "enter"
         ? `${mod}Enter`

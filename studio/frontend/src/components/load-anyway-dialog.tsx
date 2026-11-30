@@ -19,6 +19,7 @@ import {
   UNIFIED_MEMORY_LOAD_TITLE,
 } from "@/lib/unified-memory-load-refusal";
 import { type ReactNode, useCallback, useRef, useState } from "react";
+import { useT } from "@/i18n";
 
 interface PendingRetry {
   message: string;
@@ -33,6 +34,7 @@ export function useLoadAnywayPrompt(): {
   dismiss: () => void;
   dialog: ReactNode;
 } {
+  const t = useT();
   const [pending, setPending] = useState<PendingRetry | null>(null);
   const toastId = useRef<string | number | null>(null);
   const dismiss = useCallback(() => {
@@ -75,9 +77,7 @@ export function useLoadAnywayPrompt(): {
           ) : null}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => setPending(null)}>
-            Cancel
-          </AlertDialogCancel>
+          <AlertDialogCancel onClick={() => setPending(null)}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             onClick={confirm}

@@ -24,6 +24,7 @@ import {
   HUB_CAPABILITY_FILTERS,
   type HubCapabilityFilter,
 } from "./model-capabilities";
+import { translate } from "@/i18n";
 export {
   detectResultFormat,
   hasRecommendedCheckpointLikes,
@@ -59,7 +60,7 @@ export const FORMAT_FILTER_OPTIONS: ReadonlyArray<{
   { value: "all", label: "All formats" },
   { value: "recommended", label: "Recommended" },
   { value: "gguf", label: "GGUF" },
-  { value: "checkpoint", label: "Safetensors" },
+  { value: translate("settings.voice.dictation.sttRecommended"), label: "Safetensors" },
   { value: "mlx", label: "MLX" },
   { value: "unsloth", label: "Exports & Fine-tunes" },
 ];

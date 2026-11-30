@@ -905,7 +905,7 @@ export const ModelInspector = memo(function ModelInspector({
             datasetSize?.numSplits != null &&
             datasetSize.numSplits > 0 && (
               <StatRow
-                label="Splits"
+                label={t("hub.languages")}
                 value={String(datasetSize.numSplits)}
                 icon={LayersLogoIcon}
               />

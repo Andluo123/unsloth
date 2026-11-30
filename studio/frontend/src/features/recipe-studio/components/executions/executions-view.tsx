@@ -474,8 +474,7 @@ export function ExecutionsView({
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="columns">Columns</TabsTrigger>
                   <TabsTrigger value="raw">Raw</TabsTrigger>
-                </TabsList>
-                <div className="flex flex-wrap items-center gap-2">
+                </TabsList>{t("studio.dataset.columns")}<div className="flex flex-wrap items-center gap-2">
                   {canDownload && (
                     <Button
                       type="button"

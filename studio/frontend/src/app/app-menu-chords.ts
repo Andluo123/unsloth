@@ -13,6 +13,7 @@ import {
 } from "@/features/settings/stores/keyboard-shortcuts-store";
 import type { HelpAction } from "@/components/help-actions";
 import type { SettingsTab } from "@/features/settings";
+import { translate } from "@/i18n";
 
 export type SettingsMenuAction = `settings-${SettingsTab}`;
 
@@ -102,9 +103,9 @@ function toAccelerator(value: string | null): string | null {
   if (NATIVE_MENU_CHORDS.has(formatBindingValue(binding))) return null;
   return [
     binding.mod && "CmdOrCtrl",
-    binding.ctrl && "Ctrl",
+    binding.ctrl && translate("app.ctrl"),
     binding.alt && "Alt",
-    binding.shift && "Shift",
+    binding.shift && translate("app.shift"),
     binding.code,
   ]
     .filter(Boolean)

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useChatPreferencesStore } from "@/features/chat/stores/chat-preferences-store";
 import { composerShortcutLabels } from "@/features/chat/utils/composer-preferences";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { cn } from "@/lib/utils";
 import {
@@ -114,7 +114,7 @@ export function KeyboardShortcutsTab() {
       event.stopPropagation();
       // A row that takes bare keys ships Escape as its chord, so there Escape records instead.
       if (
-        event.code === "Escape" &&
+        event.code === translate("components.escape") &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
@@ -142,7 +142,7 @@ export function KeyboardShortcutsTab() {
       }
       const bare =
         !binding.mod && !binding.ctrl && !binding.alt && !binding.shift;
-      if (bare && (binding.code === "Backspace" || binding.code === "Delete")) {
+      if (bare && (binding.code === translate("audio.backspace") || binding.code === translate("common.delete"))) {
         clearBinding(recording.id, recording.slot);
         setJustRecorded(null);
         setRecording(null);
@@ -177,7 +177,7 @@ export function KeyboardShortcutsTab() {
       event.preventDefault();
       event.stopPropagation();
       // Escape clears the chord, then the mode, never the dialog; decline's bare Escape is found by name.
-      if (binding.code === "Escape" && bare && !binding.shift) {
+      if (binding.code === translate("components.escape") && bare && !binding.shift) {
         if (keystroke) setKeystroke(null);
         else setByKeystroke(false);
         return;
@@ -235,7 +235,7 @@ export function KeyboardShortcutsTab() {
     if (id !== "sendMessage") return null;
     const label = (draft: string) => {
       const send = composerShortcutLabels(sendShortcut, mac, draft).send;
-      return mac ? send.replace("Enter", "↩") : send;
+      return mac ? send.replace(translate("components.enter"), "↩") : send;
     };
     return sendShortcut === "mod-enter-multiline"
       ? `${label("")} / ${label("\n")}`

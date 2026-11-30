@@ -10,6 +10,7 @@ import {
 import type { SendTarget } from "./components/stem-mixer-types";
 import type { TranscriptSource } from "./transcript-model";
 import { type AudioWorkflowId, clipWorkflow } from "./workflows";
+import { translate } from "@/i18n";
 
 const SPEECH_WORKFLOWS: ReadonlySet<string> = new Set([
   "speak",
@@ -48,10 +49,10 @@ export function clipSendTargets(
 }
 
 export const STEM_SEND_TARGETS: readonly SendTarget[] = [
-  { id: "clone", workflow: "clone", label: "Clone" },
-  { id: "convert", workflow: "convert", label: "Convert" },
-  { id: "music", workflow: "music", label: "Music" },
-  { id: "transcribe", workflow: "transcribe", label: "Transcribe" },
+  { id: "clone", workflow: "clone", label: translate("settings.apiKeys.audioApi.clone") },
+  { id: "convert", workflow: "convert", label: translate("settings.apiKeys.audioApi.convert") },
+  { id: "music", workflow: "music", label: translate("settings.apiKeys.audioApi.music") },
+  { id: "transcribe", workflow: "transcribe", label: translate("settings.apiKeys.audioApi.transcribe") },
 ];
 
 export const STEM_SAVE_VOICE_TARGET: SendTarget = {

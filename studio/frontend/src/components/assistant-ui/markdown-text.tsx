@@ -5,7 +5,7 @@
 
 import { openImageViewer } from "@/components/image-viewer";
 import { filesOpenInBrowser, openFileInBrowser } from "@/features/browser";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   ArtifactCard,
   readIncompleteInfo,
@@ -318,7 +318,7 @@ const MarkdownImage = memo(function MarkdownImage(props: ComponentProps<"img">) 
         onClick={(event) => {
           // A linked image is the link's: the click opens that, not the viewer.
           if (failedNow || !resolved || event.currentTarget.closest("a")) return;
-          const title = alt || "Image";
+          const title = alt || translate("imageViewer.title");
           openImageViewer([
             {
               key: resolved,
@@ -383,7 +383,7 @@ function SandboxVideo({ url, label }: { url: string; label: string }) {
           loop={true}
           playsInline={true}
           preload="metadata"
-          aria-label={label || "Video"}
+          aria-label={label || t("shell.navigation.video")}
           className="block h-auto max-h-[min(70dvh,620px)] max-w-full rounded-lg"
         />
       ) : (

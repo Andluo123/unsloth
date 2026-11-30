@@ -19,6 +19,7 @@ import {
   bundledLanguages,
   bundledLanguagesInfo,
 } from "shiki/langs";
+import { translate } from "@/i18n";
 
 // Keep named themes limited to Studio and Streamdown defaults; other callers pass objects.
 type NamedTheme = "github-light" | "github-dark";
@@ -79,11 +80,11 @@ const PLAIN_TEXT = "text" as BundledLanguage;
 
 // Shiki names shells by grammar ("Shell" for bash and zsh); readers name them by the tag they typed.
 const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
-  bash: "Bash",
+  bash: translate("assistantUi.bash"),
   zsh: "Zsh",
-  text: "Text",
-  plaintext: "Text",
-  txt: "Text",
+  text: translate("assistantUi.text"),
+  plaintext: translate("assistantUi.text"),
+  txt: translate("assistantUi.text"),
   cuda: "CUDA",
 };
 const DISPLAY_NAMES = new Map(

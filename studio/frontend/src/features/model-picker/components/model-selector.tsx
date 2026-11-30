@@ -23,7 +23,7 @@ import {
   useNpuStatus,
 } from "@/features/npu";
 import { isMobileViewport, useIsMobile } from "@/hooks/use-mobile";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { getHubWebEndpoint } from "@/lib/hf-endpoint";
 import { openLink } from "@/lib/open-link";
@@ -299,12 +299,12 @@ function defaultHubSection(hasAdditionalOnDeviceModels = false): HubSection {
 const HUB_SECTION_TABS: { value: string; label: string; icon?: ReactNode }[] = [
   {
     value: "recommended",
-    label: "Recommended",
+    label: translate("settings.voice.dictation.sttRecommended"),
     icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5 shrink-0" />,
   },
   {
     value: "downloaded",
-    label: "On Device",
+    label: translate("picker.onDevice"),
     icon: <HugeiconsIcon icon={Download01Icon} className="size-3.5 shrink-0" />,
   },
 ];
@@ -375,7 +375,7 @@ function ModelSelectorContent({
             ...HUB_SECTION_TABS,
             {
               value: "connected",
-              label: "Connected",
+              label: t("onboarding.connect.connected"),
               icon: (
                 <HugeiconsIcon icon={CloudIcon} className="size-3.5 shrink-0" />
               ),

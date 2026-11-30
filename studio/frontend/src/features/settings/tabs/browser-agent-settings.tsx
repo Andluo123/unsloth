@@ -23,7 +23,7 @@ import {
   normalizeSitePattern,
   useBrowserAgentStore,
 } from "@/features/browser";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
 import { cn } from "@/lib/utils";
 import { Cancel01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -233,7 +233,7 @@ function PermissionsTable() {
                 setInvalid(false);
               }}
               onKeyDown={(event) => {
-                if (event.key === "Escape") setDraft(null);
+                if (event.key === translate("components.escape")) setDraft(null);
               }}
               className="h-8 flex-1"
             />

@@ -40,7 +40,7 @@ export function SpeakConnectionRail({
   return (
     <>
       <Field
-        label="Text"
+        label={t("assistantUi.text")}
         htmlFor="audio-prompt"
         hint={`What ${connection.providerName} should say. The clip lands in the gallery.`}
       >
@@ -54,7 +54,7 @@ export function SpeakConnectionRail({
         />
       </Field>
       <Field
-        label="Voice"
+        label={t("settings.tabs.voice")}
         htmlFor="audio-connection-voice"
         hint={t("audio.aVoiceTheConnectionOffers")}
       >
@@ -79,7 +79,7 @@ export function SpeakConnectionRail({
         />
       </Field>
       <ParamSlider
-        label="Speed"
+        label={t("settings.voice.readAloud.speedLabel")}
         value={connection.speed}
         min={0.25}
         max={4}

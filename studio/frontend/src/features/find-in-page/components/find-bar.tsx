@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { isImeComposing } from "@/features/settings";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { MessageCircleIcon } from "@/lib/hugeicons-derived";
 import { Cancel01Icon, InternetIcon, Search01Icon } from "@hugeicons/core-free-icons";
@@ -196,7 +196,7 @@ export default function FindBar({
   // Capture on window so closing the bar cannot trigger another Escape action.
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || isImeComposing(event)) return;
+      if (event.key !== translate("components.escape") || isImeComposing(event)) return;
       if (isFindScopeBackgrounded()) return;
       if (resolveDismissiblePortalSurfaces(resolveFindScope()).length > 0)
         return;
@@ -247,7 +247,7 @@ export default function FindBar({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === "Enter") {
+          if (event.key === translate("components.enter")) {
             // An IME candidate commit Enter arrives here too and must not walk.
             if (isImeComposing(event.nativeEvent)) return;
             event.preventDefault();

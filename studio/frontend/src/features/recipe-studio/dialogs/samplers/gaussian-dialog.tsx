@@ -37,7 +37,7 @@ export function GaussianDialog({
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Mean"
+            label={t("recipeStudio.mean")}
             htmlFor={meanId}
             hint={t("recipe-studio.centerOfTheNormalDistribution")}
           />
@@ -83,7 +83,7 @@ export function GaussianDialog({
             <SelectValue placeholder={t("recipe-studio.noConversion")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None</SelectItem>
+            <SelectItem value="none">{t("chatBackground.none")}</SelectItem>
             <SelectItem value="int">int</SelectItem>
             <SelectItem value="float">float</SelectItem>
             <SelectItem value="str">str</SelectItem>

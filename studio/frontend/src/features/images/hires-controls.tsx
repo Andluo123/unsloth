@@ -129,7 +129,7 @@ export function HiresControls({
           </div>
           <div className="flex items-center justify-between gap-2">
             <Label
-              label="Denoise"
+              label={t("images.denoise")}
               hint={
                 minDenoise > 0
                   ? "How much the second pass redraws. 0.5 is ComfyUI's two-pass default; the latent upscaler needs about 0.5 or more."
@@ -150,7 +150,7 @@ export function HiresControls({
             <NumberInput
               ariaLabel={t("images.hiresSteps")}
               value={choice.steps}
-              placeholder="Same"
+              placeholder={t("images.same")}
               min={1}
               max={100}
               step={1}
@@ -160,7 +160,7 @@ export function HiresControls({
           </div>
           <div className="flex items-center justify-between gap-2">
             <Label
-              label="Upscaler"
+              label={t("images.upscaler")}
               hint={t("images.latentEnlargesTheLatentsSdxl")}
             />
             <Select
@@ -186,9 +186,9 @@ export function HiresControls({
             <div className="flex items-center justify-between gap-2">
               <Label label={t("images.hiresCfg")} hint={t("images.guidanceForTheSecondPass")} />
               <NumberInput
-                ariaLabel="Hires CFG"
+                ariaLabel={t("images.hiresCfg")}
                 value={choice.guidance}
-                placeholder="Same"
+                placeholder={t("images.same")}
                 min={0}
                 max={20}
                 step={0.5}
@@ -220,15 +220,15 @@ export function UpscaleModelField({
   return (
     <div className="flex items-center justify-between gap-2 pt-2">
       <Label
-        label="Upscaler"
+        label={t("images.upscaler")}
         hint={t("images.lanczosResizesThePixelsA")}
       />
       <Select value={current} onValueChange={(id) => onChange(id === "lanczos" ? null : id)}>
-        <SelectTrigger className="h-8 w-44 text-xs" aria-label="Upscaler">
+        <SelectTrigger className="h-8 w-44 text-xs" aria-label={t("images.upscaler")}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="lanczos">Lanczos</SelectItem>
+          <SelectItem value="lanczos">{t("images.lanczos")}</SelectItem>
           {models.map((m) => (
             <SelectItem key={m.id} value={m.id}>
               {m.label}

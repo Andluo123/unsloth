@@ -25,6 +25,7 @@ import {
   isToolOnlyAttachmentName,
 } from "./open-document-accept";
 import { readRtfAttachmentContent } from "./rtf";
+import { translate } from "@/i18n";
 
 export type AttachmentTextLabel =
   | "PDF"
@@ -620,7 +621,7 @@ function docxPreviewImages(bytes: Uint8Array): { isImage: (name: string) => bool
       values.set(key!, double ?? single ?? "");
     }
     const type = (values.get("ContentType") ?? "").toLowerCase();
-    if (tag === "Default") defaults.set((values.get("Extension") ?? "").toLowerCase(), type);
+    if (tag === "Default") defaults.set((values.get(translate("browser.agentSettings.default")) ?? "").toLowerCase(), type);
     else overrides.set((values.get("PartName") ?? "").replace(/^\//, "").toLowerCase(), type);
   }
   const isImage = (name: string) => {

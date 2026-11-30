@@ -14,7 +14,7 @@ import {
 import { formatBytes } from "@/features/hub";
 import { FolderBrowser } from "@/features/model-picker";
 import { afterLlamaFolderChanged } from "@/hooks/use-llama-update-check";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { useEffect, useState } from "react";
 import {
@@ -156,7 +156,7 @@ function LlamaCppPathRow({ onChanged }: { onChanged: () => void }) {
             }
             onChange={(event) => setDraftPath(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && pathDirty && !saving) {
+              if (event.key === translate("components.enter") && pathDirty && !saving) {
                 void save(draftPath.trim() || null);
               }
             }}

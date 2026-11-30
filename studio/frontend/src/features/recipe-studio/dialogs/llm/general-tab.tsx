@@ -321,7 +321,7 @@ export function LlmGeneralTab({
       )}
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Prompt"
+          label={t("translate.promptLabel")}
           htmlFor={promptId}
           hint={t("recipe-studio.writeThePromptForThis")}
         />

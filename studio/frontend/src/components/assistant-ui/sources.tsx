@@ -21,6 +21,7 @@ import {
   HoverCardTrigger,
   HoverCardContent,
 } from "@/components/ui/hover-card";
+import { translate } from "@/i18n";
 
 const extractDomain = (url: string): string => {
   try {
@@ -347,9 +348,7 @@ const SourcesGroupView = memo<{
               badgeVariants({ variant: "outline", size: "default" }),
               "btn-fill rounded-full cursor-pointer border-transparent text-muted-foreground hover:text-chat-icon-fg-hover!",
             )}
-          >
-            Show less
-          </button>
+          >{translate("shell.navigation.showLess")}</button>
         )}
       </div>
     </div>
@@ -367,7 +366,7 @@ const Sources = memo(SourcesNoop) as unknown as FC<Record<string, unknown>> & {
   Group: typeof SourcesGroup;
 };
 
-Sources.displayName = "Sources";
+Sources.displayName = translate("assistantUi.sources");
 Sources.Root = Source;
 Sources.Icon = SourceIcon;
 Sources.Title = SourceTitle;

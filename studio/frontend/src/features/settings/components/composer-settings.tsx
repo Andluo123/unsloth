@@ -38,7 +38,7 @@ export function ComposerSettings({ embedded = false }: { embedded?: boolean }) {
           shortcut: labels.opposite,
           multiline: multiline.opposite,
         });
-  const mod = isMacPlatform() ? "\u2318" : "Ctrl";
+  const mod = isMacPlatform() ? "\u2318" : t("app.ctrl");
   const sendDescriptionKey = {
     enter: "composerSettings.sendEnterDescription",
     "mod-enter-multiline": "composerSettings.sendMultilineDescription",
@@ -87,7 +87,7 @@ export function ComposerSettings({ embedded = false }: { embedded?: boolean }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="end">
-                <SelectItem value="enter">Enter</SelectItem>
+                <SelectItem value="enter">{t("components.enter")}</SelectItem>
                 <SelectItem value="mod-enter-multiline">
                   {t("composerSettings.sendMultiline", { mod })}
                 </SelectItem>

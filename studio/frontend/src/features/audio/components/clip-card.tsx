@@ -108,7 +108,7 @@ export function ClipCard({
             variant="ghost"
             size="icon"
             className={cn(CLIP_PLAY_BUTTON, CLIP_ICON_COLUMN)}
-            title={playing ? "Pause" : "Play"}
+            title={playing ? t("browser.video.pause") : t("browser.video.play")}
             aria-label={playing ? `Pause ${title}` : `Play ${title}`}
             disabled={!src}
             onClick={() => control.current?.toggle()}
@@ -142,7 +142,7 @@ export function ClipCard({
           <Button
             variant="ghost"
             size="icon-sm"
-            title="Download"
+            title={t("imageViewer.download")}
             aria-label={t("audio.downloadAudioClip")}
             disabled={!onDownload}
             onClick={onDownload ?? undefined}
@@ -219,9 +219,7 @@ export function PendingClipCard({
             onClick={onStop}
             className="shrink-0 hover:bg-muted"
           >
-            <HugeiconsIcon icon={StopIcon} className="size-3.5" />
-            Stop
-          </Button>
+            <HugeiconsIcon icon={StopIcon} className="size-3.5" />{t("browser.agent.stop")}</Button>
         ) : null}
       </div>
       <div className={CLIPS_TITLE_INSET}>

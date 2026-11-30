@@ -5,6 +5,7 @@ import {
   bindingFromEvent,
   formatBindingValue,
 } from "../../settings/lib/keyboard-shortcuts.ts";
+import { translate } from "@/i18n";
 
 export type ZoomDirection = 1 | -1 | 0;
 
@@ -34,14 +35,14 @@ export function zoomDirectionForKey(
     return -1;
   if (event.key === "0" || event.code === "Digit0" || event.code === "Numpad0")
     return 0;
-  if (event.code === "Equal") return 1;
-  if (event.code === "Minus") return -1;
+  if (event.code === translate("interfaceZoom.equal")) return 1;
+  if (event.code === translate("interfaceZoom.minus")) return -1;
   return null;
 }
 
 const ZOOM_CODES = new Set([
-  "Equal",
-  "Minus",
+  translate("interfaceZoom.equal"),
+  translate("interfaceZoom.minus"),
   "Digit0",
   "NumpadAdd",
   "NumpadSubtract",
@@ -51,7 +52,7 @@ const ZOOM_CODES = new Set([
 // Digits keep their shortcut: Swiss and Turkish type "+" with Shift on 1 and 4, where Windows and
 // Linux put Ctrl+Shift+1-9 (the workspace chords).
 function keepsShortcut(code: string): boolean {
-  return ZOOM_CODES.has(code) || code.startsWith("Digit");
+  return ZOOM_CODES.has(code) || code.startsWith(translate("interfaceZoom.digit"));
 }
 
 export function zoomTypedOffZoomKey(

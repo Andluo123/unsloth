@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { modelCatalogVersion, subscribeModelCatalog } from "@/features/chat";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type { ProviderApiType } from "@/features/chat/api/providers-api";
 // eslint-disable-next-line no-restricted-imports -- Connection contract has no React dependencies.
 import type { CustomReasoningConfig } from "@/features/chat/custom-reasoning";
@@ -26,10 +26,10 @@ import { type ReactNode, useSyncExternalStore } from "react";
 import { connectedModelMarks } from "./connected-model-meta";
 
 const MODALITY_LABELS: Record<string, string> = {
-  text: "Text",
-  image: "Images",
-  audio: "Audio",
-  video: "Video",
+  text: translate("assistantUi.text"),
+  image: translate("shell.navigation.images"),
+  audio: translate("shell.navigation.audio"),
+  video: translate("shell.navigation.video"),
   pdf: "PDF",
 };
 
@@ -152,13 +152,11 @@ export function ConnectedModelInfoDialog({
               <Unset>{t("model-picker.followsTheConnection")}</Unset>
             )}
           </Field>
-          <Field label="Reasoning">
-            {reasoning.supportsReasoning ? (
+          <Field label="Reasoning">{t("assistantUi.reasoning")}{reasoning.supportsReasoning ? (
               <>
                 {effortLevels.length > 0
                   ? effortLevels.join(" · ")
-                  : "Supported"}
-                {reasoning.reasoningAlwaysOn ? " (always on)" : null}
+                  : "Supported"}{t("modelPicker.supported")}{reasoning.reasoningAlwaysOn ? " (always on)" : null}
               </>
             ) : (
               <Unset>No</Unset>

@@ -33,7 +33,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useSidebarPin } from "@/hooks/use-sidebar-pin";
 import { useSidebarWidth } from "@/hooks/use-sidebar-width";
 import { aggregateGpuMemoryTotalGb, useSystemInfo } from "@/hooks/use-system";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   useFloatingPanelOrderStore,
   useFloatingPanelZIndex,
@@ -366,7 +366,7 @@ function FloatingMonitorPanel({
         role="region"
         aria-label={t("settings.resources.liveMonitor.title")}
         onKeyDown={(event) => {
-          if (event.key !== "Escape" || event.defaultPrevented) return;
+          if (event.key !== translate("components.escape") || event.defaultPrevented) return;
           event.preventDefault();
           onClose();
         }}

@@ -13,6 +13,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { EXPORT_METHODS, type ExportMethod } from "../constants";
+import { translate } from "@/i18n";
 
 interface MethodPickerProps {
   value: ExportMethod | null;
@@ -78,9 +79,7 @@ export function MethodPicker({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-primary underline"
-                      >
-                        Read more
-                      </a>
+                      >{translate("studio.params.readMore")}</a>
                     </TooltipContent>
                   </Tooltip>
                   {m.badge && (

@@ -45,7 +45,7 @@ import {
 } from "@/features/chat";
 import { FIND_SKIP_ATTRIBUTE } from "@/features/find-in-page";
 import { prefersReducedMotion } from "@/features/settings";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { BookmarkIcon } from "@/lib/hugeicons-derived";
 import { scheduleIdleTask } from "@/lib/schedule-idle-task";
 import { cn } from "@/lib/utils";
@@ -636,7 +636,7 @@ const TurnRail: FC<{ viewportRef: RefObject<HTMLElement | null> }> = ({
 
   const onRailKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
-      if (event.key === "Escape") {
+      if (event.key === translate("components.escape")) {
         cancelHide();
         setPreviewOpen(false);
         setActiveMarker(null);

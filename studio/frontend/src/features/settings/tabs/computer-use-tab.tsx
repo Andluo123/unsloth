@@ -30,7 +30,7 @@ import {
   updateComputerUseSettings,
 } from "@/features/computer-use/api";
 import { refreshComputerUseStatus, useComputerUseStore } from "@/features/computer-use/store";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
 import { Cursor02Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -280,7 +280,7 @@ export function ComputerUseTab() {
                   placeholder={t("computerUse.settings.appNamePlaceholder")}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape") setDraft(null);
+                    if (event.key === translate("components.escape")) setDraft(null);
                   }}
                   className="h-8 flex-1"
                 />

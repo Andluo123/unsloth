@@ -74,7 +74,7 @@ export function ProcessorsDialog({
         viewportClassName="overflow-auto"
       >
         <VisuallyHidden.Root>
-          <DialogTitle>Processors</DialogTitle>
+          <DialogTitle>{t("recipeStudio.processors")}</DialogTitle>
         </VisuallyHidden.Root>
         <div className="space-y-4">
           <div className="flex items-start justify-between gap-3 corner-squircle rounded-lg border border-border/60 px-3 py-2">

@@ -9,6 +9,7 @@ import type {
   TerminalShell,
   WindowsSandboxStatus,
 } from "../api/sandbox-isolation";
+import { translate } from "@/i18n";
 
 export const HOST_PREP_POLL_MS = 2000;
 
@@ -17,7 +18,7 @@ const REPEATING_STEP = "prepare-null-device";
 
 const BACKEND_LABELS: Record<string, string> = {
   bubblewrap: "bubblewrap",
-  "macos-seatbelt": "Seatbelt",
+  "macos-seatbelt": translate("settings.seatbelt"),
   "mxc-processcontainer": "MXC",
 };
 

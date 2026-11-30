@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Sets <html data-input-modality> so CSS can hide keyboard rings after a click: Radix refocuses
@@ -12,7 +13,7 @@ export function watchInputModality(win: Window): void {
   win.addEventListener(
     "keydown",
     (event) => {
-      if (!["Shift", "Control", "Alt", "Meta"].includes(event.key)) set("keyboard");
+      if (![translate("app.shift"), translate("computerUse.settings.control"), "Alt", translate("chat.meta")].includes(event.key)) set("keyboard");
     },
     { capture: true },
   );

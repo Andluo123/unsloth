@@ -19,6 +19,7 @@ import {
 import { PlaybackTime, WaveformBarGlyphs } from "./waveform";
 import { computePeaks, formatSeconds } from "./waveform-peaks";
 import { PlayIcon } from "lucide-react";
+import { useT, translate } from "@/i18n";
 
 const SEEK_STEP_SECONDS = 5;
 // Decoding holds every sample in memory; past this the bars stay flat.
@@ -93,6 +94,7 @@ export function ABCompare({
   autoFocusRef?: Ref<HTMLButtonElement>;
   className?: string;
 }) {
+  const t = useT();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [ab, setAb] = useState<ABState>(INITIAL_AB_STATE);
   const [mediaDuration, setMediaDuration] = useState<
@@ -166,15 +168,15 @@ export function ABCompare({
   return (
     <div className={cn("grid gap-2", className)}>
       <PillTabs
-        ariaLabel="Compare"
+        ariaLabel={t("shell.navigation.compare")}
         value={ab.side}
         onValueChange={(side) => choose(side as ABSide)}
         fit={true}
         compact={true}
         className="[&>button]:px-3"
         tabs={[
-          { value: "original", label: "Original" },
-          { value: "edited", label: "Edited" },
+          { value: "original", label: t("audio.original") },
+          { value: "edited", label: t("audio.edited") },
         ]}
       />
       <div className="flex items-center gap-2">
@@ -184,7 +186,7 @@ export function ABCompare({
           variant="muted"
           size="icon"
           className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0"
-          title={ab.playing ? "Pause" : "Play"}
+          title={ab.playing ? t("browser.video.pause") : t("browser.video.play")}
           aria-label={
             ab.playing ? `Pause ${current.label}` : `Play ${current.label}`
           }
@@ -217,7 +219,7 @@ export function ABCompare({
             } else if (event.key === "ArrowLeft") {
               event.preventDefault();
               seekTo(ab.position - SEEK_STEP_SECONDS);
-            } else if (event.key === "Home") {
+            } else if (event.key === translate("assistantUi.home")) {
               event.preventDefault();
               seekTo(0);
             }

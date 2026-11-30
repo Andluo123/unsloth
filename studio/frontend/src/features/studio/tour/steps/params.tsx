@@ -2,11 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ReadMore, type TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export const studioParamsStep: TourStep = {
   id: "params",
   target: "studio-params",
-  title: "Parameters",
+  title: translate("studio.wizard.paramsTitle"),
   body: (
     <>
       Simple covers epochs, learning rate, batch size and context.

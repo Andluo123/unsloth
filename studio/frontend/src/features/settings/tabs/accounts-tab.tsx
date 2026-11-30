@@ -42,7 +42,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
-import { useLocale, useT } from "@/i18n";
+import { translate, useLocale, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -593,7 +593,7 @@ function OwnerAccountsTab() {
             value={aliasDraft}
             onChange={(event) => setAliasDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") saveSignInName();
+              if (event.key === translate("components.enter")) saveSignInName();
             }}
             placeholder="unsloth"
             autoCapitalize="none"

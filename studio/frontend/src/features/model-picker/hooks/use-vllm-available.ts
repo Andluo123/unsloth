@@ -3,6 +3,7 @@
 
 import { useSyncExternalStore } from "react";
 import { listEngines, vllmHostSupported } from "../api/engines";
+import { translate } from "@/i18n";
 
 // One read shared by every hub row; "Checking..." (GPU probe, up to a minute) and failed reads are retried.
 let available = false;
@@ -33,7 +34,7 @@ async function refresh() {
     if (request !== latest) return;
     const vllm = engines.find((engine) => engine.engine === "vllm");
     publish(vllmHostSupported(engines), vllm?.platform ?? null);
-    if (vllm?.unsupported_reason?.startsWith("Checking")) retry();
+    if (vllm?.unsupported_reason?.startsWith(translate("chat.checking"))) retry();
   } catch {
     if (request === latest) retry();
   }

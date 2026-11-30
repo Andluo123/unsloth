@@ -5,6 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
 export const MODEL_LOAD_TOAST_CLASSNAMES = {
   toast: "chat-model-load-toast items-center gap-2.5",
@@ -133,6 +134,7 @@ export function ModelLoadInlineStatus({
   progressLabel,
   onStop,
 }: ModelLoadInlineStatusProps) {
+  const t = useT();
   const hasProgress = typeof progressPercent === "number";
 
   return (
@@ -173,9 +175,7 @@ export function ModelLoadInlineStatus({
           variant="outline"
           className="shrink-0 text-ui-11"
           onClick={onStop}
-        >
-          Stop
-        </Button>
+        >{t("browser.agent.stop")}</Button>
       ) : null}
     </div>
   );

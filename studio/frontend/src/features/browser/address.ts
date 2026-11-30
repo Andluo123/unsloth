@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export type SearchEngineId = "duckduckgo" | "google" | "bing" | "brave";
@@ -11,7 +12,7 @@ export const SEARCH_ENGINES: Record<SearchEngineId, { label: string; searchUrl: 
   },
   google: {
     label: "Google",
-    searchUrl: (query) => `https://www.google.com/search?q=${encodeURIComponent(query)}`,
+    searchUrl: (query) => translate("browser.google", { v0: String(encodeURIComponent(query)) }),
   },
   bing: {
     label: "Bing",

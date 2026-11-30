@@ -19,7 +19,7 @@ import {
   browseFolders,
   createBrowseFolder,
 } from "@/features/chat";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useScrollFades } from "@/hooks/use-scroll-fades";
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
@@ -253,7 +253,7 @@ export function FolderBrowser({
       );
       return;
     }
-    if (event.key === "Enter") {
+    if (event.key === translate("components.enter")) {
       event.preventDefault();
       event.stopPropagation();
       if (loading || !current) return;
@@ -266,7 +266,7 @@ export function FolderBrowser({
       }
       return;
     }
-    if (event.key === "Backspace" && query === "" && data?.parent && !loading) {
+    if (event.key === translate("audio.backspace") && query === "" && data?.parent && !loading) {
       event.preventDefault();
       event.stopPropagation();
       navigate(data.parent, showHidden);
@@ -328,7 +328,7 @@ export function FolderBrowser({
 
         <div className="flex h-[calc(27rem*var(--ui-space-scale,1))] min-h-0 border-t border-border">
           <nav
-            aria-label="Places"
+            aria-label={t("modelPicker.places")}
             className="hidden w-44 shrink-0 flex-col gap-3 overflow-y-auto border-r border-border p-2 sm:flex"
             data-testid="folder-browser-places"
           >
@@ -354,9 +354,7 @@ export function FolderBrowser({
             </div>
             {recents.length > 0 && (
               <div className="flex flex-col gap-0.5">
-                <p className="px-2 pb-0.5 text-ui-11 font-medium text-muted-foreground/80">
-                  Recent
-                </p>
+                <p className="px-2 pb-0.5 text-ui-11 font-medium text-muted-foreground/80">{t("translate.recentTargets")}</p>
                 {recents.map((path) => (
                   <button
                     key={path}

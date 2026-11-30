@@ -56,6 +56,7 @@ import { pinPointerListenerRegions } from "./lib/pointer-listener-pin";
 import { watchSpellCheck } from "./lib/spellcheck";
 import { trustSurfaceRegistry } from "./lib/surface-registry";
 import { watchTimeFormat } from "./lib/time-format";
+import { translate } from "@/i18n";
 
 markAppSessionStart();
 setHubSessionRefresh(refreshSession);
@@ -72,7 +73,7 @@ const chatPageAtStart =
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
-  throw new Error("Root element not found");
+  throw new Error(translate("main.rootElementNotFound"));
 }
 // Everything rendered into the root that a shortcut check looks for registers itself.
 trustSurfaceRegistry(rootElement);

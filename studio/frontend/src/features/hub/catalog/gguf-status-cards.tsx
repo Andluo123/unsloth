@@ -15,6 +15,7 @@ import {
   DownloadCard,
 } from "./download-card";
 import { downloadStopMode } from "./use-download-card-state";
+import { useT } from "@/i18n";
 
 export function GgufDownloadStatusCard({
   job,
@@ -33,6 +34,7 @@ export function GgufDownloadStatusCard({
   actionLabel?: string;
   onAction?: () => void;
 }) {
+  const t = useT();
   return (
     <div className="flex w-full flex-col gap-2">
       <DownloadCard job={job} progress={null}>
@@ -44,7 +46,7 @@ export function GgufDownloadStatusCard({
             )}
           >
             {loading && <Spinner className="size-3.5 shrink-0" />}
-            {partial && <DotTag tone="warning" label="Partial" />}
+            {partial && <DotTag tone="warning" label={t("assistantUi.partial")} />}
             <span className="truncate">{message}</span>
           </span>
         </div>
@@ -65,11 +67,9 @@ export function GgufDownloadStatusCard({
           >
             {loading ? (
               <>
-                <Spinner />
-                Loading
-              </>
+                <Spinner />{t("decisions.modelLoading")}</>
             ) : (
-              "Unavailable"
+              t("settings.about.desktopAppVersionUnavailable")
             )}
           </button>
         )}

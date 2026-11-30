@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { getAuthToken, refreshSession } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { apiUrl } from "@/lib/api-base";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -38,7 +38,7 @@ async function requestStudioVersions(
   token: string | null,
 ): Promise<StudioVersions> {
   const headers = new Headers();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (token) headers.set(translate("audio.authorization"), `Bearer ${token}`);
   const res = await fetch(apiUrl("/api/health"), { headers });
   if (!res.ok) {
     return EMPTY_VERSIONS;

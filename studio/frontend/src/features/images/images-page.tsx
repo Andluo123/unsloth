@@ -1456,7 +1456,7 @@ function RecipePopover({
         <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-4 py-3 text-xs">
           <RecipeRow label="Prompt" value={image.prompt} wrap />
           {hasEnhancedPrompt(image) ? (
-            <EnhancedPromptRecipeRow caption={(image.enhanced_prompt ?? "").trim()} />
+            <EnhancedPromptRecipeRow caption={(image.enhanced_prompt ?? t("translate.promptLabel")).trim()} />
           ) : null}
           {image.negative_prompt ? (
             <RecipeRow label="Negative" value={image.negative_prompt} wrap />

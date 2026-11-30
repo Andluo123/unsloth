@@ -20,6 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -40,6 +41,7 @@ export function DataTable<TData, TValue>({
   onRowClick,
   getRowClassName,
 }: DataTableProps<TData, TValue>) {
+  const t = useT();
   const [sorting, setSorting] = useState<SortingState>([]);
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -112,9 +114,7 @@ export function DataTable<TData, TValue>({
               <TableCell
                 colSpan={columns.length}
                 className="h-32 text-center text-muted-foreground text-sm"
-              >
-                No results.
-              </TableCell>
+              >{t("shell.search.noMatches")}</TableCell>
             </TableRow>
           )}
         </TableBody>

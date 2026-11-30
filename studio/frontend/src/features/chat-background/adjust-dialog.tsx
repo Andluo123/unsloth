@@ -7,7 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 import { MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -234,7 +234,7 @@ export function WallpaperAdjustDialog({
       <DialogContent
         className="sm:max-w-[calc(600px*var(--ui-space-scale,1))] gap-0 p-5"
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          if (event.key === translate("components.enter") && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
             apply();
           }

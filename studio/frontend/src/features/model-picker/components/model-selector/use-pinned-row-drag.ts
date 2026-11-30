@@ -14,6 +14,7 @@ import {
   type RowGhost,
 } from "@/features/chat";
 import { prefersReducedMotion } from "@/features/settings";
+import { translate } from "@/i18n";
 
 export type PinnedDropEdge = "top" | "bottom";
 
@@ -375,7 +376,7 @@ export function usePinnedRowDrag(
         }
 
         function onKey(pressed: KeyboardEvent) {
-          if (pressed.key !== "Escape" || escaped) return;
+          if (pressed.key !== translate("components.escape") || escaped) return;
           if (!started) {
             detach();
             return;

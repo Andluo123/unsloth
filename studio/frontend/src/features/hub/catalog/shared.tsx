@@ -23,6 +23,7 @@ import {
 import type { IconSvgElement } from "@hugeicons/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { Capability, CapabilityKey } from "../lib/model-capabilities";
+import { useT, translate } from "@/i18n";
 
 // Reasoning draws the composer's thinking bulb instead (CapabilityGlyph).
 const CAPABILITY_ICON: Record<
@@ -44,7 +45,7 @@ function capabilityIcon(
   key: Exclude<CapabilityKey, "reasoning">,
   label: string,
 ): IconSvgElement {
-  if (key === "diffusion" && label === "Video gen") return FlimSlateIcon;
+  if (key === "diffusion" && label === translate("onboarding.device.video")) return FlimSlateIcon;
   return CAPABILITY_ICON[key];
 }
 
@@ -119,6 +120,7 @@ export function AccessGlyphs({
   isPrivate?: boolean;
   tooltip?: boolean;
 }) {
+  const t = useT();
   const gatedAccess = isGatedAccess(gated);
   if (!gatedAccess && !isPrivate) return null;
   return (
@@ -126,7 +128,7 @@ export function AccessGlyphs({
       {isPrivate && (
         <AccessGlyph
           icon={LockKeyIcon}
-          label="Private"
+          label={t("hub.privateText")}
           tooltip={tooltip}
           className="text-muted-foreground/70"
         />
@@ -134,7 +136,7 @@ export function AccessGlyphs({
       {gatedAccess && (
         <AccessGlyph
           icon={LockKeyIcon}
-          label="Gated"
+          label={t("hub.gated")}
           tooltip={tooltip}
           className="text-amber-600 dark:text-amber-400"
         />

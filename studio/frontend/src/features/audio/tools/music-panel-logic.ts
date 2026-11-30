@@ -5,6 +5,7 @@
 
 import type { AudioOptionSpec } from "../audio-options";
 import type { AudioToolPanel } from "./types";
+import { translate } from "@/i18n";
 
 type MusicPanelLogic<V> = Omit<AudioToolPanel<V>, "Component">;
 
@@ -58,7 +59,7 @@ export const aceStepMusicalLogic: MusicPanelLogic<AceStepMusicalValue> = {
   workflows: ["music"],
   title: "Musical controls",
   claims: [
-    "bpm",
+    translate("audio.musicalControls"),
     "keyscale",
     "timesignature",
     "negative_prompt",

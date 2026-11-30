@@ -11,6 +11,7 @@ import type {
   RemoteCodeSnippetRow,
   UnsafeFile,
 } from "../types";
+import { translate } from "@/i18n";
 
 interface SnippetRowResponse {
   number: number;
@@ -96,7 +97,7 @@ export async function getRemoteCodeScan(
   }));
   return {
     blockCause: (data.block_cause as RemoteCodeBlockCause | null) ?? null,
-    blockSource: data.block_source ?? "Hugging Face",
+    blockSource: data.block_source ?? translate("picker.huggingFace"),
     blockTarget: data.block_target ?? null,
     requiresTrustRemoteCode: Boolean(
       data.requires_trust_remote_code ?? data.has_remote_code,

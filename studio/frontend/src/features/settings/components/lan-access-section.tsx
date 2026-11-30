@@ -82,6 +82,7 @@ function stateDotClass(state?: LanAccessStatus["state"]): string {
 }
 
 function AccessStatus({ status }: { status: LanAccessStatus | null }) {
+  const t = useT();
   const owner = status?.managedBy ? OWNER_LABEL[status.managedBy] : null;
   return (
     <output
@@ -92,8 +93,7 @@ function AccessStatus({ status }: { status: LanAccessStatus | null }) {
         className={cn("size-2 rounded-full", stateDotClass(status?.state))}
       />
       {status ? STATE_LABEL[status.state] : "Unavailable"}
-      {owner ? ` · ${owner}` : ""}
-    </output>
+      {owner ? ` · ${owner}` : ""}{t("settings.about.desktopAppVersionUnavailable")}</output>
   );
 }
 
@@ -540,8 +540,7 @@ export function LanAccessSection() {
                 }
               >
                 Save
-              </Button>
-            </div>
+              </Button>{t("browser.downloadPrompt.save")}</div>
           </SettingsRow>
         ) : null}
         {status?.addressConfigurationSupported ? (

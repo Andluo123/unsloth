@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,7 @@ import {
 import { useTransformersUpgradeDialogStore } from "../stores/transformers-upgrade-dialog-store";
 
 function modelDisplayName(modelName: string | null): string {
-  if (!modelName) return "This model";
+  if (!modelName) return translate("remoteCode.thisModel");
   return modelName.split("/").pop() || modelName;
 }
 
@@ -136,16 +136,14 @@ export function TransformersUpgradeDialog() {
         </AlertDialogHeader>
 
         <AlertDialogFooter className="sm:flex-wrap">
-          <AlertDialogCancel disabled={installing}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={installing}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           {installable ? (
             <>
               {customCode ? (
                 // Installing forces 16-bit, so this is a 4-bit run's only path; the code scan follows.
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild={true}>
-                    <Button variant="outline">
-                      Other
-                      <HugeiconsIcon
+                    <Button variant="outline">{t("settings.resources.storage.segmentOther")}<HugeiconsIcon
                         icon={ArrowDown01Icon}
                         className="size-4"
                       />
@@ -171,7 +169,7 @@ export function TransformersUpgradeDialog() {
                     Updating...
                   </>
                 ) : phase === "error" ? (
-                  "Retry update"
+                  t("desktopUpdate.banner.retry")
                 ) : (
                   `Update transformers to ${version}`
                 )}

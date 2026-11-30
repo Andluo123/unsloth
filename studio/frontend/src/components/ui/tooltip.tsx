@@ -22,6 +22,7 @@ import { resolveTooltipOpen } from "@/components/ui/tooltip-open-state";
 import { isTouchClick, opensPopup } from "@/components/ui/touch-click";
 import { roundIfSingleLine } from "@/lib/tooltip-pill";
 import { cn } from "@/lib/utils";
+import { translate } from "@/i18n";
 
 type ToggleFn = () => void;
 const TooltipToggleCtx = createContext<ToggleFn | null>(null);
@@ -171,7 +172,7 @@ function Tooltip({
       setClickOpen(false);
     };
     const releaseOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setClickOpen(false);
+      if (event.key === translate("components.escape")) setClickOpen(false);
     };
     const releaseNow = () => setClickOpen(false);
     document.addEventListener("pointerdown", release, true);

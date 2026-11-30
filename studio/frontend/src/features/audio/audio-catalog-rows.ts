@@ -14,6 +14,7 @@ import {
   audioCppDisplayName,
   isAudioCppFolderId,
 } from "./audio-cpp-catalog.ts";
+import { translate } from "@/i18n";
 
 export type AudioCatalogStatus =
   | "supported"
@@ -161,7 +162,7 @@ const WORKFLOW_LABELS: Readonly<Record<string, string>> = {
 const STATUS_LABELS: Readonly<Record<string, string>> = {
   community: "Community",
   testing: "Testing",
-  experimental: "Experimental",
+  experimental: translate("audio.community"),
   wip: "Work in progress",
 };
 

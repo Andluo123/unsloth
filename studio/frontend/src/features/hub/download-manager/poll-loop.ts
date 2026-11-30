@@ -117,6 +117,7 @@ import {
   teardownRuntime,
 } from "./runtime-registry";
 import { resolveTransportMode } from "./transport-preference";
+import { translate } from "@/i18n";
 
 function showRestartStartToast(
   key: string,
@@ -293,7 +294,7 @@ export function finalize(
     const rawError =
       typeof opts.error === "string" && opts.error
         ? opts.error
-        : "Download failed";
+        : translate("browser.downloads.failed");
     patchJob(key, {
       state: "error",
       error:

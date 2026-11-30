@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useT, translate } from "@/i18n";
 
 export const SearchImagesContext = createContext<
   ReadonlyMap<string, SearchImageEntry>
@@ -69,7 +70,7 @@ function useSearchThumbnail(id: string, nearViewport: boolean): LoadState {
 }
 
 function viewerImage(entry: SearchImageEntry): ViewerImage {
-  const title = entry.title || entry.domain || "Image";
+  const title = entry.title || entry.domain || translate("imageViewer.title");
   return {
     key: entry.id,
     title,
@@ -121,11 +122,12 @@ export function SearchImageThumb({
   className?: string;
   size?: "card" | "strip";
 }) {
+  const t = useT();
   const gallery = useContext(SearchImagesContext);
   const [ref, nearViewport] = useNearViewport<HTMLAnchorElement>();
   const image = useSearchThumbnail(entry.id, nearViewport);
   const href = image.status === "loaded" ? entry.source : undefined;
-  const label = entry.title || entry.domain || "Image";
+  const label = entry.title || entry.domain || t("imageViewer.title");
 
   if (image.status === "failed") return null;
 

@@ -57,8 +57,7 @@ export function StopRunningChatsDialog() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Stop {count} running {noun}?
-          </AlertDialogTitle>
+            Stop {count} running {noun}{t("browser.agent.stop")}</AlertDialogTitle>
           <AlertDialogDescription>
             {lead}so {count === 1 ? "this" : "these"} {noun} will stop
             {hasNonChat ? "" : " generating"}. Work produced so far is kept.

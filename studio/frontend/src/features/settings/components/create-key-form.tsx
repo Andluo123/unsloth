@@ -9,7 +9,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -18,7 +18,7 @@ import { type ApiKey, createApiKey } from "../api/api-keys";
 import { apiKeyActionMessage } from "./api-key-action-message";
 
 const EXPIRY_PRESETS = [
-  { label: "Never", value: null as number | null },
+  { label: translate("browser.agentSettings.never"), value: null as number | null },
   { label: "7d", value: 7 },
   { label: "30d", value: 30 },
   { label: "90d", value: 90 },

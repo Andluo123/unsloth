@@ -91,7 +91,7 @@ export function GalleryItemMenu({
         <Button
           size={overlay || row ? "icon-xs" : "icon-sm"}
           variant="ghost"
-          title="More"
+          title={t("browser.more")}
           aria-label={`More actions for this ${noun}`}
           className={cn(
             // Circular hover, no border: focus returning on close would draw one. Keyboard focus tints instead.
@@ -120,7 +120,7 @@ export function GalleryItemMenu({
         ) : null}
         <DropdownMenuItem onClick={onTogglePin}>
           <HugeiconsIcon icon={pinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
-          {pinned ? "Unpin" : "Pin"}
+          {pinned ? t("settings.data.library.unpin") : "Pin"}
         </DropdownMenuItem>
         {onToggleFavorite && (
           <DropdownMenuItem onClick={onToggleFavorite}>
@@ -134,9 +134,7 @@ export function GalleryItemMenu({
         )}
         {onDownload ? (
           <DropdownMenuItem onClick={onDownload}>
-            <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-icon" />
-            Download
-          </DropdownMenuItem>
+            <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} className="size-icon" />{t("imageViewer.download")}</DropdownMenuItem>
         ) : null}
         {project.submenu}
         <DropdownMenuItem onClick={onToggleArchive}>

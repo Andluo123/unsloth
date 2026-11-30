@@ -372,8 +372,7 @@ export function VideoRestylePanel({ active, restore }: { active: boolean; restor
                 >
                   {setupView.cancelling ? "Stopping after the current step" : "Cancel"}
                 </Button>
-              </span>
-            </AlertDescription>
+              </span>{t("browser.agentSettings.cancel")}</AlertDescription>
           </Alert>
         )}
 

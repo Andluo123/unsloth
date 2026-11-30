@@ -95,7 +95,7 @@ function EditInputs({
             className="text-ui-13 font-medium text-foreground"
           >
             {EDIT_COPY.transcriptLabel}
-            {mode === "delivery" ? <FieldTag>Optional</FieldTag> : null}
+            {mode === "delivery" ? <FieldTag>{t("studio.params.optional")}</FieldTag> : null}
           </FieldLabel>
           <Button
             type="button"
@@ -106,7 +106,7 @@ function EditInputs({
             onClick={() => void transcriber.transcribe(source)}
           >
             <HugeiconsIcon icon={ClosedCaptionIcon} className="size-[1em]" />
-            {transcriber.transcribing ? "Transcribing…" : "Transcribe"}
+            {transcriber.transcribing ? "Transcribing…" : t("settings.apiKeys.audioApi.transcribe")}
           </Button>
         </div>
         <Textarea

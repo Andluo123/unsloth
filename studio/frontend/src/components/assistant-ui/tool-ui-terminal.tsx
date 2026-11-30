@@ -26,6 +26,7 @@ import {
   useToolAwaitingApproval,
   useToolOutput,
 } from "@/features/chat";
+import { useT } from "@/i18n";
 
 const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
   toolCallId,
@@ -33,6 +34,7 @@ const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
   result,
   status,
 }) => {
+  const t = useT();
   const command = toolArgText((args as { command?: unknown })?.command);
   const isRunning = isToolCallRunning(status);
   // Args still streaming = the model is WRITING the command, not running it yet.
@@ -69,7 +71,7 @@ const TerminalToolUIImpl: ToolCallMessagePartComponent = ({
       awaitingApproval={awaitingApproval}
     >
       <ToolFallbackTrigger
-        toolName={command ? `$ ${command.slice(0, 60)}` : "Terminal"}
+        toolName={command ? `$ ${command.slice(0, 60)}` : t("settings.sandbox.terminal")}
         status={status}
         icon={TerminalIcon}
       />

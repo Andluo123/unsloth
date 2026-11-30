@@ -7,7 +7,7 @@ import {
   refreshSkillsCatalog,
   useSkillsCatalog,
 } from "@/features/chat";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import type {
   Unstable_DirectiveFormatter,
   Unstable_DirectiveSegment,
@@ -143,7 +143,7 @@ function MentionTabAccept({
       )
         return;
       const enter = {
-        key: "Enter",
+        key: translate("components.enter"),
         shiftKey: false,
         preventDefault: () => event.preventDefault(),
       };
@@ -393,12 +393,12 @@ export function useTextareaSkillMentions({
         );
         return true;
       }
-      if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+      if ((event.key === translate("components.enter") && !event.shiftKey) || event.key === "Tab") {
         event.preventDefault();
         insert(results[highlighted] ?? results[0]);
         return true;
       }
-      if (event.key === "Escape") {
+      if (event.key === translate("components.escape")) {
         event.preventDefault();
         setRange(null);
         return true;

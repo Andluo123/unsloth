@@ -161,7 +161,7 @@ export function WebUpdateBanner({
                 aria-expanded={notesOpen}
                 data-testid="web-update-release-notes-toggle"
               >
-                {notesOpen ? "Hide release notes" : "Show release notes"}
+                {notesOpen ? t("desktopUpdate.banner.hideNotes") : t("desktopUpdate.banner.showNotes")}
               </Button>
               {/* wrap + right-align so buttons stack instead of clipping on very narrow banners */}
               <div className="flex flex-wrap items-center justify-end gap-x-1 gap-y-2">
@@ -179,7 +179,7 @@ export function WebUpdateBanner({
                   onClick={handleCopyCommand}
                   data-testid="web-update-copy-button"
                 >
-                  {copied ? "Copied" : "Copy command"}
+                  {copied ? t("browser.file.copied") : t("sandboxSetup.copyCommand")}
                 </Button>
               </div>
             </div>

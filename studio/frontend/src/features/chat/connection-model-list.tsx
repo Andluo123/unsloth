@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
@@ -36,10 +36,10 @@ export function formatContextWindow(tokens: number): string {
 }
 
 const INPUT_LABELS: Record<string, string> = {
-  text: "Text",
-  image: "Image",
-  audio: "Audio",
-  video: "Video",
+  text: translate("assistantUi.text"),
+  image: translate("imageViewer.title"),
+  audio: translate("shell.navigation.audio"),
+  video: translate("shell.navigation.video"),
   pdf: "PDF",
 };
 
@@ -54,7 +54,7 @@ export function modelDetails(
   const inputs = (entry.inputModalities ?? []).map(
     (input) => INPUT_LABELS[input] ?? input,
   );
-  if (inputs.length > 0) details.push(["Inputs", inputs.join(", ")]);
+  if (inputs.length > 0) details.push([translate("chat.inputs"), inputs.join(", ")]);
   const efforts = entry.efforts
     .filter((effort) => effort !== "none")
     .map((effort) =>
@@ -63,11 +63,11 @@ export function modelDetails(
         : effort.charAt(0).toUpperCase() + effort.slice(1),
     );
   details.push([
-    "Reasoning",
-    efforts.length > 0 ? efforts.join(", ") : entry.reasoning ? "Yes" : "No",
+    translate("assistantUi.reasoning"),
+    efforts.length > 0 ? efforts.join(", ") : entry.reasoning ? translate("decisions.yes") : translate("decisions.no"),
   ]);
   if (entry.contextLength) {
-    details.push(["Context", entry.contextLength.toLocaleString("en-US")]);
+    details.push([translate("context.title"), entry.contextLength.toLocaleString("en-US")]);
   }
   return details;
 }
@@ -260,18 +260,14 @@ export function ConnectionModelList({
             size="sm"
             className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
             onClick={onSelectAll}
-          >
-            Select all
-          </Button>
+          >{t("settings.mcp.tools.selectAll")}</Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             className="h-8 rounded-full px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
             onClick={onClear}
-          >
-            Clear
-          </Button>
+          >{t("settings.general.clearToken")}</Button>
         </div>
       </div>
       {card
@@ -283,7 +279,7 @@ export function ConnectionModelList({
               className="tooltip-rich pointer-events-none fixed z-[999999] flex w-[calc(190px*var(--ui-space-scale,1))] flex-col gap-1 rounded-xl px-3 py-2 text-ui-11"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="shrink-0 text-muted-foreground">Model</span>
+                <span className="shrink-0 text-muted-foreground">{t("settings.voice.dictation.customModelLabel")}</span>
                 <span className="ml-auto min-w-0 truncate text-right">
                   {card.name}
                 </span>

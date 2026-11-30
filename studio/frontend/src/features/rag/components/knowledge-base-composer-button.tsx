@@ -143,7 +143,7 @@ export function KnowledgeBaseComposerButton({
               />
               <HugeiconsIcon icon={Cancel01Icon} className="composer-pill-x" />
             </span>
-            <span>Files</span>
+            <span>{t("shell.search.tabs.files")}</span>
             <HugeiconsIcon icon={ChevronDownStandardIcon} strokeWidth={1.5} className="composer-pill-caret size-[calc(15px*var(--ui-space-scale,1))]" />
           </button>
         </DropdownMenuTrigger>

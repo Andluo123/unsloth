@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatBytes, useHubModelSearch } from "@/features/hub";
 import { useDebouncedValue, useWheelScrollRef } from "@/hooks";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import {
   CheckmarkCircle02Icon,
@@ -207,7 +207,7 @@ export function EmbeddingModelPicker({
             className="h-8 pl-8 text-sm"
             autoFocus={true}
             onKeyDown={(event) => {
-              if (event.key !== "Enter") return;
+              if (event.key !== translate("components.enter")) return;
               event.preventDefault();
               // The backend can recognize slashless relative paths such as "embedder".
               const typed = query.trim();

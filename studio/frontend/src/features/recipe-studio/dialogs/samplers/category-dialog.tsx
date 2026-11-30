@@ -95,7 +95,7 @@ export function CategoryDialog({
       <div className="space-y-3">
         <div className="grid gap-1.5">
           <FieldLabel
-            label="Values"
+            label={t("recipeStudio.values")}
             hint={t("recipe-studio.defineAllowedCategoricalValuesFor")}
           />
           <ChipInput

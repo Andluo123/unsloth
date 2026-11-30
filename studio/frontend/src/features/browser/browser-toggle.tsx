@@ -12,7 +12,7 @@ import {
   useShortcut,
   useShortcutLabel,
 } from "@/features/settings/hooks/use-shortcut";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { InternetIcon, PictureInPictureOnIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState } from "react";
@@ -118,7 +118,7 @@ export function BrowserToggleButton({
           // A press opens a tab rather than the menu; hovering, or the arrow keys, open the menu.
           onPointerDown={(event) => event.preventDefault()}
           onKeyDown={(event) => {
-            if (event.key !== "Enter" && event.key !== " ") return;
+            if (event.key !== translate("components.enter") && event.key !== " ") return;
             event.preventDefault();
             openTab();
           }}

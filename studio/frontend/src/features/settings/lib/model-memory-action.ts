@@ -3,6 +3,7 @@
 
 import { isAccountOwner } from "@/features/auth/account-session";
 import { useSettingsDialogStore } from "../stores/settings-dialog-store";
+import { translate } from "@/i18n";
 
 /** "Open settings" on a load refused by Model memory. Owner only: Resources is an owner tab. */
 export function modelMemorySettingsAction():
@@ -10,7 +11,7 @@ export function modelMemorySettingsAction():
   | undefined {
   if (!isAccountOwner()) return undefined;
   return {
-    label: "Open settings",
+    label: translate("settings.keyboardShortcuts.actions.openSettings.label"),
     onClick: () =>
       useSettingsDialogStore
         .getState()
@@ -28,7 +29,7 @@ export function engineSettingsAction(
     return undefined;
   }
   return {
-    label: "Open settings",
+    label: translate("settings.keyboardShortcuts.actions.openSettings.label"),
     onClick: () =>
       useSettingsDialogStore
         .getState()

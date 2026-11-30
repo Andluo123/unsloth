@@ -14,6 +14,7 @@ import {
   vulkanRetryDelayMs,
 } from "./system-discovery";
 import type { RepairRecommendation } from "@/features/settings/components/repair-recommendation";
+import { translate } from "@/i18n";
 
 export interface GpuDevice {
   index?: number;
@@ -138,8 +139,8 @@ const SYSTEM_FETCH_TIMEOUT_MS = 15_000;
 
 const DEFAULT_SYSTEM: SystemInfoResponse = {
   status: "pending",
-  platform: "Unknown",
-  python_version: "Unknown",
+  platform: translate("settings.sandbox.prepUnknown"),
+  python_version: translate("settings.sandbox.prepUnknown"),
   device_backend: "cpu",
   uptime_seconds: 0,
   cpu: { logical_count: 0, physical_count: 0, usage_percent: 0, frequency_mhz: null },

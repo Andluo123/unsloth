@@ -10,7 +10,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useDebouncedValue } from "@/hooks";
 import { useHubDatasetSearch } from "@/features/hub/hooks/use-hub-dataset-search";
 import { type ReactElement, useEffect, useMemo, useRef, useState } from "react";
@@ -60,7 +60,7 @@ export function HfDatasetCombobox({
       ref={anchorRef}
       className={className}
       onKeyDown={(event) => {
-        if (event.key !== "Enter") return;
+        if (event.key !== translate("components.enter")) return;
         if (!(event.target instanceof HTMLInputElement)) return;
         event.preventDefault();
         if (items.length > 0) {

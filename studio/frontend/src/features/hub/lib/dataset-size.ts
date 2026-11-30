@@ -10,6 +10,7 @@ import type { ImageCheckpointFile } from "../download-manager/required-assets";
 import { LruMap } from "./lru-map";
 import { fetchWithTimeout } from "./network";
 import { fingerprintToken } from "./token-fingerprint";
+import { translate } from "@/i18n";
 
 export interface DatasetSizeInfo {
   numBytesOriginal: number | null;
@@ -253,7 +254,7 @@ export function fetchDatasetSize(
         },
       };
     },
-    { label: "Dataset", id: repoId },
+    { label: translate("studio.wizard.datasetTitle"), id: repoId },
     resolvedSignal,
   );
 }
@@ -531,7 +532,7 @@ export function fetchModelSize(
         },
       };
     },
-    { label: "Model", id: repoId },
+    { label: translate("settings.voice.dictation.customModelLabel"), id: repoId },
     signal,
   );
 }

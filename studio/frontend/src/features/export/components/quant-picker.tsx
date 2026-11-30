@@ -62,9 +62,7 @@ export function QuantPicker({
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary underline"
-            >
-              Read more
-            </a>
+            >{t("studio.params.readMore")}</a>
           </TooltipContent>
         </Tooltip>
         <span className="text-ui-11 text-muted-foreground/70">

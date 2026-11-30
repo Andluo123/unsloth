@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { translate } from "@/i18n";
 
 export interface HubOption<T extends string> {
   value: T;
@@ -112,7 +113,7 @@ export function HubOptionMenu<T extends string>({
       const currentIndex =
         resolvedActiveIndex >= 0 ? resolvedActiveIndex : selectedIndex;
 
-      if (event.key === "Escape") {
+      if (event.key === translate("components.escape")) {
         event.preventDefault();
         closeAndRestoreFocus();
         return;
@@ -135,7 +136,7 @@ export function HubOptionMenu<T extends string>({
         );
         return;
       }
-      if (event.key === "Home") {
+      if (event.key === translate("assistantUi.home")) {
         event.preventDefault();
         setActiveIndex(0);
         return;
@@ -145,7 +146,7 @@ export function HubOptionMenu<T extends string>({
         setActiveIndex(options.length - 1);
         return;
       }
-      if (event.key === "Enter" || event.key === " ") {
+      if (event.key === translate("components.enter") || event.key === " ") {
         event.preventDefault();
         selectIndex(currentIndex);
       }

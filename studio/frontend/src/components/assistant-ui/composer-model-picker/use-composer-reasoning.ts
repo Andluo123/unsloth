@@ -24,6 +24,7 @@ import {
   sliderLevels,
   sliderValue,
 } from "./picker-model";
+import { useT } from "@/i18n";
 
 export interface ComposerReasoning {
   disabled: boolean;
@@ -45,6 +46,7 @@ export interface ComposerReasoning {
 }
 
 export function useComposerReasoning(): ComposerReasoning {
+  const t = useT();
   const modelLoaded = useChatRuntimeStore(
     (s) => !!s.params.checkpoint && !s.modelLoading,
   );
@@ -169,7 +171,7 @@ export function useComposerReasoning(): ComposerReasoning {
           ? null
           : effortLabel(value, externalSelection?.modelId)
         : enabled
-          ? "Thinking"
+          ? t("settings.chat.thinking.visibility")
           : null
       : null;
 

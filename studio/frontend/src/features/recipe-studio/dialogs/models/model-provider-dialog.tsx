@@ -127,7 +127,7 @@ export function ModelProviderDialog({
           </div>
           <div className="grid gap-1.5">
             <FieldLabel
-              label="Endpoint"
+              label={t("modelPicker.endpoint")}
               htmlFor={endpointId}
               hint={t("recipe-studio.baseUrlForTheModel")}
             />

@@ -211,9 +211,7 @@ function AuxNodeBase({
           className="nodrag"
           disabled={executionLocked}
           onClick={removeScore}
-        >
-          Remove
-        </Button>
+        >{t("chatBackground.remove")}</Button>
       </BaseNodeHeader>
       <BaseNodeContent className="gap-2 px-3 py-2">
         <Input
@@ -235,7 +233,7 @@ function AuxNodeBase({
             <div key={`${data.llmId}-score-${data.scoreIndex}-opt-${optionIndex}`} className="grid grid-cols-[74px_1fr_auto] gap-1">
               <Input
                 className="nodrag h-7 text-xs"
-                placeholder="Value"
+                placeholder={t("recipeStudio.value")}
                 value={option.value}
                 disabled={executionLocked}
                 onChange={(event) =>
@@ -244,7 +242,7 @@ function AuxNodeBase({
               />
               <Input
                 className="nodrag h-7 text-xs"
-                placeholder="Description"
+                placeholder={t("skills.descriptionLabel")}
                 value={option.description}
                 disabled={executionLocked}
                 onChange={(event) =>
@@ -273,9 +271,7 @@ function AuxNodeBase({
             disabled={executionLocked}
             onClick={addOption}
           >
-            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-            Add option
-          </Button>
+            <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />{t("decisions.addOption")}</Button>
         </div>
       </BaseNodeContent>
       {sourceHandles}

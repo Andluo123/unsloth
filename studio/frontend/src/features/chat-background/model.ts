@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved.
 
 // On "all" the sidebar stays solid.
@@ -180,7 +181,7 @@ export const POSITIONS = [
 ] as const;
 export const DEFAULT_ADJUSTMENTS = {
 	scope: "chats" as BackgroundScope,
-	effect: "None" as BackgroundEffect,
+	effect: translate("chatBackground.none") as BackgroundEffect,
 	visibility: 70,
 	// 0 keeps the readable wash over open conversations; 100 shows the image almost as on a new chat.
 	conversation: 0,
@@ -229,7 +230,7 @@ export function sanitizeAdjustments(
 			: "chats",
 		effect: EFFECTS.includes(input.effect as BackgroundEffect)
 			? input.effect!
-			: "None",
+			: translate("chatBackground.none"),
 		visibility: bounded(input.visibility, 100, 70),
 		conversation: bounded(input.conversation, 100, 0),
 		blur: bounded(input.blur, 20, 0),

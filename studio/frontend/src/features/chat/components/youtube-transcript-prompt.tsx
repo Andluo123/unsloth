@@ -2,9 +2,9 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { getLocale, translate, useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
-import { getLocale } from "@/i18n";
+
 import { toast } from "@/lib/toast";
 import { useAui } from "@assistant-ui/react";
 import { YoutubeIcon } from "@hugeicons/core-free-icons";
@@ -112,7 +112,7 @@ export function YoutubeTranscriptPrompt({
       if (controller.signal.aborted) return;
       setFetching(false);
       toast.error("Could not attach the transcript", {
-        description: error instanceof Error ? error.message : "Unknown error",
+        description: error instanceof Error ? error.message : translate("studio.dataset.unknownError"),
       });
     }
   }, [aui, fetching, onClose, url]);

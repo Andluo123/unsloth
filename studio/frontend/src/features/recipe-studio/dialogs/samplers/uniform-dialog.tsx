@@ -51,7 +51,7 @@ export function UniformDialog({
         </div>
         <div className="grid gap-1.5">
           <FieldLabel
-            label="High"
+            label={t("settings.sandbox.levelHigh")}
             htmlFor={highId}
             hint={t("recipe-studio.maximumSampledValue")}
           />
@@ -83,7 +83,7 @@ export function UniformDialog({
             <SelectValue placeholder={t("recipe-studio.noConversion")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="none">None</SelectItem>
+            <SelectItem value="none">{t("chatBackground.none")}</SelectItem>
             <SelectItem value="int">int</SelectItem>
             <SelectItem value="float">float</SelectItem>
             <SelectItem value="str">str</SelectItem>

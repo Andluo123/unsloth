@@ -19,6 +19,7 @@ import { HfTokenIndicator } from "../components/hf-token-indicator";
 import { PageHeading } from "../components/page-heading";
 import { DownloadLocationPicker } from "./download-location-picker";
 import { TransportToggle } from "./transport-toggle";
+import { useT } from "@/i18n";
 
 function StatPill({
   icon,
@@ -57,6 +58,7 @@ export function ModelsHeader({
   coreLabel: string;
   onTitleClick: () => void;
 }) {
+  const t = useT();
   const openSettings = useSettingsDialogStore((s) => s.openDialog);
   const mobile = useIsMobile();
   const [deviceOpen, setDeviceOpen] = useState(false);
@@ -113,8 +115,7 @@ export function ModelsHeader({
           icon={Database02Icon}
           label="Local"
           value={String(localCount)}
-        />
-        <StatPill
+        />{t("browser.local")}<StatPill
           icon={ChipIcon}
           label={gpuSharedLabel ? "shared" : "VRAM"}
           value={gpuMemoryValue}

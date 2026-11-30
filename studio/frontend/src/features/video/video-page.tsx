@@ -1187,7 +1187,7 @@ function RecipePopover({
               }
             />
           ) : null}
-          <RecipeRow label="Size" value={`${video.width} × ${video.height}`} />
+          <RecipeRow label={t("video.frames")} value={`${video.width} × ${video.height}`} />
           <RecipeRow label="Frames" value={`${video.num_frames} @ ${video.fps} fps`} />
           <RecipeRow label="Duration" value={`${video.duration_s.toFixed(2)}s`} />
           <RecipeRow label="Steps" value={String(video.steps)} />

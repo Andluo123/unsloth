@@ -3,6 +3,7 @@
 
 import type { ModelType } from "@/types/training";
 import type { PipelineType } from "@huggingface/hub";
+import { translate } from "@/i18n";
 export const CONTEXT_LENGTHS = [
   512, 1024, 2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144,
 ];
@@ -105,8 +106,8 @@ export const OPTIMIZER_OPTIONS: ReadonlyArray<{
   { value: "paged_adamw_8bit", label: "Paged AdamW 8-bit" },
   { value: "adamw_bnb_8bit", label: "AdamW BNB 8-bit" },
   { value: "paged_adamw_32bit", label: "Paged AdamW 32-bit" },
-  { value: "adamw_torch", label: "AdamW (PyTorch)" },
-  { value: "adamw_torch_fused", label: "AdamW (PyTorch Fused)" },
+  { value: "adamw_torch", label: translate("studio.params.optimizerOptions.adamwTorch") },
+  { value: "adamw_torch_fused", label: translate("studio.params.optimizerOptions.adamwTorchFused") },
 ];
 
 // Must match SUPPORTED_MLX_OPTIMIZERS in unsloth-zoo's mlx/trainer.py.
@@ -115,19 +116,19 @@ export const MLX_OPTIMIZER_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   { value: "adamw", label: "AdamW" },
-  { value: "adam", label: "Adam" },
-  { value: "lion", label: "Lion" },
-  { value: "muon", label: "Muon" },
+  { value: "adam", label: translate("config.adam") },
+  { value: "lion", label: translate("config.lion") },
+  { value: "muon", label: translate("config.muon") },
   { value: "sgd", label: "SGD" },
-  { value: "adafactor", label: "Adafactor" },
+  { value: "adafactor", label: translate("config.adafactor") },
 ];
 
 export const LR_SCHEDULER_OPTIONS: ReadonlyArray<{
   value: string;
   label: string;
 }> = [
-  { value: "linear", label: "Linear" },
-  { value: "cosine", label: "Cosine" },
+  { value: "linear", label: translate("studio.params.lrSchedulerOptions.linear") },
+  { value: "cosine", label: translate("studio.params.lrSchedulerOptions.cosine") },
 ];
 
 /** Method-aware LR defaults; mirrored in studio/backend/assets/configs/. */

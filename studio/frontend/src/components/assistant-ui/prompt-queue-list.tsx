@@ -36,7 +36,7 @@ import {
   useChatPreferencesStore,
 } from "@/features/chat";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 // Matches the composer's IME watchdog.
@@ -238,13 +238,13 @@ export function PromptQueueList({
                           }
                           if (composingRef.current) {
                             // Candidate-confirming Enter can arrive as non-composing; keep it gated.
-                            if (event.key === "Enter") {
+                            if (event.key === translate("components.enter")) {
                               if (!event.shiftKey) event.preventDefault();
                               return;
                             }
                             setComposing(false);
                           }
-                          if (event.key === "Escape") {
+                          if (event.key === translate("components.escape")) {
                             event.preventDefault();
                             event.stopPropagation();
                             finishEditing();
@@ -321,7 +321,7 @@ export function PromptQueueList({
                       onPointerCancel={cancelDrag}
                       onLostPointerCapture={cancelDrag}
                       onKeyDown={(event) => {
-                        if (event.key === "Escape" && cancelDrag()) {
+                        if (event.key === translate("components.escape") && cancelDrag()) {
                           event.preventDefault();
                           event.stopPropagation();
                           return;

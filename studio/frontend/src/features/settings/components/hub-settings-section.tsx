@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useIsAccountOwner } from "@/features/auth";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { DEFAULT_HF_ENDPOINT, type HubSource } from "@/lib/hf-endpoint";
 import { cn } from "@/lib/utils";
 import { useEffect, useId, useRef, useState } from "react";
@@ -23,7 +23,7 @@ import { SettingsRow } from "./settings-row";
 import { SettingsSection } from "./settings-section";
 
 const SOURCES: { value: HubSource; label: string }[] = [
-  { value: "huggingface", label: "Hugging Face" },
+  { value: "huggingface", label: translate("picker.huggingFace") },
   { value: "modelscope", label: "ModelScope" },
 ];
 
@@ -187,7 +187,7 @@ export function HubSettingsSection() {
                 aria-label={t("settings.general.hub.endpoint")}
                 onChange={(event) => setDraftEndpoint(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && endpointChanged) {
+                  if (event.key === translate("components.enter") && endpointChanged) {
                     saveEndpoint();
                   }
                 }}

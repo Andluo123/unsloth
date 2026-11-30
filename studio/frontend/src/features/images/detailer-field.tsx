@@ -165,7 +165,7 @@ export function DetailerField({
           </Row>
           <ParamSlider
             inline={true}
-            label="Denoise"
+            label={t("images.denoise")}
             info={t("images.howMuchEachFaceIs")}
             value={options.denoise}
             min={0.05}
@@ -205,7 +205,7 @@ export function DetailerField({
           />
           <ParamSlider
             inline={true}
-            label="Feather"
+            label={t("images.feather")}
             info={t("images.blurInPixelsWhereThe")}
             value={options.feather}
             min={0}
@@ -235,7 +235,7 @@ export function DetailerField({
           />
           <ParamSlider
             inline={true}
-            label="Confidence"
+            label={t("images.confidence")}
             info={t("images.sam3ScoreAFace")}
             value={options.confidence}
             min={0.05}

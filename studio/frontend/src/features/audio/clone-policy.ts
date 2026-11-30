@@ -5,6 +5,7 @@
 
 import type { AudioSourceSelection } from "./audio-run-request";
 import type { AudioModelContext, AudioRunPatch } from "./tools/types";
+import { translate } from "@/i18n";
 
 type ReferenceTextField = "required" | "optional" | "hidden";
 
@@ -48,7 +49,7 @@ export function formatVibeVoiceScript(text: string): string {
 /** Order matters: it is the runtime's vector order. */
 export const INDEX_TTS2_EMOTIONS = [
   { key: "happy", label: "Happy" },
-  { key: "angry", label: "Angry" },
+  { key: "angry", label: translate("audio.happy") },
   { key: "sad", label: "Sad" },
   { key: "afraid", label: "Afraid" },
   { key: "disgusted", label: "Disgusted" },

@@ -19,6 +19,7 @@ import {
 } from "react";
 import { formatSeconds, resamplePeaks } from "./waveform-peaks";
 import { PlayIcon } from "lucide-react";
+import { useT, translate } from "@/i18n";
 
 const SEEK_STEP_SECONDS = 5;
 const BAR_GAP_PX = 2;
@@ -80,6 +81,7 @@ export function Waveform({
   hidePlay?: boolean;
   timeAlign?: "start" | "end";
 }) {
+  const t = useT();
   const large = size === "lg";
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -160,7 +162,7 @@ export function Waveform({
         } else if (event.key === "ArrowLeft") {
           event.preventDefault();
           seekTo(position - SEEK_STEP_SECONDS);
-        } else if (event.key === "Home") {
+        } else if (event.key === translate("assistantUi.home")) {
           event.preventDefault();
           seekTo(0);
         }
@@ -181,7 +183,7 @@ export function Waveform({
               ? "size-[calc(44px*var(--ui-space-scale,1))]"
               : "size-[calc(32px*var(--ui-space-scale,1))]",
           )}
-          title={playing ? "Pause" : "Play"}
+          title={playing ? t("browser.video.pause") : t("browser.video.play")}
           aria-label={playing ? `Pause ${label}` : `Play ${label}`}
           disabled={!src}
           onClick={toggle}

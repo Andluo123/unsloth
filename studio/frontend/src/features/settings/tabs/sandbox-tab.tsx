@@ -24,7 +24,7 @@ import {
   usePermissionModeChoice,
   useSandboxCapability,
 } from "@/features/chat";
-import { type TranslationKey, useT } from "@/i18n";
+import { translate, type TranslationKey, useT } from "@/i18n";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { ShieldIcon } from "@/lib/shield-cog-icon";
 import { cn } from "@/lib/utils";
@@ -219,7 +219,7 @@ function MemoryLimitRow({
             aria-label={t("settings.sandbox.memoryLabel")}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter") submit();
+              if (event.key === translate("components.enter")) submit();
             }}
             className="h-control w-24"
           />

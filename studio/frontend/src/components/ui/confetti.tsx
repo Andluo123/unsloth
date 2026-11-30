@@ -18,6 +18,7 @@ import {
   useMemo,
   useRef,
 } from "react";
+import { translate } from "@/i18n";
 
 type Api = {
   fire: (options?: ConfettiOptions) => void;
@@ -110,6 +111,6 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
   );
 });
 
-ConfettiComponent.displayName = "Confetti";
+ConfettiComponent.displayName = translate("ui.confetti");
 
 export const Confetti = ConfettiComponent;

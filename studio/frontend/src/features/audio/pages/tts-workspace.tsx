@@ -256,7 +256,7 @@ export function TtsRailFields({
     <>
       {inputs ?? (
         <Field
-          label={musicGeneration ? "Lyrics" : "Text"}
+          label={musicGeneration ? t("audio.lyrics") : t("assistantUi.text")}
           htmlFor="audio-prompt"
           hint={
             musicGeneration
@@ -660,6 +660,7 @@ export function TtsOutput({
       focusRef: ((element: HTMLElement | null) => void) | undefined,
     ) => ReactNode;
   }) {
+  const t = useT();
   const focusFreshClip = (element: HTMLElement | null) => {
     if (!element) return;
     element.focus();
@@ -755,8 +756,7 @@ export function TtsOutput({
     />
   );
   return (
-    <>
-      <output aria-live="polite" aria-atomic="true" className="sr-only">
+    <>{t("audio.clips")}<output aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </output>
       <ClipsCard

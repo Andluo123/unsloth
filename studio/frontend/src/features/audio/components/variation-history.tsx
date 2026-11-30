@@ -13,6 +13,7 @@ import {
   CLIP_ROW_TILE,
   CLIPS_TITLE_INSET,
 } from "./clips-card";
+import { useT } from "@/i18n";
 
 export function VariationGroupRow({
   clips,
@@ -72,10 +73,11 @@ export function VariationChips({
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   if (siblings.length < 2) return null;
   return (
     <fieldset
-      aria-label="Variations"
+      aria-label={t("audio.variations")}
       className={cn("m-0 flex min-w-0 flex-wrap items-center gap-1 border-0 p-0", CLIPS_TITLE_INSET)}
     >
       <span className="me-1.5 text-ui-12 text-muted-foreground">

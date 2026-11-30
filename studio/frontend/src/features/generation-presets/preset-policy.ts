@@ -1,7 +1,8 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-export const DEFAULT_PRESET_NAME = "Default";
+export const DEFAULT_PRESET_NAME = translate("browser.agentSettings.default");
 
 export function configKey(value: unknown): string {
   return JSON.stringify(value ?? null);

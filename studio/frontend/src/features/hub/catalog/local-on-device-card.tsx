@@ -489,7 +489,7 @@ export function LocalOnDeviceCard({
             ? "Safetensors"
             : "Model";
   const formatTone =
-    modelFormat === "adapter" ? "adapter" : isGguf ? "gguf" : "checkpoint";
+    modelFormat === "adapter" ? t("assistantUi.safetensors") : isGguf ? "gguf" : "checkpoint";
   const showOldCacheHint = source === "hf_cache" && !!unsupportedReason;
   const selectedVariantReady =
     !needsVariantSelection ||

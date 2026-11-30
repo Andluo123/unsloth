@@ -2,11 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ReadMore, type TourStep } from "@/features/tour";
+import { translate } from "@/i18n";
 
 export const studioDatasetStep: TourStep = {
   id: "dataset",
   target: "studio-dataset",
-  title: "Dataset",
+  title: translate("studio.wizard.datasetTitle"),
   body: (
     <>
       Search the Hub, or upload PDF, DOCX, JSONL, JSON, CSV or Parquet. Preview

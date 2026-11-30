@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { Cancel01Icon, SparklesIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -67,6 +67,7 @@ function usePromptUpsamplerStatus(active: boolean, family?: string | null) {
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
+  const t = useT();
   return (
     <Button
       type="button"
@@ -76,13 +77,11 @@ function CopyButton({ text, label }: { text: string; label: string }) {
       aria-label={label}
       onClick={() => {
         void copyToClipboard(text).then((ok) =>
-          ok ? toast.success("Copied") : toast.error("Could not copy"),
+          ok ? toast.success(translate("browser.file.copied")) : toast.error("Could not copy"),
         );
       }}
     >
-      <HugeiconsIcon icon={Copy01Icon} className="size-3.5" />
-      Copy
-    </Button>
+      <HugeiconsIcon icon={Copy01Icon} className="size-3.5" />{t("chatMenu.copy")}</Button>
   );
 }
 
@@ -120,7 +119,7 @@ function UpsamplerDownloadNotice({
     try {
       await cancelPromptUpsamplerDownload(family);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not cancel the download");
+      toast.error(err instanceof Error ? err.message : translate("settings.voice.dictation.sttCancelDownloadFailed"));
     } finally {
       onChanged();
     }

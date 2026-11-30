@@ -3,6 +3,7 @@
 
 import { useEffect } from "react";
 import { useSettingsDialogStore } from "@/features/settings/stores/settings-dialog-store";
+import { translate } from "@/i18n";
 
 /** Focusing during keydown lets the default action insert the character there. */
 export function useTypeToActivate(): void {
@@ -20,13 +21,13 @@ export function useTypeToActivate(): void {
       if (
         e.altKey &&
         !altGraph &&
-        !(IS_MAC && (codePointCount(e.key) === 1 || e.key === "Dead"))
+        !(IS_MAC && (codePointCount(e.key) === 1 || e.key === translate("lib.dead")))
       ) {
         return;
       }
       // IME start and dead keys must reach the target so composition begins there.
       const compositionStart =
-        e.keyCode === 229 || e.isComposing || e.key === "Dead";
+        e.keyCode === 229 || e.isComposing || e.key === translate("lib.dead");
       if (
         !compositionStart &&
         (codePointCount(e.key) !== 1 || e.key === " ")

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 type Glow = { x: number; y: number; r: number; color: string };
@@ -13,7 +14,7 @@ export type WallpaperPreset = {
 export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   {
     id: "dawn",
-    name: "Dawn",
+    name: translate("onboarding.dawn"),
     base: "#f5d9cc",
     glows: [
       { x: 0.15, y: 0.25, r: 0.65, color: "#ffb38a" },
@@ -23,7 +24,7 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   },
   {
     id: "lagoon",
-    name: "Lagoon",
+    name: translate("onboarding.lagoon"),
     base: "#0b2747",
     glows: [
       { x: 0.2, y: 0.8, r: 0.7, color: "#1fa2c7" },
@@ -33,7 +34,7 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   },
   {
     id: "dusk",
-    name: "Dusk",
+    name: translate("onboarding.dusk"),
     base: "#1a1031",
     glows: [
       { x: 0.2, y: 0.25, r: 0.65, color: "#6d3fd1" },
@@ -43,7 +44,7 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   },
   {
     id: "graphite",
-    name: "Graphite",
+    name: translate("onboarding.graphite"),
     base: "#17181c",
     glows: [
       { x: 0.25, y: 0.15, r: 0.7, color: "#3a3d46" },
@@ -53,7 +54,7 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   },
   {
     id: "mist",
-    name: "Mist",
+    name: translate("onboarding.mist"),
     base: "#dfe5ec",
     glows: [
       { x: 0.2, y: 0.2, r: 0.7, color: "#f4f6f9" },
@@ -63,7 +64,7 @@ export const WALLPAPER_PRESETS: WallpaperPreset[] = [
   },
   {
     id: "sand",
-    name: "Sand",
+    name: translate("onboarding.sand"),
     base: "#efe6d8",
     glows: [
       { x: 0.2, y: 0.2, r: 0.7, color: "#f7f1e7" },

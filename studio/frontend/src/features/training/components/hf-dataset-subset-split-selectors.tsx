@@ -17,7 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useHfDatasetSplits } from "@/hooks";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type KeyboardEvent, useEffect, useState } from "react";
@@ -324,7 +324,7 @@ function ManualDatasetOptions({
       : null;
   };
   const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+    if (event.key === translate("components.enter")) {
       event.preventDefault();
       event.currentTarget.blur();
     }

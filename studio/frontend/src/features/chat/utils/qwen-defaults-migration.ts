@@ -9,6 +9,7 @@ import {
   isOllamaManifestRef,
   resolveQwenThinkingParams,
 } from "./qwen-sampling-table";
+import { translate } from "@/i18n";
 
 function isOpaqueModelRef(modelId: string): boolean {
   return isExternalModelId(modelId) || isOllamaManifestRef(modelId);
@@ -101,7 +102,7 @@ function changedDefaults(
 function isBuiltInDefault(settings: PersistedChatSettings): boolean {
   return (
     (settings.activePreset === undefined ||
-      settings.activePreset === "Default") &&
+      settings.activePreset === translate("browser.agentSettings.default")) &&
     (settings.activePresetSource === undefined ||
       settings.activePresetSource === "builtin-default")
   );

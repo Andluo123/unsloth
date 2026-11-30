@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/context-menu";
 import { NonModalDropdownMenu } from "@/components/ui/non-modal-dropdown-menu";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { openExternalLink } from "@/lib/open-link";
 import { cn } from "@/lib/utils";
 import { MoreHorizontalIcon, PinOffIcon } from "@hugeicons/core-free-icons";
@@ -198,8 +198,8 @@ function RenameField({
       onFocus={(event) => event.currentTarget.select()}
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
-        if (event.key === "Enter") finish(event.currentTarget.value);
-        else if (event.key === "Escape") finish(null);
+        if (event.key === translate("components.enter")) finish(event.currentTarget.value);
+        else if (event.key === translate("components.escape")) finish(null);
       }}
       className="h-[calc(30px*var(--ui-space-scale,1))] w-full border-0 bg-transparent py-0 pl-3 pr-4 text-ui-14p5 font-medium leading-ui-19 tracking-nav text-foreground outline-none"
     />

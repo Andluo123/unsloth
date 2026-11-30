@@ -100,6 +100,7 @@ export function ModelRunActionButton({
   onClick: () => void;
   loading?: boolean;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -117,7 +118,7 @@ export function ModelRunActionButton({
       ) : (
         <>
           <PlayIcon strokeWidth={2} className="[&_path]:fill-current" />
-          <span className="hub-run-action-label">Run</span>
+          <span className="hub-run-action-label">{t("settings.data.fineTuneRunAction")}</span>
         </>
       )}
     </button>
@@ -184,9 +185,7 @@ export function CardUpdateButton({
               icon={Refresh01Icon}
               strokeWidth={2}
               className="size-3.5"
-            />
-            Update
-          </button>
+            />{t("settings.about.engines.update")}</button>
         </TooltipTrigger>
         <TooltipContent side="top" sideOffset={4}>{t("hub.aNewerVersionIsAvailableOn")}</TooltipContent>
       </Tooltip>
@@ -297,6 +296,7 @@ export function DeleteConfirmDialog({
   blocked?: boolean;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
@@ -305,7 +305,7 @@ export function DeleteConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={deleting || blocked}
@@ -314,7 +314,7 @@ export function DeleteConfirmDialog({
               onConfirm();
             }}
           >
-            {deleting ? "Deleting…" : "Delete"}
+            {deleting ? "Deleting…" : t("common.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -337,6 +337,7 @@ export function UpdateConfirmDialog({
   updating: boolean;
   onConfirm: () => void;
 }) {
+  const t = useT();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent size="sm">
@@ -345,7 +346,7 @@ export function UpdateConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={updating}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={updating}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="default"
             disabled={updating}
@@ -354,7 +355,7 @@ export function UpdateConfirmDialog({
               onConfirm();
             }}
           >
-            {updating ? "Updating…" : "Update"}
+            {updating ? "Updating…" : t("settings.about.engines.update")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

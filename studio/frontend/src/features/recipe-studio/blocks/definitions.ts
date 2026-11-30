@@ -39,6 +39,7 @@ import {
   makeSeedConfig,
   makeValidatorConfig,
 } from "../utils";
+import { translate } from "@/i18n";
 
 export type BlockKind =
   | "sampler"
@@ -204,7 +205,7 @@ const BLOCK_DEFINITIONS: BlockDefinition[] = [
     title: "Subcategory",
     description: "Generate values from groups you define for each category.",
     icon: TagsIcon,
-    dialogKey: "subcategory",
+    dialogKey: translate("recipeStudio.subcategory"),
     createConfig: (id, existing) => makeSamplerConfig(id, "subcategory", existing),
   },
   {

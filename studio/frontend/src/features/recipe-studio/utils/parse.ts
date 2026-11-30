@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 export function parseNumber(value?: string): number | null {
@@ -58,6 +59,6 @@ export function isValidSex(value?: string): value is "Male" | "Female" {
   if (!value) {
     return false;
   }
-  return value === "Male" || value === "Female";
+  return value === translate("recipeStudio.male") || value === translate("recipeStudio.female");
 }
 

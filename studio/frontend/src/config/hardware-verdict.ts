@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Import-free so it is testable: env.ts reaches import.meta.env, which only vite can load.
@@ -48,11 +49,11 @@ export function videoNavHint(
   if (!chatOnlyMeasured) return undefined;
   if (chatOnlyReason === "no_gpu" && videoCpuOptIn) return undefined;
   if (chatOnlyReason === "no_torch" && cpuTraining)
-    return "Video generation needs an NVIDIA or AMD GPU.";
+    return translate("config.videoGenerationNeedsAnNvidiaOr");
   // Not "or a GPU": an Intel Mac's own dGPU is not one the video pipelines can use, so offering
   // that reads as a fix that would not work. Mirrors the backend's message for this host.
   if (chatOnlyReason === "intel_mac")
-    return "Video generation requires Apple Silicon. This Intel Mac has no Metal device to run it.";
+    return translate("config.videoGenerationRequiresAppleSiliconThis");
   if (chatOnlyReason === "rosetta")
     return "Unsloth is running under Rosetta (x86_64 Python). Re-run the installer from a native arm64 terminal to enable video generation.";
   // The GPU is there; PyTorch is what cannot reach it (a Windows update that resolved torch
@@ -62,7 +63,7 @@ export function videoNavHint(
     chatOnlyReason === "torch_cuda_unavailable"
   )
     return "Video generation needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch cannot use them; repair the installation.";
-  if (chatOnlyReason === "no_gpu") return "Video generation needs an NVIDIA or AMD GPU.";
+  if (chatOnlyReason === "no_gpu") return translate("config.videoGenerationNeedsAnNvidiaOr");
   return undefined;
 }
 

@@ -32,7 +32,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { isModEnter } from "@/features/settings/lib/keyboard-shortcuts";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   ChevronLeftStandardIcon,
   ChevronRightStandardIcon,
@@ -487,7 +487,7 @@ export function ChatSkillsDialog({
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Escape" && searchQuery) {
+                    if (event.key === translate("components.escape") && searchQuery) {
                       event.stopPropagation();
                       setSearchQuery("");
                     }
@@ -897,7 +897,7 @@ export function ChatSkillsDialog({
 }
 
 function sectionSuffix(source: SkillRecord["source"]): "Agents" | "Claude" | "Bundled" {
-  return source === "agents" ? "Agents" : source === "claude" ? "Claude" : "Bundled";
+  return source === "agents" ? translate("settings.tabs.agents") : source === "claude" ? "Claude" : translate("skills.sourceBundled");
 }
 
 function detailsOf(

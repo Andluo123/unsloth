@@ -82,7 +82,7 @@ function PaginationPrevious({
         strokeWidth={2}
         data-icon="inline-start"
       />
-      <span className="hidden sm:block">Previous</span>
+      <span className="hidden sm:block">{t("assistantUi.previous")}</span>
     </PaginationLink>
   );
 }
@@ -99,7 +99,7 @@ function PaginationNext({
       className={cn("pr-2!", className)}
       {...props}
     >
-      <span className="hidden sm:block">Next</span>
+      <span className="hidden sm:block">{t("tour.next")}</span>
       <HugeiconsIcon icon={ChevronRightStandardIcon}
         strokeWidth={2}
         data-icon="inline-end"

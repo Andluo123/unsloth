@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { useHubSource } from "@/lib/hf-endpoint";
 import { cn } from "@/lib/utils";
 import {
@@ -263,7 +263,7 @@ export function PickerShell({
   function handleSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (
       isImeCompositionKey(event, isComposingRef.current) ||
-      event.key !== "Enter"
+      event.key !== translate("components.enter")
     ) {
       return;
     }

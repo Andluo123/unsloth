@@ -50,12 +50,10 @@ export function MlxPrecisionCard({
 
   return (
     <div className="hub-download-card" data-mlx-precision-card={true}>
-      <div className="px-3 pt-2 text-ui-12 text-muted-foreground">
-        Precision
-      </div>
+      <div className="px-3 pt-2 text-ui-12 text-muted-foreground">{t("managedEngines.precision")}</div>
       <div
         role="radiogroup"
-        aria-label="Precision"
+        aria-label={t("managedEngines.precision")}
         className="flex flex-col px-1.5 pb-1.5 pt-1"
       >
         {listing.variants.map((v) => (

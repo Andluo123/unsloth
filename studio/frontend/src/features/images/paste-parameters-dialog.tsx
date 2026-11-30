@@ -78,12 +78,8 @@ export function PasteParametersDialog({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={!text.trim()}>
-              Apply
-            </Button>
+            >{t("browser.agentSettings.cancel")}</Button>
+            <Button type="submit" disabled={!text.trim()}>{t("chatBackground.apply")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

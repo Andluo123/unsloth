@@ -78,7 +78,7 @@ export function TimedeltaDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Unit"
+          label={t("recipeStudio.unit")}
           htmlFor={unitId}
           hint={t("recipe-studio.offsetUnitDHM")}
         />
@@ -116,7 +116,7 @@ export function TimedeltaDialog({
             <SelectValue placeholder={t("recipe-studio.selectDatetimeColumn")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={NONE_VALUE}>None</SelectItem>
+            <SelectItem value={NONE_VALUE}>{t("chatBackground.none")}</SelectItem>
             {datetimeOptions.map((name) => (
               <SelectItem key={name} value={name}>
                 {name}

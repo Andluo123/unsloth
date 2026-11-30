@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/popover";
 import { getAuthToken } from "@/features/auth";
 import { cn } from "@/lib/utils";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { toastError, toastSuccess } from "@/shared/toast";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
@@ -379,7 +379,7 @@ export function ProfilePersonalizationPanel() {
               onChange={(e) => setDraftName(e.target.value)}
               onBlur={saveName}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === translate("components.enter")) {
                   e.preventDefault();
                   e.currentTarget.blur();
                 }
@@ -408,7 +408,7 @@ export function ProfilePersonalizationPanel() {
               onChange={(e) => setDraftNickname(e.target.value)}
               onBlur={saveNickname}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === translate("components.enter")) {
                   e.preventDefault();
                   e.currentTarget.blur();
                 }

@@ -10,6 +10,7 @@ import {
 } from "../stores/stop-running-chats-dialog-store";
 import { listStoredChatThreads } from "./chat-history-storage";
 import { listLocalPreStreamRunReservations } from "./pre-stream-run-reservation";
+import { translate } from "@/i18n";
 
 export interface StopRunningChatsDecision {
   proceed: boolean;
@@ -128,7 +129,7 @@ export async function confirmStopRunningChatsIfNeeded(
       const key = thread?.pairId ?? id;
       if (seen.has(key)) continue;
       seen.add(key);
-      titles.push(thread?.title || "Untitled chat");
+      titles.push(thread?.title || translate("shell.search.untitledChat"));
     }
     count = Math.max(seen.size, count - (running.length - seen.size));
   } catch {

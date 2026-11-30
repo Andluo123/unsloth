@@ -12,6 +12,7 @@ import {
   type EditMode,
 } from "./edit-adapters";
 import { countChanges } from "./edit-diff";
+import { translate } from "@/i18n";
 
 export const EDIT_COPY = {
   recordingLabel: "Recording",
@@ -25,7 +26,7 @@ export const EDIT_COPY = {
   resetLabel: "Reset to transcript",
   wordsTab: "Words",
   deliveryTab: "Delivery",
-  speedLabel: "Speed",
+  speedLabel: translate("audio.words"),
   pitchLabel: "Raise pitch",
   deliveryLabel: "2. Change the delivery",
   pitchHint:

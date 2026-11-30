@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { ThreadRecord } from "../types";
+import { translate } from "@/i18n";
 
 const claimed = new Set<string>();
 
@@ -14,7 +15,7 @@ export function claimUntitledForkTitle(
 ): boolean {
   if (
     !record?.forkedFromThreadId ||
-    record.title !== "New Chat" ||
+    record.title !== translate("chat.newChat2") ||
     claimed.has(record.id)
   ) {
     return false;

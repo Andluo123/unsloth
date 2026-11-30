@@ -19,7 +19,7 @@ import {
   shortcutOwningBinding,
   useKeyboardShortcutsStore,
 } from "@/features/settings/stores/keyboard-shortcuts-store";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { Z_LAYER } from "@/lib/z-layers";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -98,7 +98,7 @@ function ZoomPopup() {
             setFocused(false);
         }}
         onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
+          if (event.key !== translate("components.escape")) return;
           event.preventDefault();
           event.stopPropagation();
           hide();

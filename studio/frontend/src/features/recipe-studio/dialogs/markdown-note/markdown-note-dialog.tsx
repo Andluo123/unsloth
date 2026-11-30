@@ -45,7 +45,7 @@ export function MarkdownNoteDialog({
           />
           <div className="flex-1 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-muted-foreground">Opacity</span>
+              <span className="text-xs text-muted-foreground">{t("recipeStudio.opacity")}</span>
               <span className="text-xs tabular-nums text-muted-foreground">{opacity}%</span>
             </div>
             <Slider
@@ -62,7 +62,7 @@ export function MarkdownNoteDialog({
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label="Markdown"
+          label={t("chat.markdown")}
           htmlFor={markdownId}
           hint={t("recipe-studio.uiOnlyNoteNotSent")}
         />

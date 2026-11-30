@@ -56,7 +56,7 @@ import {
   type ProjectRecord,
 } from "@/features/chat";
 import { useSettingsDialogStore } from "@/features/settings";
-import { formatRelativeTime, useLocale, useT, type Locale, type TranslationKey } from "@/i18n";
+import { formatRelativeTime, translate, type Locale, type TranslationKey, useLocale, useT } from "@/i18n";
 import { GuidedTour, useGuidedTourController } from "@/features/tour";
 import { buildProjectsTourSteps } from "./tour";
 import { EditProjectDialog } from "./components/edit-project-dialog";
@@ -601,7 +601,7 @@ export function ProjectsPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Escape" && query) {
+                if (e.key === translate("components.escape") && query) {
                   e.preventDefault();
                   setQuery("");
                 }
@@ -1064,7 +1064,7 @@ export function ProjectsPage({
             value={chatNameDraft}
             onChange={(e) => setChatNameDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
+              if (e.key === translate("components.enter")) {
                 e.preventDefault();
                 void commitChatRename();
               }

@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // No path aliases here, so node:test can import it directly.
@@ -45,7 +46,7 @@ export const SECTION_LABEL: Record<ListSection, string> = {
   fineTuned: "Trained",
   custom: "Custom folders",
   lmstudio: "LM Studio",
-  modelsDir: "Local models",
+  modelsDir: translate("assistantUi.exported"),
 };
 
 export function repoSection(id: string): DeviceSection {

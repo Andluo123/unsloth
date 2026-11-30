@@ -8,8 +8,10 @@ import { Tick02Icon } from "@/lib/tick-icon";
 import { Copy01Icon } from "@/lib/copy-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n";
 
 export function UrlPill({ url, className }: { url: string; className?: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
   useEffect(() => {
@@ -29,8 +31,8 @@ export function UrlPill({ url, className }: { url: string; className?: string })
       </LineBox>
       <button
         type="button"
-        aria-label={copied ? "Copied" : `Copy ${url}`}
-        title={copied ? "Copied" : "Copy URL"}
+        aria-label={copied ? t("browser.file.copied") : `Copy ${url}`}
+        title={copied ? t("browser.file.copied") : t("browser.tabMenu.copyUrl")}
         onClick={async () => {
           if (!(await copyToClipboard(url))) {
             return;

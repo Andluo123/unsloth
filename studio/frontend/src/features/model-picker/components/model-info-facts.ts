@@ -9,6 +9,7 @@ import { formatBytes } from "@/features/hub/lib/format";
 import { publicModelId } from "@/features/hub/lib/model-identity";
 // eslint-disable-next-line no-restricted-imports -- pure helpers; the barrel pulls React into node tests.
 import { detectLicense } from "@/features/hub/lib/model-capabilities";
+import { translate } from "@/i18n";
 
 const HUB_REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 const PARAMS = new Intl.NumberFormat("en", {
@@ -38,7 +39,7 @@ function formatDate(value: string | undefined): string | null {
 export function modelInfoFacts(model: HfModelResult): [string, string][] {
   const access = [
     model.gated ? "Gated" : null,
-    model.private ? "Private" : null,
+    model.private ? translate("hub.gated") : null,
   ]
     .filter(Boolean)
     .join(" · ");

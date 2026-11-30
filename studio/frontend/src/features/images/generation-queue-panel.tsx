@@ -31,9 +31,7 @@ export function GenerationQueuePanel({
       <div className="flex items-center justify-between px-3 pt-2 pb-1">
         <span className="font-medium">Queue · {queued.length} waiting</span>
         {queued.length > 0 && (
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClear}>
-            Clear
-          </Button>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onClear}>{t("settings.general.clearToken")}</Button>
         )}
       </div>
       <ol className="max-h-48 overflow-y-auto pb-1">

@@ -15,6 +15,7 @@ import {
 } from "@hugeicons/core-free-icons";
 // Relative so the node tests can load this file.
 import { AiSpeechIcon, SheetIcon } from "../../../lib/hugeicons-derived.ts";
+import { translate } from "@/i18n";
 
 export type AttachmentFileKind =
   | "image"
@@ -129,18 +130,18 @@ export const ATTACHMENT_KIND_ICON_CLASS: Record<AttachmentFileKind, string> = {
 };
 
 const KIND_LABELS: Record<Exclude<AttachmentFileKind, "file">, string> = {
-  image: "Image",
+  image: translate("imageViewer.title"),
   pdf: "PDF",
-  audio: "Audio",
-  video: "Video",
-  word: "Document",
-  document: "Document",
-  spreadsheet: "Spreadsheet",
-  presentation: "Presentation",
+  audio: translate("shell.navigation.audio"),
+  video: translate("shell.navigation.video"),
+  word: translate("chat.document"),
+  document: translate("chat.document"),
+  spreadsheet: translate("chat.spreadsheet"),
+  presentation: translate("chat.presentation"),
   web: "HTML",
-  code: "Code",
-  text: "Text",
-  archive: "Archive",
+  code: translate("settings.appearance.code.title"),
+  text: translate("assistantUi.text"),
+  archive: translate("settings.data.library.archive"),
 };
 
 export function attachmentKindLabel(
@@ -149,5 +150,5 @@ export function attachmentKindLabel(
 ): string {
   if (kind !== "file") return KIND_LABELS[kind];
   const extension = extensionOf(name ?? "");
-  return extension && extension.length <= 6 ? extension.toUpperCase() : "File";
+  return extension && extension.length <= 6 ? extension.toUpperCase() : translate("chat.file");
 }

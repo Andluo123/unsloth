@@ -25,6 +25,7 @@ import {
   setSidebarDragSource,
   sidebarDragSource,
 } from "../stores/sidebar-drag-source.ts";
+import { translate } from "@/i18n";
 
 export const SPRING_OPEN_DELAY_MS = 450;
 
@@ -624,7 +625,7 @@ export function useSidebarDrag(options: UseSidebarDragOptions): SidebarDragApi {
         }
 
         function onKey(pressed: KeyboardEvent) {
-          if (pressed.key !== "Escape" || escaped) return;
+          if (pressed.key !== translate("components.escape") || escaped) return;
           if (!started) {
             detach();
             return;

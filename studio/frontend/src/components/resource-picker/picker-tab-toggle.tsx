@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useId } from "react";
 import { PICKER_OPTION_FOCUS_VISIBLE_CLASS } from "./picker-focus";
 import { pickerTabId } from "./picker-tab-state";
+import { translate } from "@/i18n";
 
 function nextPickerTab<T extends string>(
   key: string,
@@ -16,7 +17,7 @@ function nextPickerTab<T extends string>(
   if (key === "ArrowLeft" || key === "ArrowRight") {
     return current === first ? second : first;
   }
-  if (key === "Home") {
+  if (key === translate("assistantUi.home")) {
     return first;
   }
   if (key === "End") {

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -115,7 +115,7 @@ export function StemMixer({
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       seek(position - SEEK_STEP_SECONDS);
-    } else if (event.key === "Home") {
+    } else if (event.key === translate("assistantUi.home")) {
       event.preventDefault();
       seek(0);
     }
@@ -144,7 +144,7 @@ export function StemMixer({
           variant="ghost"
           size="icon"
           className={cn(CLIP_PLAY_BUTTON, CLIP_ICON_COLUMN)}
-          title={playing ? "Pause" : "Play all stems"}
+          title={playing ? t("browser.video.pause") : "Play all stems"}
           aria-label={playing ? "Pause stems" : "Play stems"}
           disabled={!ready}
           onClick={toggle}

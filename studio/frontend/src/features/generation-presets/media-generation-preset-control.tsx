@@ -66,7 +66,7 @@ export function MediaGenerationPresetControl({
       hasUnsavedChanges ||
       !matching ||
       trimmed === DEFAULT_PRESET_NAME);
-  let saveLabel = "Saved";
+  let saveLabel = t("picker.hfToken.saved");
   if (trimmed === DEFAULT_PRESET_NAME) {
     saveLabel = "Save copy";
   } else if (!matching) {

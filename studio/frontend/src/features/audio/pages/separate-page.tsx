@@ -107,10 +107,11 @@ type RailProps = Omit<
 >;
 
 function StemChips({ stems }: { stems: readonly string[] }) {
+  const t = useT();
   return (
     <div className="grid gap-1">
       <span className="text-ui-13 font-medium text-foreground">
-        {stems.length === 1 ? "Output" : "Outputs"}
+        {stems.length === 1 ? "Output" : t("generationStats.timing.output")}
       </span>
       <p className="text-ui-12 leading-normal text-muted-foreground">
         {stems.map(stemLabel).join(" · ")}

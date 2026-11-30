@@ -102,7 +102,7 @@ export function LlmScoresTab({
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <FieldLabel
-          label="Scorers"
+          label={t("recipeStudio.scorers")}
           hint={t("recipe-studio.rubricsUsedByLlmJudge")}
         />
         {scores.length > 0 && (

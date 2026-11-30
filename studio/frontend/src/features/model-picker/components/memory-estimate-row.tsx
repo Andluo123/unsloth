@@ -422,8 +422,7 @@ export function MemoryEstimateRow({
             bounded={bounded}
             tone={MEMORY_VALUE_TONE[totalFit]}
           />
-        )}
-      </div>
+        )}{t("generationStats.timing.total")}</div>
       <div id={contentId} hidden={!expanded} className="mt-3 space-y-3">
         <MemoryBreakdownLine
           label="Weights"

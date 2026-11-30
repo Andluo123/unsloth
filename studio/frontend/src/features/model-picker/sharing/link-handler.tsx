@@ -58,7 +58,7 @@ export function SharedRunConfigLinkHandler({
         <LazyImportFailure
           message={t("model-picker.sharedRunSettingsCouldNot")}
           reloadLabel={t("model-picker.reloadUnsloth")}
-          dismissLabel="Dismiss"
+          dismissLabel={t("settings.resources.gpu.dismissNotice")}
           onDismiss={() => runConfigInbox.clear(pending.id)}
           testId="shared-run-settings-unavailable"
           className="glass-card fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border bg-background p-4"

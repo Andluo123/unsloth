@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+
+import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Refuses stale restores of a just-sent message until user input: queue latency is unbounded. */
@@ -37,10 +38,10 @@ export function isGuardRetiringKey(event: {
     event.getModifierState?.("AltGraph") === true ||
     (event.ctrlKey && event.altKey === true && event.key.length === 1);
   if (!altGraph && (event.metaKey || event.ctrlKey)) return false;
-  if (event.key === "Enter" || event.key === "Escape" || event.key === "Tab") {
+  if (event.key === translate("components.enter") || event.key === translate("components.escape") || event.key === "Tab") {
     return false;
   }
-  return !["Shift", "Control", "Alt", "Meta", "CapsLock"].includes(event.key);
+  return ![translate("app.shift"), translate("computerUse.settings.control"), "Alt", translate("chat.meta"), "CapsLock"].includes(event.key);
 }
 
 /** The send's queued writes drain before a keydown or compositionstart, so either proves it. */

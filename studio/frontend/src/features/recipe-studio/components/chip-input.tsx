@@ -14,6 +14,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { translate } from "@/i18n";
 
 type ChipInputProps = {
   values: string[];
@@ -68,11 +69,11 @@ export function ChipInput({
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
+    if (event.key === translate("components.enter")) {
       event.preventDefault();
       addValue(draft, true);
     }
-    if (event.key === "Backspace" && !draft && values.length > 0) {
+    if (event.key === translate("audio.backspace") && !draft && values.length > 0) {
       onRemove(values.length - 1);
     }
   };

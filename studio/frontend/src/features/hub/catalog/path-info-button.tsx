@@ -50,7 +50,7 @@ export function PathInfoButton({
         </button>
       </TooltipTrigger>
       <TooltipContent side="bottom" className="tooltip-compact">
-        {copied ? "Copied" : "Copy path"}
+        {copied ? t("browser.file.copied") : t("linkMenu.copyPath")}
       </TooltipContent>
     </Tooltip>
   );

@@ -7,7 +7,7 @@ import { translate } from "@/i18n";
 const catalogStep: TourStep = {
   id: "catalog",
   target: "hub-catalog",
-  title: "Results",
+  title: translate("hub.results"),
   body: (
     <>{translate("hub.openAnyModelForItsFiles")}</>
   ),

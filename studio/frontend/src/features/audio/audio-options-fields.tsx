@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -135,7 +135,7 @@ export function AudioOptionFields({
                 values[spec.name] === undefined ? "" : String(values[spec.name])
               }
               placeholder={
-                spec.default != null ? String(spec.default) : "Model default"
+                spec.default != null ? String(spec.default) : translate("managedEngines.precisionAuto")
               }
               disabled={disabled}
               onChange={(event) => {

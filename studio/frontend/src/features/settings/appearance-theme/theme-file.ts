@@ -19,6 +19,7 @@ import {
   type ImportedFont,
   sanitizeCustomization,
 } from "../stores/appearance-custom-store.ts";
+import { translate } from "@/i18n";
 
 export const THEME_FILE_KIND = "unsloth-studio.appearance";
 /** Bump only for a change older builds would misread; newer files are read best-effort. */
@@ -175,7 +176,7 @@ export function captureTheme(
   const file: Dict = {
     kind: THEME_FILE_KIND,
     schemaVersion: THEME_SCHEMA_VERSION,
-    name: cleanThemeName(opts.name) || "Theme",
+    name: cleanThemeName(opts.name) || translate("settings.appearance.palette.label"),
     palette: snapshot.palette,
     look,
     glass: { material, strength, lens, menus, scope },
