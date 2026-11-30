@@ -11,6 +11,8 @@ type EditorCopy = {
   name: string;
   duplicate: RegExp;
   consent: string;
+  // Runs arbitrary code in the app, outside Unsloth's sandbox (Figma is read-only, Roblox Luau is Roblox-sandboxed).
+  sandboxWarning?: boolean;
   link: { label: string; url: string };
   // Section of the MCP engines docs page with the app's install steps.
   guide: string;
@@ -36,6 +38,7 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
       <>{translate("browser.suggestedMenu.open")}{strong("Window → MCP for Unity")}, keep the transport on {strong("HTTP")} and start the server.</>,
     ],
     portHint: translate("chat.matchTheHttpPortInMcp"),
+    sandboxWarning: true,
   },
   unreal: {
     name: translate("chat.unrealEngine"),
@@ -48,6 +51,7 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
       <>In {strong("Edit → Editor Preferences → General → Model Context Protocol")}, turn on {strong(translate("chat.autoStartServer"))} and restart. It listens on port 8000. Using the community {strong("EngineWire")} plugin instead? Set port 3000 and your project folder in Advanced settings.</>,
     ],
     portHint: "Match the Server Port Number in Editor Preferences → Model Context Protocol.",
+    sandboxWarning: true,
     projectField: true,
     installTools: true,
   },
@@ -55,6 +59,7 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
     name: translate("chat.godot"),
     duplicate: /godot/i,
     consent: translate("chat.allowEditingScenesScriptsAndProject"),
+    sandboxWarning: true,
     link: { label: translate("chat.getGodotMcpNative"), url: "https://github.com/yurineko73/Godot-MCP-Native" },
     guide: "godot",
     steps: [

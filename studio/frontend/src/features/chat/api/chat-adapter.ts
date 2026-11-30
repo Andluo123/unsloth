@@ -298,6 +298,7 @@ import {
 import { selectCodeToolNames } from "./code-tool-placement";
 import { skillToolNames } from "./skill-tools";
 import { useSkillsSwitchStore } from "../stores/skills-switch-store";
+import { useGlobalSystemPromptStore } from "../stores/global-system-prompt-store";
 import { ragScopeContextLength } from "./rag-context-length";
 import {
   type PendingImageEditReference,
@@ -801,6 +802,12 @@ function stringifyTemplateValue(value: unknown): string {
   } catch {
     return String(value);
   }
+}
+
+/** Read at send time, so a Settings edit applies to the next request of every chat and model. */
+function resolveGlobalSystemPrompt(): string {
+  const { systemPrompt, systemVariables } = useGlobalSystemPromptStore.getState();
+  return resolveSystemPromptVariables(systemPrompt, systemVariables);
 }
 
 function resolveSystemPromptVariables(
@@ -2324,6 +2331,7 @@ export async function buildLocalTokenCountHistory(
   const combinedSystemPrompt = composeChatInstructions({
     agentsMd,
     projectInstructions,
+    globalSystemPrompt: resolveGlobalSystemPrompt(),
     systemPrompt: safeSystemPrompt,
   });
   if (combinedSystemPrompt) {
@@ -2589,7 +2597,7 @@ export async function resolveChatInstructions(
   systemPrompt: unknown,
   systemVariables: unknown,
   readThreadRecord?: ThreadRecordReader,
-  // Only what goes to the model carries AGENTS.md; copies and exports of a chat keep its own instructions.
+  // AGENTS.md and the global prompt go only to the model, never into copies or exports.
   opts?: { agentsMd?: boolean },
 ): Promise<string> {
   const safeSystemPrompt =
@@ -2607,6 +2615,7 @@ export async function resolveChatInstructions(
   return composeChatInstructions({
     agentsMd,
     projectInstructions,
+    globalSystemPrompt: opts?.agentsMd ? resolveGlobalSystemPrompt() : "",
     systemPrompt: safeSystemPrompt,
   });
 }
@@ -2863,6 +2872,8 @@ const VISIBLE_MODEL_RUNTIME_KEYS = [
   "mlxAnePrefill",
   "loadedMlxAnePrefillRequested",
   "mlxFastVerify",
+  "mlxPreserveDtype",
+  "loadedMlxPreserveDtype",
   "loadedMlxFastVerifyRequested",
   "npuPowerMode",
   "npuPrefillChunkLen",
@@ -3935,6 +3946,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       mlx_int8_prefill: config.mlxInt8Prefill ?? false,
       mlx_ane_prefill: config.mlxAnePrefill ?? false,
       mlx_fast_verify: config.mlxFastVerify ?? false,
+      mlx_preserve_dtype: config.mlxPreserveDtype ?? false,
       mlx_ple_offload: config.mlxPleOffload ?? null,
       mlx_expert_offload: config.mlxExpertOffload ?? null,
       speculative_type: effectiveSpeculativeType,
@@ -5297,6 +5309,13 @@ export function createOpenAIStreamAdapter(
               );
       runtime = withChatFullAccess(runtime, liveRuntime.chatFullAccessGrants, resolvedThreadId);
       const { params } = runtime;
+      if (
+        options.pairId &&
+        (options.modelType === "base" || options.modelType === "lora") &&
+        params.checkpoint !== runtimeAtSend.params.checkpoint
+      ) {
+        throw new Error("The loaded LoRA changed. Reload the adapter saved with this comparison.");
+      }
       const sandboxSessionId = await resolveSandboxSessionId(
         resolvedThreadId,
         readThreadRecord,
@@ -7722,7 +7741,12 @@ export function createOpenAIStreamAdapter(
                   const newContainerId = toolEvent.container_id as
                     | string
                     | undefined;
-                  if (newContainerId && resolvedThreadId) {
+                  // Durable Anthropic events are saved atomically with the server event.
+                  if (
+                    newContainerId &&
+                    resolvedThreadId &&
+                    !(generationRun && toolEvent.provider_type === "anthropic")
+                  ) {
                     const field =
                       externalProvider?.providerType === "anthropic"
                         ? "anthropicCodeExecContainerId"
@@ -7776,7 +7800,10 @@ export function createOpenAIStreamAdapter(
                   continue;
                 }
                 if (toolEvent.type === "container_invalidated") {
-                  if (resolvedThreadId) {
+                  if (
+                    resolvedThreadId &&
+                    !(generationRun && toolEvent.provider_type === "anthropic")
+                  ) {
                     const field =
                       externalProvider?.providerType === "anthropic"
                         ? "anthropicCodeExecContainerId"

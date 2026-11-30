@@ -78,9 +78,10 @@ export function connectionStatus(
     now?: number;
   },
 ): ConnectionStatus {
-  if (!options.enabled) return { tone: "muted", label: translate("chatBackground.materialSolid") };
+  if (!options.enabled) return { tone: "muted", label: translate("chat.off") };
   if (options.checking) return { tone: "muted", label: translate("chat.checking") };
-  if (provider.authKind === "chatgpt_oauth") {
+  const subscription = provider.authKind === "chatgpt_oauth" || provider.authKind === "github_oauth";
+  if (subscription) {
     if (provider.authStatus === "reauthorization_required") {
       return {
         tone: "warn",
@@ -92,7 +93,10 @@ export function connectionStatus(
       return {
         tone: "warn",
         label: translate("chat.notSignedIn"),
-        detail: translate("chat.signInWithChatgpt"),
+        detail:
+          provider.authKind === "github_oauth"
+            ? translate("chat.signInWithGithub")
+            : translate("chat.signInWithChatgpt"),
       };
     }
   } else if (!provider.hasApiKey && !options.keyOptional) {
@@ -130,7 +134,7 @@ export function connectionStatus(
   }
   return {
     tone: "muted",
-    label: provider.authKind === "chatgpt_oauth" ? translate("chat.signedIn") : translate("studio.preview.ready"),
+    label: subscription ? translate("chat.signedIn") : translate("studio.preview.ready"),
   };
 }
 

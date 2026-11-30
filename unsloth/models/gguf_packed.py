@@ -25,6 +25,7 @@ import contextlib
 import contextvars
 import functools
 import os
+import threading
 import types
 
 import torch
@@ -115,9 +116,12 @@ def _resolve_ops():
     zoo_types = getattr(zoo_kernels, "SUPPORTED_TYPES", None)
     zoo_types = None if zoo_types is None else frozenset(int(t) for t in zoo_types)
 
-    def _zoo_has(ggml_type):
-        # Types the zoo kernels do not decode stay on the reference.
-        return zoo_types is None or int(ggml_type) in zoo_types
+    forced = choice == "zoo"
+
+    def _zoo_has(ggml_type, packed):
+        # Types the zoo kernels do not decode stay on the reference, and by default so do blocks off CUDA: there the
+        # zoo runs the same torch decode inside an opaque custom op, which torch.compile cannot fuse (far slower).
+        return (forced or packed.is_cuda) and (zoo_types is None or int(ggml_type) in zoo_types)
 
     def dequantize(
         packed,
@@ -125,7 +129,7 @@ def _resolve_ops():
         shape,
         dtype = torch.float32,
     ):
-        if _zoo_has(ggml_type):
+        if _zoo_has(ggml_type, packed):
             return zoo_kernels.dequantize_gguf(packed, ggml_type, tuple(shape), dtype)
         return _ref.dequantize_gguf(packed, ggml_type, shape, dtype)
 
@@ -136,12 +140,15 @@ def _resolve_ops():
         shape,
         bias = None,
     ):
-        if _zoo_has(ggml_type):
+        if _zoo_has(ggml_type, packed):
+            # The bias in x's dtype, as the reference: the zoo's dequantize + F.linear path rejects a mixed bias.
+            if bias is not None and bias.dtype != x.dtype:
+                bias = bias.to(x.dtype)
             return zoo_kernels.gguf_linear(x, packed, ggml_type, tuple(shape), bias)
         return _reference_linear(x, packed, ggml_type, shape, bias)
 
     def linear_backward_input(grad_output, packed, ggml_type, shape):
-        if _zoo_has(ggml_type):
+        if _zoo_has(ggml_type, packed):
             return zoo_kernels.gguf_linear_backward_input(
                 grad_output, packed, ggml_type, tuple(shape)
             )
@@ -151,7 +158,7 @@ def _resolve_ops():
 
     def grouped_mm(x, packed, ggml_type, shape, counts, transpose_b):
         # Rows sorted by expert, counts[e] each; transpose_b: x @ W[e]^T (forward), else x @ W[e] (dX). None declines.
-        if zoo_grouped is None or not _zoo_has(ggml_type):
+        if zoo_grouped is None or not _zoo_has(ggml_type, packed):
             return None
         return zoo_grouped(
             x,
@@ -168,7 +175,7 @@ def _resolve_ops():
         linear = linear,
         linear_backward_input = linear_backward_input,
         grouped_mm = grouped_mm,
-        supports = lambda t: _zoo_has(t) or _ref.is_supported(t),
+        supports = lambda t: zoo_types is None or int(t) in zoo_types or _ref.is_supported(t),
     )
 
 
@@ -202,6 +209,10 @@ def _effective_weight(packed, ggml_type, shape, dtype, inverse):
 # the weight it decoded for the forward until then (one layer's 16-bit weights at a time) instead of decoding it
 # a third time for dX. A plain global, so a compiled layer guards on it.
 _IN_CHECKPOINT_RECOMPUTE = [False]
+# Recomputes in flight, every thread together: autograd runs one device's backward per thread, so two checkpoint
+# recomputes can overlap without nesting, and a saved previous value restored on exit could leave the flag on.
+_RECOMPUTE_DEPTH = [0]
+_RECOMPUTE_LOCK = threading.Lock()
 
 
 # UNSLOTH_GGUF_RECOMPUTE_REUSE=0 decodes for dX again (the memory of one layer's 16-bit weights back, one more
@@ -232,13 +243,16 @@ def _mirror_checkpoint_recompute():
 
     @contextlib.contextmanager
     def marker(*args, **kwargs):
-        previous = _IN_CHECKPOINT_RECOMPUTE[0]
-        _IN_CHECKPOINT_RECOMPUTE[0] = True
+        with _RECOMPUTE_LOCK:
+            _RECOMPUTE_DEPTH[0] += 1
+            _IN_CHECKPOINT_RECOMPUTE[0] = True
         try:
             with original(*args, **kwargs):
                 yield
         finally:
-            _IN_CHECKPOINT_RECOMPUTE[0] = previous
+            with _RECOMPUTE_LOCK:
+                _RECOMPUTE_DEPTH[0] -= 1
+                _IN_CHECKPOINT_RECOMPUTE[0] = _RECOMPUTE_DEPTH[0] > 0
 
     marker._unsloth_gguf_mirror = True
     marker.__wrapped__ = original
@@ -914,7 +928,11 @@ def _apply_weight_scales(quantizer, model):
         if param is None:
             continue
         if param.dtype == torch.uint8 and param.dim() == 3:
-            # A packed expert placeholder: GgufExpertParam takes the scale from here.
+            # A packed expert placeholder: GgufExpertParam takes the scale from here (this rank's experts only
+            # under expert parallel loading).
+            cut = module.__dict__.get(_EXPERT_CUT, {}).get(leaf)
+            if cut is not None:
+                scale = scale.reshape(-1)[cut[1] : cut[2]].clone()
             module.__dict__.setdefault("_unsloth_gguf_expert_scales", {})[leaf] = scale
         else:
             view = (
@@ -1122,6 +1140,80 @@ def _check_architecture(arch, known):
         )
 
 
+_EXPERT_CUT = "_unsloth_gguf_expert_cut"
+
+
+def _tp_native():
+    """unsloth.models.tp_native when already imported (an expert parallel load imports it first), else None."""
+    import sys
+    return sys.modules.get(__name__.rpartition(".")[0] + ".tp_native")
+
+
+def _expert_parallel_cuts(model, experts_plan, kernel):
+    """{experts module name: (lo, hi, mark)} for each experts module whose every planned stack stays packed, when
+    expert parallel loading reads only this rank's experts (tp_native.ep_gguf_load_cut), else {}."""
+    tpn = _tp_native()
+    cut_of = getattr(tpn, "ep_gguf_load_cut", None)
+    if not callable(cut_of):
+        return {}
+    stacks = {}
+    for name, ggml_type in experts_plan.items():
+        module_name, _, param_name = name.rpartition(".")
+        stacks.setdefault(module_name, []).append((param_name, ggml_type))
+    cuts = {}
+    for module_name, planned in stacks.items():
+        module = model.get_submodule(module_name)
+        packable = True
+        for param_name, ggml_type in planned:
+            param = module._parameters.get(param_name)
+            packable = packable and (
+                kernel.supports(ggml_type)
+                and param is not None
+                and param.dim() == 3
+                and not param.shape[-1] % _ref.GGML_BLOCK[ggml_type][0]
+            )
+        cut = cut_of(model, module) if packable else None
+        if cut is not None:
+            cuts[module_name] = cut
+    return cuts
+
+
+def _cut_expert_rows(quantizer, model, state_dict):
+    """Expert parallel loading: each GGUF expert stack (expert-major `(E, N, row_bytes)`, one contiguous byte range
+    per expert) whose packed placeholder holds experts [lo, hi) only is read for those experts only."""
+    targets = {}
+    for module_name, module in model.named_modules():
+        for leaf, cut in module.__dict__.get(_EXPERT_CUT, {}).items():
+            targets[f"{module_name}.{leaf}" if module_name else leaf] = cut
+    if not targets or not isinstance(state_dict, dict):
+        return state_dict
+    import copy
+
+    from transformers.core_model_loading import WeightConverter, WeightRenaming, rename_source_key
+
+    mapping = copy.deepcopy(quantizer.mapping)
+    renamings = [entry for entry in mapping if isinstance(entry, WeightRenaming)]
+    converters = [entry for entry in mapping if isinstance(entry, WeightConverter)]
+    out = dict(state_dict)
+    for key, lazy in state_dict.items():
+        cut = targets.get(rename_source_key(key, renamings, converters)[0])
+        if cut is None:
+            continue
+        E, lo, hi, _ = cut
+        shape, data = tuple(getattr(lazy, "shape", ())), getattr(lazy, "data", None)
+        if len(shape) != 3 or shape[0] != E or data is None or data.ndim != 1 or data.shape[0] % E:
+            raise RuntimeError(
+                f"Unsloth: expert parallel loading cannot read experts [{lo}, {hi}) of the GGUF tensor {key} "
+                f"{shape}; load without UNSLOTH_EP_SIZE, or with DDP."
+            )
+        per = data.shape[0] // E
+        rows = copy.copy(lazy)
+        rows.data = data[lo * per : hi * per]
+        rows.shape = (hi - lo, *shape[1:])
+        out[key] = rows
+    return out
+
+
 def _replace_with_packed_modules_factory(original):
     """transformers' `replace_with_gguf_modules`, except MoE expert stacks keep their module (and so Unsloth's MoE
     forward and expert LoRA) with uint8 placeholder parameters the loader fills with blocks."""
@@ -1142,6 +1234,7 @@ def _replace_with_packed_modules_factory(original):
                 "at load. Update unsloth_zoo to keep them packed."
             )
         elif experts_plan:
+            cuts = _expert_parallel_cuts(model, experts_plan, kernel)
             for name, ggml_type in experts_plan.items():
                 if not kernel.supports(ggml_type):
                     continue
@@ -1153,8 +1246,12 @@ def _replace_with_packed_modules_factory(original):
                 E, rows, cols = param.shape
                 if cols % _ref.GGML_BLOCK[ggml_type][0]:
                     continue
+                cut = cuts.get(module_name)
+                if cut is not None:
+                    # Expert parallel loading: only this rank's experts [lo, hi) are read (_cut_expert_rows).
+                    module.__dict__.setdefault(_EXPERT_CUT, {})[param_name] = (E, *cut)
                 placeholder = torch.empty(
-                    (E, rows, _ref.row_bytes(ggml_type, cols)),
+                    (E if cut is None else cut[1] - cut[0], rows, _ref.row_bytes(ggml_type, cols)),
                     dtype = torch.uint8,
                     device = param.device,
                 )
@@ -1268,13 +1365,13 @@ def gguf_packed_load(gguf_path = None):
                 and owners
                 and any(h.path != self.header.path for h in owners.values())
             ):
-                return _split_state_dict(owners, self.header)
+                return _cut_expert_rows(self, model, _split_state_dict(owners, self.header))
             state_dict = saved_get_state_dict(self, checkpoint_file, model)
             scales = getattr(self, "_unsloth_weight_scales", None)
             if scales and isinstance(state_dict, dict):
                 drop = {info.name for info in scales.values()}
                 state_dict = {k: v for k, v in state_dict.items() if k not in drop}
-            return state_dict
+            return _cut_expert_rows(self, model, state_dict)
 
         def after_weight_loading(self, model, **kwargs):
             _check_every_parameter_fed(self, model)
@@ -1458,19 +1555,31 @@ def convert_gguf_packed_model(model, dtype = None):
         else:
             types_of = module.__dict__.pop("_unsloth_gguf_expert_types", None)
             expert_scales = module.__dict__.pop("_unsloth_gguf_expert_scales", {})
+            cuts = module.__dict__.pop(_EXPERT_CUT, {})
             if not types_of:
                 continue
             cls = gguf_expert_param_class()
             for param_name, (ggml_type, cols) in types_of.items():
                 param = module._parameters[param_name]
                 scale = expert_scales.get(param_name)
-                module._parameters[param_name] = cls(
+                new = cls(
                     param.data,
                     ggml_type = ggml_type,
                     packed_cols = cols,
                     packed_dtype = dtype,
                     packed_scales = None if scale is None else scale.to(param.device),
                 )
+                cut = cuts.get(param_name)
+                if cut is not None:
+                    # This rank's experts only, read at load: the logical shape stays the whole stack (PEFT sizes
+                    # the expert LoRA for every expert) and apply_expert_parallel finishes the shard.
+                    E, lo, hi, mark = cut
+                    tpn = _tp_native()
+                    new._original_shape = torch.Size((E,) + tuple(new._original_shape)[1:])
+                    setattr(new, tpn._EXPERT_PRELOAD, mark)
+                    kept = new.numel() * new.element_size()
+                    tpn.ep_packed_load_count(kept * E // (hi - lo), kept)
+                module._parameters[param_name] = new
                 if scale is not None:
                     census["scaled_experts"] = census.get("scaled_experts", 0) + 1
                 census["packed_experts"] += 1
@@ -1515,7 +1624,7 @@ def is_gguf_packed_model(model):
     """Whether any Linear or expert stack of `model` (PEFT-wrapped or not) still holds GGUF blocks."""
     if not isinstance(model, nn.Module):
         return False
-    return any(
+    return bool(_merge_densified_bases(model)) or any(
         isinstance(module, UnslothGGUFLinear)
         or any(getattr(p, "packed_format", None) == "gguf" for p in module._parameters.values())
         for module in model.modules()
@@ -1572,6 +1681,28 @@ def _densify_in_place(module):
     module.__dict__[_GGUF_PACKED_STATE] = (packed, permutation, module.compute_dtype)
     _swap_class(module, nn.Linear)
     module.weight = nn.Parameter(weight, requires_grad = False)
+
+
+def _merge_densified_bases(model):
+    """{id: base} of the packed bases a PEFT merge densified in place while their LoRA wrapper is still there
+    (merge_adapter): the dense weight is base + delta, the kept GGUF blocks the base. After merge_and_unload the
+    wrapper is gone and the dense weight is the model's own."""
+    found = {}
+    for module in model.modules():
+        base = module._modules.get("base_layer")
+        if base is not None and _GGUF_PACKED_STATE in base.__dict__:
+            found[id(base)] = base
+    return found
+
+
+def _unmerged_packed_weight(module, dtype = None):
+    """The base weight of a Linear a PEFT merge densified in place, decoded from the GGUF blocks it kept: its dense
+    `weight` holds the merged value (base + adapter delta)."""
+    packed, permutation, compute_dtype = module.__dict__[_GGUF_PACKED_STATE]
+    shape = (module.out_features, module.in_features)
+    inverse = None if permutation is None else torch.argsort(permutation)
+    ggml_type = int(module.__dict__["_ggml_type_key"])
+    return _effective_weight(packed, ggml_type, shape, dtype or compute_dtype, inverse)
 
 
 def _restore_packed_in_place(module):
@@ -1647,6 +1778,7 @@ def _base_state_items(model, dtype):
     """(checkpoint name, 16-bit tensor) of every base weight: LoRA wrappers stripped, GGUF blocks dequantized."""
     base = model.get_base_model() if hasattr(model, "get_base_model") else model
     modules = dict(base.named_modules())
+    densified = _merge_densified_bases(base)
     seen = set()
     for key, tensor in base.state_dict(keep_vars = True).items():
         if "lora_" in key or "lora_magnitude_vector" in key:
@@ -1660,6 +1792,9 @@ def _base_state_items(model, dtype):
         owner = modules.get(owner_name)
         if leaf == "weight_packed" and isinstance(owner, UnslothGGUFLinear):
             name, value = name[: -len("_packed")], owner.dequantize_weight(dtype)
+        elif leaf == "weight" and id(owner) in densified:
+            # merge_adapter() densified this base in place: the merge adds the adapter itself, so write the base.
+            value = _unmerged_packed_weight(owner, dtype)
         elif getattr(tensor, "packed_format", None) == "gguf":
             value = tensor.dequantize(dtype = dtype)
         else:
@@ -1708,6 +1843,9 @@ def write_gguf_dense_base(
     if dtype is None:
         dtype = next(
             (m.compute_dtype for m in base.modules() if isinstance(m, UnslothGGUFLinear)),
+            None,
+        ) or next(
+            (m.__dict__[_GGUF_PACKED_STATE][2] for m in _merge_densified_bases(base).values()),
             torch.bfloat16,
         )
     tied = bool(getattr(base.config.get_text_config(), "tie_word_embeddings", False))
@@ -1755,9 +1893,14 @@ def write_gguf_dense_base(
 
 
 @contextlib.contextmanager
-def gguf_dense_base_for_merge(model, save_directory):
+def gguf_dense_base_for_merge(
+    model,
+    save_directory,
+    dtype = None,
+):
     """Yields a merge-base resolver pointing at a temporary dequantized copy of the base, or None when the model
-    is not a packed GGUF model. The copy sits beside `save_directory` and is removed afterwards."""
+    is not a packed GGUF model. The copy sits beside `save_directory` and is removed afterwards. `dtype`: the
+    copy's dtype (default the compute dtype); a float32 export decodes the blocks in float32."""
     if not is_gguf_packed_model(model):
         yield None
         return
@@ -1769,7 +1912,7 @@ def gguf_dense_base_for_merge(model, save_directory):
     directory = tempfile.mkdtemp(prefix = ".unsloth_gguf_dense_base_", dir = parent)
     try:
         print("Unsloth: dequantizing the packed GGUF base to 16-bit for the merge...")
-        write_gguf_dense_base(model, directory)
+        write_gguf_dense_base(model, directory, dtype = dtype)
 
         def resolver(
             model_name = None,

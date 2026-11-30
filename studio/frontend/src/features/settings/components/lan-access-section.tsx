@@ -583,7 +583,7 @@ export function LanAccessSection() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="automatic">{t("computerUse.settings.coordinatesAuto")}</SelectItem>
-                    <SelectItem value="chosen">{t("settings.general.rag.offlineDocs.choose")}</SelectItem>
+                    <SelectItem value="chosen">{t("settings.lanAccessChosen")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <Button

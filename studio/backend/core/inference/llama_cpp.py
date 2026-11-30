@@ -5374,6 +5374,8 @@ _INKLING2_BANDED_QUANT_KV_RE = re.compile(rb"flash_attn_ext_banded\w*ggml_type8E
 # loader string with the banded reserve, so the build number gates it too.
 _INKLING2_MULTI_SEQ_DENSE_RE = re.compile(rb"inkling2_loop: %zu cache slots exceed")
 _INKLING2_MULTI_SEQ_DENSE_BUILD = 12649
+# First build with the DSpark speed fixes; b12776 and older run DSpark at 0.56-0.94x of plain decoding.
+_DSPARK_AUTO_MIN_BUILD = 12823
 # 386 fix drops dense reserve; attn_inp_k_pos*/attn_inp_rel_shift* survive strip only from it.
 _INKLING2_BANDED_POS_RES = (
     re.compile(rb"attn_inp_k_pos_swa\x00"),
@@ -6567,6 +6569,13 @@ def _extra_args_mtp_draft_path(
 ) -> Optional[str]:
     """An HF repo draft is not a local file, so it cannot be sized and falls back to the flat reserve."""
     return _extra_args_mtp_draft_source(extra_args, env)[0]
+
+
+def _draft_file_may_infer_mtp(extra_args: Optional[Iterable[str]]) -> bool:
+    """A --model-draft without --spec-type may infer draft-mtp and load NextN (common/arg.cpp). Argv only: launch scrubs LLAMA_ARG_SPEC_* env."""
+    return not _extra_args_set_spec_type(extra_args) and bool(
+        _extra_args_mtp_draft_path(extra_args, env = {})
+    )
 
 
 def _single_device_fit_margin(
@@ -7905,8 +7914,12 @@ _LAZY_READ_TENSORS = _LOOKUP_LAZY_READ_TENSORS
 _LAZY_READ_AUTO_MIN_BYTES = _LOOKUP_LAZY_READ_AUTO_MIN_BYTES
 _LAZY_RESIDENT_MARGIN_FRAC = 0.10
 # Embedded NextN/MTP heads llama.cpp skips at load unless --spec-type draft-mtp, measured:
-# Nemotron 3.5 Super loads 2987 MiB less with MTP off (b11642 + ggml-org#30520).
-_NEXTN_SKIPPED_WITHOUT_MTP_ARCHS = frozenset({"nemotron_h_moe"})
+# Nemotron 3.5 Super: b11642 + ggml-org#30520; qwen35*, glm5-next/glm5next: b12776.
+_NEXTN_SKIPPED_WITHOUT_MTP_ARCHS = frozenset(
+    {"nemotron_h_moe", "qwen35", "qwen35moe", "glm5-next", "glm5next"}
+)
+# qwen35 loaded NextN unconditionally before b10212 (llama.cpp 82dbc4f017).
+_NEXTN_SKIP_MIN_BUILD = {"qwen35": 10212, "qwen35moe": 10212}
 # --tensor-read-lazy predates ggml-org/llama.cpp#27969; a build reads only its own spelling.
 _LAZY_MODE_SPELLINGS: dict[str, tuple[frozenset[str], str]] = {
     "--lazy-mode": (frozenset({"-lzm", "--lazy-mode"}), "LLAMA_ARG_LAZY_MODE"),
@@ -8417,6 +8430,25 @@ def _apply_igpu_host_reserve_mib(free_mib: int, is_igpu: bool) -> int:
     if not is_igpu:
         return free_mib
     return max(0, free_mib - _IGPU_HOST_RESERVE_MIB)
+
+
+def _windows_integrated_cuda_commit_mib(free_mib: int, total_mib: int) -> Optional[tuple[int, int]]:
+    """(free, total) capped at Windows commit for an iGPU; None off Windows or unread."""
+    if sys.platform != "win32":
+        return None
+    try:
+        from .diffusion_memory import _windows_integrated_commit_credit_mib
+
+        # A zero total is an unsized pool, not an empty one: cap by commit alone and keep the 0.
+        sized = int(total_mib) > 0
+        commit = _windows_integrated_commit_credit_mib(
+            free_mib, total_mib if sized else max(int(free_mib), 0)
+        )
+    except Exception:  # noqa: BLE001 - an unread commit keeps the shared-pool sizing
+        return None
+    if commit is None:
+        return None
+    return commit[0], commit[1] if sized else 0
 
 
 def _resolve_llama_binary(binary: str, *, template_only: bool = False) -> Path:
@@ -9002,6 +9034,46 @@ _DECISION_ONLY_GGUF_TYPES = frozenset(
         "lfm3-d1-omni",
     }
 )
+
+
+def client_tool_calls_in(
+    tool_calls,
+    client_tool_names,
+    resolve_name = None,
+) -> list[dict]:
+    """A turn's calls to caller-run tools, as OpenAI tool_calls with string arguments."""
+    if not tool_calls or not client_tool_names:
+        return []
+    calls = []
+    for call in tool_calls:
+        function = call.get("function") or {}
+        name = str(function.get("name") or "").strip()
+        # Heal like the executor would, or a near spelling of a client tool runs server-side.
+        if resolve_name is not None:
+            name = resolve_name(name)
+        if name not in client_tool_names:
+            continue
+        arguments = function.get("arguments")
+        if arguments is None:
+            arguments = "{}"
+        elif not isinstance(arguments, str):
+            arguments = json.dumps(arguments, ensure_ascii = False)
+        call_id = call.get("id")
+        # The text parser numbers calls per turn (call_0, call_1, ...); those repeat across turns.
+        if (
+            not isinstance(call_id, str)
+            or not call_id.strip()
+            or re.fullmatch(r"call_\d+", call_id)
+        ):
+            call_id = f"call_{uuid.uuid4().hex[:24]}"
+        calls.append(
+            {
+                "id": call_id,
+                "type": "function",
+                "function": {"name": name, "arguments": arguments},
+            }
+        )
+    return calls
 
 
 class LlamaCppBackend:
@@ -12088,6 +12160,14 @@ class LlamaCppBackend:
             or getattr(self, "_architecture", None) not in _NEXTN_SKIPPED_WITHOUT_MTP_ARCHS
         ):
             return 0
+        min_build = _NEXTN_SKIP_MIN_BUILD.get(getattr(self, "_architecture", None))
+        if min_build:
+            try:
+                build = self.probe_build_number()
+            except Exception:  # noqa: BLE001
+                build = None
+            if build is not None and build < min_build:
+                return 0
         first = n_blocks - nextn
 
         def in_head(name: str) -> bool:
@@ -13681,8 +13761,17 @@ class LlamaCppBackend:
             raw_mask = os.environ.get("CUDA_VISIBLE_DEVICES")
             mask_unset = raw_mask is None or not raw_mask.strip()
             mappable = mask_unset or LlamaCppBackend._resolve_visible_physical_ids() is not None
-            # No single-row exemption; main.py sets PCI_BUS_ID, so Spark/Jetson/N1X qualify.
-            if not (mappable and order == "PCI_BUS_ID"):
+            # No single-row exemption, except for the Windows commit cap when CUDA itself sees one
+            # device: one surviving nvidia-smi row alone can hide a dropped one. main.py sets PCI_BUS_ID.
+            one_device = (
+                sys.platform == "win32"
+                and mask_unset
+                and len(gpus) == 1
+                and gpus[0][0] == 0
+                and set(integrated) == {0}
+                and len(LlamaCppBackend._cuda_device_info() or ()) == 1
+            )
+            if not (mappable and order == "PCI_BUS_ID") and not one_device:
                 logger.debug(
                     "Not widening integrated CUDA rows: CUDA_DEVICE_ORDER is %r and "
                     "the mask %s, so a CUDA id cannot be joined to an nvidia-smi index "
@@ -13706,8 +13795,16 @@ class LlamaCppBackend:
                 if pool_mib > total_mib:
                     total_mib = pool_mib
                 raw_mib = free_mib
+                # nvidia-smi's free is the carve-out alone; what the carve-out holds is used pool too.
+                driver_free_mib = free_mib + max(0, total_mib - cli_total_mib)
+                commit = _windows_integrated_cuda_commit_mib(driver_free_mib, total_mib)
+                LlamaCppBackend._note_commit_fit_headroom(
+                    idx, driver_free_mib, commit, shared_count
+                )
+                if commit is not None:
+                    raw_mib, total_mib = commit
                 # MemAvailable: both free readings undercount here. A zero total never caps.
-                if avail is not None and total_mib > 0:
+                elif avail is not None and total_mib > 0:
                     raw_mib = min(total_mib, max(raw_mib, avail))
                 cgroup_bound = False
                 if cgroup_mib is not None and cgroup_mib <= raw_mib:
@@ -13718,8 +13815,9 @@ class LlamaCppBackend:
                     raw_mib //= shared_count
                     total_mib //= shared_count
                 capped = _apply_igpu_host_reserve_mib(raw_mib, True)
-                # Floor at the driver's free reading, except under a cgroup (charged to memory.max).
-                if not cgroup_bound:
+                # Floor at the driver's free reading, except under a cgroup (charged to memory.max) or
+                # Windows commit, where that reading overstates the pool (112 GB on a 64 GB N1X).
+                if not cgroup_bound and commit is None:
                     capped = max(capped, free_mib // shared_count)
                 # Log only on change: _get_gpu_memory is uncached and polled every 0.25 s.
                 if capped != free_mib or total_mib != cli_total_mib:
@@ -13734,6 +13832,54 @@ class LlamaCppBackend:
         except Exception as e:
             logger.debug(f"integrated CUDA pool sizing failed: {e}")
             return gpus
+
+    # Per PHYSICAL id: how far the driver's free reading (what llama.cpp's --fit reads) sits above
+    # the Windows commit a row was capped at. Set by the GPU probes, read when --fit-target is priced.
+    _WINDOWS_COMMIT_FIT_HEADROOM_MIB: dict[int, int] = {}
+    # Commit available behind each gap above (single-device pools only), for the launch-time reading.
+    _WINDOWS_COMMIT_FREE_MIB: dict[int, int] = {}
+
+    @staticmethod
+    def _note_commit_fit_headroom(
+        idx: int, driver_free_mib: int, commit: Optional[tuple[int, int]], shared_count: int
+    ) -> None:
+        if commit is None:
+            LlamaCppBackend._WINDOWS_COMMIT_FIT_HEADROOM_MIB.pop(idx, None)
+            LlamaCppBackend._WINDOWS_COMMIT_FREE_MIB.pop(idx, None)
+            return
+        if shared_count <= 1:
+            LlamaCppBackend._WINDOWS_COMMIT_FREE_MIB[idx] = int(commit[0])
+        else:
+            LlamaCppBackend._WINDOWS_COMMIT_FREE_MIB.pop(idx, None)
+        LlamaCppBackend._WINDOWS_COMMIT_FIT_HEADROOM_MIB[idx] = max(
+            0, int(driver_free_mib) - int(commit[0])
+        ) // max(1, shared_count)
+
+    @staticmethod
+    def _live_commit_fit_headroom_mib(gaps: dict[int, int]) -> dict[int, int]:
+        """Raises each recorded gap to CUDA's own free reading less commit, read once at launch in a
+        driver-API child: the nvidia-smi estimate can sit under it, and a gap may only err large."""
+        # Any device with a commit reading, a zero gap included: the estimate can sit under CUDA free.
+        if not any(i in LlamaCppBackend._WINDOWS_COMMIT_FREE_MIB for i in gaps):
+            return gaps
+        try:
+            from utils.hardware import nvidia
+            free = nvidia.get_cuda_free_mib()
+            physical_ids = LlamaCppBackend._resolve_visible_physical_ids()
+        except Exception:  # noqa: BLE001 - an unread figure keeps the recorded gap
+            return gaps
+        out = dict(gaps)
+        for ordinal, free_mib in enumerate(free or ()):
+            idx = (
+                physical_ids[ordinal]
+                if physical_ids is not None and ordinal < len(physical_ids)
+                else ordinal
+            )
+            commit_free = LlamaCppBackend._WINDOWS_COMMIT_FREE_MIB.get(idx)
+            if free_mib is None or commit_free is None or idx not in out:
+                continue
+            out[idx] = max(out[idx], int(free_mib) - commit_free)
+        return out
 
     @staticmethod
     def _integrated_cuda_unified_memory(gpu_indices = None) -> bool:
@@ -16025,10 +16171,16 @@ class LlamaCppBackend:
                     if avail is not None:
                         raw_mib = min(raw_mib, avail)
                 elif integrated:
+                    commit = _windows_integrated_cuda_commit_mib(raw_mib, total_mib)
+                    LlamaCppBackend._note_commit_fit_headroom(
+                        idx, raw_mib, commit, max(1, shared_cuda_count)
+                    )
                     # cudaMemGetInfo reports MemFree; MemAvailable adds back the page cache.
                     avail = LlamaCppBackend._available_system_memory_mib()
+                    if commit is not None:
+                        raw_mib, total_mib = commit
                     # Zero total = unsized pool, not empty; capping by it zeroes the device.
-                    if avail is not None and total_mib > 0:
+                    elif avail is not None and total_mib > 0:
                         raw_mib = min(total_mib, max(raw_mib, avail))
                     # cgroup available is a ceiling too, since allocations are charged to the cgroup.
                     # `<=` on purpose: equality is normal when the cgroup caps MemAvailable.
@@ -16956,7 +17108,8 @@ class LlamaCppBackend:
                 return None  # an unread GPU probe looks GPU-less; never refuse on it
             # An integrated or unified-memory GPU reports dedicated plus shared host memory as its
             # own (a 64 GB Windows-on-Arm part shows about 110 GB), so its free figure is never a
-            # VRAM credit, and this check leaves those loads to the unified-memory paths. Probed
+            # VRAM credit, and this check leaves those loads to the unified-memory paths, whose
+            # integrated CUDA rows are capped at commit on Windows. Probed
             # here even when uncached: this runs once, right before a model load.
             try:
                 unified = set(self._rocm_unified_memory_gpu_ids())
@@ -18988,6 +19141,108 @@ class LlamaCppBackend:
             width = key_bytes + value_bytes
             weights.append(int(width * (swa_cells if is_swa else full_cells)))
         return weights if any(weights) else []
+
+    def _kv_gpu_share(
+        self,
+        gpu_layers: int,
+        n_ctx: int,
+        *,
+        kv_bytes: Optional[int] = None,
+        **shape,
+    ) -> Optional[float]:
+        n_slots = self._n_layers or 0
+        if n_slots <= 0:
+            return None
+        n_target = n_slots
+        if self._target_kv_excludes_nextn():
+            n_target = max(1, n_slots - (self._nextn_predict_layers or 0))
+        try:
+            weights = self._kv_layer_weights(n_ctx, **shape)
+        except Exception:  # noqa: BLE001
+            weights = []
+        recurrent_mask = None
+        if len(weights) != n_slots or sum(weights[:n_target]) <= 0:
+            heads = getattr(self, "_n_kv_heads_by_layer", None)
+            shared = int(getattr(self, "_shared_kv_layers", None) or 0)
+            interval = getattr(self, "_full_attention_interval", None)
+            if isinstance(heads, (list, tuple)) and len(heads) == n_slots:
+                hs = [max(0, int(h or 0)) for h in heads]
+                weights = self._kv_head_layer_widths(hs, **shape)
+                if 0 < shared < n_slots:
+                    weights[n_slots - shared :] = [0] * shared
+                # Zero-head layers are recurrent, except Nemotron-H's FFN-only blocks.
+                ffn = (
+                    getattr(self, "_feed_forward_length_by_layer", None)
+                    if getattr(self, "_architecture", None) in _SSM_FFN_FREE_LAYER_ARCHS
+                    else None
+                ) or []
+                recurrent_mask = [
+                    h == 0 and not (i < len(ffn) and (ffn[i] or 0) > 0)
+                    for i, h in enumerate(hs[:n_target])
+                ]
+            elif self._ssm_inner_size is not None and interval:
+                # Scalar-head hybrid: llama.cpp's is_recr, every interval-th layer attends.
+                weights = [int((i + 1) % int(interval) == 0) for i in range(n_slots)]
+                recurrent_mask = [not w for w in weights[:n_target]]
+            elif shared > 0:
+                allocating = max(1, n_target - shared)
+                weights = [1] * allocating + [0] * (n_slots - allocating)
+            else:
+                return None
+        weights = list(weights[:n_target]) + [0] * (n_slots - n_target)
+        if sum(weights) <= 0:
+            return None
+        n_phys = self.n_weight_layers or n_slots
+        phys = list(range(n_slots))
+        start, end = getattr(self, "_loop_start", None), getattr(self, "_loop_end", None)
+        if n_phys < n_slots and start is not None and end and 0 <= start < end <= n_phys:
+            span, extra = end - start, n_slots - n_phys
+            if getattr(self, "_architecture", None) in _LOOP_VISIT_ARCHS:
+                phys = [
+                    i if i < end else start + (i - end) % span if i < end + extra else i - extra
+                    for i in range(n_slots)
+                ]
+            else:
+                phys = [i if i < n_phys else start + (i - n_phys) % span for i in range(n_slots)]
+        elif n_phys != n_slots:
+            return None
+        first_gpu = max(0, n_phys + 1 - max(0, int(gpu_layers)))
+        on_gpu = [p >= first_gpu for p in phys]
+        share = sum(w for w, g in zip(weights, on_gpu) if g) / sum(weights)
+        if recurrent_mask and kv_bytes:
+            # kv_bytes includes the fixed recurrent state, which sits on the recurrent layers.
+            rec_layers = [g for g, r in zip(on_gpu[:n_target], recurrent_mask) if r]
+            try:
+                recurrent = int(self._rollback_state_bytes(int(shape.get("n_parallel") or 1)) or 0)
+            except Exception:  # noqa: BLE001
+                recurrent = 0
+            if rec_layers and 0 < recurrent < kv_bytes:
+                rec_share = sum(rec_layers) / len(rec_layers)
+                share = (share * (kv_bytes - recurrent) + rec_share * recurrent) / kv_bytes
+        return share
+
+    def _kv_head_layer_widths(
+        self,
+        heads: "list[int]",
+        *,
+        flash_attn: bool = True,
+        cache_type_kv: Optional[str] = None,
+        **_shape,
+    ) -> "list[float]":
+        if self._kv_lora_rank is not None:
+            return [float(h > 0) for h in heads]
+        if self._ssm_inner_size is not None and self._full_attention_interval is not None:
+            return [float(h > 0) for h in heads]
+        bpe_k = _kv_bytes_per_elem(cache_type_kv)
+        bpe_v = bpe_k if flash_attn else max(bpe_k, _kv_bytes_per_elem("f16"))
+        key_len, val_len = self._kv_key_length, self._kv_value_length
+        if key_len is not None and val_len is not None:
+            pad = None if flash_attn else self._max_kv_value_width(val_len)
+            return [
+                h * key_len * bpe_k + (h * val_len if pad is None else pad) * bpe_v for h in heads
+            ]
+        v_max = max(heads or [0])
+        return [h * bpe_k + (h if flash_attn else v_max) * bpe_v for h in heads]
 
     def _kv_heads_for_layer(self, layer_idx: int, fallback: int) -> int:
         if self._n_kv_heads_by_layer is not None and layer_idx < len(self._n_kv_heads_by_layer):
@@ -22974,6 +23229,27 @@ class LlamaCppBackend:
             logger.debug("Could not size the DFlash candidates for %s: %s", hf_repo, exc)
             return {}
 
+    @classmethod
+    def _dspark_auto_build_allowed(cls, binary: Optional[str] = None) -> bool:
+        try:
+            if cls._build_has_metal(binary):
+                return True
+            if cls._binary_ships_no_gpu_backend(binary):
+                return True
+            build = cls.probe_build_number(binary)
+        except Exception as exc:
+            logger.debug("DSpark build gate failed during Auto: %s", exc)
+            return False
+        if build is not None and build >= _DSPARK_AUTO_MIN_BUILD:
+            return True
+        logger.info(
+            "Auto: llama.cpp build %s predates the DSpark speed fixes (b%d); skipping DSpark. "
+            "Choose DSpark in the Speculative Decoding dropdown to force it.",
+            build,
+            _DSPARK_AUTO_MIN_BUILD,
+        )
+        return False
+
     def _dspark_wins_auto(
         self,
         *,
@@ -22991,7 +23267,9 @@ class LlamaCppBackend:
         try:
             # Through the caller's getter so an inconclusive probe still latches for this launch.
             probe = caps or self.probe_server_capabilities
-            return bool(probe(binary).get("supports_dspark"))
+            return bool(probe(binary).get("supports_dspark")) and self._dspark_auto_build_allowed(
+                binary
+            )
         except Exception as exc:
             logger.debug("DSpark capability probe failed during Auto: %s", exc)
             return False
@@ -26335,6 +26613,7 @@ class LlamaCppBackend:
                             not dspark_draft_path
                             and _spec_canon in ("auto", "dspark")
                             and not _extra_args_set_spec_type(extra_args)
+                            and (_spec_canon == "dspark" or self._dspark_auto_build_allowed(binary))
                         ):
                             dspark_draft_path = self._download_dspark(
                                 hf_repo = hf_repo,
@@ -27005,6 +27284,7 @@ class LlamaCppBackend:
                 total_by_idx: dict[int, int] = {}
                 _gpu_mem: list[tuple[int, int, int]] = []
                 model_size = None  # set in the fit try; used by the APU RAM guard
+                _nextn_unloaded = 0
                 _mtp_will_engage = False
                 _separate_draft_launches = False  # a sidecar displaces an embedded head
                 # none" once the fit proves no demand paging is needed, else None for llama.cpp's
@@ -27382,6 +27662,69 @@ class LlamaCppBackend:
                                 for _idx, _delta in _fit_target_delta_by_idx.items()
                             }
 
+                    # Windows integrated CUDA: llama.cpp's fitter reads the driver's free memory,
+                    # which counts shared RAM past the commit the row was capped at; keep it free.
+                    # CUDA physical ids only: a Vulkan row's compact ordinal can collide with a
+                    # gap a CUDA probe left before a backend switch.
+                    _commit_fit_by_idx = {
+                        int(_idx): LlamaCppBackend._WINDOWS_COMMIT_FIT_HEADROOM_MIB.get(
+                            int(_idx), 0
+                        )
+                        for _idx, _free in ([] if is_vulkan_backend else gpus)
+                    }
+                    _commit_fit_by_idx = LlamaCppBackend._live_commit_fit_headroom_mib(
+                        _commit_fit_by_idx
+                    )
+                    if any(_commit_fit_by_idx.values()):
+                        _commit_gap_mib = max(_commit_fit_by_idx.values())
+                        # Clamp the slider's margin at the floor first, then add the gap outside
+                        # it: a 100% slider's negative delta must not eat into the commit gap.
+                        _min_delta = _VRAM_FLOOR_RESERVE_MIB - (
+                            _VRAM_FLOOR_RESERVE_MIB
+                            if gpu_memory_mode == "manual" and gpu_layers < 0
+                            else _LLAMA_FIT_TARGET_DEFAULT_MIB
+                        )
+                        if len(set(_commit_fit_by_idx.values())) == 1:
+                            # Every device has the same gap, so the broadcast value is exact.
+                            _fit_target_delta_mib = (
+                                max(_min_delta, _fit_target_delta_mib) + _commit_gap_mib
+                            )
+                            if _fit_target_delta_by_idx:
+                                _fit_target_delta_by_idx = {
+                                    _idx: max(_min_delta, _delta) + _commit_gap_mib
+                                    for _idx, _delta in _fit_target_delta_by_idx.items()
+                                }
+                        elif _fit_target_delta_by_idx or self._fit_target_per_device_ok(
+                            is_vulkan_backend = is_vulkan_backend,
+                            extra_args = extra_args,
+                            env = os.environ,
+                        ):
+                            # Per device only: llama.cpp broadcasts a single value, which would
+                            # squeeze a discrete card by the iGPU's gap. The scalar stays without
+                            # it, so a spawn that cannot spell the list keeps no gap at all.
+                            _base_by_idx = dict(_fit_target_delta_by_idx or {})
+                            # Discrete cards keep their own delta, unclamped, as without the gap.
+                            _fit_target_delta_by_idx = {
+                                _idx: (
+                                    max(
+                                        _min_delta,
+                                        _base_by_idx.get(_idx, _fit_target_delta_mib),
+                                    )
+                                    + _commit_fit_by_idx[_idx]
+                                    if _commit_fit_by_idx.get(_idx)
+                                    else _base_by_idx.get(_idx, _fit_target_delta_mib)
+                                )
+                                for _idx in {*_base_by_idx, *_commit_fit_by_idx}
+                            }
+                        else:
+                            _commit_gap_mib = 0
+                        if _commit_gap_mib:
+                            logger.info(
+                                "Windows integrated GPU: --fit keeps %d MiB more free on it, the "
+                                "driver's free reading above available commit.",
+                                _commit_gap_mib,
+                            )
+
                     _sysmem_fallback = self._sysmem_fallback_risk(binary)
 
                     def _gpu_usable(g, frac = _vram_frac):
@@ -27459,6 +27802,7 @@ class LlamaCppBackend:
                         _mtp_size_for_fit is not None
                         and _mtp_size_for_fit < _MTP_MIN_SIZE_B
                         and not bool(mtp_draft_path)
+                        and not _trained_drafter_sidecar(model_path)[1]
                     )
                     # Inherited spec env reaches the child only when extras own --spec-type.
                     _spec_env: Mapping[str, str] = _child_spec_env(extra_args)
@@ -27521,7 +27865,7 @@ class LlamaCppBackend:
                         or (_auto_studio_mtp and _mtp_effective not in ("dspark", "dflash"))
                     )
                     # No draft-mtp: the embedded head never loads, so its blocks leave the fit.
-                    if not _engaged_is_mtp:
+                    if not _engaged_is_mtp and not _draft_file_may_infer_mtp(extra_args):
                         _nextn_unloaded = self._unloaded_nextn_bytes(model_path)
                         gguf_size -= _nextn_unloaded
                         model_size -= _nextn_unloaded
@@ -32980,7 +33324,8 @@ class LlamaCppBackend:
                         engages = mtp_engages
                     if model_size is None or not self._launch_forces_full_offload(run_argv, env):
                         return None
-                    need = int(model_size)
+                    # Full file again: excluded blocks are taken out once, below.
+                    need = int(model_size) + int(_nextn_unloaded or 0)
                     if mmproj_size and not _argv_keeps_projector_on_gpu(run_argv, env):
                         need -= int(mmproj_size)
                     # Re-priced rather than cleared, so a spill that still stands is still reported.
@@ -40931,6 +41276,7 @@ class LlamaCppBackend:
         chat_template_kwargs: Optional[dict] = None,
         mcp_match_exchange: Optional[dict] = None,
         record_cut_thought: bool = True,
+        client_tool_names: Optional[frozenset] = None,
     ) -> Generator[dict, None, None]:
         """
         Agentic loop: let the model call tools, execute them, and continue.
@@ -41348,6 +41694,7 @@ class LlamaCppBackend:
             session_id = session_id,
             thread_id = thread_id,
             loaded_mcp_tools = (mcp_match_exchange or {}).get("names", ()),
+            client_tool_names = client_tool_names or (),
         )
 
         def _tool_succeeded(tool_name: str) -> bool:
@@ -41398,6 +41745,11 @@ class LlamaCppBackend:
         from core.inference.chat_template_helpers import sweep_cache as _sweep_cache
 
         _markup_cache = _sweep_cache()
+
+        def _sendable(messages, markup_cache):
+            return neutralize_control_markup_in_messages(
+                tool_controller.messages_to_send(messages), markup_cache, self.markup_profile
+            )
 
         def _evict_until_it_fits(
             candidate,
@@ -41843,9 +42195,7 @@ class LlamaCppBackend:
             yield from _initial_search_events()
             payload = {
                 # Re-run each iteration: tool results may contain forged turns.
-                "messages": neutralize_control_markup_in_messages(
-                    conversation, _markup_cache, self.markup_profile
-                ),
+                "messages": _sendable(conversation, _markup_cache),
                 "stream": True,
                 "stream_options": {"include_usage": True},
                 "temperature": temperature,
@@ -41980,9 +42330,7 @@ class LlamaCppBackend:
                                 background = True,
                             )["counts"]
                         )
-                    payload["messages"] = neutralize_control_markup_in_messages(
-                        conversation, _markup_cache, self.markup_profile
-                    )
+                    payload["messages"] = _sendable(conversation, _markup_cache)
                     if truncation:
                         if _records_boundary(truncation):
                             truncation.update(
@@ -42072,9 +42420,7 @@ class LlamaCppBackend:
                             )
                             if _n_roomy:
                                 conversation[:] = _roomy
-                                payload["messages"] = neutralize_control_markup_in_messages(
-                                    conversation, _markup_cache, self.markup_profile
-                                )
+                                payload["messages"] = _sendable(conversation, _markup_cache)
                                 logger.info(
                                     "Compacted %d completed tool call(s) for reply room: "
                                     "prompt was %d tokens against a %d-token budget",
@@ -43193,25 +43539,6 @@ class LlamaCppBackend:
                     yield _build_metadata_event(_iter_usage, _iter_timings, _iter_finish_reason)
                     return
 
-                # ── Execute tool calls ──
-                # Progress made: reset stall counters and restore thinking.
-                _length_continuations = 0
-                _thought_before_retries = ""
-                _effective_enable_thinking = enable_thinking
-                _effective_reasoning_effort = reasoning_effort
-                # Captured before the reset: later records must merge into a resumed partial.
-                _merge_into_partial = continue_final_message
-                continue_final_message = _caller_continue_final_message
-                _accumulated_completion_tokens += (
-                    _backfill_usage_from_timings(_iter_usage, _iter_timings) or {}
-                ).get("completion_tokens", 0)
-                _it = _iter_timings or {}
-                _accumulated_predicted_ms += _it.get("predicted_ms", 0)
-                _accumulated_predicted_n += _it.get("predicted_n", 0)
-                # Refreshes the context meter from the usage llama-server already reported (no
-                # recount). Sent once the first tool is running, so it never delays a tool.
-                _pending_context_usage = _context_usage_event(_iter_usage, _iter_timings)
-
                 _over_cap: list = []
                 if tool_calls and not has_structured_tc and len(tool_calls) > 1:
                     _seen_keys: set = set()
@@ -43273,6 +43600,53 @@ class LlamaCppBackend:
                 if disable_parallel_tool_use and tool_calls and len(tool_calls) > 1:
                     tool_calls = tool_calls[:1]
                     _over_cap = []
+
+                # After dedupe and the parallel cut; batched Unsloth calls do not run.
+                _client_calls = client_tool_calls_in(
+                    tool_calls,
+                    (client_tool_names or frozenset()) & _enabled_tool_names,
+                    tool_controller.resolved_tool_name,
+                )
+                if _client_calls:
+                    for _pid, _pname in provisional_started_tool_calls.items():
+                        if _pid not in resolved_provisional_tool_call_ids:
+                            resolved_provisional_tool_call_ids.add(_pid)
+                            yield {
+                                "type": "tool_end",
+                                "tool_name": _pname,
+                                "tool_call_id": _pid,
+                                "result": "",
+                                "provenance": provisional_tool_provenance(_pname),
+                            }
+                    logger.info(
+                        f"Returning {len(_client_calls)} client tool call(s) to the caller: "
+                        + ", ".join(call["function"]["name"] for call in _client_calls)
+                    )
+                    yield {"type": "status", "text": ""}
+                    yield {
+                        "type": "client_tool_calls",
+                        "tool_calls": _client_calls,
+                        "content": content_text or "",
+                    }
+                    yield _build_metadata_event(_iter_usage, _iter_timings, "tool_calls")
+                    return
+
+                # Progress made: reset stall counters and restore thinking.
+                _length_continuations = 0
+                _thought_before_retries = ""
+                _effective_enable_thinking = enable_thinking
+                _effective_reasoning_effort = reasoning_effort
+                # Captured before the reset: later records must merge into a resumed partial.
+                _merge_into_partial = continue_final_message
+                continue_final_message = _caller_continue_final_message
+                _accumulated_completion_tokens += (
+                    _backfill_usage_from_timings(_iter_usage, _iter_timings) or {}
+                ).get("completion_tokens", 0)
+                _it = _iter_timings or {}
+                _accumulated_predicted_ms += _it.get("predicted_ms", 0)
+                _accumulated_predicted_n += _it.get("predicted_n", 0)
+                # Reuses llama-server's reported usage (no recount); sent after the first tool starts.
+                _pending_context_usage = _context_usage_event(_iter_usage, _iter_timings)
 
                 assistant_msg: dict = {"role": "assistant", "content": content_text}
                 if reasoning_accum.strip():
@@ -44478,9 +44852,7 @@ class LlamaCppBackend:
                 logger.debug("tool loop final recost failed", exc_info = True)
 
         stream_payload = {
-            "messages": neutralize_control_markup_in_messages(
-                conversation, None, self.markup_profile
-            ),
+            "messages": _sendable(conversation, None),
             "stream": True,
             "temperature": temperature,
             "top_p": top_p,
@@ -44604,9 +44976,7 @@ class LlamaCppBackend:
 
                 context_refusal.record_fit(truncation)
                 # Copy because neutralization may return `conversation` itself.
-                _refit_messages = list(
-                    neutralize_control_markup_in_messages(conversation, None, self.markup_profile)
-                )
+                _refit_messages = list(_sendable(conversation, None))
                 if _refit_tail:
                     if _refit_tail_merged and trailing_assistant_text(_refit_messages) is not None:
                         _refit_messages[-1:] = _refit_tail
@@ -44635,7 +45005,9 @@ class LlamaCppBackend:
                         )
                         if _refit_evicted is not None:
                             # Nothing else is safe to evict.
-                            stream_payload["messages"] = _refit_evicted
+                            stream_payload["messages"] = tool_controller.messages_to_send(
+                                _refit_evicted
+                            )
                 if truncation:
                     if _records_boundary(truncation):
                         truncation.update(
@@ -44937,7 +45309,9 @@ class LlamaCppBackend:
                                 _candidate_messages = _evicted_f
                                 _served = True
                         if _served:
-                            stream_payload["messages"] = _candidate_messages
+                            stream_payload["messages"] = tool_controller.messages_to_send(
+                                _candidate_messages
+                            )
                             _record_refit_tail(_candidate_messages, _continuation_tail, _merged_f)
                             _final_replayed_chars = len(_last_emitted)
                             stream_payload["continue_final_message"] = True
@@ -45040,7 +45414,9 @@ class LlamaCppBackend:
                                     _candidate_r = _evicted_r
                                     _served_r = True
                             if _served_r:
-                                stream_payload["messages"] = _candidate_r
+                                stream_payload["messages"] = tool_controller.messages_to_send(
+                                    _candidate_r
+                                )
                                 # Preserve both recovery messages across a respawn.
                                 _record_refit_tail(_candidate_r, _recovery_tail, _merged_r)
                                 # User-ended recovery invalidates continuation flags.

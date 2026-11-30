@@ -17,6 +17,7 @@ import {
   type CodexOAuthFlow,
   type ProviderAuthStatus,
 } from "./api/providers-api";
+import { SubscriptionConnectionSection } from "./subscription-connection-section";
 
 export function isTrustedCodexAuthUrl(raw: string): boolean {
   try {
@@ -174,17 +175,16 @@ export function OpenAICodexConnect({
 
   const visibleError = error || (flow?.status === "error" ? flow.message || t("chat.authorizationFailed") : "");
   return (
-    <section className="space-y-3 rounded-xl border border-border/70 bg-background/45 p-4">
-      <div>
-        <p className="text-sm font-medium">{t("chat.chatgptSubscription")}</p>
-        <p className="text-xs text-muted-foreground">
-          {connected
-            ? t("chat.connectedSecurelyOnThisUnslothInstallation")
-            : authStatus === "reauthorization_required"
-              ? t("chat.yourSavedAuthorizationIsNoLonger")
-              : t("chat.authorizeInYourSystemBrowserTokens")}
-        </p>
-      </div>
+    <SubscriptionConnectionSection
+      title={t("chat.chatgptSubscription")}
+      description={
+        connected
+          ? t("chat.connectedSecurelyOnThisUnslothInstallation")
+          : authStatus === "reauthorization_required"
+            ? t("chat.yourSavedAuthorizationIsNoLonger")
+            : t("chat.authorizeInYourSystemBrowserTokens")
+      }
+    >
       {flow?.method === "device" && flow.status === "pending" ? (
         <div data-reload-snapshot-sensitive className="space-y-2 text-sm">
           <p>{t("chat.enterThisCodeInChatgpt")}</p>
@@ -233,6 +233,6 @@ export function OpenAICodexConnect({
           <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void disconnect()}>{t("chat.disconnectLocally")}</Button>
         )}
       </div>
-    </section>
+    </SubscriptionConnectionSection>
   );
 }
