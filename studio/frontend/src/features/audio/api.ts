@@ -399,7 +399,7 @@ function uploadWithProgress(
     const xhr = new XMLHttpRequest();
     xhr.open("POST", apiUrl(url));
     const token = getAuthToken();
-    if (token) xhr.setRequestHeader(translate("audio.authorization"), `Bearer ${token}`);
+    if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.setRequestHeader(
       "Content-Type",
       blob.type || "application/octet-stream",

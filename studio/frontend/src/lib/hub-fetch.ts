@@ -50,7 +50,7 @@ function withHubAuth(
   const url = requestUrl(input);
   if (!takesSession(url)) return init;
   const headers = requestHeaders(input, init);
-  const hfToken = headers.get(translate("audio.authorization"));
+  const hfToken = headers.get("Authorization");
   if (hfToken && isProxiedHubUrl(url)) headers.set("X-HF-Authorization", hfToken);
   let token: string | null = null;
   try {
@@ -58,8 +58,8 @@ function withHubAuth(
   } catch {
     token = null;
   }
-  if (token) headers.set(translate("audio.authorization"), `Bearer ${token}`);
-  else headers.delete(translate("audio.authorization"));
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  else headers.delete("Authorization");
   return { ...init, headers };
 }
 
@@ -70,7 +70,7 @@ function sentHfToken(
   url: string,
 ): string | null {
   if (isModelScopeHubUrl(url)) return null;
-  const header = requestHeaders(input, init).get(translate("audio.authorization"));
+  const header = requestHeaders(input, init).get("Authorization");
   const token = header?.replace(/^Bearer\s+/i, "").trim();
   return token || null;
 }
@@ -78,7 +78,7 @@ function sentHfToken(
 /** Explicit headers, so a Request input's Authorization cannot come back later. */
 function withoutHfToken(input: Parameters<typeof fetch>[0], init: RequestInit): RequestInit {
   const headers = requestHeaders(input, init);
-  headers.delete(translate("audio.authorization"));
+  headers.delete("Authorization");
   return { ...init, headers };
 }
 

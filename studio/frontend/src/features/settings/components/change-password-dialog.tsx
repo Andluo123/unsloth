@@ -144,7 +144,7 @@ function postChangePassword(
   const headers = new Headers({ "Content-Type": "application/json" });
   const token = getAuthToken();
   if (token) {
-    headers.set(translate("audio.authorization"), `Bearer ${token}`);
+    headers.set("Authorization", `Bearer ${token}`);
   }
   return fetch(
     apiUrl(

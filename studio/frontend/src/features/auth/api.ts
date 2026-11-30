@@ -281,7 +281,7 @@ async function retryWithCurrentToken(
   const retryHeaders = new Headers(init?.headers);
   addBrowserTimezoneHeaders(retryHeaders);
   const token = getAuthToken();
-  if (token) retryHeaders.set(translate("audio.authorization"), `Bearer ${token}`);
+  if (token) retryHeaders.set("Authorization", `Bearer ${token}`);
   // Retries are tagged like the first attempt; an untagged TypeError reads as a rejection.
   try {
     return await fetchWithTauriNetworkRetry(
@@ -494,7 +494,7 @@ export async function authFetch(
   addBrowserTimezoneHeaders(headers);
   const accessToken = getAuthToken();
   if (accessToken) {
-    headers.set(translate("audio.authorization"), `Bearer ${accessToken}`);
+    headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
   let response: Response;

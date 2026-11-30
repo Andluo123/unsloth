@@ -66,7 +66,7 @@ async function fetchInstallSource(): Promise<UpdateInstallSource> {
 
   try {
     const headers = new Headers();
-    headers.set(translate("audio.authorization"), `Bearer ${token}`);
+    headers.set("Authorization", `Bearer ${token}`);
     const res = await fetch(apiUrl("/api/studio/install-source"), { headers });
     if (!res.ok) {
       return "unknown";

@@ -38,7 +38,7 @@ async function requestStudioVersions(
   token: string | null,
 ): Promise<StudioVersions> {
   const headers = new Headers();
-  if (token) headers.set(translate("audio.authorization"), `Bearer ${token}`);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
   const res = await fetch(apiUrl("/api/health"), { headers });
   if (!res.ok) {
     return EMPTY_VERSIONS;

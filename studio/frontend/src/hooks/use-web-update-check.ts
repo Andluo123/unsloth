@@ -115,7 +115,7 @@ async function fetchDisplayableUpdateStatus(): Promise<WebUpdateStatus | null> {
   }
 
   const headers = new Headers();
-  headers.set(translate("audio.authorization"), `Bearer ${token}`);
+  headers.set("Authorization", `Bearer ${token}`);
   const res = await fetch(apiUrl("/api/studio/update-status"), { headers });
   if (!res.ok) {
     return null;
