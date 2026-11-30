@@ -6978,6 +6978,8 @@ export const zhCN = {
     unslothServesAnOpenaiCompatibleApi: "Unsloth 提供兼容 OpenAI 的 API。将任意客户端指向此基础 URL，并发送其下方显示的模型名称。上下文与队列槽位位于模型旁边。",
   },
   audio: {
+    tryExamples: "试试",
+    turnTextIntoSpeechWithA: "用内置或设计好的声音把文字转成语音",
     modelDefault: "型号默认",
     selectAudioModel: "选择音频模型",
     uploadProgress: "上传进度",

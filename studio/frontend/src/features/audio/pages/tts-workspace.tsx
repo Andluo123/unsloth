@@ -272,7 +272,7 @@ export function TtsRailFields({
             placeholder={
               musicGeneration
                 ? "[verse]\nMorning light through the pines…\n\n[chorus]\n…"
-                : "Type the sentence to speak…"
+                : t("audio.typeTheSentenceToSpeak")
             }
             className="min-h-28"
           />

@@ -7142,6 +7142,8 @@ export const en = {
     unslothServesAnOpenaiCompatibleApi: "Unsloth serves an OpenAI-compatible API. Point any client at this base URL and send the model name shown below it. Context and queue slots sit beside the model.",
   },
   audio: {
+    tryExamples: "Try",
+    turnTextIntoSpeechWithA: "Turn text into speech with a built-in or designed voice",
     modelDefault: "Model default",
     selectAudioModel: "Select audio model",
     uploadProgress: "Upload progress",

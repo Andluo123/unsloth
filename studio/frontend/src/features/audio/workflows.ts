@@ -41,7 +41,7 @@ export const AUDIO_WORKFLOWS: ReadonlyArray<{
     get label() { return translate("audio.textToSpeech"); },
     get heading() { return translate("audio.textToSpeech"); },
     icon: TextToSpeechIcon,
-    hint: "Turn text into speech with a built-in or designed voice",
+    get hint() { return translate("audio.turnTextIntoSpeechWithA"); },
     slot: "speak",
     createTrain: true,
   },
