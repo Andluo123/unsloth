@@ -18,6 +18,7 @@ import { BracesIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 import { useT } from "@/i18n";
+import { translate } from "@/i18n";
 
 const PROMPT_VARIABLE_PATTERN = /{{\s*[a-zA-Z_$][a-zA-Z0-9_$.-]*\s*}}/;
 
@@ -111,7 +112,7 @@ function SystemPromptEditorBody({
 
   function save() {
     if (variablesError) {
-      toast.error("Fix prompt variables before saving", {
+      toast.error(translate("toasts.chat.fixPromptVariablesBeforeSaving"), {
         description: variablesError,
       });
       return;

@@ -104,7 +104,7 @@ export async function saveMarkdownAsProjectSource(
     void watchIngestion(projectId, result.jobId, result.filename || filename);
     return true;
   } catch (error) {
-    toast.error("Failed to save to project sources.", {
+    toast.error(translate("toasts.rag.failedToSaveToProjectSources"), {
       description: error instanceof Error ? error.message : undefined,
     });
     return false;

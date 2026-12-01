@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast";
 import { useSyncExternalStore } from "react";
 import { createChatProject } from "../hooks/use-chat-projects";
 import type { ProjectRecord } from "../types";
+import { translate } from "@/i18n";
 
 let opening = false;
 const openingListeners = new Set<() => void>();
@@ -38,7 +39,7 @@ export async function openFolderAsProject(): Promise<ProjectRecord | null> {
       { reuseExisting: true },
     );
   } catch (error) {
-    toast.error("Could not open folder", {
+    toast.error(translate("toasts.chat.openFolderFailed"), {
       description: error instanceof Error ? error.message : String(error),
     });
     return null;

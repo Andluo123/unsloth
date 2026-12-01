@@ -135,7 +135,7 @@ export function useAudioGallery({
         setSrcById(galleryCache.srcById.toRecord());
         void ensureClipPeaks(clip);
       } catch {
-        toast.error("Could not load this audio clip. Try selecting it again.");
+        toast.error(translate("toasts.audio.couldNotLoadClip"));
       }
     })();
     clipSrcLoads.current.set(clip.id, load);
@@ -553,7 +553,7 @@ export function useAudioGallery({
     if (await copyToClipboard(text)) {
       toast.success(translate("audio.textCopied"));
     } else {
-      toast.error("Could not copy the text.");
+      toast.error(translate("toasts.audio.couldNotCopyText"));
     }
   }, []);
 

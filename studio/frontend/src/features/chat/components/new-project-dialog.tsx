@@ -123,7 +123,7 @@ export function NewProjectDialog({
       () => {
         if (sentLeases.current.has(token)) return;
         setWorkingFolder((current) => (current?.token === token ? null : current));
-        toast.info("The chosen working folder expired", {
+        toast.info(translate("toasts.chat.workingFolderExpired"), {
           description: translate("chat.chooseItAgainToUseIt"),
         });
       },
@@ -233,7 +233,7 @@ export function NewProjectDialog({
         }
         if (appliedLease.current !== token) setNeedsReselect(true);
       }
-      toast.error("Failed to create project", {
+      toast.error(translate("toasts.chat.projectCreateFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {

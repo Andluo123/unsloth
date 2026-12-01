@@ -86,7 +86,7 @@ export function useCustomFolders({
       try {
         const { folder, alreadyAdded } = await addScanFolderToStore(trimmed);
         if (alreadyAdded) {
-          toast.info("Already in your folders", {
+          toast.info(translate("toasts.modelPicker.alreadyInYourFolders"), {
             description: folderDisplayName(folder.path),
           });
         }

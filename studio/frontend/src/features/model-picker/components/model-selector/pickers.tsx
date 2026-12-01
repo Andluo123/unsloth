@@ -4292,7 +4292,7 @@ export function HubModelPicker({
         setFolderInput("");
         setShowFolderInput(false);
         if (alreadyAdded) {
-          toast.info("Already in your folders", {
+          toast.info(translate("toasts.modelPicker.alreadyInYourFolders"), {
             description: folderDisplayName(folder.path),
           });
         }
@@ -4368,7 +4368,7 @@ export function HubModelPicker({
             setUpdateConflictKey(jobKeyOf("model", repoId, variant));
           } else if (outcome === "busy") {
             // A sibling download blocks this update; say so instead of leaving the copy stale.
-            toast.info("A download for this model is already in progress", {
+            toast.info(translate("toasts.modelPicker.downloadAlreadyInProgress"), {
               description: translate("assistantUi.tryTextUpdatingAgainOnceItFinishes"),
             });
           } else if (outcome === "error") {
@@ -5547,7 +5547,7 @@ export function HubModelPicker({
         ) {
           // Loading here would evict the chat model for a repo neither surface can run.
           toast.error(
-            `${id} is not an audio model Unsloth can run yet. The Audio page lists the families it supports.`,
+            translate("toasts.modelPicker.unsupportedAudioModel", { v0: id }),
             { duration: 7000 },
           );
           return;
@@ -5822,9 +5822,9 @@ export function HubModelPicker({
   // Not navigator.clipboard: undefined in the desktop shell and over plain HTTP.
   const copyConnectedModelId = useCallback(async (providerModelId: string) => {
     if (await copyToClipboard(providerModelId)) {
-      toast.success(`Copied ${providerModelId}`);
+      toast.success(translate("toasts.modelPicker.copiedModelId", { v0: providerModelId }));
     } else {
-      toast.error("Could not copy the model ID");
+      toast.error(translate("toasts.modelPicker.copyModelIdFailed"));
     }
   }, []);
 

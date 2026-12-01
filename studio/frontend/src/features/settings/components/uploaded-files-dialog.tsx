@@ -458,7 +458,7 @@ export function UploadedFilesView() {
       await row.open();
     } catch (err) {
       if (isDownloadCancelled(err)) return;
-      toast.error("Failed to open file", {
+      toast.error(translate("toasts.uploaded-files-dialog.openFileFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     }
@@ -488,7 +488,7 @@ export function UploadedFilesView() {
       }
       toast.success(translate("settings.fileDeleted"));
     } catch (err) {
-      toast.error("Failed to delete file", {
+      toast.error(translate("toasts.uploaded-files-dialog.deleteFileFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     }

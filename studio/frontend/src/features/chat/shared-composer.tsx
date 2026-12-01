@@ -1230,7 +1230,7 @@ export function SharedComposer({
     if (!isQueueRunningRef.current || !wasComparing || comparing) return;
     if (!compareStepSucceededRef.current) {
       resetPromptQueue();
-      toast.error("Prompt queue stopped", {
+      toast.error(translate("toasts.chat.promptQueueStopped"), {
         description: "A compare step failed; remaining prompts were not sent.",
       });
       return;
@@ -1353,7 +1353,7 @@ export function SharedComposer({
           try {
             clip.base64 = await fileToBase64(file);
           } catch {
-            toast.error("Could not read that audio file.");
+            toast.error(translate("toasts.chat.readAudioFileFailed"));
             continue;
           } finally {
             readingAudioRef.current.delete(clip.id);
@@ -1448,7 +1448,7 @@ export function SharedComposer({
             await addFilesUntracked(files);
           }),
         () =>
-          toast.error("Could not paste files.", {
+          toast.error(translate("toasts.chat.pasteFilesFailed"), {
             description: translate("chat.compareSupportsImagesAndAudioWithin"),
           }),
       );
@@ -1518,7 +1518,7 @@ export function SharedComposer({
     }
     if (sendUnavailableReason) {
       resetPromptQueue();
-      toast.error("Compare unavailable", {
+      toast.error(translate("toasts.chat.compareUnavailable"), {
         description: sendUnavailableReason,
       });
       return;
@@ -1535,7 +1535,7 @@ export function SharedComposer({
 
     // Both panes need a model: a half-selected send races to an empty bubble.
     if (hasCompareHandles && !isGeneralizedCompare) {
-      toast.error("Pick a model in each pane to compare", {
+      toast.error(translate("toasts.chat.pickModelInEachPane"), {
         description:
           translate("chat.useTheModelDropdownAboveEach"),
       });
@@ -1582,7 +1582,7 @@ export function SharedComposer({
         .getState()
         .beginModelLoading("preparing");
       if (compareLifecycleLease === null) {
-        toast.info("A model is loading", {
+        toast.info(translate("toasts.chat.modelLoading"), {
           description: translate("chat.waitForItToFinishOr"),
         });
         resetPromptQueue();
@@ -1614,7 +1614,7 @@ export function SharedComposer({
     const keepChangedDraft = () => {
       releaseCompareModelLifecycle();
       resetPromptQueue();
-      toast.info("Message changed while preparing", {
+      toast.info(translate("toasts.chat.messageChangedWhilePreparing"), {
         description: translate("chat.yourUpdatedDraftWasKeptSend"),
       });
     };
@@ -1644,7 +1644,7 @@ export function SharedComposer({
       } catch (error) {
         releaseCompareModelLifecycle();
         resetPromptQueue();
-        toast.error("Compare failed", {
+        toast.error(translate("toasts.chat.compareFailed"), {
           description: error instanceof Error ? error.message : translate("studio.dataset.unknownError"),
         });
         return;
@@ -1677,7 +1677,7 @@ export function SharedComposer({
       } catch (error) {
         releaseCompareModelLifecycle();
         resetPromptQueue();
-        toast.error("Compare failed", {
+        toast.error(translate("toasts.chat.compareFailed"), {
           description: error instanceof Error ? error.message : translate("studio.dataset.unknownError"),
         });
         return;
@@ -2066,7 +2066,10 @@ export function SharedComposer({
         const compareOffload = offloadWarning(offloadCountsFrom(resp));
         if (compareOffload) {
           toast.warning(
-            `${compareModelDisplayName(sel.id)} loaded${compareOffload.titleSuffix}`,
+            translate("toasts.chat.compareModelLoaded", {
+              v0: compareModelDisplayName(sel.id),
+              v1: compareOffload.titleSuffix,
+            }),
             { description: compareOffload.description, duration: 8000 },
           );
         }
@@ -2347,7 +2350,7 @@ export function SharedComposer({
           useChatRuntimeStore.getState().clearCheckpoint();
         }
         if (cancelled && !cleanupError) {
-          toast.info("Compare stopped", { id: toastId, duration: 2000 });
+          toast.info(translate("toasts.chat.compareStopped"), { id: toastId, duration: 2000 });
           return;
         }
         const failure = cancelled ? cleanupError : err;
@@ -2382,7 +2385,7 @@ export function SharedComposer({
           ))
       ) {
         resetPromptQueue();
-        toast.error("Compare unavailable", {
+        toast.error(translate("toasts.chat.compareUnavailable"), {
           description: translate("chat.theLoadedModelChangedWhilePreparing"),
         });
         return;
@@ -2400,7 +2403,7 @@ export function SharedComposer({
               releasePreStreamRunReservation(reservation);
             }
             resetPromptQueue();
-            toast.error("Compare unavailable", {
+            toast.error(translate("toasts.chat.compareUnavailable"), {
               description: translate("chat.aComparisonRunIsAlreadyStarting"),
             });
             return;
@@ -2567,23 +2570,23 @@ export function SharedComposer({
       const liveRunning =
         busy || Object.values(handlesRef.current).some((h) => h.isRunning());
       if (liveRunning || isQueueRunningRef.current) {
-        toast.error("Wait for the current response to finish");
+        toast.error(translate("toasts.chat.waitForCurrentResponse"));
         return;
       }
       // A compare send holds the loading lease before `comparing` is set.
       if (useChatRuntimeStore.getState().modelLoading) {
-        toast.info("A model is loading", {
+        toast.info(translate("toasts.chat.modelLoading"), {
           description: translate("chat.waitForItToFinishOr"),
         });
         return;
       }
       if (isDictating) {
-        toast.error("Finish dictating before running a list");
+        toast.error(translate("toasts.chat.finishDictatingBeforeList"));
         return;
       }
       // send() cancels an in-flight transcription, which would discard it.
       if (audioUpload.busy) {
-        toast.error("Wait for the transcription to finish before running a list");
+        toast.error(translate("toasts.chat.waitForTranscriptionBeforeList"));
         return;
       }
       if (
@@ -2591,7 +2594,7 @@ export function SharedComposer({
         pendingAudioRef.current.length > 0 ||
         attachingRef.current > 0
       ) {
-        toast.error("Remove the staged attachment before running a list", {
+        toast.error(translate("toasts.chat.removeStagedAttachmentBeforeList"), {
           description: translate("chat.onlyTheFirstPromptInThe"),
         });
         return;
@@ -2602,7 +2605,7 @@ export function SharedComposer({
       const isGeneralizedCompare =
         hasCompareHandles && Boolean(model1?.id && model2?.id);
       if (hasCompareHandles && !isGeneralizedCompare) {
-        toast.error("Pick a model in each pane to compare", {
+        toast.error(translate("toasts.chat.pickModelInEachPane"), {
           description:
             translate("chat.useTheModelDropdownAboveEach"),
         });

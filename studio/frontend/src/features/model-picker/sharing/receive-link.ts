@@ -58,7 +58,7 @@ export function subscribeRunConfigSession(onChange: () => void): () => void {
       const pending = runConfigInbox.getSnapshot();
       clearPendingImport();
       if (pending) {
-        toast.info("Run settings import cancelled", {
+        toast.info(translate("toasts.sharing.importCancelled"), {
           description:
             translate("modelPicker.yourSessionEndedBeforeTheSettings"),
         });
@@ -114,7 +114,7 @@ export function cancelEditedRunConfigImport(draftKey: string): void {
   clearPendingImport();
   if (Object.keys(pending.value.config).length > 0) {
     markModelConfigDraftEdited(draftKey);
-    toast.info("Run settings import cancelled", {
+    toast.info(translate("toasts.sharing.importCancelled"), {
       description:
         translate("modelPicker.yourNewerEditsWereKeptReopen"),
     });
@@ -143,7 +143,7 @@ async function receiveRunConfigUrl(
     }
     clearPendingImport();
     if (parsed.kind === "invalid") {
-      toast.error("Could not open shared run settings", {
+      toast.error(translate("toasts.sharing.openSharedRunSettingsFailed"), {
         description: parsed.error,
       });
     }
@@ -153,7 +153,7 @@ async function receiveRunConfigUrl(
     }
     clearPendingImport();
     acceptNativeIntent.clear();
-    toast.error("Could not open shared run settings", {
+    toast.error(translate("toasts.sharing.openSharedRunSettingsFailed"), {
       description: translate("modelPicker.reopenTheLinkToTryAgain"),
     });
   }

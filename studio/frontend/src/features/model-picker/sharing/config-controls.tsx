@@ -83,7 +83,7 @@ export function SharedRunConfigControls({
   useLayoutEffect(() => {
     if (canImport) {
       return runConfigInbox.retainEditor(key, (request) => {
-        toast.info("Run settings import cancelled", {
+        toast.info(translate("toasts.sharing.importCancelled"), {
           id: request.id,
           description:
             translate("modelPicker.theEditorClosedBeforeTheSettings"),

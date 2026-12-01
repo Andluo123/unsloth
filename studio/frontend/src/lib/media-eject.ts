@@ -10,7 +10,7 @@ export async function ejectWithToast(
   unload: () => Promise<boolean>,
 ): Promise<void> {
   if (inFlight.current) {
-    toast.info("Wait for the model to finish unloading.");
+    toast.info(translate("toasts.mediaEject.waitForUnload"));
     return;
   }
   inFlight.current = true;

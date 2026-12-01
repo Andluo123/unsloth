@@ -355,7 +355,7 @@ export function ProjectFilesPanel({
   const copyPath = useCallback((path: string) => {
     void copyToClipboard(path).then((copied) => {
       if (copied) toast.success(translate("linkMenu.pathCopied"));
-      else toast.error("Could not copy the path");
+      else toast.error(translate("toasts.chat.copyPathFailed"));
     });
   }, []);
 

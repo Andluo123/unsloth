@@ -158,7 +158,7 @@ export function listenForAudioClip(
         recorder.discard();
         recorder = null;
         toast.error(
-          `Audio files together exceed the ${MAX_AUDIO_SIZE_LABEL} per-message limit`,
+          translate("toasts.chat.audioFilesExceedLimit", { v0: MAX_AUDIO_SIZE_LABEL }),
         );
         markDictationFailed();
         finish("error");
@@ -167,7 +167,7 @@ export function listenForAudioClip(
       recorder.maxBytes = maxBytes;
       recorder.start();
       limitTimer = setTimeout(() => {
-        toast.info(`Recording stopped at the ${MAX_AUDIO_SIZE_LABEL} audio limit.`);
+        toast.info(translate("toasts.chat.recordingStoppedAtAudioLimit", { v0: MAX_AUDIO_SIZE_LABEL }));
         void session.stop();
       }, recorder.secondsWithin(maxBytes) * 1000);
       stopLevelMeter = startDictationLevelMeter(stream);
@@ -214,7 +214,7 @@ export function discardClipWhenModelChanges(
     if (!switching) return;
     unsubscribe();
     if (session.status.type === "ended") return;
-    toast.info("Recording discarded because the chat model changed.");
+    toast.info(translate("toasts.chat.recordingDiscardedModelChanged"));
     session.cancel();
   });
   session.onEnd?.(unsubscribe);
@@ -226,7 +226,7 @@ export function discardClipOnRelease(
 ): void {
   const release = () => {
     if (session.status.type === "ended") return;
-    toast.info("Recording discarded because the chat changed.");
+    toast.info(translate("toasts.chat.recordingDiscardedChatChanged"));
     session.cancel();
   };
   onRelease.add(release);

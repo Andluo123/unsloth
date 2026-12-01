@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Streamdown } from "streamdown";
 import { codePlugin } from "./shared-code-plugin";
 import { useT } from "@/i18n";
+import { translate } from "@/i18n";
 
 const COPY_RESET_MS = 2000;
 const SHIKI_THEME = ["github-light", "github-dark"] as [
@@ -69,7 +70,7 @@ function DownloadBtn({ code, name }: { code: string; name: string }) {
   const download = useCallback(() => {
     void downloadFile(code, name, "text/plain;charset=utf-8").catch((error) => {
       if (!isDownloadCancelled(error)) {
-        toast.error("Could not save file.");
+        toast.error(translate("toasts.common.couldNotSaveFile"));
       }
     });
   }, [code, name]);

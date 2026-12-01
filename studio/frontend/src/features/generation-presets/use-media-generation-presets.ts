@@ -199,7 +199,7 @@ export function useMediaGenerationPresets<Params extends object>({
         }
         // Never write back over a store this session could not read.
         hydrateLocalSettings("unreadable");
-        toast.error(`Could not load ${kind} presets`);
+        toast.error(translate("toasts.generationPresets.loadFailed", { v0: kind }));
       });
     return () => {
       cancelled = true;
@@ -283,7 +283,7 @@ export function useMediaGenerationPresets<Params extends object>({
     const timer = window.setTimeout(() => {
       queueWrite(() =>
         saveMediaGenerationPresetSettings(kind, settings).catch(() => {
-          toast.error(`Could not save ${kind} presets`);
+          toast.error(translate("toasts.generationPresets.saveFailed", { v0: kind }));
         }),
       );
     }, 400);
@@ -337,7 +337,7 @@ export function useMediaGenerationPresets<Params extends object>({
       }
       const trimmed = rawName.trim();
       if (!trimmed) {
-        toast.error("Enter a preset name");
+        toast.error(translate("toasts.generationPresets.enterName"));
         return null;
       }
       const usedNames = new Set([
@@ -350,7 +350,7 @@ export function useMediaGenerationPresets<Params extends object>({
           : trimmed;
       const overwriting = customPresets.some((preset) => preset.name === name);
       if (!overwriting && customPresets.length >= 100) {
-        toast.error("Delete a preset before saving another one");
+        toast.error(translate("toasts.generationPresets.deleteBeforeSaving"));
         return null;
       }
       const preset: MediaGenerationPreset<Params> = {

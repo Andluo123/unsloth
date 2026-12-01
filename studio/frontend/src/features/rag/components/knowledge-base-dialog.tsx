@@ -145,7 +145,7 @@ export function KnowledgeBaseManager({
       return rows;
     } catch (err) {
       if (!quiet) {
-        toast.error("Failed to load knowledge bases", {
+        toast.error(translate("toasts.rag.failedToLoadKnowledgeBases"), {
           description: err instanceof Error ? err.message : String(err),
         });
       }
@@ -202,7 +202,7 @@ export function KnowledgeBaseManager({
       const kb = rows?.find((row) => row.id === focus.kbId);
       if (!kb) {
         if (uploads.length && rows) {
-          toast.error("Knowledge base not found", {
+          toast.error(translate("toasts.rag.knowledgeBaseNotFound"), {
             description: translate("rag.openOrCreateOneBelowAnd"),
           });
         }
@@ -258,14 +258,14 @@ export function KnowledgeBaseManager({
   async function submitForm() {
     // The form is reachable by keyboard and the verdict can land while it is open.
     if (ragUnavailable) {
-      toast.error("Knowledge bases are unavailable", {
+      toast.error(translate("toasts.rag.knowledgeBasesUnavailable"), {
         description: ragUnavailableReason ?? undefined,
       });
       return;
     }
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error("Name is required");
+      toast.error(translate("toasts.rag.nameRequired"));
       return;
     }
     setSaving(true);
@@ -290,7 +290,7 @@ export function KnowledgeBaseManager({
       if (created) openDocuments(created);
       else setView({ kind: "list" });
     } catch (err) {
-      toast.error("Save failed", {
+      toast.error(translate("toasts.rag.saveFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -303,7 +303,7 @@ export function KnowledgeBaseManager({
       await deleteKnowledgeBase(kb.id);
       await refresh();
     } catch (err) {
-      toast.error("Delete failed", {
+      toast.error(translate("toasts.rag.deleteFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     }

@@ -234,7 +234,7 @@ export function EditProjectDialog({
       }
       onOpenChange(false);
     } catch (err) {
-      toast.error("Failed to save project", {
+      toast.error(translate("toasts.chat.projectSaveFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {

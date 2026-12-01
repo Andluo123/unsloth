@@ -147,7 +147,7 @@ export function useTranscription({
         speakerNames,
       } : null,
     )) {
-      toast.error("Could not update transcript recovery. Download unsaved text before leaving.");
+      toast.error(translate("toasts.audio.transcriptRecoveryUpdateFailed"));
     }
     if (isTauri) {
       void import("@tauri-apps/api/core")
@@ -158,7 +158,7 @@ export function useTranscription({
           }),
         )
         .catch(() =>
-          toast.error("Could not update transcript close protection."),
+          toast.error(translate("toasts.audio.transcriptCloseProtectionFailed")),
         );
     }
     if (!unsaved) return;
@@ -175,7 +175,7 @@ export function useTranscription({
         event.preventDefault();
       } else if (!writeTranscriptDraft(draftKey, null)) {
         event.preventDefault();
-        toast.error("Could not discard the transcript recovery copy. Try again.");
+        toast.error(translate("toasts.audio.discardRecoveryFailed"));
       }
     };
     window.addEventListener("beforeunload", warn);
@@ -189,7 +189,7 @@ export function useTranscription({
   const prepareTranscriptionModel = useCallback(async () => {
     const repo = selectedSttRepoRef.current ?? lastSttRepo;
     if (!repo) {
-      toast.info("Pick a speech-to-text model first.");
+      toast.info(translate("toasts.audio.pickSttModel"));
       return null;
     }
     selectedSttRepoRef.current = repo;
@@ -297,10 +297,10 @@ export function useTranscription({
         setTranscriptRecord(result.record);
         setTranscriptDetails(detailsFrom(result));
         if (!result.text)
-          toast.info("The model heard no speech in that audio.");
+          toast.info(translate("toasts.audio.noSpeechDetected"));
         else if (!result.record)
           toast.error(
-            "Transcript could not be saved. Download a copy to keep it.",
+            translate("toasts.audio.transcriptSaveFailed"),
           );
       } catch (error) {
         if (controller.signal.aborted) {
@@ -386,7 +386,7 @@ export function useTranscription({
     void copyToClipboard(transcript).then((ok) =>
       ok
         ? toast.success(translate("audio.transcriptCopied"))
-        : toast.error("Could not copy the transcript."),
+        : toast.error(translate("toasts.audio.couldNotCopyTranscript")),
     );
   }, [transcript]);
 

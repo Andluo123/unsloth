@@ -38,7 +38,7 @@ export function useAlignerDownload(
     onCancelled: () => {
       if (!pendingRun.current) return;
       pendingRun.current = null;
-      toast.info("Transcription not started", {
+      toast.info(translate("toasts.audio.transcriptionNotStarted"), {
         description:
           translate("audio.timestampsNeedTheTimingAlignerDownload"),
       });

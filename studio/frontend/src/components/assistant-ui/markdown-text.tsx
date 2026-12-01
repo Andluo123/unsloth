@@ -354,7 +354,7 @@ const MarkdownImage = memo(function MarkdownImage(props: ComponentProps<"img">) 
                   : await urlToBlob(resolved);
               await downloadFile(blob, downloadName(blob.type), blob.type);
             } catch (error) {
-              if (!isDownloadCancelled(error)) toast.error("Could not save file.");
+              if (!isDownloadCancelled(error)) toast.error(translate("toasts.common.couldNotSaveFile"));
             }
           }}
         >
@@ -693,7 +693,7 @@ function downloadTextFile(filename: string, text: string): void {
   void downloadFile(text, filename, "text/plain;charset=utf-8").catch(
     (error) => {
       if (!isDownloadCancelled(error)) {
-        toast.error("Could not save file.");
+        toast.error(translate("toasts.common.couldNotSaveFile"));
       }
     },
   );

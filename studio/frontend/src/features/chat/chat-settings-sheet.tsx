@@ -953,7 +953,7 @@ export function ChatSettingsPanel({
       setActivePreset(name);
       setActivePresetSource(getPresetSource(name));
       if (p.loadConfig && params.checkpoint) {
-        toast.info("Reload the model to apply load settings from this preset.");
+        toast.info(translate("toasts.chat.reloadModelForPresetSettings"));
       }
     }
   }
@@ -964,7 +964,7 @@ export function ChatSettingsPanel({
     }
     const trimmed = rawName.trim();
     if (!trimmed) {
-      toast.error("Enter a preset name");
+      toast.error(translate("toasts.chat.presetNameRequired"));
       return;
     }
     const usedNames = new Set([

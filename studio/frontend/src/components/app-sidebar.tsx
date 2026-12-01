@@ -3718,7 +3718,7 @@ export function AppSidebar() {
       });
       showArchivedChatsToast();
     } catch (err) {
-      toast.error("Failed to archive chat", {
+      toast.error(translate("toasts.appSidebar.failedToArchiveChat"), {
         description: err instanceof Error ? err.message : undefined,
       });
     }
@@ -3907,7 +3907,7 @@ export function AppSidebar() {
           });
           deletedIds.add(project.id);
         } catch (err) {
-          toast.error("Failed to delete project", {
+          toast.error(translate("toasts.appSidebar.failedToDeleteProject"), {
             description: err instanceof Error ? err.message : undefined,
           });
         }
@@ -3943,7 +3943,7 @@ export function AppSidebar() {
           navigate({ to: "/chat", search: { new: createNavigationNonce() } });
         }
       } catch (err) {
-        toast.error("Failed to delete project", {
+        toast.error(translate("toasts.appSidebar.failedToDeleteProject"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -4017,7 +4017,7 @@ export function AppSidebar() {
       }
       return true;
     } catch (err) {
-      toast.error("Failed to move chat", {
+      toast.error(translate("toasts.appSidebar.failedToMoveChat"), {
         description: err instanceof Error ? err.message : undefined,
       });
       return false;
@@ -4052,9 +4052,9 @@ export function AppSidebar() {
     if (copied) {
       toast.success(translate("components.chatCopiedAsMarkdown"));
     } else if (empty.value) {
-      toast.info("No exportable content.");
+      toast.info(translate("toasts.appSidebar.noExportableContent"));
     } else {
-      toast.error("Could not copy this chat.");
+      toast.error(translate("toasts.appSidebar.couldNotCopyChat"));
     }
   }
 
@@ -4108,7 +4108,7 @@ export function AppSidebar() {
       });
       return;
     }
-    toast.error("Could not copy the session id.");
+    toast.error(translate("toasts.appSidebar.couldNotCopySessionId"));
   }
 
   function openChatItem(item: SidebarItem) {
@@ -4155,7 +4155,7 @@ export function AppSidebar() {
   );
   const withActiveChat = (fn: (item: SidebarItem) => void) => {
     if (!activeChatItem) {
-      toast.info("Open a chat first");
+      toast.info(translate("toasts.appSidebar.openChatFirst"));
       return;
     }
     fn(activeChatItem);
@@ -4359,7 +4359,7 @@ export function AppSidebar() {
       const state = useChatNavigationStore.getState();
       const cleared = countUnreadRows(state);
       if (state.unreadThreadIds.size === 0) {
-        toast.info("No unread chats");
+        toast.info(translate("toasts.appSidebar.noUnreadChats"));
         return;
       }
       const threadIds = [...state.unreadThreadIds];

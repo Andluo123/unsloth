@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/toast";
 import { fetchGalleryAudioSignedUrl } from "../api";
+import { translate } from "@/i18n";
 
 /** One shared player for history rows, so a past clip plays without replacing the one in the preview. */
 export function useRowPreview(
@@ -79,7 +80,7 @@ export function useRowPreview(
       } catch {
         if (request !== requestRef.current) return;
         setPlayingId(null);
-        toast.error("Could not play this clip.");
+        toast.error(translate("toasts.audio.couldNotPlayClip"));
       }
     },
     [playingId, srcById],

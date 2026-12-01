@@ -882,7 +882,7 @@ const COSMOS_GUARDRAIL_TITLE = "The Cosmos safety checker needs cosmos-guardrail
 
 async function installCosmosGuardrail(): Promise<void> {
   const id = "cosmos-guardrail-install";
-  toast.loading("Installing cosmos-guardrail", {
+  toast.loading(translate("toasts.video.installingGuardrail"), {
     id,
     description: translate("video.addingNvidiaSGuardrailPackageTo"),
   });
@@ -892,10 +892,10 @@ async function installCosmosGuardrail(): Promise<void> {
       fetchCosmosGuardrailStatus,
       (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
     );
-    if (result.ok) toast.success("cosmos-guardrail installed", { id, description: result.message });
-    else toast.error("Could not install cosmos-guardrail", { id, description: result.message });
+    if (result.ok) toast.success(translate("toasts.video.guardrailInstalled"), { id, description: result.message });
+    else toast.error(translate("toasts.video.guardrailInstallFailed"), { id, description: result.message });
   } catch (err) {
-    toast.error("Could not install cosmos-guardrail", { id, description: failureMessage(err) });
+    toast.error(translate("toasts.video.guardrailInstallFailed"), { id, description: failureMessage(err) });
   }
 }
 
@@ -1809,7 +1809,7 @@ function VideoGenerator({
   const dropContinuationClip = useCallback((why: string) => {
     if (!liveInputs.current.continuationClip) return;
     setContinuationClip(null);
-    toast.info(`Removed the clip to continue: ${why}`);
+    toast.info(translate("toasts.video.clipRemovedToContinue", { v0: why }));
   }, []);
   useEffect(() => {
     if (status?.loaded && !supportsContinuation) setContinuationClip(null);
@@ -2447,7 +2447,7 @@ function VideoGenerator({
       } catch (err) {
         if (toastId !== null) toast.dismiss(toastId);
         if (isDownloadCancelled(err)) return;
-        toast.error("Could not save video", {
+        toast.error(translate("toasts.video.saveVideoFailed"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -2464,7 +2464,7 @@ function VideoGenerator({
         try {
           url = await fetchGalleryVideoSignedUrl(video.id);
         } catch (err) {
-          toast.error("Could not save video", {
+          toast.error(translate("toasts.video.saveVideoFailed"), {
             description: err instanceof Error ? err.message : undefined,
           });
           return;
@@ -3697,7 +3697,7 @@ function VideoGenerator({
             hfToken: hfApiToken(getHfToken()),
           }),
         onAmbiguous: () =>
-          toast.error("Pick a quantization for this model to load it"),
+          toast.error(translate("toasts.video.pickQuantization")),
         onResolved: (filename) => {
           quantRevert.current = revert;
           setQuant(quantHint ?? filename);
@@ -4040,7 +4040,7 @@ function VideoGenerator({
       }
       // The backend gates loads to unsloth/* repos, the family bases, or on-device paths.
       if (!pipelineTarget.onDevice && !id.toLowerCase().startsWith("unsloth/")) {
-        toast.error("Only unsloth or on-device video models can be loaded here");
+        toast.error(translate("toasts.video.videoModelUnsupported"));
         abandonPick();
         return;
       }
@@ -4115,12 +4115,12 @@ function VideoGenerator({
   const handleDeployVideoAdapter = useCallback(
     (args: AdapterDeployRequest) => {
       if (busy !== null) {
-        toast.error("Finish the current model load before deploying the adapter.");
+        toast.error(translate("toasts.video.finishModelLoadFirst"));
         return;
       }
       const loraId = trainedLoraId(args.catalogPath);
       if (!loraId || !args.baseRepo) {
-        toast.error("Could not resolve the trained adapter or its base model.");
+        toast.error(translate("toasts.video.adapterResolveFailed"));
         return;
       }
       setPageMode("create");
@@ -4211,7 +4211,7 @@ function VideoGenerator({
   const handleCancelLoad = useCallback(async () => {
     const wasLoading = busy === "loading";
     if (await handleUnload()) {
-      toast.info("Stopped loading the model", {
+      toast.info(translate("toasts.video.modelLoadStopped"), {
         description: translate("images.anythingAlreadyDownloadedStaysCachedSo"),
       });
       return;
@@ -4309,11 +4309,11 @@ function VideoGenerator({
 
   const handleGenerate = useCallback(async () => {
     if (!prompt.trim()) {
-      toast.error("Prompt is empty");
+      toast.error(translate("toasts.video.promptEmpty"));
       return;
     }
     if (supportsReferences && referenceImages.length === 0 && referenceVideos.length === 0) {
-      toast.error("Add a reference picture or video for this checkpoint");
+      toast.error(translate("toasts.video.missingReferenceMedia"));
       return;
     }
     for (const [index, entry] of referenceVideos.entries()) {
@@ -4341,7 +4341,7 @@ function VideoGenerator({
     if (seed.trim()) {
       const n = Number(seed);
       if (!Number.isInteger(n) || n < 0 || n > Number.MAX_SAFE_INTEGER) {
-        toast.error("Seed must be a non-negative integer");
+        toast.error(translate("toasts.video.invalidSeed"));
         return;
       }
       resolvedSeed = n;

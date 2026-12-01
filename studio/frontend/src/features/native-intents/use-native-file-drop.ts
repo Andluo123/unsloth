@@ -275,12 +275,12 @@ export function useNativeFileDrop(
       ).then(
         ({ files, truncated, hadFolder }) => {
           if (hadFolder && files.length === 0) {
-            toast.error("That folder has no files to add");
+            toast.error(translate("toasts.nativeFileDrop.folderHasNoFiles"));
             return;
           }
           take(files);
           if (truncated > 0) {
-            toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
+            toast.info(translate("toasts.nativeFileDrop.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
               description:
                 translate("nativeIntents.theRestWereLeftOutDrop"),
             });

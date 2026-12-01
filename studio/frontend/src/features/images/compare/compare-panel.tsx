@@ -220,7 +220,7 @@ export default function ComparePanel(props: ComparePanelProps) {
         if (!mounted.current) return;
         setGrids(made);
         if (made.length) setOpen(true);
-        if (done < plan.cellCount) toast.info(`Grid made from ${done} of ${plan.cellCount} cells`);
+        if (done < plan.cellCount) toast.info(translate("toasts.images.gridMadeFromCells", { v0: done, v1: plan.cellCount }));
       } catch (err) {
         toast.error(err instanceof Error ? translate("images.couldNotBuildTheGrid3", { v0: err.message }) : translate("images.couldNotBuildTheGrid2"));
       }

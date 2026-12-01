@@ -273,7 +273,7 @@ export function useAudioModelSlot({
       if (lifecycleLease === null) {
         ttsLoadInFlight.current = false;
         pendingRoutedTtsPick.current = null;
-        toast.info("Wait for the current model to finish loading.");
+        toast.info(translate("toasts.audio.waitForModelLoad"));
         return;
       }
       const releaseLifecycle = () =>
@@ -481,12 +481,12 @@ export function useAudioModelSlot({
             !usesNativeAudioRuntime(repoId, res.audio_type)
           ) {
             toast.info(
-              "This model does not support CPU RAM yet, so it loaded on the GPU.",
+              translate("toasts.audio.cpuRamUnsupported"),
               { duration: 6000 },
             );
           }
         } else {
-          toast.error(`${repoId} loaded but is not a supported TTS model.`, {
+          toast.error(translate("toasts.audio.loadedNotTts", { v0: repoId }), {
             id: toastId,
           });
         }
@@ -543,7 +543,7 @@ export function useAudioModelSlot({
               },
             });
             if (isCurrent())
-              toast.success(`${restore.label} is loaded again`, {
+              toast.success(translate("toasts.audio.modelRestored", { v0: restore.label }), {
                 id: restoreToastId,
               });
             else toast.dismiss(restoreToastId);
@@ -614,7 +614,7 @@ export function useAudioModelSlot({
         !canTransitionAudioMode(busyRef.current, generationPhaseRef.current)
       ) {
         toast.info(
-          "Wait for the active audio task to finish before switching modes.",
+          translate("toasts.audio.waitForTaskBeforeSwitch"),
         );
         return false;
       }
@@ -665,7 +665,7 @@ export function useAudioModelSlot({
           !canTransitionAudioMode(busyRef.current, generationPhaseRef.current)
         ) {
           toast.info(
-            "Wait for the active audio task to finish before switching modes.",
+            translate("toasts.audio.waitForTaskBeforeSwitch"),
           );
           return false;
         }
@@ -779,7 +779,7 @@ export function useAudioModelSlot({
           });
           if (generation !== stagedTtsGeneration.current) return;
           if (!approved) {
-            toast.error("Custom code approval is required to load this model.");
+            toast.error(translate("toasts.audio.customCodeApprovalRequired"));
             return;
           }
         } catch (error) {
@@ -990,7 +990,7 @@ export function useAudioModelSlot({
         if (selectionGeneration !== ttsPickGeneration.current) return;
         if (system?.device_backend !== "cuda") {
           toast.error(
-            `${id} requires a verified NVIDIA CUDA GPU for local generation.`,
+            translate("toasts.audio.requiresCudaGpu", { v0: id }),
             { duration: 7000 },
           );
           return;
@@ -1048,7 +1048,7 @@ export function useAudioModelSlot({
       }
       if (macAction === "use-gguf-sibling" && ggufSibling) {
         toast.info(
-          `Loading the GGUF build of ${id}. MLX has no text-to-speech decoder, so the safetensors build cannot generate on this Mac.`,
+          translate("toasts.audio.mlxGgufFallback", { v0: id }),
           { duration: 7000 },
         );
         ttsInspectionGeneration.current = selectionGeneration;
@@ -1066,7 +1066,7 @@ export function useAudioModelSlot({
           );
           if (!variant) {
             toast.error(
-              `${ggufSibling} does not publish a runnable GGUF file.`,
+              translate("toasts.audio.noRunnableGguf", { v0: ggufSibling }),
             );
             return;
           }
@@ -1130,7 +1130,7 @@ export function useAudioModelSlot({
 
   const handleEject = useCallback(() => {
     if (busy !== null) {
-      toast.info("Stop the active audio task before ejecting its model.");
+      toast.info(translate("toasts.audio.stopTaskBeforeEject"));
       return;
     }
 
@@ -1154,7 +1154,7 @@ export function useAudioModelSlot({
             });
           } else if (outcome === "kept") {
             toast.info(
-              "A different transcription model is loaded, so nothing was unloaded.",
+              translate("toasts.audio.differentModelLoaded"),
               { id: toastId },
             );
           } else {
@@ -1179,7 +1179,7 @@ export function useAudioModelSlot({
 
     const lifecycleLease = useChatRuntimeStore.getState().beginModelLoading();
     if (lifecycleLease === null) {
-      toast.info("Wait for the current model to finish loading.");
+      toast.info(translate("toasts.audio.waitForModelLoad"));
       return;
     }
 
@@ -1300,7 +1300,12 @@ export function useAudioModelSlot({
           ? listing.variants.find((v) => v.quant.toLowerCase() === wanted)
           : selectAutoGgufVariant(listing.variants, listing.default_variant);
         if (!variant) {
-          toast.error(`${id} does not publish a ${quant ? `${quant} file` : translate("audio.runnableGgufFile")}.`);
+          toast.error(
+            translate("toasts.audio.noQuantFile", {
+              v0: id,
+              v1: quant ? `${quant} file` : translate("audio.runnableGgufFile"),
+            }),
+          );
           return;
         }
         await handleModelSelect(id, {

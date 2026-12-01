@@ -2447,7 +2447,7 @@ export function ComposerModelPicker({
       })
     ) {
       toast.error(
-        `${id} is not an audio model Unsloth can run yet. The Audio page lists the families it supports.`,
+        translate("toasts.modelPicker.unsupportedAudioModel", { v0: id }),
         { duration: 7000 },
       );
       setPending(null);
@@ -4131,7 +4131,7 @@ export function ComposerModelPicker({
     if (outcome === "conflict") {
       setUpdateConflictKey(jobKeyOf("model", repoId, variant.quant));
     } else if (outcome === "busy") {
-      toast.info("A download for this model is already in progress", {
+      toast.info(translate("toasts.modelPicker.downloadAlreadyInProgress"), {
         description: translate("assistantUi.tryTextUpdatingAgainOnceItFinishes"),
       });
     } else if (outcome === "error") {
@@ -4244,9 +4244,9 @@ export function ComposerModelPicker({
   const copyModelId = async (row: Row) => {
     const modelId = parseExternalModelId(row.id)?.modelId ?? row.label;
     if (await copyToClipboard(modelId)) {
-      toast.success(`Copied ${modelId}`);
+      toast.success(translate("toasts.modelPicker.copiedModelId", { v0: modelId }));
     } else {
-      toast.error("Could not copy the model ID");
+      toast.error(translate("toasts.modelPicker.copyModelIdFailed"));
     }
   };
 

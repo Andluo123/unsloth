@@ -114,7 +114,7 @@ export function WorkingFolderPicker({
       if (mounted.current && (!choose || selected)) await onChange(selected);
     } catch (error) {
       if (mounted.current) {
-        toast.error("Could not change the working folder", {
+        toast.error(translate("toasts.chat.changeWorkingFolderFailed"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }

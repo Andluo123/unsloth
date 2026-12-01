@@ -94,7 +94,7 @@ export function VoicePicker({
     } catch {
       if (request !== previewRequest.current) return;
       setPlayingId(null);
-      toast.error(`Could not play ${voice.name}.`);
+      toast.error(translate("toasts.audio.couldNotPlayVoice", { v0: voice.name }));
     }
   };
 
@@ -107,7 +107,7 @@ export function VoicePicker({
       await remove(voice.id);
       voiceUrls.delete(voice.id);
       if (voice.id === selectedId) onDeselect?.();
-      toast.success(`Deleted ${voice.name}.`);
+      toast.success(translate("toasts.audio.voiceDeleted", { v0: voice.name }));
     } catch (reason) {
       toast.error(
         reason instanceof Error

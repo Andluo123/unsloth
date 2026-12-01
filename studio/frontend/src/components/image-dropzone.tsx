@@ -98,7 +98,7 @@ export function ImageDropzone({
   const readFile = useCallback(
     (file: Blob | undefined | null) => {
       if (!file || !file.type.startsWith("image/")) {
-        if (file) toast.error("Please choose an image file");
+        if (file) toast.error(translate("toasts.imageDropzone.pleaseChooseImageFile"));
         return;
       }
       selection.current += 1;
@@ -114,7 +114,7 @@ export function ImageDropzone({
         if (!mounted.current || claimed !== selection.current) return;
         onChange(dataUrl);
       };
-      reader.onerror = () => toast.error("Could not read the image");
+      reader.onerror = () => toast.error(translate("toasts.imageDropzone.couldNotReadImage"));
       reader.readAsDataURL(file);
     },
     [onChange, maxSide],
@@ -131,7 +131,7 @@ export function ImageDropzone({
         if (!blob || !mounted.current || claimed !== selection.current) return;
         readFile(blob);
       } catch (error) {
-        toast.error("Could not read the image", {
+        toast.error(translate("toasts.imageDropzone.couldNotReadImage"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -173,7 +173,7 @@ export function ImageDropzone({
         if (!mounted.current || claimed !== selection.current) return;
         onChange(dataUrl);
       } catch (error) {
-        toast.error("Could not read the image", {
+        toast.error(translate("toasts.imageDropzone.couldNotReadImage"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }

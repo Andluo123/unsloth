@@ -1452,7 +1452,7 @@ function steerPromptQueueTarget(target: PromptQueueTarget) {
     // Pausing already cancels the dispatched target once.
     if (cancelledTarget !== target) target.cancelActiveRun();
   } catch {
-    toast.info("Your follow-up is queued next", {
+    toast.info(translate("toasts.chat.followUpQueuedNext"), {
       description: translate("assistantUi.theCurrentResponseCouldNotBe"),
     });
   }
@@ -1471,7 +1471,7 @@ function steerPromptQueueItem(itemId: string) {
     return false;
   }
   if (item.target.researchStarted()) {
-    toast.info("Research is still running", {
+    toast.info(translate("toasts.chat.researchStillRunning"), {
       description: translate("assistantUi.stopResearchBeforeSteeringWithA"),
     });
     return false;
@@ -3317,7 +3317,7 @@ const Composer: FC<{
           dropReplacedSelection();
         },
         () =>
-          toast.error("Could not attach the pasted text.", {
+          toast.error(translate("toasts.chat.couldNotAttachPastedText"), {
             description: translate("assistantUi.pasteItAgainOrPasteIt"),
           }),
         pastedTextMinChars,
@@ -3331,7 +3331,7 @@ const Composer: FC<{
           );
         },
         () =>
-          toast.error("Could not paste files.", {
+          toast.error(translate("toasts.chat.couldNotPasteFiles"), {
             description: translate("assistantUi.theClipboardItemIsUnsupportedUnreadable"),
           }),
       );
@@ -3705,7 +3705,7 @@ const Composer: FC<{
             try {
               file = await nativeAttachmentIntentToFile(intent);
             } catch (error) {
-              toast.error("Could not attach dropped audio", {
+              toast.error(translate("toasts.chat.couldNotAttachDroppedAudio"), {
                 description:
                   error instanceof Error ? error.message : String(error),
               });
@@ -3829,7 +3829,7 @@ const Composer: FC<{
             try {
               file = await nativeAttachmentIntentToFile(intent);
             } catch (error) {
-              toast.error("Could not attach dropped video", {
+              toast.error(translate("toasts.chat.couldNotAttachDroppedVideo"), {
                 description:
                   error instanceof Error ? error.message : String(error),
               });
@@ -3999,7 +3999,7 @@ const Composer: FC<{
       } finally {
         draining = false;
         if (readFailures > 0) {
-          toast.error("Could not attach dropped images", {
+          toast.error(translate("toasts.chat.couldNotAttachDroppedImages"), {
             description:
               lastReadError instanceof Error
                 ? lastReadError.message
@@ -4090,7 +4090,7 @@ const Composer: FC<{
             try {
               file = await nativeAttachmentIntentToFile(intent);
             } catch (error) {
-              toast.error("Could not attach dropped document", {
+              toast.error(translate("toasts.chat.couldNotAttachDroppedDocument"), {
                 description:
                   error instanceof Error ? error.message : String(error),
               });
@@ -5122,7 +5122,7 @@ const Composer: FC<{
           }
         })
         .catch((error) => {
-          toast.error("Could not start prompt queue", {
+          toast.error(translate("toasts.chat.couldNotStartPromptQueue"), {
             description:
               error instanceof Error ? error.message : translate("assistantUi.pleaseTryAgain"),
           });
@@ -5178,7 +5178,7 @@ const Composer: FC<{
             armJustSent(text);
           },
           () => {
-            toast.info("Text attachments were not queued", {
+            toast.info(translate("toasts.chat.textAttachmentsNotQueued"), {
               description: translate("assistantUi.theChatOrSettingsChangedSend"),
             });
           },
@@ -5231,7 +5231,7 @@ const Composer: FC<{
             armJustSent(state.text);
           },
           () => {
-            toast.info("Pasted text was not queued", {
+            toast.info(translate("toasts.chat.pastedTextNotQueued"), {
               description: translate("assistantUi.theChatSettingsChangedSendIt"),
             });
           },
@@ -5286,7 +5286,7 @@ const Composer: FC<{
           queueTexts(texts, pendingRead);
         })
         .catch(() => {
-          toast.error("Could not queue the pasted text.", {
+          toast.error(translate("toasts.chat.couldNotQueuePastedText"), {
             description: translate("assistantUi.showItInTheTextField"),
           });
         })
@@ -5489,7 +5489,7 @@ const Composer: FC<{
       },
     });
     if (!reservationToken) {
-      toast.error("Wait for the current response to finish");
+      toast.error(translate("toasts.chat.waitForCurrentResponse"));
       return;
     }
     preStreamRunReservationRef.current = reservationToken;
@@ -5514,7 +5514,7 @@ const Composer: FC<{
         notifyPromptQueueRunFailed(referenceThreadId);
       }
       preStreamRunReservationRef.current = null;
-      toast.error("Could not prepare attachments", {
+      toast.error(translate("toasts.chat.couldNotPrepareAttachments"), {
         description:
           error instanceof Error ? error.message : translate("assistantUi.pleaseRetryTheSend"),
       });
@@ -5623,7 +5623,7 @@ const Composer: FC<{
       if (waitForCurrentRun || queueAlreadyActive) {
         // queueing here would bind the follow-up to a nonexistent project new-chat thread.
         if (disableQueue) {
-          toast.error("Wait for the current response to finish");
+          toast.error(translate("toasts.chat.waitForCurrentResponse"));
           return;
         }
         // queueComposerText preserves the draft until the queue starts.
@@ -5640,7 +5640,7 @@ const Composer: FC<{
         }
         // sending here would add the attachment to the active thread.
         if (overlay || hasAttachments || hasPendingAudio) {
-          toast.error("Wait for the current response to finish", {
+          toast.error(translate("toasts.chat.waitForCurrentResponse"), {
             description:
               "Only text prompts can be queued while a response is running or the prompt queue is active.",
           });
@@ -5986,11 +5986,11 @@ const Composer: FC<{
         event.preventDefault();
         const runtime = useChatRuntimeStore.getState();
         if (!referenceThreadId || aui.thread().getState().messages.length === 0) {
-          toast.info("Nothing to compact yet");
+          toast.info(translate("toasts.chat.nothingToCompact"));
           return;
         }
         if (runtime.incognito || isThreadIncognito(referenceThreadId)) {
-          toast.info("Temporary chats are not saved, so they cannot be compacted");
+          toast.info(translate("toasts.chat.temporaryChatsCannotCompact"));
           return;
         }
         // The compacted turns stay reachable only through search_conversation, so no tools, no reset.
@@ -6008,7 +6008,7 @@ const Composer: FC<{
               }) || isNpuModelId(runtime.params.checkpoint)
             ))
         ) {
-          toast.info("/compact works with GGUF, MLX and NPU models that support tools");
+          toast.info(translate("toasts.chat.compactUnsupportedModel"));
           return;
         }
         requestThreadCompaction(referenceThreadId);
@@ -6052,7 +6052,7 @@ const Composer: FC<{
         event.preventDefault();
         // the project new-chat composer has no thread to bind a queue to.
         if (disableQueue) {
-          toast.error("Wait for the current response to finish");
+          toast.error(translate("toasts.chat.waitForCurrentResponse"));
           return;
         }
         if (!canQueueCurrentPrompt) {
@@ -6107,7 +6107,7 @@ const Composer: FC<{
         }
         if (!overlay.openaiImageGenerationCallId) {
           event.preventDefault();
-          toast.error("This generated image cannot be edited", {
+          toast.error(translate("toasts.chat.generatedImageNotEditable"), {
             description:
               translate("assistantUi.theOriginalImageReferenceIsMissing"),
           });
@@ -6116,7 +6116,7 @@ const Composer: FC<{
         }
         if ((overlay.threadId ?? null) !== referenceThreadId) {
           event.preventDefault();
-          toast.error("This generated image belongs to another chat", {
+          toast.error(translate("toasts.chat.generatedImageOtherChat"), {
             description: translate("assistantUi.openTheOriginalChatAndRetry"),
           });
           closeOverlay();
@@ -7254,24 +7254,24 @@ const ComposerToolsMenu: FC<{
     (items: string[], fromDialog = false) => {
       // A queue started while recording would swallow the held transcript send.
       if (menuIsDictating) {
-        toast.error("Finish dictating before running a list");
+        toast.error(translate("toasts.chat.finishDictatingBeforeList"));
         return;
       }
       // Starting the queue cancels an in-flight transcription, which would discard it.
       if (audioUploadBusy) {
-        toast.error("Wait for the transcription to finish before running a list");
+        toast.error(translate("toasts.chat.waitForTranscriptionBeforeList"));
         return;
       }
       // Mid image edit, startQueue would bypass the overlay's prompt rewrite.
       if (generatedImageOverlay) {
-        toast.error("Close the image editor before running a list", {
+        toast.error(translate("toasts.chat.closeImageEditorBeforeList"), {
           description: translate("assistantUi.savedListsCannotBeAppliedTo"),
         });
         return;
       }
       const started = startQueue(items, undefined, () => {
         if (fromDialog) setPromptStorageOpen(true);
-        toast.info("Saved list was not queued", {
+        toast.info(translate("toasts.chat.savedListNotQueued"), {
           description: translate("assistantUi.theChatChangedBeforeTheQueue"),
         });
       });
@@ -7762,7 +7762,7 @@ const ComposerRightControls: FC<{
         .catch((error) => {
           stoppingResearchRunIdRef.current = null;
           setStoppingResearchRunId(null);
-          toast.error("Could not stop research", {
+          toast.error(translate("toasts.chat.couldNotStopResearch"), {
             description: error instanceof Error ? error.message : undefined,
           });
         });
@@ -8561,7 +8561,7 @@ const AssistantMessage: FC = () => {
                   || useChatRuntimeStore.getState().activeThreadId;
 
     if (!remoteId || remoteId === "" || remoteId === "/") {
-      toast.error("Save failed: No thread ID found.");
+      toast.error(translate("toasts.chat.saveFailedNoThreadId"));
       setEditingId(null);
       return;
     }
@@ -8579,7 +8579,7 @@ const AssistantMessage: FC = () => {
       });
     } catch (error) {
       console.error("UI: Error during save:", error);
-      toast.error("Failed to save message edits.");
+      toast.error(translate("toasts.chat.failedToSaveMessageEdits"));
     } finally {
       setEditingId(null);
     }
@@ -8726,7 +8726,7 @@ const useForkMessageAction = (messageId: string | undefined) => {
     if (!messageId) return;
     const remoteId = aui.threadListItem().getState().remoteId;
     if (!remoteId) {
-      toast.error("Cannot fork an unsaved chat");
+      toast.error(translate("toasts.chat.cannotForkUnsavedChat"));
       return;
     }
     setPending(true);
@@ -8736,7 +8736,7 @@ const useForkMessageAction = (messageId: string | undefined) => {
         await settleThreadScopedSettingsForCopy(remoteId);
       } catch {
         // The row lacks on-screen edits, so a fork now would drop them; say so instead.
-        toast.error("Could not fork this chat", {
+        toast.error(translate("toasts.chat.couldNotForkChat"), {
           description:
             translate("assistantUi.itsSettingsCouldNotBeSaved"),
         });
@@ -8903,7 +8903,7 @@ function useDeleteMessage() {
       }
     } catch (error) {
       console.error("Failed to delete message", error);
-      toast.error("Failed to delete message");
+      toast.error(translate("toasts.chat.failedToDeleteMessage"));
     }
   };
 
@@ -9112,7 +9112,7 @@ async function exportMessageMarkdown(content: string): Promise<void> {
     );
   } catch (error) {
     if (!isDownloadCancelled(error)) {
-      toast.error("Could not save Markdown export.", {
+      toast.error(translate("toasts.chat.couldNotSaveMarkdownExport"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }

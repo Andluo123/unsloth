@@ -149,7 +149,7 @@ export function useLinkedFolders(
         notifySourcesChanged(job);
         const userStarted = userStartedJobs.current.delete(job.id);
         if (job.status === "failed" && userStarted) {
-          toast.error("Folder sync failed", {
+          toast.error(translate("toasts.rag.folderSyncFailed"), {
             description: job.error ?? translate("rag.theFolderCouldNotBeIndexed"),
           });
         }
@@ -248,7 +248,7 @@ export function useLinkedFolders(
           return sourcesChanged;
         } catch (error) {
           if (isCurrent() && !options?.quiet) {
-            toast.error("Failed to load linked folders", {
+            toast.error(translate("toasts.rag.failedToLoadLinkedFolders"), {
               description:
                 error instanceof Error ? error.message : String(error),
             });
@@ -334,7 +334,7 @@ export function useLinkedFolders(
       trackJob(result.job);
       onSourcesChanged?.();
     } catch (error) {
-      toast.error("Could not link folder", {
+      toast.error(translate("toasts.rag.couldNotLinkFolder"), {
         description: error instanceof Error ? error.message : String(error),
       });
     } finally {
@@ -369,7 +369,7 @@ export function useLinkedFolders(
         trackJob(job);
         onSourcesChanged?.();
       } catch (error) {
-        toast.error(`Could not ${mode} folder`, {
+        toast.error(translate("toasts.rag.couldNotLinkOrUnlinkFolder", { v0: mode }), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -416,7 +416,7 @@ export function useLinkedFolders(
         } else {
           void refresh({ quiet: true });
         }
-        toast.error("Could not unlink folder", {
+        toast.error(translate("toasts.rag.couldNotUnlinkFolder"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }

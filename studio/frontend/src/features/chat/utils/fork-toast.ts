@@ -9,7 +9,7 @@ export function showForkCreatedToast(
   title?: string,
 ): void {
   if (containerSnapshotWarning) {
-    toast.info("Fork created", { description: containerSnapshotWarning });
+    toast.info(translate("toasts.chat.forkCreated"), { description: containerSnapshotWarning });
   } else {
     // An untitled fork names itself on its first reply, so there is nothing to show yet.
     const description = title && title !== "New Chat" ? title : undefined;

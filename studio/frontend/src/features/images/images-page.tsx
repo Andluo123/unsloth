@@ -778,7 +778,7 @@ async function downloadImage(
     if (isDownloadCancelled(error)) {
       return;
     }
-    toast.error("Could not save image", {
+    toast.error(translate("toasts.images.saveImageFailed"), {
       description: error instanceof Error ? error.message : undefined,
     });
   } finally {
@@ -2226,7 +2226,7 @@ export function ImagesPage({
       })
       .catch((error) => {
         if (!request.signal.aborted) {
-          toast.error("Could not load chat image swapping", { description: String(error) });
+          toast.error(translate("toasts.images.loadChatImageSwappingFailed"), { description: String(error) });
         }
       });
     return () => request.abort();
@@ -2236,7 +2236,7 @@ export function ImagesPage({
     try {
       setSwapSetting(await chatImageSwapSetting(on));
     } catch (error) {
-      toast.error("Could not save chat image swapping", { description: String(error) });
+      toast.error(translate("toasts.images.saveChatImageSwappingFailed"), { description: String(error) });
     } finally {
       setSavingSwap(false);
     }
@@ -2599,7 +2599,7 @@ export function ImagesPage({
     if (engaged !== "int8" && engaged !== "fp8" && status?.family !== H3_IMAGE_FAMILY) return;
     if (bakedLorasOnLoad.current || loras.length === 0) return;
     setLoras([]);
-    toast.info("LoRA selection cleared", {
+    toast.info(translate("toasts.images.loraSelectionCleared"), {
       description:
         translate("images.thisTextQuantizedBuildTakesLorasOnly"),
     });
@@ -3497,7 +3497,7 @@ export function ImagesPage({
         recipe = null;
       }
       if (!recipe) {
-        toast.error("No generation settings found in this image", {
+        toast.error(translate("toasts.images.noGenerationSettingsInImage"), {
           description: translate("images.imagesSavedByUnslothComfyuiOr"),
         });
         return;
@@ -3510,7 +3510,7 @@ export function ImagesPage({
     async (text: string): Promise<boolean> => {
       const recipe = pastedParameters(text);
       if (!recipe) {
-        toast.error("No generation parameters found in that text", {
+        toast.error(translate("toasts.images.noGenerationParametersInText"), {
           description: translate("images.pasteThePromptTheNegativePrompt"),
         });
         return false;
@@ -3524,7 +3524,7 @@ export function ImagesPage({
     async (path: string | undefined) => {
       if (!path) return;
       if (!["png", "jpg", "jpeg", "webp"].includes(path.split(".").pop()?.toLowerCase() ?? "")) {
-        toast.error("Drop a PNG, JPEG or WebP image to load its settings");
+        toast.error(translate("toasts.images.dropImageToLoadSettings"));
         return;
       }
       try {
@@ -3532,7 +3532,7 @@ export function ImagesPage({
         const file = await readNativeAttachmentFile(intent.path.token);
         await importSettingsFromFile(Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)));
       } catch (error) {
-        toast.error("Could not read the image", {
+        toast.error(translate("toasts.images.readImageFailed"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -3555,7 +3555,7 @@ export function ImagesPage({
       if (file) {
         void importSettingsFromFile(file);
       } else {
-        toast.error("Drop a PNG, JPEG or WebP image to load its settings");
+        toast.error(translate("toasts.images.dropImageToLoadSettings"));
       }
     },
     [importSettingsFromFile],
@@ -4381,7 +4381,7 @@ export function ImagesPage({
       } else if (target === "reference") {
         toast.success(translate("images.imageAddedToReferenceDescribeThe"));
       } else {
-        toast.info("Image set as the source", {
+        toast.info(translate("toasts.images.imageSetAsSource"), {
           description: translate("images.theLoadedModelCannotEditImages"),
         });
       }
@@ -4399,7 +4399,7 @@ export function ImagesPage({
         dataUrl = await fitImageDataUrl(await blobToDataUrl(blob), MAX_UPLOAD_IMAGE_SIDE);
       } catch (error) {
         if (claimed === editRequest.current) {
-          toast.error("Could not open the image for editing", {
+          toast.error(translate("toasts.images.openImageForEditingFailed"), {
             description: error instanceof Error ? error.message : String(error),
           });
         }
@@ -4789,7 +4789,7 @@ export function ImagesPage({
           return true;
         }
         if (downloadOnly) {
-          toast.error("Could not plan the download", {
+          toast.error(translate("toasts.images.planDownloadFailed"), {
             description: error instanceof Error ? error.message : translate("images.tryTextSelectingTheModelAgain"),
           });
           return true;
@@ -4820,7 +4820,7 @@ export function ImagesPage({
         return downloadOnly;
       }
       if (downloadOnly) {
-        toast.info("No downloads were planned for this selection");
+        toast.info(translate("toasts.images.noDownloadsPlanned"));
         return true;
       }
       return handleLoadRef.current(repoId, opts, advanced, pickToastId);
@@ -5096,7 +5096,7 @@ export function ImagesPage({
         toast.error(LORA_RELOAD_TITLE, { description: translate("images.loadTheModelAgainWithThe") });
         return;
       }
-      toast.info("Reloading the model with your LoRAs", {
+      toast.info(translate("toasts.images.reloadingModelWithLoras"), {
         id: "images-lora-reload",
         description:
           thenGenerate && resumable
@@ -5286,7 +5286,7 @@ export function ImagesPage({
       }
       if (!pipelineTarget.onDevice && !id.toLowerCase().startsWith("unsloth/")) {
         // A refused Download only pick retires nothing: it never claimed the page.
-        toast.error("Only unsloth or on-device image models can be loaded here");
+        toast.error(translate("toasts.images.onlyUnslothOrOnDeviceModels"));
         if (!downloadOnlyPick) abandonPick();
         return;
       }
@@ -5333,7 +5333,7 @@ export function ImagesPage({
       trigger: string;
     }) => {
       if (busy !== null) {
-        toast.error("Finish the current model load before deploying the adapter.");
+        toast.error(translate("toasts.images.finishModelLoadBeforeAdapter"));
         return;
       }
       // The picker keys a local adapter by its filename stem (see diffusion_lora scan).
@@ -5447,7 +5447,7 @@ export function ImagesPage({
   const handleCancelLoad = useCallback(async () => {
     const wasLoading = busy === "loading";
     if (await handleUnload()) {
-      toast.info("Stopped loading the model", {
+      toast.info(translate("toasts.images.modelLoadStopped"), {
         description: translate("images.anythingAlreadyDownloadedStaysCachedSo"),
       });
       return;
@@ -5745,7 +5745,7 @@ export function ImagesPage({
   const handleGenerate = useCallback(async (toQueue = false) => {
     // A model switch in flight replaces the resident model; the backend refuses the run meanwhile (409).
     if (!external && quantRevert.current) {
-      toast.info("Finish switching models first", { description: translate("images.generateTurnsBackOnOnceThe") });
+      toast.info(translate("toasts.images.finishSwitchingModelsFirst"), { description: translate("images.generateTurnsBackOnOnceThe") });
       return;
     }
     // Compare, Vary and Queue land here too: none of them can run a selection the build did not bake.
@@ -5761,7 +5761,7 @@ export function ImagesPage({
     const vary = sdCaps?.variation_seed ? varyOnce.current : null;
     varyOnce.current = null;
     if (!prompt.trim()) {
-      toast.error("Prompt is empty");
+      toast.error(translate("toasts.images.promptEmpty"));
       return;
     }
     if (restoredSampler && samplerOptions.length > 0) {
@@ -5787,11 +5787,11 @@ export function ImagesPage({
               ? translate("shell.sections.edit")
               : translate("images.transform");
     if (usesInit && !initImage) {
-      toast.error(`Upload a source image for ${tabLabel}`);
+      toast.error(translate("toasts.images.uploadSourceImage", { v0: tabLabel }));
       return;
     }
     if (isInpaint && !maskImage) {
-      toast.error("Paint a mask over the region to regenerate");
+      toast.error(translate("toasts.images.paintMaskOverRegion"));
       return;
     }
     const unifiedEditRun = isEdit && unifiedEdit;
@@ -5807,7 +5807,7 @@ export function ImagesPage({
     const emptySlot = (isReference || unifiedEditRun || multiEditRun) ? referenceImages.findIndex((img) => !img) : -1;
     if (emptySlot >= 0) {
       const n = unifiedEditRun ? additionalImageNumber(emptySlot, localizedMode) : emptySlot + 2;
-      toast.error(`Image ${n} is empty. Add it, or remove that slot.`);
+      toast.error(translate("toasts.images.imageSlotEmpty", { v0: n }));
       return;
     }
     if ((isReference || unifiedEditRun || multiEditRun) && referenceImages.filter(Boolean).length > maxExtras) {
@@ -5817,7 +5817,7 @@ export function ImagesPage({
       return;
     }
     if (isExtend && !(extendSides.left || extendSides.right || extendSides.top || extendSides.bottom)) {
-      toast.error("Pick at least one side to extend");
+      toast.error(translate("toasts.images.pickSideToExtend"));
       return;
     }
 
@@ -5865,7 +5865,7 @@ export function ImagesPage({
         condFields = { workflow: "edit", init_image: initImage ?? undefined };
       }
     } catch {
-      toast.error("Could not prepare the source image");
+      toast.error(translate("toasts.images.prepareSourceImageFailed"));
       return;
     }
     let baseSeed: number;
@@ -5874,7 +5874,7 @@ export function ImagesPage({
     } else if (seed.trim() && !external) {
       const n = Number(seed);
       if (!Number.isInteger(n) || n < 0 || n > Number.MAX_SAFE_INTEGER) {
-        toast.error("Seed must be a non-negative integer");
+        toast.error(translate("toasts.images.seedMustBeNonNegative"));
         return;
       }
       baseSeed = n;
@@ -5888,7 +5888,7 @@ export function ImagesPage({
     // A compare grid checks it at any form strength: a Var. strength axis can engage it with the form's at 0.
     const checkVariation = varying || (compareOnce.current !== null && Boolean(sdCaps?.variation_seed));
     if (checkVariation && runChoice.variationSeed.trim() && parseVariationSeed(runChoice.variationSeed) === null) {
-      toast.error("Variation seed must be an integer from 0 to 4294967295");
+      toast.error(translate("toasts.images.variationSeedOutOfRange"));
       return;
     }
     const baseVariationSeed = varying
@@ -5913,7 +5913,7 @@ export function ImagesPage({
     // offsets are added, 422ing a later run after earlier images generated. Fail before GPU work. A compare grid adds
     // no offset (every cell runs at batch size 1 on the base seed or its Seed axis value, both already in range).
     if (!compare && baseSeed > Number.MAX_SAFE_INTEGER - (runs * batchSize - 1)) {
-      toast.error("Seed too large for this run count and batch size; use a smaller seed");
+      toast.error(translate("toasts.images.seedTooLarge"));
       return;
     }
 
@@ -6184,7 +6184,7 @@ export function ImagesPage({
       if (!abort.signal.aborted && runToken.current === token) {
         cancelAcked.current = false;
         setStopping(false);
-        toast.error("Could not reach the server to stop this generation; it is still running");
+        toast.error(translate("toasts.images.stopGenerationServerUnreachable"));
       }
     } finally {
       if (cancelInFlight.current === token) cancelInFlight.current = null;
@@ -6409,7 +6409,7 @@ export function ImagesPage({
       !(status.workflows ?? []).includes(tab.requires ?? "txt2img")
     ) {
       toast.info(
-        "Choose a workflow supported by the loaded model before generating.",
+        translate("toasts.images.chooseSupportedWorkflow"),
       );
       return;
     }

@@ -346,7 +346,7 @@ export function useSpeechGeneration({
       busyRef.current = null;
       setBusy(null);
       toast.error(
-        "Add a music description. This model needs one beside the lyrics.",
+        translate("toasts.audio.musicDescriptionRequired"),
       );
       return;
     }

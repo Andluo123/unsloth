@@ -310,25 +310,25 @@ export function useNativeModelDrop(
               dropped.kind === "video" ||
               (dropped.kind === "attach" && dropped.video.length > 0);
             if (needsImages && !canAttachImages(currentOptions)) {
-              toast.error("Attaching images is unavailable right now", {
+              toast.error(translate("toasts.nativeDrop.attachImagesUnavailable"), {
                 description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsDocuments && !canAttachDocs(currentOptions)) {
-              toast.error("Attaching files is unavailable right now", {
+              toast.error(translate("toasts.nativeDrop.attachFilesUnavailable"), {
                 description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsAudio && !canAttachAudio(currentOptions)) {
-              toast.error("Attaching audio is unavailable right now", {
+              toast.error(translate("toasts.nativeDrop.attachAudioUnavailable"), {
                 description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
             }
             if (needsVideo && !canAttachVideo(currentOptions)) {
-              toast.error("Attaching video is unavailable right now", {
+              toast.error(translate("toasts.nativeDrop.attachVideoUnavailable"), {
                 description: translate("nativeIntents.retryOnceThisChatIsReady"),
               });
               return;
@@ -389,7 +389,7 @@ export function useNativeModelDrop(
                   registered.videoFailed >
                 0
               ) {
-                toast.error("Could not attach dropped files", {
+                toast.error(translate("toasts.nativeDrop.couldNotAttachDroppedFiles"), {
                   description:
                     registered.error?.message ?? translate("nativeIntents.someFilesWereSkipped"),
                 });
@@ -405,7 +405,7 @@ export function useNativeModelDrop(
               if (needsVideo && failureKey) {
                 store.failVideoDropRegistration(failureKey);
               }
-              toast.error("Could not attach dropped files", {
+              toast.error(translate("toasts.nativeDrop.couldNotAttachDroppedFiles"), {
                 description:
                   error instanceof Error ? error.message : String(error),
               });
@@ -427,13 +427,13 @@ export function useNativeModelDrop(
               await currentOptions.onAutoLoad?.(intent);
             } catch (error) {
               addIntent(intent);
-              toast.error("Could not load dropped model", {
+              toast.error(translate("toasts.nativeDrop.couldNotLoadDroppedModel"), {
                 description:
                   error instanceof Error ? error.message : String(error),
               });
             }
           } catch (error) {
-            toast.error("Could not use dropped model", {
+            toast.error(translate("toasts.nativeDrop.couldNotUseDroppedModel"), {
               description:
                 error instanceof Error ? error.message : String(error),
             });

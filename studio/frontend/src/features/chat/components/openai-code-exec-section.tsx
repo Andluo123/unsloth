@@ -252,7 +252,7 @@ export function OpenAICodeExecSection({
         openaiCodeExecContainerId: value,
       });
       if (!updated) {
-        toast.error("Could not update thread.");
+        toast.error(translate("toasts.chat.threadUpdateFailed"));
       }
     } catch (err) {
       toast.error(
@@ -265,7 +265,7 @@ export function OpenAICodeExecSection({
     if (!hasCredential) return;
     const name = createName.trim();
     if (!name) {
-      toast.error("Container name is required");
+      toast.error(translate("toasts.chat.containerNameRequired"));
       return;
     }
     const ttlMinutes =

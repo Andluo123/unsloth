@@ -359,7 +359,7 @@ export class StudioWebSpeechDictationAdapter implements DictationAdapter {
       );
       console.error("Dictation error:", errorEvent.error, errorEvent.message);
       if (errorEvent.error === "network") {
-        toast.error("No internet connection", {
+        toast.error(translate("toasts.chat.noInternetConnection"), {
           id: NETWORK_TOAST_ID,
           description:
             translate("chat.browserDictationNeedsTheOnlineSpeech"),

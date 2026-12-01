@@ -16,7 +16,7 @@ export function openRagDocumentExternally(
   documentId: string,
   filename: string,
 ): void {
-  const failed = () => toast.error(`Could not open ${filename}`);
+  const failed = () => toast.error(translate("toasts.rag.couldNotOpenFile", { v0: filename }));
   if (isTauri) {
     getDocumentFileUrl(documentId)
       .then(async (url) => {
@@ -28,7 +28,7 @@ export function openRagDocumentExternally(
   }
   const tab = window.open("about:blank", "_blank");
   if (!tab) {
-    toast.error(`Your browser blocked the new tab for ${filename}`, {
+    toast.error(translate("toasts.rag.newTabBlockedByBrowser", { v0: filename }), {
       description: translate("rag.allowPopupsForUnslothAndTry"),
     });
     return;
@@ -103,7 +103,7 @@ export function openRagDocumentInBrowser(
     })
     .catch(() => {
       if (latestOpen.get(documentId) === ticket) {
-        toast.error(`Could not open ${filename}`);
+        toast.error(translate("toasts.rag.couldNotOpenFile", { v0: filename }));
       }
     });
 }

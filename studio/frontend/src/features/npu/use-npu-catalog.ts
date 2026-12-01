@@ -87,7 +87,7 @@ export function useNpuCatalog(
       onStatusChange(await enableNpu());
       await refreshNpuModels();
     } catch (error) {
-      toast.error("Could not enable the NPU", {
+      toast.error(translate("toasts.npu.enableFailed"), {
         description: error instanceof Error ? error.message : String(error),
       });
       await getNpuStatus().then(onStatusChange, () => undefined);

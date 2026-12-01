@@ -4441,7 +4441,7 @@ async function autoLoadSmallestModel(options?: AutoLoadOptions): Promise<{
       if (download !== "ready") {
         toast.dismiss(toastId);
         if (download === "cancelled") {
-          toast.message(`${DEFAULT_CHAT_MODEL_LABEL} download stopped`, {
+          toast.message(translate("toasts.chat.modelDownloadStopped", { v0: DEFAULT_CHAT_MODEL_LABEL }), {
             description:
               translate("chat.noModelIsLoadedPickOne"),
             duration: 8000,
@@ -5350,7 +5350,7 @@ export function createOpenAIStreamAdapter(
           runtime.setDeepResearchEnabled(false);
         }
         runtime = { ...runtime, deepResearchEnabled: false };
-        toast.info("Deep Research needs a model that supports tools");
+        toast.info(translate("toasts.chat.deepResearchNeedsToolModel"));
       }
       // A project chat retrieves from its indexed sources even with Docs off; the probe is cached.
       const ragProjectId = await resolveProjectId(
@@ -5469,7 +5469,7 @@ export function createOpenAIStreamAdapter(
 
       if (selectedImageEditReference && !imageGenerationEnabledForThisTurn) {
         clearSelectedImageEditReference();
-        toast.error("Image editing is unavailable", {
+        toast.error(translate("toasts.chat.imageEditingUnavailable"), {
           description:
             translate("chat.selectAnOpenaiImageGenerationModel"),
         });
@@ -5560,7 +5560,7 @@ export function createOpenAIStreamAdapter(
         );
         if (!referenceMessage) {
           clearSelectedImageEditReference();
-          toast.error("This generated image cannot be edited", {
+          toast.error(translate("toasts.chat.generatedImageNotEditable"), {
             description:
               translate("assistantUi.theOriginalImageReferenceIsMissing"),
           });
@@ -5609,7 +5609,7 @@ export function createOpenAIStreamAdapter(
         !resumedThought &&
         !hasGeminiReplayContinuation
       ) {
-        toast.error("This response cannot be resumed", {
+        toast.error(translate("toasts.chat.responseCannotBeResumed"), {
           description:
             translate("chat.itStoppedMidThoughtAndOnly"),
         });
@@ -6003,7 +6003,7 @@ export function createOpenAIStreamAdapter(
           };
         } catch (err) {
           if (!runSignal.aborted) {
-            toast.error("Audio generation failed", {
+            toast.error(translate("toasts.chat.audioGenerationFailed"), {
               description: err instanceof Error ? err.message : translate("studio.dataset.unknownError"),
             });
           }
@@ -8957,7 +8957,7 @@ export function createOpenAIStreamAdapter(
                 yield* startDeepResearch(deepResearchHandoff.question, runSignal);
                 return;
               } catch (researchError) {
-                toast.error("Deep research could not start", {
+                toast.error(translate("toasts.chat.deepResearchCouldNotStart"), {
                   description:
                     researchError instanceof Error
                       ? researchError.message
@@ -8974,7 +8974,7 @@ export function createOpenAIStreamAdapter(
             yield* startDeepResearch(deepResearchHandoff.question, runSignal);
           } catch (error) {
             // The reply the model already wrote stays; the user can send again.
-            toast.error("Deep research could not start", {
+            toast.error(translate("toasts.chat.deepResearchCouldNotStart"), {
               description:
                 error instanceof Error ? error.message : String(error),
             });
@@ -9166,7 +9166,7 @@ export function createOpenAIStreamAdapter(
               duration: 8000,
             });
           } else {
-            toast.info("This chat was not compacted", {
+            toast.info(translate("toasts.chat.chatNotCompacted"), {
               description: !isCloudForCompaction
                 ? translate("chat.compactionNeedsTheConversationArchiveAnd")
                 : externalProvider?.compactionMode === "rolling"
@@ -9277,7 +9277,7 @@ export function createOpenAIStreamAdapter(
               clearTimeout(cleanupTimer);
               minPRecoveryGuard.dispose();
             };
-            toast.error("Min P is incompatible with speculative decoding", {
+            toast.error(translate("toasts.chat.minPIncompatibleWithSpeculativeDecoding"), {
               description: translate("chat.thisTextServerRequiresMinPTo2", { v0: msg }),
               duration: 8000,
               action: {
@@ -9298,7 +9298,7 @@ export function createOpenAIStreamAdapter(
               onAutoClose: disposeRecovery,
             });
           } else if (err instanceof GenerationLengthError) {
-            toast.error("Response ran out of tokens", {
+            toast.error(translate("toasts.chat.responseOutOfTokens"), {
               // The error already picked Max Tokens vs Context Length advice; do not override it here.
               description:
                 msg ||
@@ -9309,7 +9309,7 @@ export function createOpenAIStreamAdapter(
             });
           } else if (err instanceof ChatGenerationTerminalError) {
             if (err.generationStatus === "failed") {
-              toast.error("Response interrupted", {
+              toast.error(translate("toasts.chat.responseInterrupted"), {
                 description:
                   err.message ||
                   translate("chat.theUnslothBackendStoppedDuringGeneration"),
@@ -9318,7 +9318,7 @@ export function createOpenAIStreamAdapter(
             }
           } else if (err instanceof StreamInterruptedError) {
             // Connection dropped mid-turn: surface it explicitly (the rethrow also marks the message).
-            toast.error("Response interrupted", {
+            toast.error(translate("toasts.chat.responseInterrupted"), {
               description:
                 translate("chat.theConnectionDroppedBeforeTheModel") +
                 translate("chat.thePartialAnswerIsKeptUse"),
@@ -9345,7 +9345,7 @@ export function createOpenAIStreamAdapter(
               `${irreducible?.context_length?.toLocaleString()}-token window leaves for the prompt. ` +
               translate("chat.theEarlierTurnsWereAlreadyRemoved") +
               "shortening the conversation will not help. ";
-            toast.error("Context limit reached", {
+            toast.error(translate("toasts.chat.contextLimitReached"), {
               description: oneTurnIsTheProblem
                 ? userCanShortenIt
                   ? translate("chat.thisTextMessageIs2", { v0: tooLong }) +
@@ -9369,7 +9369,7 @@ export function createOpenAIStreamAdapter(
               duration: 8000,
             });
           } else {
-            toast.error("Generation failed", {
+            toast.error(translate("toasts.chat.generationFailed"), {
               description: msg || translate("studio.dataset.unknownError"),
             });
           }

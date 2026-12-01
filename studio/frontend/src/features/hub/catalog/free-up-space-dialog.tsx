@@ -89,7 +89,7 @@ export function FreeUpSpaceDialog({
           removed += 1;
           freed += companion.size_bytes;
         } catch (e) {
-          toast.error(`Could not remove ${companion.repo_id}`, {
+          toast.error(translate("toasts.freeUpSpaceDialog.couldNotRemove", { v0: companion.repo_id }), {
             description: e instanceof Error ? e.message : String(e),
           });
         }

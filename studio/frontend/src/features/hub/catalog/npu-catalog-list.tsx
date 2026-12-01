@@ -165,7 +165,7 @@ export function NpuModelActions({
     setDeleting(true);
     try {
       await catalog.remove(model);
-      toast.success(`Deleted ${npuDisplayName(model)}`);
+      toast.success(translate("toasts.npuCatalogList.deleted", { v0: npuDisplayName(model) }));
       setConfirming(false);
     } catch (error) {
       toast.error(

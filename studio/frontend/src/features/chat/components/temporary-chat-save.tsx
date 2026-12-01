@@ -123,11 +123,11 @@ export function TemporaryChatSaveBridge() {
 
 async function copyMarkdown(markdown: string): Promise<void> {
   if (!markdown) {
-    toast.info("No exportable content.");
+    toast.info(translate("toasts.chat.noExportableContent"));
     return;
   }
   if (await copyToClipboard(markdown)) toast.success(translate("components.chatCopiedAsMarkdown"));
-  else toast.error("Could not copy this chat.");
+  else toast.error(translate("toasts.chat.copyChatFailed"));
 }
 
 export function SaveTemporaryChatMenu({
@@ -157,7 +157,7 @@ export function SaveTemporaryChatMenu({
       setOpen(false);
       toast.success(translate("chat.chatSavedToHistory"));
     } catch (error) {
-      toast.error("Could not save chat", {
+      toast.error(translate("toasts.chat.saveChatFailed"), {
         description: error instanceof Error ? error.message : String(error),
       });
     } finally {

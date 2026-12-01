@@ -99,7 +99,7 @@ export async function cancelNpuDownload(id: string): Promise<void> {
   try {
     await cancelNpuModelDownload(id);
   } catch (error) {
-    toast.error(`Could not cancel ${id}`, {
+    toast.error(translate("toasts.npu.cancelFailed", { v0: id }), {
       description: error instanceof Error ? error.message : String(error),
     });
   }
@@ -167,7 +167,7 @@ export function followNpuDownload(
     const fail = (description: string): false => {
       const name =
         npuDisplayNameOf(useNpuCatalogStore.getState().models, id) ?? id;
-      toast.error(`Could not download ${name}`, { description });
+      toast.error(translate("toasts.npu.downloadFailed", { v0: name }), { description });
       return false;
     };
     let stalledReconnects = 0;

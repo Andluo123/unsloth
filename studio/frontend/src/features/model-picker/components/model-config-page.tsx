@@ -4156,7 +4156,7 @@ export function ModelConfigPage({
       return false;
     }
     if (keep && extraArgsBlocked) {
-      toast.error("Fix the extra arguments before saving.");
+      toast.error(translate("toasts.modelPicker.fixExtraArguments"));
       return false;
     }
     if (keep && !saveSharedSet(target, effectiveRuntimeConfig)) {
@@ -4287,7 +4287,7 @@ export function ModelConfigPage({
     }
     if (naming.mode === "rename") {
       if (name !== naming.target && !renameSavedRunSettings(configId, naming.target, name)) {
-        toast.error("Another saved setting already has that name.");
+        toast.error(translate("toasts.modelPicker.duplicateSettingName"));
         return;
       }
       if (pickedSet === naming.target) {
@@ -4297,7 +4297,7 @@ export function ModelConfigPage({
       return;
     }
     if (findSavedRunSettings(savedSets, name)) {
-      toast.error("Another saved setting already has that name.");
+      toast.error(translate("toasts.modelPicker.duplicateSettingName"));
       return;
     }
     if (handleSave(name)) {
@@ -4326,7 +4326,7 @@ export function ModelConfigPage({
     // Load saves into the set too (an edited Default becomes one), so the two never drift apart.
     let loadSet = selectedSet ?? committedCustomName(effectiveRuntimeConfig);
     if (loadSet !== null && !saveSharedSet(loadSet, effectiveRuntimeConfig)) {
-      toast.error(`${saveSetError(loadSet)} Loading with them anyway.`);
+      toast.error(translate("toasts.modelPicker.loadingAnyway", { v0: saveSetError(loadSet) }));
       // Never select a set that was not created.
       if (loadSet !== selectedSet) {
         loadSet = null;

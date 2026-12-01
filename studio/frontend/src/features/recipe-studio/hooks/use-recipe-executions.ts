@@ -331,7 +331,7 @@ async function loadLocalModelSelection(
   } = selection;
   const modelLabel = ggufVariant ? `${target} (${ggufVariant})` : target;
   let loadToastDismissed = false;
-  const toastId = toast.message(`Loading ${modelLabel}...`, {
+  const toastId = toast.message(translate("toasts.recipe-studio.loadingModel", { v0: modelLabel }), {
     description: translate("recipeStudio.startingTheLocalInferenceServerFor"),
     duration: Number.POSITIVE_INFINITY,
     closeButton: true,

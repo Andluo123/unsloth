@@ -453,7 +453,7 @@ export function ChatMcpServersDialog({
       } catch (err) {
         if (listRefreshGenerationRef.current !== generation || !openRef.current)
           return;
-        toast.error("Failed to load MCP servers", {
+        toast.error(translate("toasts.chat.mcpServersLoadFailed"), {
           description: err instanceof Error ? err.message : String(err),
         });
       } finally {
@@ -593,7 +593,7 @@ export function ChatMcpServersDialog({
       }
       const message = err instanceof Error ? err.message : String(err);
       setCodecError(message);
-      toast.error("Failed to read local command", { description: message });
+      toast.error(translate("toasts.chat.localCommandReadFailed"), { description: message });
     } finally {
       if (
         formGenerationRef.current === generation &&
@@ -655,12 +655,12 @@ export function ChatMcpServersDialog({
 
   async function testConnection() {
     if (!form.url.trim() || form.transport === "unknown") {
-      toast.error("Enter an http(s):// URL or a local command first");
+      toast.error(translate("toasts.chat.enterUrlOrCommandFirst"));
       return;
     }
     const stdio = form.transport === "stdio";
     if (!stdio && !isValidAddress(form.url)) {
-      toast.error("Enter an http(s):// URL or a local command first");
+      toast.error(translate("toasts.chat.enterUrlOrCommandFirst"));
       return;
     }
     const generation = formGenerationRef.current;
@@ -686,13 +686,13 @@ export function ChatMcpServersDialog({
           translate("chat.connectedTool2", { v0: result.tool_count, v1: String(result.tool_count === 1 ? "" : "s") }),
         );
       } else {
-        toast.error("Connection failed", {
+        toast.error(translate("toasts.chat.connectionFailed"), {
           description: result.error ?? translate("studio.dataset.unknownError"),
         });
       }
     } catch (err) {
       if (formGenerationRef.current !== generation) return;
-      toast.error("Connection test failed", {
+      toast.error(translate("toasts.chat.connectionTestFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -703,16 +703,16 @@ export function ChatMcpServersDialog({
   async function submitForm() {
     const trimmedName = form.displayName.trim();
     if (!trimmedName) {
-      toast.error("Display name is required");
+      toast.error(translate("toasts.chat.displayNameRequired"));
       return;
     }
     if (!form.url.trim() || form.transport === "unknown") {
-      toast.error("URL or command is required");
+      toast.error(translate("toasts.chat.urlOrCommandRequired"));
       return;
     }
     const stdio = form.transport === "stdio";
     if (!stdio && !isValidAddress(form.url)) {
-      toast.error("Enter an http(s):// URL or a local command");
+      toast.error(translate("toasts.chat.enterUrlOrCommand"));
       return;
     }
     const generation = formGenerationRef.current;
@@ -769,7 +769,7 @@ export function ChatMcpServersDialog({
       cancelForm();
     } catch (err) {
       if (formGenerationRef.current !== generation) return;
-      toast.error("Save failed", {
+      toast.error(translate("toasts.chat.saveFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -792,7 +792,7 @@ export function ChatMcpServersDialog({
         config = JSON.parse(await file.text());
       } catch {
         if (actionGenerationRef.current === generation && openRef.current)
-          toast.error("Invalid JSON file");
+          toast.error(translate("toasts.chat.invalidJsonFile"));
         return;
       }
       if (actionGenerationRef.current !== generation || !openRef.current)
@@ -822,7 +822,7 @@ export function ChatMcpServersDialog({
     } catch (err) {
       if (actionGenerationRef.current !== generation || !openRef.current)
         return;
-      toast.error("Import failed", {
+      toast.error(translate("toasts.chat.importFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -846,7 +846,7 @@ export function ChatMcpServersDialog({
     } catch (err) {
       if (actionGenerationRef.current !== generation || !openRef.current)
         return;
-      toast.error("Delete failed", {
+      toast.error(translate("toasts.chat.deleteFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -878,7 +878,7 @@ export function ChatMcpServersDialog({
           row.id === server.id ? { ...row, is_enabled: !next } : row,
         ),
       );
-      toast.error("Update failed", {
+      toast.error(translate("toasts.chat.updateFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -914,7 +914,7 @@ export function ChatMcpServersDialog({
     } catch (err) {
       if (actionGenerationRef.current !== generation || !openRef.current)
         return;
-      toast.error("Refresh failed", {
+      toast.error(translate("toasts.chat.refreshFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {

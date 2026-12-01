@@ -6,6 +6,7 @@ import { AUTH_SESSION_MARK_KEY, hasAuthToken } from "@/features/auth";
 import { getApiBase, isTauri } from "@/lib/api-base";
 import { createNavigationNonce } from "@/lib/navigation-nonce";
 import { createChatPinsApi } from "./api/chat-pins-api";
+import { translate } from "@/i18n";
 import {
   discardUnboundPinEdits,
   setPinnedChatsActions,
@@ -52,7 +53,7 @@ function createRuntime(sessionScope: string) {
     writeFallback: journal.writeFallback,
     onUnsupported: () =>
       toast.info(
-        "This server saves pins in this browser. They will sync after the server is updated.",
+        translate("toasts.chat.pinsSavedInBrowser"),
         { id: "pinned-chats-compatibility" },
       ),
   });
@@ -65,7 +66,7 @@ function createRuntime(sessionScope: string) {
     publish: (pinnedIds) => usePinnedChatsStore.setState({ pinnedIds }),
     onError: (error, editLost) => {
       if (!shouldReportPinSyncFailure(error, editLost)) return;
-      toast.error("Could not sync pinned chats. Try again when connected.", {
+      toast.error(translate("toasts.chat.syncPinnedChatsFailed"), {
         id: "pinned-chats-sync-error",
       });
     },

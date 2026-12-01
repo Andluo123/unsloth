@@ -302,7 +302,7 @@ export function McpComposerButton({
         );
       }
     } catch (err) {
-      toast.error("Failed to update MCP server", {
+      toast.error(translate("toasts.chat.updateMcpServerFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {

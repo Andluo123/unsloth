@@ -20,6 +20,7 @@ import { FileContextMenu, loadSandboxFile } from "./link-context-menu";
 import { saveSandboxFile } from "./sandbox-download";
 import type { SandboxFile } from "./sandbox-files";
 import { revealSandbox } from "./sandbox-reveal";
+import { translate } from "@/i18n";
 
 function SandboxFileRow({
   sessionId,
@@ -36,7 +37,7 @@ function SandboxFileRow({
       await saveSandboxFile(sessionId, file.name);
     } catch (error) {
       if (!isDownloadCancelled(error)) {
-        toast.error(`Could not save ${file.name}.`);
+        toast.error(translate("toasts.sandboxFilesView.couldNotSaveFile", { v0: file.name }));
       }
     } finally {
       setBusy(false);
@@ -81,7 +82,7 @@ function SandboxFolderLabel({
   const t = useT();
   const open = useCallback(() => {
     revealSandbox(sessionId).catch(() => {
-      toast.error("Could not open the chat folder.");
+      toast.error(translate("toasts.sandboxFilesView.couldNotOpenChatFolder"));
     });
   }, [sessionId]);
 

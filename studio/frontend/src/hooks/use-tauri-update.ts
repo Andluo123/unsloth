@@ -402,7 +402,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
         } catch (manualError) {
           const msg = String(manualError);
           setError(msg);
-          toast.error("Could not open release page", { description: msg });
+          toast.error(translate("toasts.tauriUpdate.openReleasePageFailed"), { description: msg });
         }
         return;
       }
@@ -493,7 +493,7 @@ export function useTauriUpdate(externalServerPort: number | null = null) {
           const { invoke } = await import("@tauri-apps/api/core");
           await invoke("start_server", { port: 8888 });
           retainFailure(msg, "recovered_after_shell_failure");
-          toast.error("App update failed", {
+          toast.error(translate("toasts.tauriUpdate.updateFailed"), {
             description:
               translate("lib.backendWasUpdatedCopyDiagnosticsFrom"),
           });

@@ -91,7 +91,7 @@ function SegmenterDownloadNotice({
     try {
       await startSegmenterDownload(hfApiToken(getHfToken()));
     } catch (err) {
-      toast.error(`Could not download ${label}`, {
+      toast.error(translate("toasts.images.downloadFailed", { v0: label }), {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {

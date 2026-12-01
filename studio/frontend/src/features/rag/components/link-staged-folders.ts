@@ -55,7 +55,7 @@ export async function linkStagedFolders(
         );
         watchProjectFolderJob(projectId, job.id);
       } catch (error) {
-        toast.error(`Could not link ${folder.displayName}`, {
+        toast.error(translate("toasts.rag.couldNotLinkNamedFolder", { v0: folder.displayName }), {
           description: error instanceof Error ? error.message : String(error),
         });
       }

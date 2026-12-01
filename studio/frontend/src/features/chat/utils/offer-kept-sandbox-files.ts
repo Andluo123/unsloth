@@ -24,7 +24,7 @@ export function offerToDeleteKeptSandboxes(keptThreadIds: string[]): void {
               if (stillKept.length > 0) offerToDeleteKeptSandboxes(stillKept);
             })
             .catch(() => {
-              toast.error("Could not delete the files.");
+              toast.error(translate("toasts.chat.deleteFilesFailed"));
             });
         },
       },

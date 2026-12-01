@@ -199,7 +199,7 @@ export function notifyStudioDictationUnavailable(
 ): void {
   // Both engines need a secure context (localhost or HTTPS).
   if (typeof window !== "undefined" && !window.isSecureContext) {
-    toast.error("Voice typing needs a secure connection.", {
+    toast.error(translate("toasts.chat.voiceTypingNeedsSecureConnection"), {
       description: insecureDictationGuidance(currentDictationEntryMode()),
     });
     return;

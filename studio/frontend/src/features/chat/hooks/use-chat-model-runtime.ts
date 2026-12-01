@@ -820,7 +820,7 @@ export async function syncInferenceStatusToStore(options?: {
         (!modelLoading || options?.externalChatSlotLoad)
       ) {
         if (wasResident) {
-          toast.info(`${wasResident} is no longer loaded`, {
+          toast.info(translate("toasts.chat.modelNoLongerLoaded", { v0: wasResident }), {
             description:
               translate("chat.theServerReleasedItAsLoading"),
           });
@@ -837,7 +837,7 @@ export async function syncInferenceStatusToStore(options?: {
     const message =
       error instanceof Error ? error.message : translate("chat.failedToLoadModels");
     setModelsError(message);
-    toast.error("Failed to refresh models", {
+    toast.error(translate("toasts.chat.refreshModelsFailed"), {
       description: message,
     });
   }
@@ -1071,7 +1071,7 @@ export function useChatModelRuntime() {
         useChatRuntimeStore.getState().clearLoadingModelPick(pickOf(model));
       }
       const isCachedOrLocal = model?.isDownloaded || model?.isCachedLora;
-      toast.info("Stopping model load", {
+      toast.info(translate("toasts.chat.stoppingModelLoad"), {
         description: isCachedOrLocal
           ? undefined
           : translate("chat.theCurrentDownloadMayStillFinish"),
@@ -1341,7 +1341,7 @@ export function useChatModelRuntime() {
         if (!preparedToken.proceed) {
           modelLoadCancelEpoch += 1;
           if (modelSelectionIntentEpoch === loadIntentId) {
-            toast.error("Model load cancelled.");
+            toast.error(translate("toasts.chat.modelLoadCancelled"));
             // The prior run may fail while credentials are open; wait for it, then reconcile.
             if (activeRunBeforeCredentials) {
               void activeRunBeforeCredentials.settledPromise.then(async () => {
@@ -1762,7 +1762,7 @@ export function useChatModelRuntime() {
       }
       if (lifecycleLease === null) {
         restorePreviousConfig();
-        toast.info("A model is loading", {
+        toast.info(translate("toasts.chat.modelLoading"), {
           description: translate("chat.waitForItToFinishOr"),
         });
         return;
@@ -2542,7 +2542,7 @@ export function useChatModelRuntime() {
                 label: translate("chat.preparingDownload"),
                 phase: "downloading",
               });
-              toast.info("MLX cannot use 4-bit bitsandbytes weights", {
+              toast.info(translate("toasts.chat.mlxCannotUse4bitBitsandbytes"), {
                 description: mlxBaseDescription,
               });
             }
@@ -3622,14 +3622,14 @@ export function useChatModelRuntime() {
       const config = reload?.config ?? resolveInitialConfig(modelPath).config;
       const contextLength = savedContextPin(config);
       if (loadingModelRef.current ?? store.loadingModelPick) {
-        toast.info("Another model is already loading", {
+        toast.info(translate("toasts.chat.anotherModelLoading"), {
           description: translate("chat.waitForItToFinishOr"),
         });
         return;
       }
       const lease = store.beginModelLoading("preparing");
       if (lease === null) {
-        toast.info("A model is loading", {
+        toast.info(translate("toasts.chat.modelLoading"), {
           description: translate("chat.waitForItToFinishOr"),
         });
         return;
@@ -3772,10 +3772,10 @@ export function useChatModelRuntime() {
       const runtime = useChatRuntimeStore.getState();
       if (!runtime.modelLoading && !runtime.loadingModelPick) return false;
       if (chatModelLifecycleGate.currentPhase() === "unloading") {
-        toast.info("Wait for the model to finish unloading.");
+        toast.info(translate("toasts.chat.waitForModelUnload"));
         return true;
       }
-      toast.info("A model is loading", {
+      toast.info(translate("toasts.chat.modelLoading"), {
         description: translate("chat.waitForItToFinishOr"),
       });
       return true;

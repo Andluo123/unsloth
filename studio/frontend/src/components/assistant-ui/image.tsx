@@ -67,7 +67,7 @@ export const downloadImagePart = (
   const filename = part.filename ?? `image.${ext}`;
   void downloadUrl(part.image, filename).catch((error) => {
     if (!isDownloadCancelled(error)) {
-      toast.error("Could not save image.");
+      toast.error(translate("toasts.image.couldNotSaveImage"));
     }
   });
 };

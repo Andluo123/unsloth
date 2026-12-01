@@ -1133,7 +1133,7 @@ export function DiffusionTrainPanel({
         return;
       }
       if (uploadInFlight.current) {
-        toast.error("An upload is already running. Wait for it to finish, then try again.");
+        toast.error(translate("toasts.images.uploadAlreadyRunning"));
         return;
       }
       uploadInFlight.current = true;
@@ -1166,7 +1166,7 @@ export function DiffusionTrainPanel({
           const known = await refreshInfo();
           if (!known) {
             toast.error(
-              "Could not read the dataset list, so nothing was uploaded. Try again.",
+              translate("toasts.images.readDatasetListFailed"),
             );
             return;
           }
@@ -1271,11 +1271,11 @@ export function DiffusionTrainPanel({
       event.preventDefault();
       setDropActive(false);
       if (namesLoading) {
-        toast.error("Your image sets are still loading. Drop again in a moment.");
+        toast.error(translate("toasts.images.imageSetsStillLoading"));
         return;
       }
       if (namesUnavailable) {
-        toast.error("Could not load your image sets. Retry before dropping files.");
+        toast.error(translate("toasts.images.loadImageSetsFailed"));
         return;
       }
       if (takenName) {
@@ -1283,7 +1283,7 @@ export function DiffusionTrainPanel({
         return;
       }
       if (uploadInFlight.current) {
-        toast.error("An upload is already running. Wait for it to finish, then drop again.");
+        toast.error(translate("toasts.images.uploadAlreadyRunningDrop"));
         return;
       }
       let dropped: File[];
@@ -1303,7 +1303,7 @@ export function DiffusionTrainPanel({
         setUploading(false);
       }
       if (dropped.length === 0) {
-        toast.error("That drop had no files in it.");
+        toast.error(translate("toasts.images.dropHadNoFiles"));
         return;
       }
       await uploadTo(dropTarget, dropped, createsDataset);
@@ -1322,15 +1322,15 @@ export function DiffusionTrainPanel({
   const onStart = useCallback(async () => {
     const baseModel = (effectiveBase === CUSTOM_BASE ? customBase : effectiveBase).trim();
     if (!baseModel) {
-      toast.error("Pick a base model (or fill in the custom repo/path).");
+      toast.error(translate("toasts.images.pickBaseModel"));
       return;
     }
     if (dataset === UPLOAD_DATASET) {
-      toast.error("Upload your training images first (or pick an existing dataset).");
+      toast.error(translate("toasts.images.uploadTrainingImagesFirst"));
       return;
     }
     if (!outputDir.trim()) {
-      toast.error("Name the adapter (this becomes its folder under Unsloth outputs).");
+      toast.error(translate("toasts.images.nameAdapter"));
       return;
     }
     // The backend silently skips uncaptioned images when instance_prompt is empty.
@@ -1350,26 +1350,26 @@ export function DiffusionTrainPanel({
       return;
     }
     if (durationUnit === "epochs") {
-      if (epochs < 1) return toast.error("Epochs must be at least 1.");
+      if (epochs < 1) return toast.error(translate("toasts.images.epochsAtLeastOne"));
     } else if (steps < 1) {
-      return toast.error("Steps must be at least 1.");
+      return toast.error(translate("toasts.images.stepsAtLeastOne"));
     }
-    if (rank < 1) return toast.error("LoRA rank must be at least 1.");
+    if (rank < 1) return toast.error(translate("toasts.images.loraRankAtLeastOne"));
     if (resolution < 64 || resolution % 8 !== 0) {
-      return toast.error("Resolution must be a multiple of 8 and at least 64.");
+      return toast.error(translate("toasts.images.resolutionMultipleOfEight"));
     }
-    if (batchSize < 1) return toast.error("Batch size must be at least 1.");
-    if (gradAccum < 1) return toast.error("Gradient accumulation must be at least 1.");
-    if (learningRate <= 0) return toast.error("Learning rate must be greater than 0.");
-    if (lrWarmupSteps < 0) return toast.error("Warmup steps cannot be negative.");
+    if (batchSize < 1) return toast.error(translate("toasts.images.batchSizeAtLeastOne"));
+    if (gradAccum < 1) return toast.error(translate("toasts.images.gradientAccumulationAtLeastOne"));
+    if (learningRate <= 0) return toast.error(translate("toasts.images.learningRateGreaterThanZero"));
+    if (lrWarmupSteps < 0) return toast.error(translate("toasts.images.warmupStepsNegative"));
     if (supportsCfgDropout && !(cfgDropout >= 0 && cfgDropout <= 1)) {
-      return toast.error("Caption dropout must be between 0 and 1.");
+      return toast.error(translate("toasts.images.captionDropoutRange"));
     }
     if (!(loraDropout >= 0 && loraDropout < 1)) {
-      return toast.error("LoRA dropout must be at least 0 and below 1.");
+      return toast.error(translate("toasts.images.loraDropoutRange"));
     }
     if (supportsFlowShift && flowShiftMode === "custom" && !(flowShift > 0)) {
-      return toast.error("Timestep shift must be greater than 0.");
+      return toast.error(translate("toasts.images.timestepShiftGreaterThanZero"));
     }
     setStarting(true);
     setStopRequestedLocal(false);
@@ -1541,7 +1541,7 @@ export function DiffusionTrainPanel({
     (run: DiffusionDeployRun) => {
       const request = diffusionDeployRequest(info?.families, run);
       if (!request) {
-        toast.error("Could not determine the base model to load for this adapter.");
+        toast.error(translate("toasts.images.determineBaseModelFailed"));
         return;
       }
       (isVideoFamily(request.family) ? onDeployVideo : onDeploy)?.(request);

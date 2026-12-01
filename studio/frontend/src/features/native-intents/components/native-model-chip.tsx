@@ -63,7 +63,7 @@ export function NativeModelChip({
     try {
       await revealPathToken(intent.path.token);
     } catch (error) {
-      toast.error("Could not reveal model", {
+      toast.error(translate("toasts.nativeModelChip.couldNotRevealModel"), {
         description: error instanceof Error ? error.message : String(error),
       });
     }

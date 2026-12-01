@@ -1299,7 +1299,7 @@ class ToolOnlyAttachmentAdapter implements AttachmentAdapter {
     if (this.uploads.get(attachment.id) !== upload) return;
     if (!original) {
       this.uploads.delete(attachment.id);
-      toast.error(`Could not upload ${file.name}`);
+      toast.error(translate("toasts.chat.uploadFileFailed", { v0: file.name }));
       yield { ...attachment, status: { type: "incomplete", reason: "error" } };
       return;
     }

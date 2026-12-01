@@ -107,7 +107,7 @@ function UpsamplerDownloadNotice({
     try {
       await startPromptUpsamplerDownload(hfApiToken(getHfToken()), family);
     } catch (err) {
-      toast.error("Could not download the prompt upsampler", {
+      toast.error(translate("toasts.images.downloadPromptUpsamplerFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
@@ -260,7 +260,7 @@ export function EnhancePromptControls({
   const runPreview = async () => {
     const body = previewRequest();
     if (!body.prompt.trim()) {
-      toast.error("Prompt is empty");
+      toast.error(translate("toasts.images.promptEmpty"));
       return;
     }
     const seq = ++previewSeq.current;
@@ -272,7 +272,7 @@ export function EnhancePromptControls({
       setPreviewOpen(true);
     } catch (err) {
       if (seq !== previewSeq.current) return;
-      toast.error("Could not enhance the prompt", {
+      toast.error(translate("toasts.images.enhancePromptFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {

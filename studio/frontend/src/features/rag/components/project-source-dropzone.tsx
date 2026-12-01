@@ -283,7 +283,7 @@ export function ProjectSourceDropzone({
     onDrop: (paths) => {
       // Claimed but refusing, so tell the user instead of making the file vanish.
       if (disabled) {
-        toast.error("Sources are still uploading", {
+        toast.error(translate("toasts.rag.sourcesStillUploading"), {
           description: translate("rag.waitForThemToFinishThen"),
         });
         return;
@@ -336,7 +336,7 @@ export function ProjectSourceDropzone({
                   return;
                 }
                 if (truncated > 0) {
-                  toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
+                  toast.info(translate("toasts.rag.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
                     description:
                       translate("nativeIntents.theRestWereLeftOutDrop"),
                   });

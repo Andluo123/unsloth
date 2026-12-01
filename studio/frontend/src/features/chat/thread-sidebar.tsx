@@ -144,7 +144,7 @@ export function ThreadSidebar({
     try {
       await renameChatItem(renamingItem, renameDraft);
     } catch {
-      toast.error("Failed to rename chat.");
+      toast.error(translate("toasts.chat.renameChatFailed"));
     } finally {
       setRenamingItem(null);
     }
@@ -161,7 +161,7 @@ export function ThreadSidebar({
       }
     } catch (error) {
       if (!isDownloadCancelled(error)) {
-        toast.error("Export failed.");
+        toast.error(translate("toasts.chat.exportFailed"));
       }
     }
   }
@@ -181,7 +181,7 @@ export function ThreadSidebar({
   ) {
     try {
       const ids = await getBulkThreadIds(scope);
-      if (ids.length === 0) { toast.info("No conversations to export."); return; }
+      if (ids.length === 0) { toast.info(translate("toasts.chat.noConversationsToExport")); return; }
       const ts = new Date().toISOString().slice(0, 10);
       const basename = `${scope === "all" ? "all-chats" : "recents"}-${ts}`;
       if (merged) {
@@ -191,7 +191,7 @@ export function ThreadSidebar({
       }
     } catch (error) {
       if (!isDownloadCancelled(error)) {
-        toast.error("Export failed.");
+        toast.error(translate("toasts.chat.exportFailed"));
       }
     }
   }

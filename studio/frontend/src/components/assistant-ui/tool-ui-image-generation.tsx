@@ -214,7 +214,7 @@ function SandboxMediaFigure({
       return;
     }
     void downloadUrl(loaded, filename).catch((error) => {
-      if (!isDownloadCancelled(error)) toast.error("Could not save video.");
+      if (!isDownloadCancelled(error)) toast.error(translate("toasts.imageGeneration.couldNotSaveVideo"));
     });
   };
   return (

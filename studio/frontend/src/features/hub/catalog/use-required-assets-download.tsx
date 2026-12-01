@@ -143,7 +143,7 @@ export function useRequiredAssetsDownload({
       else fallback();
     } catch (e) {
       if (sequence.current !== id) return;
-      toast.error("Could not check required files", {
+      toast.error(translate("toasts.useRequiredAssetsDownload.couldNotCheckRequiredFiles"), {
         description: e instanceof Error ? e.message : translate("assistantUi.pleaseTryAgain"),
       });
     } finally {

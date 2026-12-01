@@ -85,7 +85,7 @@ export function ProjectFolderPicker({
       if (!selected || !mounted.current) return;
       onChange((current) => [...current, stageFolder(selected)]);
     } catch (error) {
-      toast.error("Could not add folder", {
+      toast.error(translate("toasts.rag.couldNotAddFolder"), {
         description: error instanceof Error ? error.message : String(error),
       });
     } finally {

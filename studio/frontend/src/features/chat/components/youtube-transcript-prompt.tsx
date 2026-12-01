@@ -111,7 +111,7 @@ export function YoutubeTranscriptPrompt({
     } catch (error) {
       if (controller.signal.aborted) return;
       setFetching(false);
-      toast.error("Could not attach the transcript", {
+      toast.error(translate("toasts.chat.attachTranscriptFailed"), {
         description: error instanceof Error ? error.message : translate("studio.dataset.unknownError"),
       });
     }

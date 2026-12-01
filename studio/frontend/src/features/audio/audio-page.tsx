@@ -854,7 +854,7 @@ export function AudioPage({
   // Switching pages mid-run would stop the run in progress; wait for it instead.
   const runBusy = useCallback(() => {
     if (busyRef.current === null) return false;
-    toast.info("Wait for the current audio task to finish, then send it.");
+    toast.info(translate("toasts.audio.waitForTaskThenSend"));
     return true;
   }, [busyRef]);
   const handleSendToConvert = useCallback(
@@ -1619,7 +1619,7 @@ export function AudioPage({
         return;
       // A run would be refused while a model loads or another task runs: say so instead of dropping it.
       if (busyRef.current !== null) {
-        toast.info("The timing aligner is ready", {
+        toast.info(translate("toasts.audio.alignerReady"), {
           description: translate("audio.pressTranscribeAgainOnceTheCurrent"),
         });
         return;

@@ -27,7 +27,7 @@ export async function createFineTuneRecipeFromChats(
 ): Promise<string | null> {
   const { lines, conversations } = await buildFineTuneJsonl(format);
   if (conversations === 0) {
-    toast.info("No chats with a user and assistant exchange to export.");
+    toast.info(translate("toasts.finetune-recipe.noExportableChats"));
     return null;
   }
 
@@ -73,7 +73,7 @@ export async function loadFineTuneDatasetInTrainTab(
 ): Promise<boolean> {
   const { lines, conversations } = await buildFineTuneJsonl(format);
   if (conversations === 0) {
-    toast.info("No chats with a user and assistant exchange to export.");
+    toast.info(translate("toasts.finetune-recipe.noExportableChats"));
     return false;
   }
 

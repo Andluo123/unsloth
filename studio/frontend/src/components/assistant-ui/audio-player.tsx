@@ -12,6 +12,7 @@ import { PauseIcon } from "@/lib/media-control-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlayIcon } from "lucide-react";
 import { type FC, useRef, useState } from "react";
+import { translate } from "@/i18n";
 
 interface AudioPlayerProps {
   src: string;
@@ -71,7 +72,7 @@ export const AudioPlayer: FC<AudioPlayerProps> = ({
   const handleDownload = () => {
     void downloadUrl(src, filename).catch((error) => {
       if (!isDownloadCancelled(error)) {
-        toast.error("Could not save audio.");
+        toast.error(translate("toasts.audioPlayer.couldNotSaveAudio"));
       }
     });
   };

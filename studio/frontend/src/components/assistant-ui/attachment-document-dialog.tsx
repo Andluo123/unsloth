@@ -39,6 +39,7 @@ import { useAuiState } from "@assistant-ui/react";
 import { useNavigate } from "@tanstack/react-router";
 import { Slot } from "radix-ui";
 import { toast } from "sonner";
+import { translate } from "@/i18n";
 import {
   type FC,
   type PropsWithChildren,
@@ -109,7 +110,7 @@ export const AttachmentViewer: FC<{
                   onOpenChange(false);
                   startLibraryChat(navigate, { files: [file] });
                 })
-                .catch(() => toast.error(`Could not read ${name}`)),
+                .catch(() => toast.error(translate("toasts.attachmentDocumentDialog.couldNotReadDocument", { v0: name }))),
           }
         : undefined,
     onDownload: load

@@ -233,9 +233,9 @@ export async function regenerateChatTitleWithToast(chat: SidebarItem): Promise<v
   // Another request for this chat is running and owns the toast.
   if (outcome === "busy") return;
   if (outcome === "empty") {
-    toast.error("This chat has no messages to title yet.", { id: toastId });
+    toast.error(translate("toasts.chat.noMessagesToTitle"), { id: toastId });
   } else if (outcome === "failed") {
-    toast.error("Could not regenerate the title.", { id: toastId });
+    toast.error(translate("toasts.chat.titleRegenerationFailed"), { id: toastId });
   } else {
     toast.dismiss(toastId);
   }

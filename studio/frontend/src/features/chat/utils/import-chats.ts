@@ -42,11 +42,11 @@ export async function runChatImport(source: ImportSource, target: ChatImportTarg
       },
     );
     if (imported === 0 && failed === 0) {
-      toast.info("No conversations found in file.", { id: toastId });
+      toast.info(translate("toasts.chat.noConversationsInFile"), { id: toastId });
       return;
     }
     if (imported === 0) {
-      toast.error("Import failed.", {
+      toast.error(translate("toasts.chat.importChatsFailed"), {
         id: toastId,
         description: `${failed} conversation${failed === 1 ? "" : "s"} could not be saved.`,
       });
@@ -63,7 +63,7 @@ export async function runChatImport(source: ImportSource, target: ChatImportTarg
       { id: toastId },
     );
   } catch (error) {
-    toast.error("Import failed.", {
+    toast.error(translate("toasts.chat.importChatsFailed"), {
       id: toastId,
       description: error instanceof Error ? error.message : undefined,
     });
@@ -93,7 +93,7 @@ export async function pickAndImportChats(target: ChatImportTarget): Promise<void
     const selected = await pickNativeChatImport();
     if (selected) await runChatImport(nativeImportSource(selected), target);
   } catch (error) {
-    toast.error("Import failed.", {
+    toast.error(translate("toasts.chat.importChatsFailed"), {
       description: error instanceof Error ? error.message : String(error),
     });
   }

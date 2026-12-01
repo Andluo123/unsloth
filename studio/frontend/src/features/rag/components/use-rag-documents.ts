@@ -332,7 +332,7 @@ export function useRagDocuments(
           !opts?.silentErrors &&
           !useRagAvailabilityStore.getState().isUnavailable()
         ) {
-          toast.error("Failed to load documents", {
+          toast.error(translate("toasts.rag.failedToLoadDocuments"), {
             description: err instanceof Error ? err.message : String(err),
           });
         }
@@ -691,7 +691,7 @@ export function useRagDocuments(
         setDocuments(prev);
         if (prevSig !== undefined) sigByDocId.current.set(documentId, prevSig);
         if (prevRetry !== undefined) retryItems.current.set(documentId, prevRetry);
-        toast.error("Delete failed", {
+        toast.error(translate("toasts.rag.deleteFailed"), {
           description: err instanceof Error ? err.message : String(err),
         });
         return false;

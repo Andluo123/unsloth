@@ -558,7 +558,7 @@ function PlanReview({ runId }: { runId: string }): ReactElement | null {
       );
       ingestResearchUpdate(approved);
     } catch (error) {
-      toast.error("Could not start research", {
+      toast.error(translate("toasts.chat.startResearchFailed"), {
         description: error instanceof Error ? error.message : undefined,
       });
     } finally {
@@ -797,7 +797,7 @@ function ResearchActions({ runId }: { runId: string }): ReactElement | null {
       useResearchRunStore.getState().setConnectionError(retried.id, null);
       ensureResearchRunFollowed(retried.id, retried);
     } catch (error) {
-      toast.error("Could not retry research", {
+      toast.error(translate("toasts.chat.retryResearchFailed"), {
         description: error instanceof Error ? error.message : undefined,
       });
     } finally {

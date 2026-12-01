@@ -163,7 +163,7 @@ export function openRunConfigTarget(
   if (!target.meta.isGguf) {
     runConfigInbox.clear(pending.id);
     toast.error(
-      "Shared run settings apply only to GGUF models. Reopen the link and choose a GGUF model.",
+      translate("toasts.sharing.ggufModelOnly"),
     );
     return;
   }

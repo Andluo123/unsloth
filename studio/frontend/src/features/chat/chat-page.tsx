@@ -2220,7 +2220,7 @@ function ProjectLanding({
       useChatRuntimeStore.getState().setActiveProjectId(null);
       navigate({ to: "/chat", search: { new: createThreadNonce() } });
     } catch (err) {
-      toast.error("Failed to delete project", {
+      toast.error(translate("toasts.chat.projectDeleteFailed"), {
         description: err instanceof Error ? err.message : undefined,
       });
     }
@@ -2257,7 +2257,7 @@ function ProjectLanding({
         await renameChatItem(item, trimmed);
       } catch (err) {
         setPendingRename(null);
-        toast.error("Failed to rename chat", {
+        toast.error(translate("toasts.chat.chatRenameFailed"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -2294,7 +2294,7 @@ function ProjectLanding({
       try {
         await archiveChatItem(item, activeThreadId ?? undefined, noopView);
       } catch (err) {
-        toast.error("Failed to archive chat", {
+        toast.error(translate("toasts.chat.chatArchiveFailed"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -2309,7 +2309,7 @@ function ProjectLanding({
           deleteFiles,
         });
       } catch (err) {
-        toast.error("Failed to delete chat", {
+        toast.error(translate("toasts.chat.chatDeleteFailed"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -2334,7 +2334,7 @@ function ProjectLanding({
       try {
         await moveChatItemToProject(item, targetId);
       } catch (err) {
-        toast.error("Failed to move chat", {
+        toast.error(translate("toasts.chat.chatMoveFailed"), {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -2347,7 +2347,7 @@ function ProjectLanding({
       try {
         await exportProjectChatItem(item, format);
       } catch (error) {
-        if (!isDownloadCancelled(error)) toast.error("Export failed.");
+        if (!isDownloadCancelled(error)) toast.error(translate("toasts.chat.exportFailed"));
       }
     },
     [],
@@ -2358,7 +2358,7 @@ function ProjectLanding({
       try {
         await saveProjectChatItemAsSource(item, projectId);
       } catch {
-        toast.error("Failed to save to project sources.");
+        toast.error(translate("toasts.chat.saveToProjectSourcesFailed"));
       }
     },
     [projectId],
@@ -2994,7 +2994,7 @@ export function ChatPage({
       .then((thread) => {
         if (canceled || thread) return;
         useChatRuntimeStore.getState().setActiveThreadId(null);
-        toast.info("Chat not found", {
+        toast.info(translate("chat.threadNotFound"), {
           description: translate("chat.thatThreadNoLongerExistsSo"),
         });
         navigate({
@@ -3233,7 +3233,7 @@ export function ChatPage({
     if (!connectionsEnabled && isExternalModelId(inferenceCheckpoint)) {
       clearCheckpoint();
       if (turnedOff) {
-        toast.info("Connections disabled", {
+        toast.info(translate("toasts.chat.connectionsDisabled"), {
           description: translate("chat.switchedAwayFromTheHostedModel"),
         });
       }
@@ -3897,7 +3897,7 @@ export function ChatPage({
             normalizeModelRef(selection.id) &&
           (loadingModel.ggufVariant ?? null) === (selection.ggufVariant ?? null);
         if (isLoadingThisPick) {
-          toast.info("This model is already loading", {
+          toast.info(translate("toasts.chat.modelAlreadyLoading"), {
             description: translate("chat.itSDownloadingAsPartOf"),
           });
           // The duplicate click is the only pick this guard refuses.
@@ -3919,12 +3919,12 @@ export function ChatPage({
             },
           });
           if (outcome === "conflict") {
-            toast.info("Resume this download from Models", {
+            toast.info(translate("toasts.chat.resumeDownloadFromModels"), {
               description:
                 translate("chat.anEarlierPartialDownloadUsedA"),
             });
           } else if (outcome === "busy") {
-            toast.info("Download already in progress", {
+            toast.info(translate("toasts.chat.downloadInProgress"), {
               description:
                 translate("chat.anotherDownloadForThisModelIs"),
             });
@@ -4049,14 +4049,14 @@ export function ChatPage({
       }
       if (outcome === "conflict") {
         // Keep pendingHubAutoLoad bound so cleanup does not wipe the conflict requestStart recorded.
-        toast.info("Resume this download from Models", {
+        toast.info(translate("toasts.chat.resumeDownloadFromModels"), {
           description:
             translate("chat.anEarlierPartialDownloadUsedA"),
         });
         return;
       }
       if (outcome === "busy") {
-        toast.info("Download already in progress", {
+        toast.info(translate("toasts.chat.downloadInProgress"), {
           description:
             translate("chat.anotherDownloadForThisModelIs"),
         });
@@ -4558,7 +4558,7 @@ export function ChatPage({
         state.reasoningStyle === "reasoning_effort" ||
         state.reasoningStyle === "enable_thinking_effort";
       if (!state.supportsReasoning || !isEffort || levels.length === 0) {
-        toast.info("This model has no reasoning effort setting");
+        toast.info(translate("toasts.chat.noReasoningEffortSetting"));
         return;
       }
       const current = levels.indexOf(state.reasoningEffort);

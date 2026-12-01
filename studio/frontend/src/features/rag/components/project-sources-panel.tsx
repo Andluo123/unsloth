@@ -88,13 +88,13 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
   const pickFolder = useCallback(() => {
     openFolderPicker(({ files: supported, truncated }) => {
       if (supported.length === 0) {
-        toast.info("No supported files in that folder", {
+        toast.info(translate("toasts.rag.noSupportedFiles"), {
           description: SUPPORTED_SOURCES_HINT,
         });
         return;
       }
       if (truncated > 0) {
-        toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
+        toast.info(translate("toasts.rag.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
           description:
             translate("rag.theRestWereLeftOutPick"),
         });

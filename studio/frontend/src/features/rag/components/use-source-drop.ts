@@ -159,12 +159,12 @@ export function useSourceDrop({
           );
           if (!hadFolder) reportUnsupported(unsupported);
           if (hadFolder && supported.length === 0) {
-            toast.info("No supported files in that folder", {
+            toast.info(translate("toasts.rag.noSupportedFiles"), {
               description: SUPPORTED_SOURCES_HINT,
             });
           }
           if (truncated > 0) {
-            toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
+            toast.info(translate("toasts.rag.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
               description:
                 translate("nativeIntents.theRestWereLeftOutDrop"),
             });

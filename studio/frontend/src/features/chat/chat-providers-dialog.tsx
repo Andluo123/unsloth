@@ -872,7 +872,7 @@ export function ChatProvidersSettings({
         if (showSpinner) {
           const message =
             error instanceof Error ? error.message : translate("studio.dataset.unknownError");
-          toast.error(`Failed to load connections: ${message}`);
+          toast.error(translate("toasts.chat.connectionsLoadFailed", { v0: message }));
         }
         // Ready even on failure, or the deep link stays dead offline.
         if (isMounted) setProvidersReady(true);
@@ -1047,16 +1047,16 @@ export function ChatProvidersSettings({
   } = {}): Promise<{ listed: string[]; ticked: string[] } | null> {
     const silent = autoLoad !== undefined;
     if (!providerType) {
-      toast.error("Choose a connection first.");
+      toast.error(translate("toasts.chat.chooseConnectionFirst"));
       return null;
     }
     if (isCustomProvider && !supportsRemoteModelCatalog(providerType)) {
-      toast.info("This connection uses manual model IDs.");
+      toast.info(translate("toasts.chat.connectionUsesManualModelIds"));
       return null;
     }
     if (providerType === "openai_codex") {
       if (!editingProviderId) {
-        toast.info("Connect this ChatGPT subscription to load the models it can reach.");
+        toast.info(translate("toasts.chat.connectChatGptSubscription"));
         return null;
       }
       const provider = providersRef.current.find(
@@ -1075,7 +1075,7 @@ export function ChatProvidersSettings({
       return null;
     }
     if (copilotNeedsSignIn) {
-      toast.info("Sign in with GitHub first.");
+      toast.info(translate("toasts.chat.signInWithGitHubFirst"));
       return null;
     }
     if (isCuratedModelList) {
@@ -1090,7 +1090,7 @@ export function ChatProvidersSettings({
       !apiKey.trim() &&
       !editingProviderHasSavedKey
     ) {
-      toast.error("Add an API key first.");
+      toast.error(translate("toasts.chat.addApiKeyFirst"));
       return null;
     }
     if (
@@ -1100,7 +1100,7 @@ export function ChatProvidersSettings({
       baseUrlDraft.trim() !== editingProvider.baseUrl
     ) {
       // The saved key only goes to the saved server, so the backend would list that server's models.
-      toast.info("Save the new Base URL first, then load its models.");
+      toast.info(translate("toasts.chat.saveBaseUrlBeforeLoadingModels"));
       return null;
     }
     const typedKey = apiKey.trim();
@@ -1273,7 +1273,7 @@ export function ChatProvidersSettings({
       baseUrlDraft.trim() !== editingProvider.baseUrl
     ) {
       // The saved key only goes to the saved server, so the check would answer for that one.
-      toast.info("Save the new Base URL first, then test it.");
+      toast.info(translate("toasts.chat.saveBaseUrlBeforeTesting"));
       return;
     }
     const request = ++formCheckRequestRef.current;
@@ -1366,7 +1366,7 @@ export function ChatProvidersSettings({
 
   async function addProvider() {
     if (!providerType) {
-      toast.error("Choose a connection first.");
+      toast.error(translate("toasts.chat.chooseConnectionFirst"));
       return;
     }
     const backendProviderType = toExternalBackendProviderType(providerType);
@@ -1380,7 +1380,7 @@ export function ChatProvidersSettings({
       selectedRegistryEntry?.auth_kind !== "github_oauth" &&
       !apiKey.trim()
     ) {
-      toast.error("API key is required.");
+      toast.error(translate("toasts.chat.apiKeyRequired"));
       return;
     }
     const curated = selectedRegistryEntry?.model_list_mode === "curated";
@@ -1403,7 +1403,7 @@ export function ChatProvidersSettings({
     );
     if (manualOnly) {
       if (modelsToSave.length === 0) {
-        toast.error("Add at least one model ID.");
+        toast.error(translate("toasts.chat.addModelId"));
         return;
       }
     } else if (modelsToSave.length === 0) {
@@ -1413,7 +1413,7 @@ export function ChatProvidersSettings({
         (!supportsRemoteModelCatalog(providerType) || baseUrlDraft.trim().length > 0);
       const loaded = canList ? await loadModels() : null;
       if (loaded && loaded.ticked.length > 0) {
-        toast.info("Review the ticked models, then add the connection.");
+        toast.info(translate("toasts.chat.reviewTickedModels"));
       } else if (loaded || !canList) {
         toast.error(remoteAllowsManual ? translate("chat.addAtLeastOneModelId") : translate("chat.selectAtLeastOneModel"));
       }
@@ -1530,7 +1530,7 @@ export function ChatProvidersSettings({
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : translate("studio.dataset.unknownError");
-      toast.error(`Failed to add connection: ${message}`);
+      toast.error(translate("toasts.chat.connectionAddFailed", { v0: message }));
     } finally {
       setMutatingProvider(false);
     }
@@ -1542,7 +1542,7 @@ export function ChatProvidersSettings({
       (provider) => provider.id === editingProviderId,
     );
     if (!existing) {
-      toast.error("Connection not found.");
+      toast.error(translate("toasts.chat.connectionNotFound"));
       return;
     }
     const isEditingCustomProvider =
@@ -1564,7 +1564,7 @@ export function ChatProvidersSettings({
       !isEditingOAuthProvider &&
       credentialEdit.action === "missing"
     ) {
-      toast.error("API key is required.");
+      toast.error(translate("toasts.chat.apiKeyRequired"));
       return;
     }
     const entry = registryByType.get(existing.providerType);
@@ -1591,23 +1591,23 @@ export function ChatProvidersSettings({
     );
     if (manualOnly) {
       if (modelsToSave.length === 0) {
-        toast.error("Add at least one model ID.");
+        toast.error(translate("toasts.chat.addModelId"));
         return;
       }
     } else if (remoteAllowsManual) {
       if (modelsToSave.length === 0) {
-        toast.error("Add at least one model ID.");
+        toast.error(translate("toasts.chat.addModelId"));
         return;
       }
     } else {
       if (availableModels.length === 0) {
         toast.error(
-          "Load available models first, then choose which to enable.",
+          translate("toasts.chat.loadModelsBeforeEnabling"),
         );
         return;
       }
       if (selectedModelIds.length === 0) {
-        toast.error("Select at least one model.");
+        toast.error(translate("toasts.chat.selectAtLeastOneModel"));
         return;
       }
     }
@@ -1733,7 +1733,7 @@ export function ChatProvidersSettings({
         setPage("list");
     } catch (error) {
       const message = error instanceof Error ? error.message : translate("studio.dataset.unknownError");
-      toast.error(`Failed to update connection: ${message}`);
+      toast.error(translate("toasts.chat.connectionUpdateFailed", { v0: message }));
     } finally {
       providerSavesInFlight.delete(editingProviderId);
       setMutatingProvider(false);
@@ -1826,7 +1826,7 @@ export function ChatProvidersSettings({
 
   async function editProvider(provider: ExternalProviderConfig) {
     if (provider.sharedByOwner) {
-      toast.info("This connection is shared by the owner. Only they can change it.");
+      toast.info(translate("toasts.chat.sharedConnectionReadOnly"));
       return;
     }
     // Switching connections retires an in-flight catalog request, including on the branches
@@ -2023,7 +2023,7 @@ export function ChatProvidersSettings({
       clearDeletedProviderSelection(providerId);
     } catch (error) {
       const message = error instanceof Error ? error.message : translate("studio.dataset.unknownError");
-      toast.error(`Failed to delete connection: ${message}`);
+      toast.error(translate("toasts.chat.connectionDeleteFailed", { v0: message }));
     } finally {
       setMutatingProvider(false);
     }
@@ -2044,7 +2044,7 @@ export function ChatProvidersSettings({
         });
       } else if (interactive) {
         await editProvider(provider);
-        toast.info("Authorize this ChatGPT subscription connection.");
+        toast.info(translate("toasts.chat.authorizeChatGptSubscription"));
       }
       return;
     }
@@ -2100,7 +2100,7 @@ export function ChatProvidersSettings({
     } catch (error) {
       const message = error instanceof Error ? error.message : translate("studio.dataset.unknownError");
       checksStore.setCheck(provider.id, { ok: false, message, checkedAt: Date.now() });
-      if (interactive) toast.error(`Test failed: ${message}`);
+      if (interactive) toast.error(translate("toasts.chat.testFailed", { v0: message }));
     } finally {
       checksStore.setChecking(provider.id, false);
     }

@@ -202,7 +202,7 @@ export function ModelRowMenu({
     if (!runSettings) return;
     const undo = forgetRunSettings(runSettings);
     if (!undo) {
-      toast.error("Could not reset run settings");
+      toast.error(translate("toasts.modelPicker.resetRunSettingsFailed"));
       return;
     }
     toast.success(translate("modelPicker.runSettingsResetFor2", { v0: runSettings.displayName }), {
@@ -212,7 +212,7 @@ export function ModelRowMenu({
       action: {
         label: translate("browser.bookmarks.undo"),
         onClick: () => {
-          if (!undo()) toast.error("Could not restore run settings");
+          if (!undo()) toast.error(translate("toasts.modelPicker.restoreRunSettingsFailed"));
         },
       },
     });

@@ -516,7 +516,7 @@ export async function exportConversationShareGPT(
     if (value.trim()) conversations.push({ from, value });
   }
 
-  if (conversations.length === 0) { toast.info("No exportable content."); return; }
+  if (conversations.length === 0) { toast.info(translate("toasts.chat.noExportableContent")); return; }
   await downloadBlob(
     ndjsonBody([JSON.stringify({ conversations })]),
     `${await conversationBasename(threadId)}.jsonl`,
@@ -553,7 +553,7 @@ async function exportConversationJsonl(
   if (!messages) return;
 
   const oaiMsgs: OAIMessage[] = messages.flatMap((msg) => messageToOpenAI(msg));
-  if (oaiMsgs.length === 0) { toast.info("No exportable content."); return; }
+  if (oaiMsgs.length === 0) { toast.info(translate("toasts.chat.noExportableContent")); return; }
   await downloadBlob(
     ndjsonBody([conversationJsonlBody(oaiMsgs, layout)]),
     `${await conversationBasename(threadId)}${layout === "messages" ? " messages" : ""}.jsonl`,
@@ -575,7 +575,7 @@ export async function exportConversationCsv(
     rows.push(`${csvEscape(msg.role as string)},${csvEscape(content)}`);
   }
 
-  if (rows.length <= 1) { toast.info("No exportable content."); return; }
+  if (rows.length <= 1) { toast.info(translate("toasts.chat.noExportableContent")); return; }
   await downloadBlob(
     csvDocument(rows),
     `${await conversationBasename(threadId)}.csv`,
@@ -606,7 +606,7 @@ export const exportConversationMarkdown = (
   renderMessage: messageToMarkdown,
   download: downloadBlob,
   exportBasename: conversationBasename,
-  notifyNoContent: () => toast.info("No exportable content."),
+  notifyNoContent: () => toast.info(translate("toasts.chat.noExportableContent")),
 })(threadId);
 
 async function loadConversationForHtml(
@@ -724,7 +724,7 @@ async function exportConversationDocument(
   const conversation = await loadConversationForHtml(threadId, format, undefined, liveBranch);
   if (!conversation) return;
   const body = buildConversationHtmlBody([conversation]);
-  if (!body) { toast.info("No exportable content."); return; }
+  if (!body) { toast.info(translate("toasts.chat.noExportableContent")); return; }
   const basename = await conversationBasename(threadId);
   if (format === "html") {
     await downloadBlob(
@@ -772,7 +772,7 @@ async function saveConversationAsProjectSource(
     })),
   );
   if (!markdown) {
-    toast.info("No content to save.");
+    toast.info(translate("toasts.chat.noContentToSave"));
     return "skipped";
   }
   const saved = await saveMarkdownAsProjectSource(projectId, markdown, title, {
@@ -939,9 +939,9 @@ export async function exportBulkConversationsMerged(
   format: ConvExportFormat,
   basename: string,
 ): Promise<void> {
-  if (threadIds.length === 0) { toast.info("No conversations to export."); return; }
+  if (threadIds.length === 0) { toast.info(translate("toasts.chat.noConversationsToExport")); return; }
   if (!canMergeConversationExport(format) && threadIds.length > 1) {
-    toast.info("Message JSONL is available per chat.");
+    toast.info(translate("toasts.chat.messageJsonlAvailablePerChat"));
     return;
   }
 
@@ -952,7 +952,7 @@ export async function exportBulkConversationsMerged(
       if (conversation) conversations.push(conversation);
     }
     const body = buildConversationHtmlBody(conversations);
-    if (!body) { toast.info("No exportable content."); return; }
+    if (!body) { toast.info(translate("toasts.chat.noExportableContent")); return; }
     const title = conversations.length === 1 ? conversations[0].title : basename;
     await downloadBlob(
       format === "html"
@@ -970,7 +970,7 @@ export async function exportBulkConversationsMerged(
       conversations,
       buildConversationMarkdownForThread,
     );
-    if (!body) { toast.info("No exportable content."); return; }
+    if (!body) { toast.info(translate("toasts.chat.noExportableContent")); return; }
     await downloadBlob(
       body,
       `${basename}.md`,
@@ -981,7 +981,7 @@ export async function exportBulkConversationsMerged(
 
   if (format === "csv" && threadIds.length > 1) {
     const body = await combinedConversationsCsv(threadIds);
-    if (!body) { toast.info("No exportable content."); return; }
+    if (!body) { toast.info(translate("toasts.chat.noExportableContent")); return; }
     await downloadBlob(body, `${basename}.csv`, CSV_MIME);
     return;
   }
@@ -994,7 +994,7 @@ export async function exportBulkConversationsMerged(
     if (content) parts.push(content);
   }
 
-  if (parts.length === 0) { toast.info("No exportable content."); return; }
+  if (parts.length === 0) { toast.info(translate("toasts.chat.noExportableContent")); return; }
 
   const body = header
     ? csvDocument([header, ...parts])
@@ -1044,7 +1044,7 @@ export async function exportBulkConversationsSeparate(
   format: ConvExportFormat,
   basename: string,
 ): Promise<void> {
-  if (threadIds.length === 0) { toast.info("No conversations to export."); return; }
+  if (threadIds.length === 0) { toast.info(translate("toasts.chat.noConversationsToExport")); return; }
 
   const { zipSync, strToU8 } = await import("fflate");
   const ext = exportExt(format);
@@ -1068,7 +1068,7 @@ export async function exportBulkConversationsSeparate(
     files[`${id}.${ext}`] = strToU8(body);
   }
 
-  if (Object.keys(files).length === 0) { toast.info("No exportable content."); return; }
+  if (Object.keys(files).length === 0) { toast.info(translate("toasts.chat.noExportableContent")); return; }
 
   const zipped = zipSync(files);
   await downloadBlob(zipped, `${basename}.zip`, "application/zip");
@@ -1096,7 +1096,7 @@ export async function bulkExportConversationsByScope(
       scope === "archived" ? listed.filter((t) => t.archived) : listed;
     const ids = [...new Set(threads.map((t) => t.id))];
     if (ids.length === 0) {
-      toast.info("No conversations to export.");
+      toast.info(translate("toasts.chat.noConversationsToExport"));
       return;
     }
     const ts = new Date().toISOString().slice(0, 10);
@@ -1108,7 +1108,7 @@ export async function bulkExportConversationsByScope(
     }
   } catch (error) {
     if (!isDownloadCancelled(error)) {
-      toast.error("Export failed.");
+      toast.error(translate("toasts.chat.exportFailed"));
     }
   }
 }
@@ -1311,7 +1311,7 @@ export async function exportFineTuneJsonl(
 ): Promise<number> {
   const { lines, conversations, skipped } = await buildFineTuneJsonl(format);
   if (conversations === 0) {
-    toast.info("No chats with a user and assistant exchange to export.");
+    toast.info(translate("toasts.chat.noChatsWithExchangeToExport"));
     return 0;
   }
   const suffix = format === "openai" ? "" : `-${format}`;
@@ -1564,18 +1564,18 @@ function ExportModal({
         const { tab, prompts, lists } = ctx;
         if (scope === "training") {
           if (tab === "prompts") {
-            if (prompts.length === 0) { toast.info("No prompts to export"); return; }
+            if (prompts.length === 0) { toast.info(translate("toasts.chat.noPromptsToExport")); return; }
             await exportPromptsTrainingJsonl(prompts);
           } else {
-            if (lists.length === 0) { toast.info("No prompt lists to export"); return; }
+            if (lists.length === 0) { toast.info(translate("toasts.chat.noPromptListsToExport")); return; }
             await exportListsTrainingJsonl(lists);
           }
         } else if (tab === "prompts") {
-          if (prompts.length === 0) { toast.info("No prompts to export"); return; }
+          if (prompts.length === 0) { toast.info(translate("toasts.chat.noPromptsToExport")); return; }
           if (format === "csv") await exportAllPromptsCsv(prompts);
           else await exportAllPromptsJsonl(prompts);
         } else {
-          if (lists.length === 0) { toast.info("No prompt lists to export"); return; }
+          if (lists.length === 0) { toast.info(translate("toasts.chat.noPromptListsToExport")); return; }
           if (format === "csv") await exportAllListsCsv(lists);
           else await exportAllListsJsonl(lists);
         }
@@ -1583,7 +1583,7 @@ function ExportModal({
       onClose();
     } catch (error) {
       if (!isDownloadCancelled(error)) {
-        toast.error("Could not save export.", {
+        toast.error(translate("toasts.chat.saveExportFailed"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -1912,7 +1912,7 @@ function PromptDetail({
         await onRefresh();
         onSaved(submitted);
       } catch (err) {
-        toast.error("Could not save prompt", {
+        toast.error(translate("toasts.chat.savePromptFailed"), {
           description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
         });
       }
@@ -1924,7 +1924,7 @@ function PromptDetail({
       try {
         await deletePromptEntry(entry.id);
       } catch (err) {
-        toast.error("Could not delete prompt", {
+        toast.error(translate("toasts.chat.deletePromptFailed"), {
           description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
         });
         return;
@@ -2107,7 +2107,7 @@ function NewPromptForm({
             updatedAt: ts,
           });
         } catch (err) {
-          toast.error("Could not create prompt", {
+          toast.error(translate("toasts.chat.createPromptFailed"), {
             description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
           });
           return;
@@ -2212,7 +2212,7 @@ function PromptListDetail({
         await onRefresh();
         onSaved(submitted);
       } catch (err) {
-        toast.error("Could not save list", {
+        toast.error(translate("toasts.chat.saveListFailed"), {
           description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
         });
       }
@@ -2224,7 +2224,7 @@ function PromptListDetail({
       try {
         await deletePromptList(entry.id);
       } catch (err) {
-        toast.error("Could not delete list", {
+        toast.error(translate("toasts.chat.deleteListFailed"), {
           description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
         });
         return;
@@ -2421,7 +2421,7 @@ function NewPromptListForm({
             updatedAt: ts,
           });
         } catch (err) {
-          toast.error("Could not create list", {
+          toast.error(translate("toasts.chat.createListFailed"), {
             description: err instanceof Error ? err.message : translate("assistantUi.pleaseTryAgain"),
           });
           return;
@@ -2762,7 +2762,7 @@ export function PromptStorageDialog({
           });
         }
       } catch {
-        toast.error("Import failed", { description: translate("chat.couldNotParseTheFile") });
+        toast.error(translate("toasts.chat.promptImportFailed"), { description: translate("chat.couldNotParseTheFile") });
       }
       e.target.value = "";
     },

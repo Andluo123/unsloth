@@ -781,7 +781,7 @@ export function useTauriBackend() {
       register<void>("tray-toggle-server", () => {
         if (statusRef.current === "running") {
           stopServer().catch((e) => {
-            toast.error("Could not stop the server", { description: String(e) });
+            toast.error(translate("toasts.tauriBackend.stopServerFailed"), { description: String(e) });
           });
         } else if (
           statusRef.current === "stopped" ||

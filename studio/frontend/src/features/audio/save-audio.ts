@@ -30,7 +30,7 @@ export async function saveAudio(
     if (savedFileName !== undefined) toast.success(translate("audio.audioSaved"), { description: savedFileName });
   } catch (error) {
     if (isDownloadCancelled(error)) return;
-    toast.error("Could not save audio", {
+    toast.error(translate("toasts.audio.couldNotSaveAudio"), {
       description: error instanceof Error ? error.message : undefined,
     });
   }

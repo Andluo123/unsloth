@@ -24,6 +24,7 @@ import {
   useSidebarOrganizationStore as store,
 } from "../stores/sidebar-organization-store";
 import { rememberSidebarSyncBaseline } from "../stores/sidebar-organization-storage";
+import { translate } from "@/i18n";
 
 const SIDEBAR_POLL_INTERVAL_MS = 30_000;
 
@@ -168,7 +169,7 @@ export function useSidebarSectionsSync(): void {
         }
       } catch {
         if (edit && current()) {
-          toast.error("Could not sync sidebar sections. Unsloth will retry when connected.", {
+          toast.error(translate("toasts.chat.syncSidebarSectionsFailed"), {
             id: "sidebar-sections-sync",
           });
         }

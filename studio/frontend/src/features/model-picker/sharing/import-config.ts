@@ -56,7 +56,7 @@ export function scheduleRunConfigImport({
     }
     if (!hydrated) {
       runConfigInbox.take(pending.id, key);
-      toast.error("Could not import run settings", {
+      toast.error(translate("toasts.sharing.importFailed"), {
         id: pending.id,
         description:
           translate("modelPicker.savedModelSettingsAreUnavailableClose"),
