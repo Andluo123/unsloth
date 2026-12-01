@@ -159,7 +159,10 @@ function RowDetail({ job }: { job: RowSubject }) {
 }
 
 function StartingLine() {
-  return <div className="text-ui-11 text-muted-foreground">Starting…</div>;
+  const t = useT();
+  return (
+    <div className="text-ui-11 text-muted-foreground">{t("hub.starting")}</div>
+  );
 }
 
 function PendingStartRow({ start }: { start: PendingStart }) {
@@ -188,7 +191,7 @@ function StatusLine({ job }: { job: ManagedDownload }) {
     );
   }
   if (job.state === "cancelling") {
-    return <span>Cancelling…</span>;
+    return <span>{t("hub.cancelling")}</span>;
   }
   if (job.error) {
     return <span className="text-status-warning">{job.error}</span>;
@@ -295,7 +298,7 @@ function DownloadRow({
           bytesPerSec={job.bytesPerSec}
           cancelling={job.state === "cancelling"}
           etaSeconds={job.etaSeconds}
-          activity={job.activity ?? (isTrainingDownloadVariant(job.variant) ? "Preparing training model files…" : undefined)}
+          activity={job.activity ?? (isTrainingDownloadVariant(job.variant) ? t("hub.preparingTrainingModelFiles") : undefined)}
         />
       ) : null}
       {!starting && job.details?.length ? (
@@ -358,9 +361,11 @@ export function DownloadManagerPanel({
   }
 
   const headerLabel =
-    activeCount > 0
-      ? `Downloading ${activeCount} ${activeCount === 1 ? "item" : "items"}`
-      : t("browser.agentSettings.downloads");
+    activeCount === 1
+      ? t("hub.downloadingOneItem")
+      : activeCount > 1
+        ? t("hub.downloadingNItems", { v0: String(activeCount) })
+        : t("browser.agentSettings.downloads");
 
   return (
     <div
@@ -422,7 +427,9 @@ export function DownloadManagerPanel({
             ))}
             {queued.map((entry, i) => <li key={`${entry.planId}:${i}`} className="flex flex-col gap-1.5 py-2.5 pl-4 pr-3">
               <span className="truncate text-ui-12p5 font-medium">{entry.repoId}<span className="text-muted-foreground"> · {entry.checkpoint !== false ? t("hub.modelFile") : assetLabel(entry, t("hub.requiredAssets"))}</span></span>
-              <span className="text-ui-11 text-muted-foreground">{entry.checkpoint !== false ? t("components.queued") : `Queued · ${REQUIRED_ASSET_NOTE}`}</span>
+              <span className="text-ui-11 text-muted-foreground">{entry.checkpoint !== false
+                ? t("components.queued")
+                : t("hub.queuedWithRequiredAssets", { v0: REQUIRED_ASSET_NOTE })}</span>
             </li>)}
             {unlistedStarts.map((start) => (
               <PendingStartRow key={start.key} start={start} />

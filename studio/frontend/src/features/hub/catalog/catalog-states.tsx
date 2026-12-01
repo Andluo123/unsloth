@@ -22,7 +22,8 @@ import {
 } from "../lib/network";
 import { useIsAccountOwner } from "@/features/auth";
 import { updateHubSource, useSettingsDialogStore } from "@/features/settings";
-import { translate, useT } from "@/i18n";
+import { formatNumber } from "@/lib/intl-cache";
+import { getLocale, translate, useT } from "@/i18n";
 import { useHubName, useHubSource } from "@/lib/hf-endpoint";
 
 // Only navigator offline earns "You're offline"; DNS filters and blockers are not offline.
@@ -46,13 +47,13 @@ function describeFailure(
       };
     case "timeout":
       return {
-        title: `${hub} timed out`,
+        title: translate("hub.hubTimedOut", { v0: hub }),
         body: failure.message,
         offlineLike: false,
       };
     case "auth-rejected":
       return {
-        title: `${hub} rejected your token`,
+        title: translate("hub.hubRejectedYourToken", { v0: hub }),
         body: failure.message,
         offlineLike: false,
         tokenRejected: true,
@@ -257,8 +258,9 @@ export function DiscoverFetchMoreState({
       </div>
       <div className="space-y-1">
         <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("hub.noMatchesYet")}</p>
-        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">{t("hub.scanned")}{scannedCount.toLocaleString()} results. Load another page to
-          keep searching {hubName}.
+        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
+          {t("hub.scanned")} {formatNumber(scannedCount, getLocale(), {})}{" "}
+          {t("hub.scannedResultsKeepSearching", { v0: hubName })}
         </p>
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -280,7 +282,7 @@ export function DiscoverFetchMoreState({
             strokeWidth={1.75}
             className="size-3.5"
           />
-          {isLoadingMore ? "Loading..." : t("picker.loadMore")}
+          {isLoadingMore ? t("common.loading") : t("picker.loadMore")}
         </button>
       </div>
     </div>
@@ -330,7 +332,7 @@ export function DiscoverFetchMoreFooter({
           strokeWidth={1.75}
           className="size-3.5"
         />
-        {isLoadingMore ? "Loading..." : failed ? t("browser.error.retry") : t("picker.loadMore")}
+        {isLoadingMore ? t("common.loading") : failed ? t("browser.error.retry") : t("picker.loadMore")}
       </button>
     </div>
   );
@@ -355,9 +357,10 @@ export function InventoryErrorState({
       </div>
       <div className="space-y-1">
         <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("hub.couldnTLoadYourLibrary")}</p>
-        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">{t("hub.somethingWentWrongReadingYourDownloaded")}{" "}
-          {isDataset ? "datasets" : "models"}. Check that the backend is running
-          and try again.
+        <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
+          {t("hub.somethingWentWrongReadingYourDownloaded")}{" "}
+          {isDataset ? t("studio.datasetPicker.noun") : t("studio.modelPicker.noun")}
+          {t("hub.checkThatTheBackendIsRunning")}
         </p>
       </div>
       <button

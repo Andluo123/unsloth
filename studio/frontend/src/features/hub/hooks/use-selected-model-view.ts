@@ -30,10 +30,11 @@ function detectViewCapabilities(
 
 function localFormatLabel(row: LocalInventoryRow): string {
   if (row.modelFormat === "gguf") return translate("hub.localGguf");
-  if (row.modelFormat === "adapter") return "local adapter";
-  if (row.modelFormat === "safetensors") return "local safetensors model";
-  if (row.modelFormat === "checkpoint") return "local checkpoint";
-  return "local model";
+  if (row.modelFormat === "adapter") return translate("hub.localAdapter");
+  if (row.modelFormat === "safetensors")
+    return translate("hub.localSafetensorsModel");
+  if (row.modelFormat === "checkpoint") return translate("hub.localCheckpoint");
+  return translate("hub.localModel");
 }
 
 export function useSelectedModelView({

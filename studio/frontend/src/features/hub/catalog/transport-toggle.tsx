@@ -34,6 +34,14 @@ const OPTIONS: { value: "auto" | "http" | "xet"; label: string; hint: string }[]
     },
   ];
 
+/** The backend sends a sentence, not a code, so the fixed ones are mapped here; probe results stay as sent. */
+function translateAutoReason(reason: string): string {
+  if (reason.startsWith("ModelScope does not offer Xet")) return translate("hub.transportReasonModelscope");
+  if (reason.startsWith("Xet transport is unavailable because hf_xet")) return translate("hub.transportReasonHfXetMissing");
+  if (reason.startsWith("Xet (HTTPS cannot fetch a file this large)")) return translate("hub.transportReasonSizeLimit");
+  return reason;
+}
+
 export function TransportToggle() {
   const t = useT();
   const [mode, setMode] = useTransportMode();
@@ -62,12 +70,13 @@ export function TransportToggle() {
         const disabled = opt.value === "xet" && xetUnavailable;
         let hint = opt.hint;
         if (disabled && capabilities?.xet.reason) {
-          hint = capabilities.xet.reason;
+          hint = translateAutoReason(capabilities.xet.reason);
         } else if (opt.value === "auto") {
           const label = autoResolvesTo === "http" ? "HTTP" : "Xet";
+          const currently = translate("hub.transportCurrently", { v0: label });
           hint = autoReason
-            ? `${opt.hint} Currently: ${label} (${autoReason}).`
-            : `${opt.hint} Currently: ${label}.`;
+            ? `${opt.hint} ${currently} (${translateAutoReason(autoReason)})`
+            : `${opt.hint} ${currently}`;
         }
         return (
           <Tooltip key={opt.value}>

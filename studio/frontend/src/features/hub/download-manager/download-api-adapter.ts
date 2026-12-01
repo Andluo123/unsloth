@@ -250,7 +250,7 @@ export const pollAccessErrorMessage = accessErrorMessage;
 
 export function normalizeDownloadError(
   error: unknown,
-  fallback = "Failed to start download",
+  fallback = translate("hub.failedToStartDownload"),
 ): string {
   const raw =
     error instanceof Error

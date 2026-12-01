@@ -15,7 +15,8 @@ import type {
   CachedInventoryRow,
   LocalInventoryRow,
 } from "./types";
-import { translate } from "@/i18n";
+import { formatDate } from "@/lib/intl-cache";
+import { getLocale, translate } from "@/i18n";
 
 export function localSourceLabel(source: LocalModelInfo["source"]): string {
   switch (source) {
@@ -43,12 +44,11 @@ export function localSourceLabel(source: LocalModelInfo["source"]): string {
 export function formatLocalUpdated(value?: number | null): string {
   const normalized = normalizeTimestamp(value);
   if (!normalized) return translate("hub.unknownUpdate");
-  const formatter = new Intl.DateTimeFormat("en", {
+  return formatDate(new Date(normalized), getLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
-  return formatter.format(new Date(normalized));
 }
 
 function getLocalHubId(model: LocalModelInfo): string | null {

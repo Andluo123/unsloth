@@ -43,8 +43,10 @@ import { translate } from "@/i18n";
 
 function reportConflictStartError(error: unknown): void {
   const description =
-    error instanceof Error ? error.message : String(error || "Unknown error");
-  toast.error("Couldn't start download", { description });
+    error instanceof Error
+      ? error.message
+      : String(error || translate("hub.unknownError"));
+  toast.error(translate("hub.couldnTStartDownload"), { description });
 }
 
 function pendingStartKey(req: DownloadRequest): string {
@@ -218,7 +220,7 @@ export async function requestStart(
         siblingTransport !== mode &&
         preferred !== TRANSPORT.AUTO
       ) {
-        toast.info("Another variant is already downloading", {
+        toast.info(translate("hub.anotherVariantIsAlreadyDownloading"), {
           description:
             siblingTransport === TRANSPORT.XET
               ? translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith")
@@ -289,7 +291,7 @@ export async function requestStart(
       });
     }
     if (siblingProbed && siblingTransport && siblingTransport !== mode) {
-      toast.info("Another variant is already downloading", {
+      toast.info(translate("hub.anotherVariantIsAlreadyDownloading"), {
         description:
           siblingTransport === TRANSPORT.XET
             ? translate("hub.thisTextRepositoryIsCurrentlyDownloadingWith")

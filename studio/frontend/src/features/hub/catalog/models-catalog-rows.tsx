@@ -424,14 +424,18 @@ export function buildRowStatusTooltip({
 
   if (partialRepoId && downloading) {
     lines.push(
-      <TooltipLegendRow key="downloading" toneClass={DOWNLOADING_DOT_CLASS}>{translate("browser.downloads.inProgressLabel")}<span className="font-medium">{partialRepoId}</span>.
-        Progress is in the downloads panel.
+      <TooltipLegendRow key="downloading" toneClass={DOWNLOADING_DOT_CLASS}>
+        {translate("browser.downloads.inProgressLabel")}{" "}
+        <span className="font-medium">{partialRepoId}</span>
+        {translate("hub.progressIsInTheDownloadsPanel")}
       </TooltipLegendRow>,
     );
   } else if (partialRepoId) {
     lines.push(
-      <TooltipLegendRow key="partial" toneClass="bg-status-warning">{translate("hub.partialDownloadOf")}<span className="font-medium">{partialRepoId}</span>
-        . Open it to finish the download.
+      <TooltipLegendRow key="partial" toneClass="bg-status-warning">
+        {translate("hub.partialDownloadOf")}{" "}
+        <span className="font-medium">{partialRepoId}</span>
+        {translate("hub.openItToFinishTheDownload")}
       </TooltipLegendRow>,
     );
   } else if (isSharedAsset) {
@@ -447,7 +451,10 @@ export function buildRowStatusTooltip({
   if (unsupported) {
     lines.push(
       <TooltipLegendRow key="danger" toneClass="bg-status-danger">
-        <span className="block">{translate("hub.thisText")}{resourceLabel} may not be supported yet.
+        <span className="block">
+          {resourceLabel === "dataset"
+            ? translate("hub.thisTextDatasetMayNotBeSupported")
+            : translate("hub.thisTextModelMayNotBeSupported")}
         </span>
         {unsupportedReason && (
           <span className="mt-0.5 block text-(--tooltip-muted)">
@@ -768,8 +775,8 @@ export const InventoryRow = memo(function InventoryRow({
   const pinMenu = pinId
     ? {
         pinned: rowPinned,
-        pinLabel: "Pin",
-        unpinLabel: "Unpin",
+        pinLabel: translate("library.list.favorite"),
+        unpinLabel: translate("assistantUi.removeFavorite"),
         onToggle: () => toggleRepoPinned(pinId),
       }
     : undefined;
@@ -777,7 +784,7 @@ export const InventoryRow = memo(function InventoryRow({
   const rowMenu =
     deletableRepoId || (pinId && !localMenuRow) ? (
       <ModelRowMenu
-        ariaLabel={`More options for ${deletableRepoId ?? rowModelId}`}
+        ariaLabel={t("hub.moreOptionsFor", { v0: deletableRepoId ?? rowModelId })}
         buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         pin={pinMenu}
         cachePath={
@@ -793,15 +800,15 @@ export const InventoryRow = memo(function InventoryRow({
                 {deletableRepoId}
               </span>{" "}
               {isDataset
-                ? "and its downloaded files"
+                ? t("assistantUi.andItsDownloadedFiles")
                 : row.isGguf
-                  ? "and all of its downloaded quantizations"
-                  : "and all of its downloaded files"}
-              {row.kind === "cache" ? ` (${formatBytes(row.bytes)})` : ""} from
-              disk. You can re-download it later.
+                  ? t("assistantUi.andAllItsDownloadedQuantizations")
+                  : t("assistantUi.andAllItsDownloadedFiles")}
+              {row.kind === "cache" ? ` (${formatBytes(row.bytes)})` : ""}{" "}
+              {t("assistantUi.fromDiskYouCanRedownload")}
             </>
           ),
-          successMessage: `Deleted ${deletableRepoId}`,
+          successMessage: t("hub.deletedModel", { v0: deletableRepoId }),
           onConfirm: async () => {
             // Pass the owning cache path so only this row's copy is deleted.
             const rowCachePath =
@@ -830,24 +837,24 @@ export const InventoryRow = memo(function InventoryRow({
       />
     ) : isDataset && row.kind === "local" && row.datasetSource === "upload" ? (
       <ModelRowMenu
-        ariaLabel={`More options for ${title}`}
+        ariaLabel={t("hub.moreOptionsFor", { v0: title })}
         buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         del={{
           title: t("hub.deleteTextUploadedDataset"),
           description: (
             <>{t("assistantUi.thisTextWillPermanentlyRemove")}{" "}
-              <span className="font-medium text-foreground">{title}</span> from
-              disk. Runs that used it cannot be resumed from this file.
+              <span className="font-medium text-foreground">{title}</span>{" "}
+              {t("hub.runsThatUsedItCannotBeResumed")}
             </>
           ),
-          successMessage: `Deleted ${title}`,
+          successMessage: t("hub.deletedDataset", { v0: title }),
           onConfirm: () => deleteUploadedDataset(row.id),
           onDeleted: onChange,
         }}
       />
     ) : localActionPath && row.kind === "local" ? (
       <ModelRowMenu
-        ariaLabel={`More options for ${rowModelId}`}
+        ariaLabel={t("hub.moreOptionsFor", { v0: rowModelId })}
         buttonClassName="pointer-events-auto hub-modal-pe-guard size-6 rounded-full opacity-0 transition-opacity group-hover/row:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 [@media(pointer:coarse)]:opacity-100"
         pin={pinMenu}
         onReveal={() => revealLocalModel(localActionPath, row.loadId)}
@@ -865,7 +872,7 @@ export const InventoryRow = memo(function InventoryRow({
                     .
                   </>
                 ),
-                successMessage: `Deleted ${title}`,
+                successMessage: t("hub.deletedDataset", { v0: title }),
                 onConfirm: async () => {
                   await deleteLocalModel(localActionPath, row.loadId);
                   if (pinId) usePinnedModelsStore.getState().unpinRepo(pinId);

@@ -88,9 +88,9 @@ function discoverErrorTitle(kind: DiscoverErrorKind, hub: string): string {
     case "offline":
       return translate("hub.canTReach2", { v0: hub });
     case "auth":
-      return `${hub} auth failed`;
+      return translate("hub.authFailed", { v0: hub });
     case "rate-limited":
-      return `${hub} rate limit`;
+      return translate("hub.rateLimited", { v0: hub });
     default:
       return translate("hub.canTReach2", { v0: hub });
   }
@@ -191,7 +191,7 @@ export function useDiscoverSearch({
     // Always re-probe so users can test a network fix without waiting out the timer.
     clearRemoteBackoff();
     retrySearch();
-    toast.message("Retrying…", {
+    toast.message(translate("hub.retrying"), {
       description: translate("hub.reachingHuggingFaceForTheLatest"),
     });
   }, [retrySearch]);

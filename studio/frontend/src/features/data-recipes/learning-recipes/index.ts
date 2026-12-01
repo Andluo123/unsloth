@@ -156,13 +156,12 @@ export const LEARNING_RECIPES: LearningRecipeDef[] = [
   {
     id: "github-support-bot",
     title: translate("recipe-studio.githubCrawler"),
-    description:
-      "Crawl real GitHub issues and PRs and turn each thread into a {User, Assistant} training pair.",
+    description: translate("recipeStudio.githubCrawlerDescription"),
     loadPayload: () => loadPayloadFromUrl(githubSupportBotUrl),
   },
   {
     id: "books-and-documents",
-    title: "Books & Documents to Text",
+    title: translate("dataRecipes.booksAndDocumentsToText"),
     description:
       translate("dataRecipes.extractEbooksPdfsAndOfficeFiles"),
     loadPayload: () => loadPayloadFromUrl(booksAndDocumentsUrl),

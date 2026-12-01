@@ -967,7 +967,7 @@ function applyCancelResult(
     );
   } else if (live?.pollingStarted) {
     patchJob(key, { state: "running" });
-    toast.error("Couldn't cancel the download. It's still running.");
+    toast.error(translate("hub.couldnTCancelTheDownloadItSStill"));
   } else {
     finalize(key, "cancelled");
   }
@@ -1077,7 +1077,7 @@ export async function cancelJob(key: string): Promise<void> {
       live.cancelRequested = false;
     }
     patchJob(key, { state: "running" });
-    toast.error("Couldn't cancel the download. It's still running.");
+    toast.error(translate("hub.couldnTCancelTheDownloadItSStill"));
     console.warn("Failed to cancel download", err);
   }
 }

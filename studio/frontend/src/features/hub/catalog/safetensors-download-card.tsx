@@ -159,7 +159,7 @@ export function SafetensorsDownloadCard({
     action: () =>
       deleteCachedModel(repoId, undefined, hfToken || undefined, cachePath ?? undefined),
     resourceName: "model",
-    successMessage: () => `Deleted ${repoId}`,
+    successMessage: () => t("hub.deletedModel", { v0: repoId }),
     onSuccess: () => {
       setDeleteRepoOpen(false);
       onChange?.();
@@ -262,11 +262,11 @@ export function SafetensorsDownloadCard({
             description={
               <>{t("assistantUi.thisTextWillRemove")}{" "}
                 <span className="font-medium text-foreground">{repoId}</span>{" "}
-                and its downloaded files
+                {t("assistantUi.andItsDownloadedFiles")}
                 {modelTotalBytes && modelTotalBytes > 0
                   ? ` (${formatBytes(modelTotalBytes)})`
                   : ""}{" "}
-                from disk. You can re-download it later.
+                {t("assistantUi.fromDiskYouCanRedownload")}
                 <DeleteImpactSummary impact={deleteImpact} />
               </>
             }
@@ -350,10 +350,10 @@ export function SafetensorsDownloadCard({
             className={repoPeerActive ? "opacity-70" : undefined}
           />
         )}
-        {hubPlan && <span className="px-3 text-ui-12 text-muted-foreground">Downloading…</span>}
+        {hubPlan && <span className="px-3 text-ui-12 text-muted-foreground">{t("hub.downloading")}</span>}
         {showRunAction && run && (
           <ModelRunActionButton
-            label={`Configure and run ${checkpoint?.filename ?? repoId}`}
+            label={t("hub.configureAndRun", { v0: checkpoint?.filename ?? repoId })}
             onClick={run}
             loading={runPending}
           />

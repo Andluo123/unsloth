@@ -71,12 +71,12 @@ const FORMAT_TAG_LABEL: Record<string, string> = {
   gptq: translate("hub.gptqQuantization"),
   awq: translate("hub.awqQuantization"),
   exl2: translate("hub.exl2Quantization"),
-  mlx: "MLX-format weights",
-  onnx: "ONNX-format weights",
-  openvino: "OpenVINO-format weights",
-  coreml: "Core ML-format weights",
-  tflite: "TensorFlow Lite-format weights",
-  ctranslate2: "CTranslate2-format weights",
+  mlx: translate("hub.mlxFormatWeights"),
+  onnx: translate("hub.onnxFormatWeights"),
+  openvino: translate("hub.openvinoFormatWeights"),
+  coreml: translate("hub.coreMlFormatWeights"),
+  tflite: translate("hub.tfliteFormatWeights"),
+  ctranslate2: translate("hub.ctranslate2FormatWeights"),
 };
 
 const FORMAT_ALIAS_TAGS: Record<string, string> = {
@@ -99,26 +99,26 @@ const UNSUPPORTED_QUANT_METHODS: Record<string, string> = {
   awq: translate("hub.awqQuantization"),
   gptq: translate("hub.gptqQuantization"),
   exl2: translate("hub.exl2Quantization"),
-  "compressed-tensors": "compressed-tensors quantization",
+  "compressed-tensors": translate("hub.compressedTensorsQuantization"),
   aqlm: translate("hub.aqlmQuantization"),
   eetq: translate("hub.eetqQuantization"),
   hqq: translate("hub.hqqQuantization"),
   fbgemm_fp8: translate("hub.fbgemmFp8Quantization"),
-  finegrained_fp8: "fine-grained FP8 quantization",
+  finegrained_fp8: translate("hub.finegrainedFp8Quantization"),
   quark: translate("hub.quarkQuantization"),
   vptq: translate("hub.vptqQuantization"),
   spqr: translate("hub.spqrQuantization"),
   higgs: translate("hub.higgsQuantization"),
   sinq: translate("hub.sinqQuantization"),
-  torchao: "torchao quantization",
-  quanto: "optimum-quanto quantization",
+  torchao: translate("hub.torchaoQuantization"),
+  quanto: translate("hub.optimumQuantoQuantization"),
   // transformers writes "auto-round"; the other spellings are older AutoRound exports.
   "auto-round": translate("hub.autoroundQuantization"),
   auto_round: translate("hub.autoroundQuantization"),
   autoround: translate("hub.autoroundQuantization"),
-  metal: "Metal-kernel quantization",
+  metal: translate("hub.metalKernelQuantization"),
   fouroversix: translate("hub.fourOverSixQuantization"),
-  fp_quant: "FP-Quant quantization",
+  fp_quant: translate("hub.fpQuantQuantization"),
 };
 
 export type UnslothSupportStatus = "supported" | "unsupported";
@@ -266,7 +266,9 @@ export function classifyUnslothSupport({
 
   if (normalizedQuant && !isGguf) {
     if (Object.hasOwn(UNSUPPORTED_QUANT_METHODS, normalizedQuant)) {
-      const reason = `Detected ${UNSUPPORTED_QUANT_METHODS[normalizedQuant]}.`;
+      const reason = translate("hub.detectedQuantization", {
+        v0: UNSUPPORTED_QUANT_METHODS[normalizedQuant],
+      });
       // vLLM excuses only the quantization; any other rejection keeps the old answer.
       if (
         vllmRuns &&
@@ -297,7 +299,7 @@ export function classifyUnslothSupport({
     if (UNSUPPORTED_LIBRARY_TAGS.has(tag)) {
       return {
         status: "unsupported",
-        reason: `Library: ${tag}.`,
+        reason: translate("hub.libraryTag", { v0: tag }),
         ...videoPage,
       };
     }
@@ -305,14 +307,16 @@ export function classifyUnslothSupport({
   if (library && UNSUPPORTED_LIBRARY_TAGS.has(library)) {
     return {
       status: "unsupported",
-      reason: `Library: ${library}.`,
+      reason: translate("hub.libraryTag", { v0: library }),
       ...videoPage,
     };
   }
   const formatKey = detectUnsupportedFormatKey(modelId, lowerTags, formatTags);
   if (formatKey) {
-    const label = FORMAT_TAG_LABEL[formatKey] ?? `${formatKey.toUpperCase()} weights`;
-    const reason = `Detected ${label}.`;
+    const label =
+      FORMAT_TAG_LABEL[formatKey] ??
+      translate("hub.formatWeights", { v0: formatKey.toUpperCase() });
+    const reason = translate("hub.detectedFormat", { v0: label });
     // AWQ / GPTQ must be the only format objection, else tag order would decide.
     if (
       vllmRuns &&

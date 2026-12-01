@@ -2,7 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import type { PipelineType } from "@huggingface/hub";
-import { translate, useT } from "@/i18n";
+import { formatNumber } from "@/lib/intl-cache";
+import { getLocale, translate, useT } from "@/i18n";
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { matchesHubAudioTask } from "@/lib/hub-audio-task";
 import { useHfEndpoint, useHubSource } from "@/lib/hf-endpoint";
@@ -1209,7 +1210,11 @@ export function ModelsPage() {
         if (ds.taskCategories.length > 0)
           summaryParts.push(ds.taskCategories.slice(0, 2).join(", "));
         if (ds.totalExamples)
-          summaryParts.push(`${ds.totalExamples.toLocaleString()} rows`);
+          summaryParts.push(
+            translate("hub.rowsCount", {
+              v0: formatNumber(ds.totalExamples, getLocale(), {}),
+            }),
+          );
         else if (ds.sizeCategory) summaryParts.push(ds.sizeCategory);
         const lower = ds.id.toLowerCase();
         return {
@@ -1900,7 +1905,9 @@ export function ModelsPage() {
         )
       ) {
         toast.error(
-          `${selectedModel.hubRepoId} is not an audio model Unsloth can run yet. The Audio page lists the families it supports.`,
+          translate("hub.notAnAudioModelUnslothCanRun", {
+            v0: selectedModel.hubRepoId,
+          }),
           { duration: 7000 },
         );
         return;
@@ -1920,9 +1927,8 @@ export function ModelsPage() {
           selection,
         });
         if (!request) {
-          toast.error("Couldn't open run settings.", {
-            description:
-              "The model or selected quantization is no longer available to run.",
+          toast.error(translate("hub.couldnTOpenRunSettings"), {
+            description: translate("hub.modelOrQuantizationNoLongerAvailable"),
           });
           return;
         }

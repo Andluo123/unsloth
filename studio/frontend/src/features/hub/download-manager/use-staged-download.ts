@@ -188,18 +188,19 @@ export function useStagedDownload({
       if (inFlight.current === started) inFlight.current = null;
       // A failed start never completes, so clear the queue instead of stalling the head.
       if (outcome === "error") {
-        toast.error("Could not start the download", {
+        toast.error(translate("hub.couldNotStartTheDownload"), {
           description: translate("hub.checkTheConnectionThenSelectThe"),
         });
       } else if (outcome === "conflict") {
-        toast.info("Resume this download from Models", {
+        toast.info(translate("hub.resumeThisDownloadFromModels"), {
           description:
             translate("chat.anEarlierPartialDownloadUsedA"),
         });
       } else if (outcome === "busy") {
-        toast.info("Download already in progress", {
-          description:
-            "Reselect this model once the running download finishes to load it.",
+        toast.info(translate("hub.downloadAlreadyInProgress"), {
+          description: translate(
+            "hub.reselectThisModelOnceTheRunning",
+          ),
         });
       }
       setQueue(null);

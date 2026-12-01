@@ -11,7 +11,7 @@ import { translate } from "@/i18n";
 export async function retryDownload(job: ManagedDownload): Promise<void> {
   const request = retryRequestFor(job);
   if (startRefusedAsBusy(request)) {
-    toast.info("Download already in progress", {
+    toast.info(translate("hub.downloadAlreadyInProgress"), {
       description:
         translate("hub.anotherDownloadOfThisModelIs"),
     });
@@ -19,7 +19,7 @@ export async function retryDownload(job: ManagedDownload): Promise<void> {
   }
   // The panel has no conflict dialog; the model's Hub card shows the stored one.
   if ((await requestStart(request)) === "conflict") {
-    toast.info("Resume this download from Models", {
+    toast.info(translate("hub.resumeThisDownloadFromModels"), {
       description:
         translate("hub.anEarlierPartialDownloadUsedA"),
     });

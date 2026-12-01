@@ -123,7 +123,7 @@ function formatAdapterLabel(
   if (method === "qlora") return translate("hub.qloraAdapter");
   if (method === "lora") return translate("assistantUi.loraAdapter");
   const type = adapterType?.trim();
-  return type ? `${type.toUpperCase()} adapter` : translate("chat.adapter");
+  return type ? translate("hub.adapterLabel", { v0: type.toUpperCase() }) : translate("chat.adapter");
 }
 
 function baseModelSourceLabel(source?: BaseModelSource | null): string {
@@ -178,7 +178,7 @@ function BaseModelReference({
               href={hubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Open ${baseModelHubId} on Hugging Face`}
+              aria-label={t("hub.openOnHuggingFace", { v0: baseModelHubId })}
               className="inline-flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
               onClick={(event) => {
                 event.stopPropagation();
@@ -307,7 +307,7 @@ export function LocalOnDeviceCard({
       await deleteCachedModel(repoId, undefined, hfToken || undefined, path);
     },
     resourceName: "model",
-    successMessage: () => `Deleted ${isCacheRow ? repoId : displayName}`,
+    successMessage: () => translate("hub.deletedModel", { v0: isCacheRow ? repoId : displayName }),
     onSuccess: () => {
       setDeleteOpen(false);
       onChange?.();
@@ -507,9 +507,7 @@ export function LocalOnDeviceCard({
             className="mt-[1px] size-3.5 shrink-0"
           />
           <span>
-            This looks like an older Hub cache. It may use a format that Unsloth
-            no longer loads (missing config or unsupported quantization). You
-            can still keep it on disk, or delete it to free space.
+            {t("hub.olderHubCacheWarning")}
           </span>
         </div>
       )}
@@ -753,14 +751,14 @@ export function LocalOnDeviceCard({
             <div className="ml-auto flex items-center gap-0.5">
               {canUpdate && (
                 <CardUpdateButton
-                  label={`Update ${repoId}`}
+                  label={t("hub.updateRepoAria", { v0: repoId })}
                   emphasized={true}
                   onClick={() => setUpdateOpen(true)}
                 />
               )}
               {canDelete && (
                 <CardDeleteButton
-                  label={`Delete ${isCacheRow ? repoId : displayName}`}
+                  label={t("hub.deleteRepoAria", { v0: isCacheRow ? repoId : displayName })}
                   onClick={() => setDeleteOpen(true)}
                 />
               )}
@@ -778,7 +776,7 @@ export function LocalOnDeviceCard({
           </div>
           {showRunAction && onRun && (
             <ModelRunActionButton
-              label={`Configure and run ${displayName.trim() || "this model"}`}
+              label={t("hub.configureAndRun", { v0: displayName.trim() || t("hub.thisModel") })}
               loading={runPending}
               onClick={() =>
                 onRun(
@@ -842,8 +840,9 @@ export function LocalOnDeviceCard({
         description={
           isCacheRow ? (
             <>{t("assistantUi.thisTextWillRemove")}{" "}
-              <span className="font-medium text-foreground">{repoId}</span> and
-              its downloaded files from disk. You can re-download it later.
+              <span className="font-medium text-foreground">{repoId}</span>{" "}
+              {t("assistantUi.andItsDownloadedFiles")}{" "}
+              {t("assistantUi.fromDiskYouCanRedownload")}
               <DeleteImpactSummary impact={deleteImpact} />
             </>
           ) : (
@@ -860,7 +859,7 @@ export function LocalOnDeviceCard({
         onOpenChange={(o) => {
           if (!o) setUpdateOpen(false);
         }}
-        title={`Update ${repoId}?`}
+        title={t("hub.updateModelTitle", { v0: repoId })}
         updating={false}
         onConfirm={handleConfirmUpdate}
         description={t("hub.reDownloadTheLatestVersion")}

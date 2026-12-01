@@ -35,7 +35,8 @@ export function formatDownloadBytes(bytes: number): string {
 }
 export function assetLabel(
   entry: PlannedDownloadEntry,
-  fallback: string = entry.repoId.split("/").pop() || "Required files",
+  fallback: string =
+    entry.repoId.split("/").pop() || translate("hub.requiredFiles"),
 ): string {
   const files = entry.files ?? [];
   const weights = files.filter((f) =>
@@ -43,9 +44,9 @@ export function assetLabel(
   );
   const encoder = weights.some((f) => /text_encoder|clip|t5|qwen.*vl/i.test(f));
   const decoder = weights.some((f) => /vae|decoder|codec/i.test(f));
-  if (encoder && decoder) return "Encoder & decoder";
+  if (encoder && decoder) return translate("hub.encoderAndDecoder");
   if (encoder) return translate("images.textEncoder");
-  if (decoder) return "Decoder & configuration";
+  if (decoder) return translate("hub.decoderAndConfiguration");
   return fallback;
 }
 

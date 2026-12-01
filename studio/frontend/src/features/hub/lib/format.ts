@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import { getLocale } from "@/i18n";
+
 const SECONDS_PER_MINUTE = 60;
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -61,11 +63,30 @@ export function repoOf(id: string): string {
   return id.includes("/") ? id.split("/").slice(1).join("/") : id;
 }
 
+/** "3 days ago" in the active locale, never a hand-built English string. */
+function relativeToNow(then: number, style: "narrow" | "long"): string {
+  const diffSeconds = Math.round((then - Date.now()) / 1000);
+  const formatter = new Intl.RelativeTimeFormat(getLocale(), { numeric: "auto", style });
+  const steps: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+    ["year", 31_536_000],
+    ["month", 2_592_000],
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+  ];
+  for (const [unit, seconds] of steps) {
+    if (Math.abs(diffSeconds) >= seconds || unit === "minute") {
+      return formatter.format(Math.round(diffSeconds / seconds), unit);
+    }
+  }
+  return formatter.format(diffSeconds, "second");
+}
+
 export function formatShortDate(iso?: string): string {
   if (!iso) return "N/A";
   const time = new Date(iso).getTime();
   if (Number.isNaN(time)) return "N/A";
-  return new Intl.DateTimeFormat("en", {
+  return new Intl.DateTimeFormat(getLocale(), {
     month: "short",
     year: "numeric",
   }).format(time);
@@ -75,36 +96,12 @@ export function formatRelativeShort(iso?: string): string {
   if (!iso) return "N/A";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "N/A";
-  const diffMs = Math.max(0, Date.now() - then);
-  const minutes = Math.floor(diffMs / 60_000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  if (days < 365) {
-    const months = Math.floor(days / 30);
-    return `${months}mo ago`;
-  }
-  const years = Math.floor(days / 365);
-  return `${years}y ago`;
+  return relativeToNow(then, "narrow");
 }
 
 export function formatRelativeLong(iso?: string): string {
   if (!iso) return "N/A";
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "N/A";
-  const diffMs = Math.max(0, Date.now() - then);
-  const minutes = Math.floor(diffMs / 60_000);
-  if (minutes < 1) return "just now";
-  const unit = (value: number, name: string) =>
-    `${value} ${name}${value === 1 ? "" : "s"} ago`;
-  if (minutes < 60) return unit(minutes, "minute");
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return unit(hours, "hour");
-  const days = Math.floor(hours / 24);
-  if (days < 30) return unit(days, "day");
-  if (days < 365) return unit(Math.floor(days / 30), "month");
-  return unit(Math.floor(days / 365), "year");
+  return relativeToNow(then, "long");
 }

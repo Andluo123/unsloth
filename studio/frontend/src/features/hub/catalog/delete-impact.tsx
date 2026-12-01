@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { formatBytes } from "@/features/hub/lib/format";
 import { fetchDeleteImpact, type DeleteImpact } from "../inventory";
 import { useHfTokenStore } from "../stores/hf-token-store";
-import { useT } from "@/i18n";
+import { translate, useT } from "@/i18n";
 
 /** preview reclaimed and shared companion bytes; return `null` so confirmation stays available. */
 export function useDeleteImpact(
@@ -38,8 +38,11 @@ export function useDeleteImpact(
 }
 
 function joinNames(names: string[]): string {
-  if (names.length <= 2) return names.join(" and ");
-  return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  const and = translate("hub.listSeparatorAnd");
+  if (names.length <= 2) return names.join(` ${and} `);
+  return `${names.slice(0, 2).join(", ")} ${translate("hub.andNMore", {
+    v0: String(names.length - 2),
+  })}`;
 }
 
 /** report reclaimed and retained bytes, but render nothing when the preview is unavailable. */
@@ -48,8 +51,9 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
   if (!impact) return null;
   if (impact.blocked_by.length > 0) {
     return (
-      <span className="mt-2 block text-ui-12p5 text-destructive">{t("hub.theseAreSharedAssetsThat")}{joinNames(impact.blocked_by)} still needs, so they cannot
-        be removed yet. Delete those models first.
+      <span className="mt-2 block text-ui-12p5 text-destructive">
+        {t("hub.theseAreSharedAssetsThat")} {joinNames(impact.blocked_by)}{" "}
+        {t("hub.stillNeedsSoTheyCannotBeRemoved")}
       </span>
     );
   }
@@ -59,15 +63,18 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
     <span className="mt-2 block space-y-1 text-ui-12p5">
       {impact.cache_path && (
         <span className="block break-all text-muted-foreground" data-testid="delete-impact-folder">
-          Folder: {impact.cache_path}
+          {t("hub.folderLabel")} {impact.cache_path}
         </span>
       )}
-      <span className="block text-foreground" data-testid="delete-impact-reclaimed">{t("hub.frees")}{formatBytes(impact.reclaimed_bytes)} of disk space.
+      <span className="block text-foreground" data-testid="delete-impact-reclaimed">
+        {t("hub.frees")} {formatBytes(impact.reclaimed_bytes)}{" "}
+        {t("hub.ofDiskSpace")}
       </span>
       {retained > 0 ? (
         <span className="block text-muted-foreground" data-testid="delete-impact-retained">
-          {formatBytes(retained)} of shared assets stay on disk:{" "}
-          {joinNames(impact.retained_companions.map((c) => c.repo_id))} is still needed by{" "}
+          {formatBytes(retained)} {t("hub.ofSharedAssetsStayOnDisk")}{" "}
+          {joinNames(impact.retained_companions.map((c) => c.repo_id))}{" "}
+          {t("hub.isStillNeededBy")}{" "}
           {joinNames(
             Array.from(new Set(impact.retained_companions.flatMap((c) => c.needed_by))),
           )}
@@ -75,9 +82,11 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
         </span>
       ) : null}
       {freeable > 0 ? (
-        <span className="block text-muted-foreground" data-testid="delete-impact-freeable">{t("hub.thisTextAlsoLeaves")}{formatBytes(freeable)} of shared assets (
-          {joinNames(impact.freeable_companions.map((c) => c.repo_id))}) that nothing else
-          needs. Remove them with Free up space on the On Device tab.
+        <span className="block text-muted-foreground" data-testid="delete-impact-freeable">
+          {t("hub.thisTextAlsoLeaves")} {formatBytes(freeable)}{" "}
+          {t("hub.ofSharedAssets")}
+          {joinNames(impact.freeable_companions.map((c) => c.repo_id))}
+          {t("hub.thatNothingElseNeedsRemoveThemWith")}
         </span>
       ) : null}
     </span>

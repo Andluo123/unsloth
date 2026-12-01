@@ -257,9 +257,9 @@ export function QuantBadge({
           : meta.tooltip}
         {lookupTableBytes > 0 && (
           <span className="mt-1 block text-muted-foreground">
-            Lookup tables: {formatFootprintBytes(lookupTableBytes)}
+            {t("model-picker.lookupTables")}: {formatFootprintBytes(lookupTableBytes)}
             {/* Streamed only when RAM cannot hold them; otherwise the load keeps them resident. */}
-            {fit === "streamed" ? ", read from disk" : ", kept in RAM when it fits"}
+            {fit === "streamed" ? t("hub.readFromDisk") : t("hub.keptInRamWhenItFits")}
           </span>
         )}
       </TooltipContent>
@@ -303,7 +303,7 @@ function GgufVariantSizeLabel({
         >
           <span className="cap-centered">
             {downloaded
-              ? `${companion} more to run`
+              ? t("hub.nMoreToRun", { v0: companion })
               : formatFootprintBytes(
                   footprint.checkpointBytes + footprint.companionBytes,
                 )}
@@ -319,8 +319,10 @@ function GgufVariantSizeLabel({
       </TooltipTrigger>
       <TooltipContent side="top" className="tooltip-compact">
         <span className="font-medium">
-          {formatFootprintBytes(footprint.checkpointBytes)} model
-          {downloaded ? " on device" : ""} + {companion} required assets
+          {formatFootprintBytes(footprint.checkpointBytes)}{" "}
+          {t("hub.modelLabelSuffix")}
+          {downloaded ? ` ${t("hub.onDeviceSuffix")}` : ""} + {companion}{" "}
+          {t("hub.requiredAssetsSuffix")}
         </span>
         <span className="ml-1 text-muted-foreground">
           {downloaded
@@ -352,8 +354,9 @@ function CompanionsPendingTag({
           />
         </span>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>{t("hub.modelOnDevice")}{formatFootprintBytes(companionBytes)} of required
-        assets download on Run.
+      <TooltipContent side="top" sideOffset={4}>
+        {t("hub.modelOnDevice")} {formatFootprintBytes(companionBytes)}{" "}
+        {t("hub.ofRequiredAssetsDownloadOnRun")}
       </TooltipContent>
     </Tooltip>
   );
@@ -421,7 +424,7 @@ export function QuantOptionsMenu({
       if (await copyToClipboard(path)) {
         toast.success(translate("hub.copiedPath"));
       } else {
-        toast.error("Failed to copy");
+        toast.error(translate("hub.failedToCopy"));
       }
     } catch (err) {
       toast.error(
@@ -434,7 +437,7 @@ export function QuantOptionsMenu({
     if (await copyToClipboard(id)) {
       toast.success(translate("hub.copiedIdentifier"));
     } else {
-      toast.error("Failed to copy");
+      toast.error(translate("hub.failedToCopy"));
     }
   }, [repoId, quant]);
 
@@ -444,7 +447,7 @@ export function QuantOptionsMenu({
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          aria-label={`More options for ${label}`}
+          aria-label={t("hub.moreOptionsFor", { v0: label })}
           className={cn(
             "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full",
             "text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
@@ -1026,7 +1029,7 @@ export function GgufDownloadCard({
       );
     },
     successMessage: () =>
-      `Deleted ${repoId} ${deleteTargetLabel ?? deleteTarget}`,
+      t("hub.deletedModel", { v0: `${repoId} ${deleteTargetLabel ?? deleteTarget}` }),
     errorToast: (err) => ({
       title: err instanceof Error ? err.message : t("hub.failedToDelete"),
     }),
@@ -1155,7 +1158,7 @@ export function GgufDownloadCard({
                   <span className="font-medium text-foreground">
                     {repoId} ({deleteTargetLabel})
                   </span>{" "}
-                  from disk. You can re-download it later.
+                  {t("assistantUi.fromDiskYouCanRedownload")}
                   <DeleteImpactSummary impact={deleteImpact} />
                 </>
               }
@@ -1170,11 +1173,11 @@ export function GgufDownloadCard({
               onConfirm={handleConfirmUpdate}
               description={
                 <>
-                  This will re-download the latest version of{" "}
+                  {t("hub.thisWillRedownloadTheLatestVersionOf")}{" "}
                   <span className="font-medium text-foreground">
                     {repoId} ({updateTargetLabel})
                   </span>{" "}
-                  from Hugging Face.
+                  {t("hub.fromHuggingFace")}
                 </>
               }
             />
@@ -1332,7 +1335,7 @@ export function GgufDownloadCard({
           <button
             type="button"
             onClick={() => selected && setUpdateTarget(selected.quant)}
-            aria-label={`Update ${repoId}`}
+            aria-label={t("hub.updateRepoAria", { v0: repoId })}
             className="hub-action-btn ml-1 text-amber-700 dark:text-amber-300"
           >
             <HugeiconsIcon
@@ -1372,7 +1375,7 @@ export function GgufDownloadCard({
             {cancelling ? (
               <span className="inline-flex items-center gap-2 text-muted-foreground">
                 <Spinner />
-                Cancelling…
+                {t("hub.cancelling")}
               </span>
             ) : downloadingThisVariant ? (
               <span className="inline-flex items-center gap-2">
@@ -1384,7 +1387,7 @@ export function GgufDownloadCard({
             ) : downloadAction.starting ? (
               <span className="inline-flex items-center gap-2">
                 <Spinner />
-                Starting…
+                {t("hub.starting")}
               </span>
             ) : selectedScopedLive ? (
               <span className="inline-flex items-center gap-2 text-muted-foreground">
@@ -1393,16 +1396,16 @@ export function GgufDownloadCard({
             ) : (
               <>
                 <HugeiconsIcon icon={Download01Icon} strokeWidth={1.75} />
-                {assets.checking ? "Checking…" : downloadAction.downloadLabel}
+                {assets.checking ? t("hub.checking") : downloadAction.downloadLabel}
               </>
             )}
           </button>
         )}
 
-        {hubPlan && <span className="px-3 text-ui-12 text-muted-foreground">Downloading…</span>}
+        {hubPlan && <span className="px-3 text-ui-12 text-muted-foreground">{t("hub.downloading")}</span>}
         {showRunAction && onRun && selected && (
           <ModelRunActionButton
-            label={`Configure and run ${repoId} ${selectedLabel ?? selected.quant}`}
+            label={t("hub.configureAndRun", { v0: `${repoId} ${selectedLabel ?? selected.quant}` })}
             loading={runPending}
             onClick={() =>
               onRun({

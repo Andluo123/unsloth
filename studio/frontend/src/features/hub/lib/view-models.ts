@@ -24,7 +24,8 @@ import {
   HUB_CAPABILITY_FILTERS,
   type HubCapabilityFilter,
 } from "./model-capabilities";
-import { translate } from "@/i18n";
+import { formatNumber } from "@/lib/intl-cache";
+import { getLocale, translate } from "@/i18n";
 export {
   detectResultFormat,
   hasRecommendedCheckpointLikes,
@@ -60,9 +61,9 @@ export const FORMAT_FILTER_OPTIONS: ReadonlyArray<{
   { value: "all", label: translate("hub.allFormats") },
   { value: "recommended", label: translate("hub.governed") },
   { value: "gguf", label: "GGUF" },
-  { value: "recommended", label: "Governed" },
+  { value: "recommended", label: translate("hub.governed") },
   { value: "mlx", label: "MLX" },
-  { value: "unsloth", label: "Exports & Fine-tunes" },
+  { value: "unsloth", label: translate("hub.exportsAndFineTunes") },
 ];
 
 const BILLION = 1_000_000_000;
@@ -118,7 +119,9 @@ export function buildSummary(result: HfModelResult): string {
   const pipeline = formatPipelineTag(result.pipelineTag);
   if (pipeline) parts.push(pipeline);
   if (result.totalParams)
-    parts.push(`${compactNumber(result.totalParams)} params`);
+    parts.push(
+      translate("hub.paramsCount", { v0: compactNumber(result.totalParams) }),
+    );
   if (result.isGguf) {
     parts.push("GGUF");
   } else {
@@ -129,10 +132,10 @@ export function buildSummary(result: HfModelResult): string {
 }
 
 function compactNumber(value: number): string {
-  return new Intl.NumberFormat("en", {
+  return formatNumber(value, getLocale(), {
     notation: "compact",
     maximumFractionDigits: value < 10 ? 1 : 0,
-  }).format(value);
+  });
 }
 
 function finiteNumber(value: unknown): number | undefined {

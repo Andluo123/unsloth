@@ -66,10 +66,14 @@ export function useTrainingDownloads(enabled: boolean): void {
             <ModelLoadDescription
               title={
                 job.state === "cancelling"
-                  ? "Stopping training download…"
+                  ? translate("hub.stoppingTrainingDownload")
                   : known
-                    ? `Downloading ${job.repoId.split("/").at(-1)}…`
-                    : `Preparing ${job.repoId.split("/").at(-1)} download…`
+                    ? translate("hub.downloadingRepo", {
+                        v0: job.repoId.split("/").at(-1),
+                      })
+                    : translate("hub.preparingRepoDownload", {
+                        v0: job.repoId.split("/").at(-1),
+                      })
               }
               message={translate("hub.preparingModelFilesForTraining")}
               progressPercent={known ? job.fraction * 100 : null}

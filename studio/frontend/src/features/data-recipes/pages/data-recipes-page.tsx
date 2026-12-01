@@ -76,7 +76,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.startFromSeedAnswerFieldsAnd"),
     icon: Plant01Icon,
     difficulty: "Easy",
-    learningBadges: ["Seed Dataset", "LLM Text", "Prompting"],
+    learningBadges: [
+      "dataRecipes.badgeSeedDataset",
+      "dataRecipes.badgeLlmText",
+      "dataRecipes.badgePrompting",
+    ],
     surfaceClassName:
       "from-emerald-500/15 via-green-500/5 to-transparent dark:from-emerald-400/20 dark:via-green-400/10 dark:to-emerald-950/16",
     shineColor: [
@@ -92,7 +96,10 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.unstructuredPdfChunksTransformedIntoGrounded"),
     icon: DocumentAttachmentIcon,
     difficulty: "Easy",
-    learningBadges: ["Unstructured", "LLM Text"],
+    learningBadges: [
+      "dataRecipes.badgeUnstructured",
+      "dataRecipes.badgeLlmText",
+    ],
     surfaceClassName:
       "from-violet-500/15 via-fuchsia-500/5 to-transparent dark:from-violet-400/20 dark:via-fuchsia-400/10 dark:to-violet-950/16",
     shineColor: [
@@ -108,7 +115,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.useImageContextFromSeedData"),
     icon: Album02Icon,
     difficulty: "Starter",
-    learningBadges: ["Vision", "LLM Text", "Image Context"],
+    learningBadges: [
+      "dataRecipes.badgeVision",
+      "dataRecipes.badgeLlmText",
+      "dataRecipes.badgeImageContext",
+    ],
     surfaceClassName:
       "from-lime-500/15 via-emerald-500/5 to-transparent dark:from-lime-400/20 dark:via-emerald-400/10 dark:to-lime-950/16",
     shineColor: [
@@ -124,7 +135,12 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.instructionToCodePairsForTraining"),
     icon: CodeIcon,
     difficulty: "Intermediate",
-    learningBadges: ["LLM Judge", "LLM Code", "Subcategory", "Category"],
+    learningBadges: [
+      "dataRecipes.badgeLlmJudge",
+      "dataRecipes.badgeLlmCode",
+      "dataRecipes.badgeSubcategory",
+      "dataRecipes.badgeCategory",
+    ],
     surfaceClassName:
       "from-amber-500/15 via-orange-500/5 to-transparent dark:from-amber-400/20 dark:via-orange-400/10 dark:to-amber-950/16",
     shineColor: [
@@ -140,7 +156,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.naturalLanguageToSqlPairsIncluding"),
     icon: Database02Icon,
     difficulty: "Intermediate",
-    learningBadges: ["LLM Code", "Prompting", "Drop Columns"],
+    learningBadges: [
+      "dataRecipes.badgeLlmCode",
+      "dataRecipes.badgePrompting",
+      "dataRecipes.badgeDropColumns",
+    ],
     surfaceClassName:
       "from-blue-500/15 via-indigo-500/5 to-transparent dark:from-blue-400/20 dark:via-indigo-400/10 dark:to-blue-950/16",
     shineColor: [
@@ -156,7 +176,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.supportTicketTriageDatasetWithStructured"),
     icon: FunctionIcon,
     difficulty: "Advanced",
-    learningBadges: ["Structured LLM", "Expression", "Jinja"],
+    learningBadges: [
+      "dataRecipes.badgeStructuredLlm",
+      "dataRecipes.badgeExpression",
+      "Jinja",
+    ],
     surfaceClassName:
       "from-cyan-500/15 via-sky-500/5 to-transparent dark:from-cyan-400/20 dark:via-sky-400/10 dark:to-cyan-950/16",
     shineColor: [
@@ -172,7 +196,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.crawlRealGithubIssuesAndPrsAndInvert"),
     icon: GithubIcon,
     difficulty: "Intermediate",
-    learningBadges: ["GitHub", "LLM Text", "Structured LLM"],
+    learningBadges: [
+      "GitHub",
+      "dataRecipes.badgeLlmText",
+      "dataRecipes.badgeStructuredLlm",
+    ],
     surfaceClassName:
       "from-slate-500/15 via-zinc-500/5 to-transparent dark:from-slate-400/20 dark:via-zinc-400/10 dark:to-slate-950/16",
     shineColor: [
@@ -188,7 +216,11 @@ const TEMPLATE_CARDS: TemplateCard[] = [
       translate("dataRecipes.extractEpubMobiPdfWordExcel"),
     icon: BookOpen01Icon,
     difficulty: "Easy",
-    learningBadges: ["Unstructured", "Ebooks", "Expression"],
+    learningBadges: [
+      "dataRecipes.badgeUnstructured",
+      "dataRecipes.badgeEbooks",
+      "dataRecipes.badgeExpression",
+    ],
     surfaceClassName:
       "from-rose-500/15 via-pink-500/5 to-transparent dark:from-rose-400/20 dark:via-pink-400/10 dark:to-rose-950/16",
     shineColor: [
@@ -213,22 +245,34 @@ function formatRelativeTime(value: number): string {
   const week = 7 * day;
 
   if (diffMs < minute) {
-    return "just now";
+    return translate("dataRecipes.justNow");
   }
   if (diffMs < hour) {
     const minutes = Math.floor(diffMs / minute);
-    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+    return translate(
+      minutes === 1 ? "dataRecipes.minuteAgo" : "dataRecipes.minutesAgo",
+      { v0: minutes },
+    );
   }
   if (diffMs < day) {
     const hours = Math.floor(diffMs / hour);
-    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+    return translate(
+      hours === 1 ? "dataRecipes.hourAgo" : "dataRecipes.hoursAgo",
+      { v0: hours },
+    );
   }
   if (diffMs < week) {
     const days = Math.floor(diffMs / day);
-    return `${days} day${days === 1 ? "" : "s"} ago`;
+    return translate(
+      days === 1 ? "dataRecipes.dayAgo" : "dataRecipes.daysAgo",
+      { v0: days },
+    );
   }
   const weeks = Math.floor(diffMs / week);
-  return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
+  return translate(
+    weeks === 1 ? "dataRecipes.weekAgo" : "dataRecipes.weeksAgo",
+    { v0: weeks },
+  );
 }
 
 function LearningRecipeCards({
@@ -238,6 +282,7 @@ function LearningRecipeCards({
   onSelect: (template: TemplateCard) => void;
   loadingTemplateId: string | null;
 }): ReactElement {
+  const t = useT();
   return (
     <div className="grid w-full gap-4 sm:grid-cols-2 xl:grid-cols-3 4xl:grid-cols-4">
       {TEMPLATE_CARDS.map((template) => {
@@ -249,10 +294,11 @@ function LearningRecipeCards({
           template.learningRecipeId !== undefined &&
           loadingTemplateId === template.learningRecipeId;
         const isDisabled = !isReady || isLoading || Boolean(loadingTemplateId);
-        const visibleLearningBadges = template.learningBadges.slice(0, 4);
+        const badges = template.learningBadges.map((key) => t(key as TranslationKey));
+        const visibleLearningBadges = badges.slice(0, 4);
         const extraLearningBadgeCount = Math.max(
           0,
-          template.learningBadges.length - 4,
+          badges.length - 4,
         );
         return (
           <button
@@ -292,7 +338,7 @@ function LearningRecipeCards({
               </div>
               <div className="flex items-center gap-1 overflow-hidden whitespace-nowrap max-xl:flex-wrap max-xl:gap-y-1">
                 {isLoading ? (
-                  <Badge variant="outline">Loading...</Badge>
+                  <Badge variant="outline">{translate("dataRecipes.loading")}</Badge>
                 ) : (
                   <>
                     {visibleLearningBadges.map((badge) => (
@@ -519,7 +565,7 @@ export function DataRecipesPage(): ReactElement {
                         ) : null}
                       </div>
                       <p className="text-xs text-muted-foreground">{t("shell.organize.lastUpdated")}{formatRelativeTime(recipe.updatedAt)} |
-                        Created {formatRelativeTime(recipe.createdAt)}
+                        {t("dataRecipes.created")}{formatRelativeTime(recipe.createdAt)}
                       </p>
                     </div>
                   </button>
@@ -531,7 +577,7 @@ export function DataRecipesPage(): ReactElement {
                     onClick={() => {
                       handleDeleteRecipe(recipe.id).catch(() => undefined);
                     }}
-                    aria-label={`Delete ${recipe.name}`}
+                    aria-label={t("dataRecipes.deleteRecipeAria", { v0: recipe.name })}
                   >
                     <HugeiconsIcon icon={TrashIcon} className="size-4" />
                   </Button>

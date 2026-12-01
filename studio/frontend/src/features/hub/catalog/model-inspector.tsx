@@ -328,10 +328,10 @@ function ModelStatusChips({
     : "success";
   const vramLabel = vramInfo
     ? vramInfo.status === "exceeds"
-      ? `Over VRAM budget · ~${vramInfo.est} GB`
+      ? t("hub.overVramBudget", { v0: vramInfo.est })
       : vramInfo.status === "tight"
-        ? `Tight fit · ~${vramInfo.est} GB`
-        : `Likely fits · ~${vramInfo.est} GB`
+        ? t("hub.tightFit", { v0: vramInfo.est })
+        : t("hub.likelyFits", { v0: vramInfo.est })
     : "";
   const vramDetail = vramInfo
     ? vramInfo.status === "exceeds"
@@ -375,9 +375,7 @@ function ModelStatusChips({
             sideOffset={6}
             className="tooltip-compact max-w-xs"
           >
-            The default engine cannot load this format. After downloading, open
-            it from the chat model picker and choose vLLM as the Inference
-            engine in its run settings.
+            {t("hub.defaultEngineCannotLoadThisFormat")}
             {unslothSupport.reason && (
               <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">
                 {unslothSupport.reason}
@@ -398,8 +396,7 @@ function ModelStatusChips({
             sideOffset={6}
             className="tooltip-compact max-w-xs"
           >
-            This device has no supported GPU or usable MLX, so only GGUF models
-            can run here.
+            {t("hub.noSupportedGpuOrMlx")}
             <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">{t("hub.stillDownloadableToYourHuggingFace")}</span>
           </TooltipContent>
         </Tooltip>
@@ -416,9 +413,7 @@ function ModelStatusChips({
             sideOffset={6}
             className="tooltip-compact max-w-xs"
           >
-            This torch build has no row-wise FP8 GEMM, so a per-channel FP8
-            checkpoint runs via dequant to 16-bit here: it loads, without the
-            FP8 speed or memory saving.
+            {t("hub.torchBuildHasNoRowWiseFp8")}
             <span className="mt-1 block text-ui-10p5 font-normal text-(--tooltip-muted)">{t("hub.blockScaledFp8CheckpointsKeepTheir")}</span>
           </TooltipContent>
         </Tooltip>
@@ -583,11 +578,11 @@ export const ModelInspector = memo(function ModelInspector({
         </div>
         <div className="space-y-1">
           <p className="text-ui-15 font-semibold tracking-tight text-foreground">
-            Select a {isDataset ? "dataset" : "model"}
+            {t("hub.selectAnItem", { v0: isDataset ? t("hub.resourceDataset") : t("hub.resourceModel") })}
           </p>
           <p className="max-w-sm text-ui-12p5 leading-5 text-muted-foreground">
             {isDataset
-              ? "Choose a dataset from the catalog to inspect its download state and details."
+              ? t("hub.chooseADatasetFromTheCatalog")
               : t("hub.chooseAnItemFromTheCatalog")}
           </p>
         </div>

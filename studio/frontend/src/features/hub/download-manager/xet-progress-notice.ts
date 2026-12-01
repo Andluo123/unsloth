@@ -17,15 +17,16 @@ export const XET_NOTICE_DURATION_MS = 8000;
 
 // Keep short: taller toasts cover the Model hub toolbar (end above ~158px); re-measure first.
 export const XET_NOTICE_TITLE = translate("hub.downloadIsRunning");
-export const XET_NOTICE_DESCRIPTION =
-  "Xet sends the file in small pieces, so the bar can sit at 0% and then jump to done. Nothing is stuck.";
+export const XET_NOTICE_DESCRIPTION = translate("hub.xetNoticeDescription");
 export const XET_NOTICE_DESCRIPTION_CLASS = "!text-muted-foreground";
 // Kept here so poll-loop can combine it with the Xet notice instead of a separate toast.
 export const RESTART_NOTICE_TITLE = translate("hub.restartingThisDownload");
-export const RESTART_NOTICE_DESCRIPTION =
-  "The earlier partial can't be resumed, so this download is starting over.";
-export const RESTART_XET_NOTICE_DESCRIPTION =
-  "The partial can't be resumed, so Xet is starting over. The bar may stay at 0% and jump to done.";
+export const RESTART_NOTICE_DESCRIPTION = translate(
+  "hub.restartNoticeDescription",
+);
+export const RESTART_XET_NOTICE_DESCRIPTION = translate(
+  "hub.restartXetNoticeDescription",
+);
 
 /** The size budget applies only to the short Hub form, which renders over the toolbar. */
 function appendCallerDescription(

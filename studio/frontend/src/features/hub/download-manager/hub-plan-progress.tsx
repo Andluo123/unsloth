@@ -19,7 +19,11 @@ export function hubPlanStepLabel(plan: Plan, running: boolean): string {
     entry.checkpoint !== false ? translate("hub.modelFile") : assetLabel(entry, translate("hub.requiredAssets"));
   const steps = plan.entries.length;
   return steps > 1
-    ? `${what} · ${steps - plan.remaining.length + 1} of ${steps}`
+    ? translate("hub.stepOfTotal", {
+        v0: what,
+        v1: String(steps - plan.remaining.length + 1),
+        v2: String(steps),
+      })
     : what;
 }
 

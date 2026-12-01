@@ -66,12 +66,12 @@ function formatError(error: unknown): string {
 
 function formatFreeSpace(bytes: number | null): string | null {
   if (bytes === null || !Number.isFinite(bytes)) return null;
-  return `${formatBytes(bytes)} free`;
+  return translate("hub.bytesFree", { v0: formatBytes(bytes) });
 }
 
 function modelCountLabel(count: number): string {
   if (count === 0) return translate("export.noModelsFound");
-  return count === 1 ? "1 model" : `${count} models`;
+  return count === 1 ? translate("hub.oneModel") : translate("hub.modelCount", { v0: String(count) });
 }
 
 export function OnDeviceFoldersDialog({
@@ -160,7 +160,7 @@ export function OnDeviceFoldersDialog({
         description: settings.cacheHome,
       });
     } catch (err) {
-      toast.error("Couldn't change the Models folder", {
+      toast.error(translate("hub.couldnTChangeTheModelsFolder"), {
         description: formatError(err),
       });
     } finally {
@@ -177,7 +177,7 @@ export function OnDeviceFoldersDialog({
       const picked = await pickHuggingFaceCacheDir();
       if (picked) await saveDownloadLocation(picked);
     } catch (err) {
-      toast.error("Couldn't open the folder picker", {
+      toast.error(translate("hub.couldnTOpenTheFolderPicker"), {
         description: formatError(err),
       });
     }
@@ -193,7 +193,7 @@ export function OnDeviceFoldersDialog({
         const { folder, alreadyAdded } = await addScanFolderToStore(nextPath);
         setPath("");
         if (alreadyAdded) {
-          toast.info("Already in your folders", {
+          toast.info(translate("hub.alreadyInYourFolders"), {
             description: folderDisplayName(folder.path),
           });
           return;
@@ -205,7 +205,7 @@ export function OnDeviceFoldersDialog({
       } catch (err) {
         const message = formatError(err);
         if (source === "input") setInputError(message);
-        else toast.error("Couldn't add folder", { description: message });
+        else toast.error(translate("hub.couldnTAddFolder"), { description: message });
       } finally {
         setPending(null);
       }
@@ -219,7 +219,7 @@ export function OnDeviceFoldersDialog({
       if (picked === undefined) setBrowserOpen(true);
       else if (picked) await handleAdd(picked, "browse");
     } catch (err) {
-      toast.error("Couldn't open the folder picker", {
+      toast.error(translate("hub.couldnTOpenTheFolderPicker"), {
         description: formatError(err),
       });
     }
@@ -229,7 +229,7 @@ export function OnDeviceFoldersDialog({
     try {
       await openModelsDir(folder.path);
     } catch (err) {
-      toast.error("Couldn't open folder", { description: formatError(err) });
+      toast.error(translate("hub.couldnTOpenFolder"), { description: formatError(err) });
     }
   }, []);
 
@@ -241,7 +241,7 @@ export function OnDeviceFoldersDialog({
         await setScanFolderRecursive(folder, recursive);
         onInventoryChange?.();
       } catch (err) {
-        toast.error("Couldn't change the folder", {
+        toast.error(translate("hub.couldnTChangeTheFolder"), {
           description: formatError(err),
         });
       } finally {
@@ -267,7 +267,7 @@ export function OnDeviceFoldersDialog({
               addScanFolderToStore(folder.path, Boolean(folder.recursive))
                 .then(() => onInventoryChange?.())
                 .catch((err) =>
-                  toast.error("Couldn't restore folder", {
+                  toast.error(translate("hub.couldnTRestoreFolder"), {
                     description: formatError(err),
                   }),
                 );
@@ -275,7 +275,7 @@ export function OnDeviceFoldersDialog({
           },
         });
       } catch (err) {
-        toast.error("Couldn't remove folder", {
+        toast.error(translate("hub.couldnTRemoveFolder"), {
           description: formatError(err),
         });
       } finally {
@@ -321,7 +321,7 @@ export function OnDeviceFoldersDialog({
                   aria-label={t("hub.modelsFolder")}
                   value={
                     downloadCache?.cacheHome ??
-                    (downloadCacheLoaded ? t("settings.about.desktopAppVersionUnavailable") : "Loading...")
+                    (downloadCacheLoaded ? t("settings.about.desktopAppVersionUnavailable") : t("common.loading"))
                   }
                   title={downloadCache?.cacheHome}
                   className="field-soft h-control min-w-0 flex-1 rounded-full px-3 font-mono text-ui-12"
@@ -376,7 +376,7 @@ export function OnDeviceFoldersDialog({
                   >
                     {folderDisplayName(browserDownloadDir)}
                   </span>{" "}
-                  instead (Download to menu).{" "}
+                  {t("hub.insteadDownloadToMenu")}{" "}
                   <button
                     type="button"
                     onClick={() => setDownloadDir(null)}
@@ -419,10 +419,7 @@ export function OnDeviceFoldersDialog({
                       side="bottom"
                       className="tooltip-compact max-w-xs"
                     >
-                      GGUF files, Hugging Face model folders or caches, LM
-                      Studio and Ollama libraries, LoRA adapters, and ComfyUI
-                      installs (diffusion_models, unet, checkpoints and
-                      extra_model_paths.yaml).
+                      {t("hub.folderPickerHint")}
                     </TooltipContent>
                   </Tooltip>
                 </div>
@@ -486,7 +483,7 @@ export function OnDeviceFoldersDialog({
                         data-icon="inline-start"
                         className="size-3.5"
                       />
-                      Browse...
+                      {t("hub.browse")}
                     </Button>
                     <Button
                       type="submit"
@@ -640,7 +637,7 @@ function FolderRow({
               htmlFor={switchId}
               className="flex cursor-pointer items-center gap-1.5 rounded-full px-1.5 py-1 text-ui-11 text-muted-foreground"
             >
-              <span className="hidden sm:inline">Sub-folders</span>
+              <span className="hidden sm:inline">{t("hub.subFolders")}</span>
               {toggling ? (
                 <Spinner className="size-3.5" />
               ) : (
@@ -650,7 +647,7 @@ function FolderRow({
                   checked={Boolean(folder.recursive)}
                   onCheckedChange={(checked) => onRecursive(folder, checked)}
                   disabled={pending !== null}
-                  aria-label={`Also scan sub-folders of ${name}`}
+                  aria-label={t("hub.alsoScanSubFoldersOf", { v0: name })}
                 />
               )}
             </label>
@@ -662,7 +659,7 @@ function FolderRow({
             <TooltipTrigger asChild={true}>
               <button
                 type="button"
-                aria-label={`Open ${name} in file manager`}
+                aria-label={t("hub.openFolderInFileManager", { v0: name })}
                 onClick={() => onOpen(folder)}
                 className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
@@ -680,7 +677,7 @@ function FolderRow({
           <TooltipTrigger asChild={true}>
             <button
               type="button"
-              aria-label={`Remove ${name}`}
+              aria-label={t("hub.removeNamedFolder", { v0: name })}
               onClick={() => onRemove(folder)}
               disabled={pending !== null}
               className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
