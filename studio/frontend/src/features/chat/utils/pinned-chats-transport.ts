@@ -76,7 +76,7 @@ function isUnsupported(error: unknown): boolean {
       type === "value_error" &&
       loc.length === 1 &&
       loc[0] === "expectedAbsent" &&
-      msg === translate("chat.valueErrorUnknownChatSettingsField")
+      msg === "Value error, Unknown chat settings field(s): pinnedChatIds"
     );
   });
   return onlyUnsupportedPins && rejectsPinField;

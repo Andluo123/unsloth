@@ -9,6 +9,7 @@ import {
   isOllamaManifestRef,
   resolveQwenThinkingParams,
 } from "./qwen-sampling-table";
+import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
 import { translate } from "@/i18n";
 
 function isOpaqueModelRef(modelId: string): boolean {
@@ -102,7 +103,7 @@ function changedDefaults(
 function isBuiltInDefault(settings: PersistedChatSettings): boolean {
   return (
     (settings.activePreset === undefined ||
-      settings.activePreset === translate("browser.agentSettings.default")) &&
+      settings.activePreset === DEFAULT_PRESET_NAME) &&
     (settings.activePresetSource === undefined ||
       settings.activePresetSource === "builtin-default")
   );

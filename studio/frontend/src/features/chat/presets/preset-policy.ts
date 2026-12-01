@@ -7,6 +7,7 @@ import {
 } from "../types/runtime";
 import { effectiveMinPMode } from "../lib/min-p-policy.ts";
 import type { PresetLoadConfig } from "./preset-load-config";
+import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
 import { translate } from "@/i18n";
 
 export const defaultInferenceParams = DEFAULT_INFERENCE_PARAMS;
@@ -35,7 +36,7 @@ export type PresetOwnedParams = Pick<
 >;
 
 export const BUILTIN_PRESETS: Preset[] = [
-  { name: translate("browser.agentSettings.default"), params: { ...defaultInferenceParams } },
+  { name: DEFAULT_PRESET_NAME, params: { ...defaultInferenceParams } },
 ];
 
 export const BUILTIN_PRESET_NAMES = new Set(
@@ -45,7 +46,7 @@ export const BUILTIN_PRESET_NAMES = new Set(
 export type ChatPresetSource = "builtin-default" | "custom" | "modified";
 
 export function getPresetSource(name: string): ChatPresetSource {
-  return name === translate("browser.agentSettings.default") ? "builtin-default" : "custom";
+  return name === DEFAULT_PRESET_NAME ? "builtin-default" : "custom";
 }
 
 /** The values a loaded model's recommendation (and the Qwen thinking table) can set. */
@@ -220,7 +221,7 @@ export function applyPresetForProvider(
   providerType: string | null | undefined,
 ): InferenceParams {
   const applied = applyPresetParams(current, preset.params);
-  if (preset.name !== translate("browser.agentSettings.default")) return applied;
+  if (preset.name !== DEFAULT_PRESET_NAME) return applied;
   return {
     ...applied,
     minPMode: providerType === "vllm" ? "server-default" : effectiveMinPMode(current),

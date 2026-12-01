@@ -279,9 +279,9 @@ export function isExpectedBackgroundChatStorageError(error: unknown): boolean {
   }
   return (
     error instanceof Error &&
-    (error.message === translate("chat.invalidOrExpiredToken") ||
-      error.message === translate("chat.notAuthenticated") ||
-      error.message === translate("chat.requestFailed401"))
+    (error.message === "Invalid or expired token" ||
+      error.message === "Not authenticated" ||
+      error.message === "Request failed (401)")
   );
 }
 

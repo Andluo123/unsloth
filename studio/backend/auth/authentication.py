@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Optional, Tuple
 
 from fastapi import Depends, HTTPException, Request, status
+from utils.errors import UnslothError
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.security.utils import get_authorization_scheme_param
 import jwt
@@ -167,10 +168,7 @@ class _BearerOrKeyless(HTTPBearer):
         ]
         if len(authorization) > 1:
             mark_keyless_admission(request, False)
-            raise HTTPException(
-                status_code = status.HTTP_403_FORBIDDEN,
-                detail = "Invalid authentication credentials",
-            )
+            raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, detail = "Invalid authentication credentials") from UnslothError("auth_invalid_credentials", "Invalid authentication credentials", status.HTTP_403_FORBIDDEN)
         header = authorization[0] if authorization else ""
         scheme, token = get_authorization_scheme_param(header)
         usable_bearer = bool(scheme.lower() == "bearer" and token)
@@ -211,10 +209,7 @@ def _bind_owner(*, via_api_key: bool = False) -> None:
 def _get_secret_for_subject(subject: str) -> str:
     secret = get_jwt_secret(subject)
     if secret is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired token") from UnslothError("auth_token_expired", "Invalid or expired token", status.HTTP_401_UNAUTHORIZED)
     return secret
 
 
@@ -379,10 +374,7 @@ async def subject_for_header_or_query_token(request: Any, token: Optional[str]) 
     # A blank header is the absent header, so the `?token=` such a caller sends is still owed.
     credentials = await credentials_for_token(request, header_token.strip() or token or None)
     if credentials is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Missing authentication token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Missing authentication token") from UnslothError("auth_token_missing", "Missing authentication token", status.HTTP_401_UNAUTHORIZED)
     return await get_current_subject(credentials)
 
 
@@ -444,10 +436,7 @@ def _admin_credential() -> Tuple[str, Optional[str]]:
     """Resolve the local admin for a keyless caller, without the UI password gate."""
     record = get_user_and_secret(DEFAULT_ADMIN_USERNAME)
     if record is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired token") from UnslothError("auth_token_expired", "Invalid or expired token", status.HTTP_401_UNAUTHORIZED)
     _salt, _pwd_hash, jwt_secret, _must_change_password = record
     return DEFAULT_ADMIN_USERNAME, credential_generation(jwt_secret)
 
@@ -464,10 +453,7 @@ async def _get_current_credential(
         from utils.keyless_api_access import APPROVED_DUMMY_BEARERS
 
         if credentials.credentials not in APPROVED_DUMMY_BEARERS:
-            raise HTTPException(
-                status_code = status.HTTP_401_UNAUTHORIZED,
-                detail = "Invalid authentication credentials",
-            )
+            raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid authentication credentials") from UnslothError("auth_invalid_credentials", "Invalid authentication credentials", status.HTTP_401_UNAUTHORIZED)
         _bind_owner(via_api_key = True)
         return await run_in_threadpool(_admin_credential)
 
@@ -516,32 +502,20 @@ async def _get_current_credential(
 
     subject = _decode_subject_without_verification(token)
     if subject is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid token payload",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid token payload") from UnslothError("auth_token_payload_invalid", "Invalid token payload", status.HTTP_401_UNAUTHORIZED)
 
     record = await run_in_threadpool(get_user_record, subject)
     if record is None or not record.get("is_active", 1):
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired token") from UnslothError("auth_token_expired", "Invalid or expired token", status.HTTP_401_UNAUTHORIZED)
 
     jwt_secret = record["jwt_secret"]
     must_change_password = bool(record["must_change_password"])
     try:
         payload = jwt.decode(token, jwt_secret, algorithms = [ALGORITHM])
     except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired token") from UnslothError("auth_token_expired", "Invalid or expired token", status.HTTP_401_UNAUTHORIZED)
     if payload.get("sub") != subject:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid token payload",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid token payload") from UnslothError("auth_token_payload_invalid", "Invalid token payload", status.HTTP_401_UNAUTHORIZED)
     bind_account(
         AccountContext(
             record["account_id"],

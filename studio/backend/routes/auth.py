@@ -4,6 +4,7 @@
 """Authentication API routes."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from utils.errors import UnslothError
 from fastapi.security import HTTPAuthorizationCredentials
 
 import asyncio
@@ -523,10 +524,7 @@ def desktop_login(payload: DesktopLoginRequest, request: Request) -> Token | Res
     """
     # Shell ownership probes need 401 for malformed secrets even when throttled.
     if not storage.desktop_secret_is_well_formed(payload.secret):
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Desktop authentication failed",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Desktop authentication failed") from UnslothError("auth_desktop_failed", "Desktop authentication failed", status.HTTP_401_UNAUTHORIZED)
 
     key = _desktop_login_key(request)
     blocked_for = _login_blocked(key)
@@ -540,10 +538,7 @@ def desktop_login(payload: DesktopLoginRequest, request: Request) -> Token | Res
     verified = storage.validate_desktop_secret_with_credential(payload.secret)
     if verified is None:
         _record_login_failure(key)
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Desktop authentication failed",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Desktop authentication failed") from UnslothError("auth_desktop_failed", "Desktop authentication failed", status.HTTP_401_UNAUTHORIZED)
     username, jwt_secret = verified
     # Safe to clear the aggregate: the suffixed key belongs to this route alone, so clearing cannot hand out a fresh guessing budget.
     _clear_login_bucket(key)
@@ -588,10 +583,7 @@ def refresh(payload: RefreshTokenRequest) -> Token:
             headers = {"Retry-After": "2"},
         )
     if rotated is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired refresh token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired refresh token") from UnslothError("auth_refresh_token_invalid", "Invalid or expired refresh token", status.HTTP_401_UNAUTHORIZED)
     return Token(
         access_token = create_access_token(
             subject = rotated.username, desktop = rotated.is_desktop, secret = rotated.jwt_secret
@@ -619,29 +611,17 @@ async def set_desktop_initial_password(
     is still in place. Once set, change-password owns every later change.
     """
     if not is_desktop or current_subject != storage.DEFAULT_ADMIN_USERNAME:
-        raise HTTPException(
-            status_code = status.HTTP_403_FORBIDDEN,
-            detail = "This action requires the Unsloth desktop app.",
-        )
+        raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, detail = "This action requires the Unsloth desktop app.") from UnslothError("auth_desktop_app_required", "This action requires the Unsloth desktop app.", status.HTTP_403_FORBIDDEN)
 
     record = storage.get_user_and_secret(current_subject)
     if record is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "User session is invalid",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "User session is invalid") from UnslothError("auth_session_invalid", "User session is invalid", status.HTTP_401_UNAUTHORIZED)
 
     _salt, pwd_hash, _jwt_secret, must_change_password = record
     if not must_change_password:
-        raise HTTPException(
-            status_code = status.HTTP_409_CONFLICT,
-            detail = "A password is already set. Change it instead.",
-        )
+        raise HTTPException(status_code = status.HTTP_409_CONFLICT, detail = "A password is already set. Change it instead.") from UnslothError("auth_password_already_set", "A password is already set. Change it instead.", status.HTTP_409_CONFLICT)
     if any(ch.isspace() for ch in payload.new_password):
-        raise HTTPException(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            detail = "New password cannot contain spaces",
-        )
+        raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "New password cannot contain spaces") from UnslothError("auth_password_has_spaces", "New password cannot contain spaces", status.HTTP_400_BAD_REQUEST)
 
     # Conditional on the credential just read, so a concurrent change is not overwritten.
     new_secret = storage.update_password(
@@ -652,10 +632,7 @@ async def set_desktop_initial_password(
         preserve_desktop_secret = True,
     )
     if new_secret is None:
-        raise HTTPException(
-            status_code = status.HTTP_409_CONFLICT,
-            detail = "The password changed while this request was in flight. Try again.",
-        )
+        raise HTTPException(status_code = status.HTTP_409_CONFLICT, detail = "The password changed while this request was in flight. Try again.") from UnslothError("auth_password_changed_in_flight", "The password changed while this request was in flight. Try again.", status.HTTP_409_CONFLICT)
     try:
         request.app.state.bootstrap_password = None
     except AttributeError:
@@ -678,27 +655,15 @@ _password_change_pool = ThreadPoolExecutor(max_workers = 2, thread_name_prefix =
 def _verify_and_change_password(current_subject: str, payload, is_desktop: bool):
     record = storage.get_user_and_secret(current_subject)
     if record is None:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "User session is invalid",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "User session is invalid") from UnslothError("auth_session_invalid", "User session is invalid", status.HTTP_401_UNAUTHORIZED)
 
     salt, pwd_hash, _jwt_secret, _must_change_password = record
     if not hashing.verify_password(payload.current_password, salt, pwd_hash):
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Current password is incorrect",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Current password is incorrect") from UnslothError("auth_password_incorrect", "Current password is incorrect", status.HTTP_401_UNAUTHORIZED)
     if any(ch.isspace() for ch in payload.new_password):
-        raise HTTPException(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            detail = "New password cannot contain spaces",
-        )
+        raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "New password cannot contain spaces") from UnslothError("auth_password_has_spaces", "New password cannot contain spaces", status.HTTP_400_BAD_REQUEST)
     if payload.current_password == payload.new_password:
-        raise HTTPException(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            detail = "New password must be different from the current password",
-        )
+        raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "New password must be different from the current password") from UnslothError("auth_password_unchanged", "New password must be different from the current password", status.HTTP_400_BAD_REQUEST)
 
     # Single transaction so pre-change refresh tokens cannot survive the password commit;
     # conditional on the hash just verified so a concurrent reset-password is not overwritten.
@@ -731,10 +696,7 @@ async def change_password(
         _password_change_pool, _verify_and_change_password, current_subject, payload, is_desktop
     )
     if new_secret is None:
-        raise HTTPException(
-            status_code = status.HTTP_409_CONFLICT,
-            detail = "The password changed while this request was in flight. Sign in again.",
-        )
+        raise HTTPException(status_code = status.HTTP_409_CONFLICT, detail = "The password changed while this request was in flight. Sign in again.") from UnslothError("auth_password_changed_sign_in", "The password changed while this request was in flight. Sign in again.", status.HTTP_409_CONFLICT)
     if current_subject == storage.DEFAULT_ADMIN_USERNAME:
         try:
             request.app.state.bootstrap_password = None
@@ -789,10 +751,7 @@ async def create_api_key(
     """Create a new API key. The raw key is returned once and cannot be retrieved later."""
     current_subject, generation = credential
     if payload.name == storage.UNSLOTH_START_API_KEY_NAME and not is_desktop:
-        raise HTTPException(
-            status_code = status.HTTP_403_FORBIDDEN,
-            detail = "This key name is reserved for `unsloth start`.",
-        )
+        raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, detail = "This key name is reserved for `unsloth start`.") from UnslothError("auth_key_name_reserved", "This key name is reserved for `unsloth start`.", status.HTTP_403_FORBIDDEN)
     expires_at = None
     if payload.expires_in_days is not None:
         expires_at = (
@@ -819,10 +778,7 @@ async def create_api_key(
             access = payload.access,
         )
     except storage.CredentialRotated:
-        raise HTTPException(
-            status_code = status.HTTP_401_UNAUTHORIZED,
-            detail = "Invalid or expired token",
-        )
+        raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "Invalid or expired token") from UnslothError("auth_token_expired", "Invalid or expired token", status.HTTP_401_UNAUTHORIZED)
     return CreateApiKeyResponse(
         key = raw_key,
         api_key = _row_to_api_key_response(row),
@@ -880,8 +836,5 @@ async def revoke_api_key(
 ) -> dict:
     """Revoke (soft-delete) an API key."""
     if not storage.revoke_api_key(current_subject, key_id, account_id = _key_account_scope()):
-        raise HTTPException(
-            status_code = status.HTTP_404_NOT_FOUND,
-            detail = "API key not found",
-        )
+        raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, detail = "API key not found") from UnslothError("auth_api_key_not_found", "API key not found", status.HTTP_404_NOT_FOUND)
     return {"detail": "API key revoked"}

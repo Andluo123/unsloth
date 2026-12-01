@@ -13,6 +13,7 @@ import time
 import weakref
 from pathlib import Path
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Query, Request
+from utils.api_errors import problem_headers
 from pydantic import BaseModel
 from typing import List, NamedTuple, Optional
 from loggers import get_logger
@@ -1356,7 +1357,7 @@ async def list_local_models(
     if models_root is None:
         raise HTTPException(
             status_code = 403,
-            detail = "Directory not allowed",
+            detail = "Directory not allowed",headers = problem_headers("models_dir_not_allowed")
         )
 
     try:
@@ -1823,7 +1824,7 @@ def _match_browse_child(current: Path, name: str) -> Optional[Path]:
     except PermissionError:
         raise HTTPException(
             status_code = 403,
-            detail = f"Permission denied reading {current.name}",
+            detail = f"Permission denied reading {current.name}",headers = problem_headers("models_permission_denied")
         ) from None
     except OSError as exc:
         logger.warning("browse-folders: could not read %s: %s", current, exc, exc_info = True)
@@ -1875,7 +1876,7 @@ def _resolve_browse_target(path: Optional[str], allowed_roots: list[Path]) -> Pa
             if child is None:
                 raise HTTPException(
                     status_code = 404,
-                    detail = f"Path does not exist: {os.path.basename(requested_path)}",
+                    detail = f"Path does not exist: {os.path.basename(requested_path)}",headers = problem_headers("models_path_missing")
                 )
             try:
                 resolved_child = child.resolve()
@@ -1889,7 +1890,7 @@ def _resolve_browse_target(path: Optional[str], allowed_roots: list[Path]) -> Pa
                 )
                 raise HTTPException(
                     status_code = 400,
-                    detail = "Invalid path",
+                    detail = "Invalid path",headers = problem_headers("models_path_invalid")
                 ) from exc
             if not _is_path_inside_allowlist(resolved_child, resolved_roots):
                 raise HTTPException(
@@ -1902,30 +1903,30 @@ def _resolve_browse_target(path: Optional[str], allowed_roots: list[Path]) -> Pa
             if contains_sensitive_path_component(str(resolved_child)):
                 raise HTTPException(
                     status_code = 403,
-                    detail = "Credential or configuration directories are not browseable.",
+                    detail = "Credential or configuration directories are not browseable.",headers = problem_headers("models_browse_credentials")
                 )
             if is_denied_system_path(str(resolved_child)):
                 raise HTTPException(
                     status_code = 403,
-                    detail = "System directories are not browseable.",
+                    detail = "System directories are not browseable.",headers = problem_headers("models_browse_system")
                 )
             current = resolved_child
 
         if contains_sensitive_path_component(str(current)):
             raise HTTPException(
                 status_code = 403,
-                detail = "Credential or configuration directories are not browseable.",
+                detail = "Credential or configuration directories are not browseable.",headers = problem_headers("models_browse_credentials")
             )
         # Zero-component case: the requested path IS an allowlist root (legacy "/" or a drive root).
         if is_denied_system_path(str(current)):
             raise HTTPException(
                 status_code = 403,
-                detail = "System directories are not browseable.",
+                detail = "System directories are not browseable.",headers = problem_headers("models_browse_system")
             )
         if not current.is_dir():
             raise HTTPException(
                 status_code = 400,
-                detail = f"Not a directory: {os.path.basename(str(current))}",
+                detail = f"Not a directory: {os.path.basename(str(current))}",headers = problem_headers("models_not_a_directory")
             )
         return current
 
@@ -2027,7 +2028,7 @@ def browse_folders(
     except PermissionError:
         raise HTTPException(
             status_code = 403,
-            detail = f"Permission denied reading {os.path.basename(str(target))}",
+            detail = f"Permission denied reading {os.path.basename(str(target))}",headers = problem_headers("models_permission_denied")
         )
     except OSError as exc:
         logger.warning("browse-folders: could not read %s: %s", target, exc, exc_info = True)
@@ -2194,10 +2195,10 @@ def create_browse_folder(
 
     # The picker is the only caller: an API key has no folder dialog to create one from.
     if via_api_key_context():
-        raise HTTPException(status_code = 403, detail = "Folders are created from the Unsloth UI.")
+        raise HTTPException(status_code = 403, detail = "Folders are created from the Unsloth UI.", headers = problem_headers("models_folder_ui_only"))
     name = payload.name
     if not _valid_new_folder_name(name) or contains_sensitive_path_component(name):
-        raise HTTPException(status_code = 400, detail = "That folder name cannot be used.")
+        raise HTTPException(status_code = 400, detail = "That folder name cannot be used.", headers = problem_headers("models_folder_name_invalid"))
     parent, managed, _media, _drives, allowed_roots = _browse_scope(payload.parent)
     target = _resolve_logged_browse_target(parent, allowed_roots)
     created = target / name
@@ -2207,19 +2208,19 @@ def create_browse_folder(
         if inside_studio and not saves_here:
             raise HTTPException(
                 status_code = 403,
-                detail = "Folders cannot be created inside Unsloth's own data folder.",
+                detail = "Folders cannot be created inside Unsloth's own data folder.",headers = problem_headers("models_folder_in_data")
             )
     try:
         os.mkdir(created)
     except FileExistsError:
-        raise HTTPException(status_code = 409, detail = f"{name} already exists.") from None
+        raise HTTPException(status_code = 409, detail = f"{name} already exists.", headers = problem_headers("models_folder_exists")) from None
     except PermissionError:
         raise HTTPException(
-            status_code = 403, detail = f"Permission denied creating a folder in {target.name}"
+            status_code = 403, detail = f"Permission denied creating a folder in {target.name}", headers = problem_headers("models_permission_denied")
         ) from None
     except OSError as exc:
         logger.warning("browse-folders: could not create %s: %s", created, exc)
-        raise HTTPException(status_code = 500, detail = f"Could not create {name}") from exc
+        raise HTTPException(status_code = 500, detail = f"Could not create {name}", headers = problem_headers("models_folder_create_failed")) from exc
     return browse_folders(str(created), name.startswith("."), current_subject, False)
 
 
@@ -2446,7 +2447,7 @@ def _model_config_inspection_target(
             return model_name
         raise HTTPException(
             status_code = 404,
-            detail = "Selected cached model is no longer available.",
+            detail = "Selected cached model is no longer available.",headers = problem_headers("models_cache_gone")
         )
     return snapshot
 
@@ -2849,7 +2850,7 @@ def _scan_model_remote_code_sync(
             if snapshot_repo_id and not _shared_is_valid_repo_id(snapshot_repo_id):
                 raise HTTPException(
                     status_code = 400,
-                    detail = "Invalid model snapshot repository ID.",
+                    detail = "Invalid model snapshot repository ID.",headers = problem_headers("models_snapshot_repo_invalid")
                 )
             if snapshot_repo_id:
                 exact_snapshot_repo_id = snapshot_repo_id
@@ -3563,7 +3564,7 @@ async def delete_finetuned_model(
     if source not in {"training", "exported"}:
         raise HTTPException(
             status_code = 400,
-            detail = "Only trained or exported Unsloth models can be deleted",
+            detail = "Only trained or exported Unsloth models can be deleted",headers = problem_headers("models_delete_scope")
         )
 
     if not model_path or not model_path.strip():
@@ -3595,14 +3596,14 @@ async def delete_finetuned_model(
         if not _is_path_under_lexically(delete_path, allowed_root):
             raise HTTPException(
                 status_code = 400,
-                detail = "Model path is outside Unsloth storage",
+                detail = "Model path is outside Unsloth storage",headers = problem_headers("models_path_outside")
             )
         if export_type == "gguf" and gguf_variant:
             target_path = delete_path.resolve()
             if not _is_path_under(target_path, allowed_root):
                 raise HTTPException(
                     status_code = 400,
-                    detail = "Model path is outside Unsloth storage",
+                    detail = "Model path is outside Unsloth storage",headers = problem_headers("models_path_outside")
                 )
         else:
             target_path = delete_path
@@ -3615,15 +3616,15 @@ async def delete_finetuned_model(
     if should_check_resolved_path and not _is_path_under(target_path, allowed_root):
         raise HTTPException(
             status_code = 400,
-            detail = "Model path is outside Unsloth storage",
+            detail = "Model path is outside Unsloth storage",headers = problem_headers("models_path_outside")
         )
     if target_path == allowed_root:
         raise HTTPException(
             status_code = 400,
-            detail = "Refusing to delete storage root",
+            detail = "Refusing to delete storage root",headers = problem_headers("models_delete_root")
         )
     if not target_path.exists() and not target_path.is_symlink():
-        raise HTTPException(status_code = 404, detail = "Model not found on disk")
+        raise HTTPException(status_code = 404, detail = "Model not found on disk", headers = problem_headers("models_not_on_disk"))
 
     if source == "training":
         try:
@@ -3633,7 +3634,7 @@ async def delete_finetuned_model(
             if training_backend.is_training_active():
                 raise HTTPException(
                     status_code = 409,
-                    detail = "Cannot delete trained models while training is running",
+                    detail = "Cannot delete trained models while training is running",headers = problem_headers("models_delete_training_running")
                 )
             # Diffusion trainer is a separate run on the same root: check it or rmtree may hit its live output
             from core.training.diffusion_training_service import get_diffusion_training_service
@@ -3643,7 +3644,7 @@ async def delete_finetuned_model(
                     status_code = 409,
                     detail = (
                         "Cannot delete trained models while diffusion (Images) training is running"
-                    ),
+                    ),headers = problem_headers("models_delete_training_running")
                 )
         except HTTPException:
             raise
@@ -3663,7 +3664,7 @@ async def delete_finetuned_model(
         if filling and _loaded_model_matches_deleted_path(filling, target_path):
             raise HTTPException(
                 status_code = 409,
-                detail = "Cannot delete a model while it is loading",
+                detail = "Cannot delete a model while it is loading",headers = problem_headers("models_delete_loading")
             )
         for llama_backend in (get_llama_cpp_backend(), *(slot.llama for slot in kept)):
             if (
@@ -3683,11 +3684,11 @@ async def delete_finetuned_model(
                 if llama_backend.is_loaded:
                     raise HTTPException(
                         status_code = 400,
-                        detail = "Unload the model before deleting",
+                        detail = "Unload the model before deleting",headers = problem_headers("models_delete_unload_first")
                     )
                 raise HTTPException(
                     status_code = 409,
-                    detail = "Cannot delete a model while it is loading",
+                    detail = "Cannot delete a model while it is loading",headers = problem_headers("models_delete_loading")
                 )
         # Peek: building an orchestrator to learn there is none reaches get_device() (a torch import).
         from core.inference.orchestrator import peek_inference_backend
@@ -3702,7 +3703,7 @@ async def delete_finetuned_model(
             ):
                 raise HTTPException(
                     status_code = 409,
-                    detail = "Cannot delete a model while it is loading",
+                    detail = "Cannot delete a model while it is loading",headers = problem_headers("models_delete_loading")
                 )
             if inference_backend.active_model_name and _loaded_model_matches_deleted_path(
                 inference_backend.active_model_name,
@@ -3710,7 +3711,7 @@ async def delete_finetuned_model(
             ):
                 raise HTTPException(
                     status_code = 400,
-                    detail = "Unload the model before deleting",
+                    detail = "Unload the model before deleting",headers = problem_headers("models_delete_unload_first")
                 )
     except HTTPException:
         raise
@@ -3740,7 +3741,7 @@ async def delete_finetuned_model(
             if any(h and _loaded_model_matches_deleted_path(str(h), target_path) for h in held):
                 raise HTTPException(
                     status_code = 400,
-                    detail = "Unload the model before deleting",
+                    detail = "Unload the model before deleting",headers = problem_headers("models_delete_unload_first")
                 )
             if any(
                 _loading_model_matches_deleted_path(lid, target_path)
@@ -3748,7 +3749,7 @@ async def delete_finetuned_model(
             ):
                 raise HTTPException(
                     status_code = 409,
-                    detail = "Cannot delete a model while it is loading",
+                    detail = "Cannot delete a model while it is loading",headers = problem_headers("models_delete_loading")
                 )
         except HTTPException:
             raise
@@ -3764,7 +3765,7 @@ async def delete_finetuned_model(
             if not target_path.is_dir():
                 raise HTTPException(
                     status_code = 400,
-                    detail = "GGUF variant deletion requires an export directory",
+                    detail = "GGUF variant deletion requires an export directory",headers = problem_headers("models_gguf_export_dir_missing")
                 )
             deleted_count, deleted_bytes = _delete_gguf_variant_files(
                 target_path,
@@ -3804,7 +3805,7 @@ async def delete_finetuned_model(
         if target_path.exists() or target_path.is_symlink():
             raise HTTPException(
                 status_code = 500,
-                detail = "Deletion incomplete; some files could not be removed",
+                detail = "Deletion incomplete; some files could not be removed",headers = problem_headers("models_delete_incomplete")
             )
 
         _prune_empty_parents(target_path, allowed_root)
@@ -3824,7 +3825,7 @@ async def delete_finetuned_model(
         )
         raise HTTPException(
             status_code = 500,
-            detail = "Failed to delete fine-tuned model",
+            detail = "Failed to delete fine-tuned model",headers = problem_headers("models_delete_failed")
         )
 
 
@@ -4878,7 +4879,7 @@ async def get_gguf_variants(
         logger.error(f"Error listing GGUF variants for '{repo_id}': {e}", exc_info = True)
         raise HTTPException(
             status_code = 500,
-            detail = "Failed to list GGUF variants",
+            detail = "Failed to list GGUF variants",headers = problem_headers("models_gguf_list_failed")
         )
 
 
@@ -5673,7 +5674,7 @@ def _resolve_cached_model_path(repo_id: str, variant: Optional[str]) -> Path:
             if repo_info.repo_id.lower() == repo_id.lower():
                 matching_repos.append(repo_info)
     if not matching_repos:
-        raise HTTPException(status_code = 404, detail = "Model not found in cache")
+        raise HTTPException(status_code = 404, detail = "Model not found in cache", headers = problem_headers("models_cache_not_found"))
 
     if variant:
         from hub.utils.gguf_sources import cached_gguf_sources
@@ -5752,7 +5753,7 @@ def _resolve_cached_model_path(repo_id: str, variant: Optional[str]) -> Path:
     p = Path(target_repo.repo_path)
     if p.exists():
         return p
-    raise HTTPException(status_code = 404, detail = "Cached model path not found")
+    raise HTTPException(status_code = 404, detail = "Cached model path not found", headers = problem_headers("models_cache_path_missing"))
 
 
 def _resolve_cached_path_for_row(repo_id: str, variant: Optional[str]) -> Path:
@@ -5763,16 +5764,16 @@ def _resolve_cached_path_for_row(repo_id: str, variant: Optional[str]) -> Path:
     folder = cached_folder_target(repo_id, variant)
     if folder is None:
         if not _is_valid_repo_id(repo_id):
-            raise HTTPException(status_code = 400, detail = "Invalid repo_id format")
+            raise HTTPException(status_code = 400, detail = "Invalid repo_id format", headers = problem_headers("models_repo_id_invalid"))
         return _resolve_cached_model_path(repo_id, variant)
     umbrella, keys = folder
     if not keys:
-        raise HTTPException(status_code = 404, detail = "Model not found in cache")
+        raise HTTPException(status_code = 404, detail = "Model not found in cache", headers = problem_headers("models_cache_not_found"))
     if variant:
         return _resolve_cached_model_path(umbrella, keys[0])
     path = folder_snapshot_dir(repo_id)
     if path is None:
-        raise HTTPException(status_code = 404, detail = "Cached model path not found")
+        raise HTTPException(status_code = 404, detail = "Cached model path not found", headers = problem_headers("models_cache_path_missing"))
     return path
 
 
@@ -5812,7 +5813,7 @@ async def reveal_cached_model(
         await asyncio.to_thread(reveal_in_file_manager, path)
     except Exception as e:
         logger.error(f"Failed to reveal {path}: {e}")
-        raise HTTPException(status_code = 500, detail = "Failed to open file manager")
+        raise HTTPException(status_code = 500, detail = "Failed to open file manager", headers = problem_headers("models_file_manager_failed"))
     return {"status": "ok", "path": str(path)}
 
 

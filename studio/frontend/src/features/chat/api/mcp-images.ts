@@ -1,5 +1,5 @@
 
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Backend envelope for tool images; validated so text merely mentioning it is not truncated.
@@ -70,7 +70,8 @@ export function isImageToolName(name: unknown, importedFrom?: unknown): boolean 
     (name === "view_image" ||
       name === "computer" ||
       name.startsWith("mcp__") ||
-      (name === translate("chat.read") && importedFrom === "claude"))
+      // The tool a Claude import calls "Read"; mcp-images.test.ts pins it.
+      (name === "Read" && importedFrom === "claude"))
   );
 }
 

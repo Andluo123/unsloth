@@ -40,6 +40,13 @@ const SOURCE_RULES: Array<{ id: string; re: RegExp; why: string }> = [
     why: "CSS value built from a translated string",
   },
   {
+    id: "protocol-compare",
+    // Comparing a value the backend sent, or one stored in settings, against a translated
+    // string: the comparison silently fails in every non-English locale.
+    re: /(?:\bmessage|\bdetail|\bmsg|activePreset|activePresetDefinition\.name|preset\.name|\bbinding\.code|event\.code|\bname)\s*!?===\s*(?:translate|t)\(/g,
+    why: "a protocol or stored value compared against a translated string",
+  },
+  {
     id: "stable-id",
     re: /\bid:\s*(?:translate|t)\(/g,
     why: "ids are looked up verbatim (toasts, notifications, tests)",

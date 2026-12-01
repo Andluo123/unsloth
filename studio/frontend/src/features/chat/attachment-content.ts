@@ -25,6 +25,7 @@ import {
   isToolOnlyAttachmentName,
 } from "./open-document-accept";
 import { readRtfAttachmentContent } from "./rtf";
+import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
 import { translate } from "@/i18n";
 
 export type AttachmentTextLabel =
@@ -568,9 +569,10 @@ function readDocxXmlTargets(
       XML_ATTRIBUTE_RE,
     )) {
       const value = quoted ?? apostrophed ?? "";
-      if (name === translate("settings.data.library.type")) {
+      // DOCX relationship attributes, never localized.
+      if (name === "Type") {
         type = decodeXmlEntities(value);
-      } else if (name === translate("fileViewer.target")) {
+      } else if (name === "Target") {
         target = decodeXmlEntities(value);
       }
     }
@@ -621,7 +623,7 @@ function docxPreviewImages(bytes: Uint8Array): { isImage: (name: string) => bool
       values.set(key!, double ?? single ?? "");
     }
     const type = (values.get("ContentType") ?? "").toLowerCase();
-    if (tag === translate("browser.agentSettings.default")) defaults.set((values.get(translate("browser.agentSettings.default")) ?? "").toLowerCase(), type);
+    if (tag === DEFAULT_PRESET_NAME) defaults.set((values.get(DEFAULT_PRESET_NAME) ?? "").toLowerCase(), type);
     else overrides.set((values.get("PartName") ?? "").replace(/^\//, "").toLowerCase(), type);
   }
   const isImage = (name: string) => {
@@ -1652,8 +1654,8 @@ function docxRelationships(rels: Uint8Array | undefined, base: string): DocxRela
     for (const [, name, double, single] of tag.matchAll(XML_ATTRIBUTE_RE)) {
       const value = decodeXmlEntities(double ?? single ?? "");
       if (name === "Id") id = value;
-      else if (name === translate("fileViewer.target")) target = value;
-      else if (name === translate("settings.data.library.type")) type = value;
+      else if (name === "Target") target = value;
+      else if (name === "Type") type = value;
     }
     if (id && target) list.push({ id, type, path: joinDocxPath(base, target) });
   }

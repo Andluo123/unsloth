@@ -2,7 +2,9 @@
 import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-export const DEFAULT_PRESET_NAME = translate("browser.agentSettings.default");
+// Stored in saved settings and compared by name, so it stays the protocol value the
+// backend wrote. The UI localizes the label at the point it renders it.
+export const DEFAULT_PRESET_NAME = "Default";
 
 export function configKey(value: unknown): string {
   return JSON.stringify(value ?? null);

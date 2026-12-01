@@ -1146,11 +1146,12 @@ export function installPageAgent(): PageAgent {
   };
 
   const key = (target: Element, name: string): boolean => {
-    const codes: Record<string, string> = { " ": translate("browser.space"), Space: translate("browser.space") };
-    const keyName = name === translate("browser.space") ? " " : name;
+    // KeyboardEvent.key/code take W3C names, never localized labels.
+    const codes: Record<string, string> = { " ": "Space", Space: "Space" };
+    const keyName = name === "Space" ? " " : name;
     const init = { key: keyName, code: codes[name] ?? name, bubbles: true, cancelable: true, composed: true };
     const down = target.dispatchEvent(new KeyboardEvent("keydown", init));
-    if (down && keyName === translate("components.enter")) target.dispatchEvent(new KeyboardEvent("keypress", { ...init, charCode: 13, keyCode: 13 }));
+    if (down && keyName === "Enter") target.dispatchEvent(new KeyboardEvent("keypress", { ...init, charCode: 13, keyCode: 13 }));
     target.dispatchEvent(new KeyboardEvent("keyup", init));
     return down;
   };
@@ -1207,7 +1208,7 @@ export function installPageAgent(): PageAgent {
     }
     if (!proceed || acted) return submitted ? { ok: true, note: translate("browser.submittedTheForm") } : { ok: true };
     const tag = target.tagName.toLowerCase();
-    if (name === translate("components.enter")) {
+    if (name === "Enter") {
       const field = target as HTMLInputElement;
       const inputType = tag === "input" ? (field.type || "text").toLowerCase() : "";
       // Only a text field sends its form on Enter, the case the panel gates as a submit.
@@ -1228,23 +1229,23 @@ export function installPageAgent(): PageAgent {
       } else if ((target as HTMLElement).isContentEditable) {
         if (!document.execCommand("insertParagraph")) document.execCommand("insertText", false, "\n");
       }
-    } else if (name === translate("browser.space") && (tag === "button" || (tag === "input" && ["checkbox", "radio"].includes((target as HTMLInputElement).type)))) {
+    } else if (name === "Space" && (tag === "button" || (tag === "input" && ["checkbox", "radio"].includes((target as HTMLInputElement).type)))) {
       (target as HTMLElement).click();
-    } else if ((name === translate("audio.backspace") || name === translate("common.delete")) && (tag === "input" || tag === "textarea")) {
+    } else if ((name === "Backspace" || name === "Delete") && (tag === "input" || tag === "textarea")) {
       const field = target as HTMLInputElement;
       const end = field.selectionEnd ?? field.value.length;
       const start = field.selectionStart ?? end;
       // A selection goes either way; otherwise one character before (Backspace) or after (Delete).
-      const [from, to] = start !== end ? [start, end] : name === translate("audio.backspace") ? [Math.max(0, start - 1), end] : [start, Math.min(field.value.length, end + 1)];
+      const [from, to] = start !== end ? [start, end] : name === "Backspace" ? [Math.max(0, start - 1), end] : [start, Math.min(field.value.length, end + 1)];
       setValue(field, field.value.slice(0, from) + field.value.slice(to));
       field.setSelectionRange?.(from, from);
-    } else if ((name === translate("audio.backspace") || name === translate("common.delete")) && (target as HTMLElement).isContentEditable) {
-      document.execCommand(name === translate("audio.backspace") ? "delete" : "forwardDelete");
+    } else if ((name === "Backspace" || name === "Delete") && (target as HTMLElement).isContentEditable) {
+      document.execCommand(name === "Backspace" ? "delete" : "forwardDelete");
     } else if (CARET_KEYS.has(name) && (tag === "input" || tag === "textarea")) {
       // A synthetic key doesn't move the caret, so move it as the key would on one line.
       const field = target as HTMLInputElement;
       const at = field.selectionStart ?? 0;
-      const to = name === translate("assistantUi.home") ? 0 : name === "End" ? field.value.length : Math.max(0, Math.min(field.value.length, at + (name === "ArrowLeft" ? -1 : 1)));
+      const to = name === "Home" ? 0 : name === "End" ? field.value.length : Math.max(0, Math.min(field.value.length, at + (name === "ArrowLeft" ? -1 : 1)));
       try {
         field.setSelectionRange(to, to);
       } catch {
@@ -1262,9 +1263,9 @@ export function installPageAgent(): PageAgent {
     } else if (!active) {
       const page = scroller();
       const step = window.innerHeight * 0.85;
-      if (name === "PageDown" || name === translate("browser.space")) page.scrollBy(0, step);
+      if (name === "PageDown" || name === "Space") page.scrollBy(0, step);
       else if (name === "PageUp") page.scrollBy(0, -step);
-      else if (name === translate("assistantUi.home")) page.scrollTo(0, 0);
+      else if (name === "Home") page.scrollTo(0, 0);
       else if (name === "End") page.scrollTo(0, page.scrollHeight);
       else if (name === "ArrowDown") page.scrollBy(0, 80);
       else if (name === "ArrowUp") page.scrollBy(0, -80);

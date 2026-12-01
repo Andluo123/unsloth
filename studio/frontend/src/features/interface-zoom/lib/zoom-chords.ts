@@ -35,8 +35,8 @@ export function zoomDirectionForKey(
     return -1;
   if (event.key === "0" || event.code === "Digit0" || event.code === "Numpad0")
     return 0;
-  if (event.code === translate("interfaceZoom.equal")) return 1;
-  if (event.code === translate("interfaceZoom.minus")) return -1;
+  if (event.code === "Equal") return 1;
+  if (event.code === "Minus") return -1;
   return null;
 }
 

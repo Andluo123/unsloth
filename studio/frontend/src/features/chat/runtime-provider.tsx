@@ -866,7 +866,7 @@ class OfficeAttachmentAdapter implements AttachmentAdapter {
       const message = (cause as Error | undefined)?.message;
       const tooLarge = `${label} file is too large: ${file.name}`;
       const error =
-        message === tooLarge || message === translate("fileViewer.fileIsTooLargeToPreview")
+        message === tooLarge || message === "File is too large to preview."
           ? tooLarge
           : `${label} file could not be read: ${file.name}`;
       toast.error(error);

@@ -97,7 +97,7 @@ export function isSurfaceBackgrounded(selector: string): boolean {
 /** Only Escape, function keys, and non-Shift modifier chords; caret keys count as typing. */
 export function typesInTextField(binding: ShortcutBinding): boolean {
   if (binding.mod || binding.ctrl || binding.alt) return false;
-  if (binding.code === translate("components.escape")) return false;
+  if (binding.code === "Escape") return false;
   return !/^F([1-9]|1[0-9]|2[0-4])$/.test(binding.code);
 }
 

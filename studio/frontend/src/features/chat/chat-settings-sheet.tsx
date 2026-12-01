@@ -52,6 +52,7 @@ import {
   useChatSettingsWidth,
 } from "@/hooks/use-chat-settings-width";
 import { useIsCompact } from "@/hooks/use-mobile";
+import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
 import { translate, useT } from "@/i18n";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { toast } from "@/lib/toast";
@@ -737,7 +738,7 @@ export function ChatSettingsPanel({
         return false;
       }
       const samplingChanged =
-        activePresetDefinition.name === translate("browser.agentSettings.default")
+        activePresetDefinition.name === DEFAULT_PRESET_NAME
           ? activePresetSource === "modified" ||
             committedSeed !== (params.seed ?? null)
           : !isSamePresetConfig(
@@ -1005,7 +1006,7 @@ export function ChatSettingsPanel({
       return;
     }
     const fallbackPreset =
-      BUILTIN_PRESETS.find((preset) => preset.name === translate("browser.agentSettings.default")) ?? null;
+      BUILTIN_PRESETS.find((preset) => preset.name === DEFAULT_PRESET_NAME) ?? null;
     const next = customPresets.filter((preset) => preset.name !== name);
     setCustomPresets(next);
     if (activePreset === name) {
@@ -1057,7 +1058,7 @@ export function ChatSettingsPanel({
       }
       return;
     }
-    setActivePreset(translate("browser.agentSettings.default"));
+    setActivePreset(DEFAULT_PRESET_NAME);
     setActivePresetSource("builtin-default");
   }, [
     activePreset,

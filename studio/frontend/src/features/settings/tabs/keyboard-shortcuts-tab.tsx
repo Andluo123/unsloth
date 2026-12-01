@@ -114,7 +114,7 @@ export function KeyboardShortcutsTab() {
       event.stopPropagation();
       // A row that takes bare keys ships Escape as its chord, so there Escape records instead.
       if (
-        event.code === translate("components.escape") &&
+        event.code === "Escape" &&
         !event.metaKey &&
         !event.ctrlKey &&
         !event.altKey &&
@@ -142,7 +142,7 @@ export function KeyboardShortcutsTab() {
       }
       const bare =
         !binding.mod && !binding.ctrl && !binding.alt && !binding.shift;
-      if (bare && (binding.code === translate("audio.backspace") || binding.code === translate("common.delete"))) {
+      if (bare && (binding.code === "Backspace" || binding.code === "Delete")) {
         clearBinding(recording.id, recording.slot);
         setJustRecorded(null);
         setRecording(null);
@@ -177,7 +177,7 @@ export function KeyboardShortcutsTab() {
       event.preventDefault();
       event.stopPropagation();
       // Escape clears the chord, then the mode, never the dialog; decline's bare Escape is found by name.
-      if (binding.code === translate("components.escape") && bare && !binding.shift) {
+      if (binding.code === "Escape" && bare && !binding.shift) {
         if (keystroke) setKeystroke(null);
         else setByKeystroke(false);
         return;

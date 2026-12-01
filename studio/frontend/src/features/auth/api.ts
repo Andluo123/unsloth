@@ -110,8 +110,10 @@ async function isPasswordChangeRequiredResponse(
   if (response.status !== 403) return false;
 
   try {
+    // The backend sends this sentence and the frontend matches it verbatim, so it is a
+    // protocol value: translating it here would stop the forced password change matching.
     const payload = (await response.clone().json()) as { detail?: string };
-    return payload.detail === translate("auth.passwordChangeRequired");
+    return payload.detail === "Password change required";
   } catch {
     return false;
   }

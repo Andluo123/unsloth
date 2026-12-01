@@ -160,6 +160,7 @@ import {
   DEFAULT_ENGINE_LAUNCH_FIELDS,
   type EngineLaunchFields,
 } from "../lib/engine-launch-fields";
+import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
 import { translate } from "@/i18n";
 
 export {
@@ -4680,8 +4681,8 @@ export const useChatRuntimeStore = create<ChatRuntimeStore>((set, get) => ({
   paramsByModel: {},
   rememberParamsPerModel: true,
   customPresets: [],
-  activePreset: translate("browser.agentSettings.default"),
-  activePresetSource: getPresetSource(translate("browser.agentSettings.default")),
+  activePreset: DEFAULT_PRESET_NAME,
+  activePresetSource: getPresetSource(DEFAULT_PRESET_NAME),
   presetEditedKeys: [],
   models: [],
   loras: [],
