@@ -869,12 +869,10 @@ function GpuMemorySettings({
           <InfoHint>
             <div className="flex flex-col gap-1.5">
               <div>
-                <span className="font-medium">Default:</span> Unsloth fits the
-                model and context to your GPUs.
+                {t("model-picker.gpuMemoryDefaultHint")}
               </div>
               <div>
-                <span className="font-medium">Manual:</span> set GPU Layers
-                yourself.
+                {t("model-picker.gpuMemoryManualHint")}
               </div>
             </div>
           </InfoHint>
@@ -925,8 +923,7 @@ function GpuMemorySettings({
             format={(v) => (v < 0 ? t("settings.sandbox.memoryAuto") : undefined)}
             info={
               <>
-                Layers to keep on the GPU (--gpu-layers); the rest run on CPU.
-                Auto sizes the split to fit VRAM.
+                {t("model-picker.gpuLayersHint")}
               </>
             }
           />
@@ -940,8 +937,7 @@ function GpuMemorySettings({
               onChange={(v) => update({ nCpuMoe: v })}
               info={
                 <>
-                  Keep the experts of this many MoE layers on the CPU
-                  (--n-cpu-moe) to save VRAM. 0 keeps every expert on the GPU.
+                  {t("model-picker.cpuMoeLayersHint")}
                 </>
               }
             />
@@ -1258,13 +1254,11 @@ function VisionRow({
   );
 }
 
-const GGUF_REASONING_BUDGET_HINT =
-  "Maximum thinking tokens. Leave blank for unlimited; 0 turns reasoning off.";
+const ggufReasoningBudgetHint = () =>
+  translate("model-picker.maximumThinkingTokensLeaveBlank");
 
-const MLX_REASONING_BUDGET_HINT =
-  "Maximum thinking tokens per reply. Leave blank for unlimited; 0 closes the " +
-  translate("modelPicker.thinkingBlockAsSoonAsIt") +
-  "without a speculative drafter.";
+const mlxReasoningBudgetHint = () =>
+  translate("model-picker.maximumThinkingTokensPerReply");
 
 function ReasoningBudgetRows({
   config,
@@ -1933,7 +1927,7 @@ function MlxAdvancedSettings({
         <ReasoningBudgetRows
           config={config}
           update={update}
-          hint={MLX_REASONING_BUDGET_HINT}
+          hint={mlxReasoningBudgetHint()}
         />
       )}
       {servedByMlx && (
@@ -1967,6 +1961,7 @@ function LoadModeRow({
   config: PerModelConfig;
   update: (patch: Partial<PerModelConfig>) => void;
 }) {
+  const t = useT();
   const adviceId = useId();
   const [modelMemory, setModelMemory] = useState<ModelMemorySettings | null>(
     null,
@@ -1993,11 +1988,7 @@ function LoadModeRow({
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>Mmap/Mlock</span>
           <InfoHint>
-            How the weights are read off disk (--load-mode). Auto is the
-            default and lets Unsloth pick. mmap maps the file, mlock keeps the
-            model in RAM, DirectIO streams it, and None asks for no special
-            mode.
-            Model Memory, in Settings, overrides this when it is on.
+            {t("model-picker.mmapMlockHint")}
           </InfoHint>
         </div>
         <Select
@@ -2238,8 +2229,7 @@ function GgufAdvancedSettings({
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>{t("model-picker.kvCacheDtype")}</span>
           <InfoHint>
-            Lower KV cache precision to save VRAM, at some cost to quality. f16
-            is the default; q8_0 through iq4_nl are quantized.
+            {t("model-picker.kvCacheDtypeHint")}
           </InfoHint>
         </div>
         <Select
@@ -2296,10 +2286,7 @@ function GgufAdvancedSettings({
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS_WRAP}>{t("model-picker.speculativeDecoding")}</span>
           <InfoHint>
-            Faster generation. Auto picks the best strategy for the model and
-            platform, or choose one to force it. DSpark and DFlash download a
-            drafter sidecar (about 11 GB and 1.5 GB) and trade VRAM for speed;
-            MTP and ngram do not change output.
+            {t("model-picker.speculativeDecodingHint")}
           </InfoHint>
         </div>
         <Select
@@ -2469,10 +2456,7 @@ function GgufAdvancedSettings({
             <div className="flex min-w-0 items-center gap-1.5">
               <span className={LABEL_CLASS}>{t("model-picker.microBatchSize")}</span>
               <InfoHint>
-                Physical prompt micro-batch size (--ubatch-size). Leave blank
-                for the default (512, or 1120 on Gemma 4 vision models). Larger
-                values speed up prompt processing but use more VRAM; capped at
-                the batch size.
+                {t("model-picker.ubatchSizeHint")}
               </InfoHint>
             </div>
             <input
@@ -2530,7 +2514,7 @@ function GgufAdvancedSettings({
         <ReasoningBudgetRows
           config={config}
           update={update}
-          hint={GGUF_REASONING_BUDGET_HINT}
+          hint={ggufReasoningBudgetHint()}
         />
       )}
 
@@ -2546,10 +2530,7 @@ function GgufAdvancedSettings({
             <div className="flex min-w-0 items-center gap-1.5">
               <span className={LABEL_CLASS}>{t("modelPicker.checkpoints")}</span>
               <InfoHint>
-                Checkpoints kept per slot (--ctx-checkpoints), which let a
-                sliding-window model rewind instead of re-processing the prompt.
-                Leave blank for the default ({CTX_CHECKPOINTS_LLAMA_DEFAULT}); 0
-                disables them. Each one costs host memory.
+                {t("model-picker.ctxCheckpointsHint", { v0: CTX_CHECKPOINTS_LLAMA_DEFAULT })}
               </InfoHint>
             </div>
             <input
@@ -2584,10 +2565,7 @@ function GgufAdvancedSettings({
             <div className="flex min-w-0 items-center gap-1.5">
               <span className={LABEL_CLASS}>{t("model-picker.cacheRam")}</span>
               <InfoHint>
-                Host memory in MiB for caching prompt state evicted from a slot
-                (--cache-ram), so a returning conversation is not re-processed.
-                Leave blank for the default ({CACHE_RAM_LLAMA_DEFAULT}); 0
-                disables it and -1 lifts the limit.
+                {t("model-picker.cacheRamHint", { v0: CACHE_RAM_LLAMA_DEFAULT })}
               </InfoHint>
             </div>
             <input
@@ -2736,9 +2714,7 @@ function ExtraArgsRow({
           <div className="flex flex-col gap-1.5">
             <div>{t("model-picker.passedStraightToLlamaServerAfter")}</div>
             <div>
-              Quote values with spaces or backslashes. Nothing runs a shell, so
-              $HOME, ; and | are ordinary characters. Flags Unsloth owns, like
-              the model and the port, are refused.
+              {t("model-picker.extraParamsHint")}
             </div>
           </div>
         </InfoHint>
