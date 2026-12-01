@@ -216,22 +216,18 @@ function LanUrlPanel({ status }: { status: LanAccessStatus | null }) {
       {status.publicUrls.length > 0 ? (
         <span className="text-xs text-destructive leading-snug">
           {keylessNote}
-          {status.publicUrls[0]} is a public internet address, so this reaches
-          beyond your local network. Anyone who has the password or an API key
-          can sign in and run code on this machine.
+          {t("settings.anyoneOnThisPublicAddress", { v0: status.publicUrls[0] })}
         </span>
       ) : (
         <span className="text-xs text-muted-foreground leading-snug">
           {keylessNote}
           {status.servesWebUi
-            ? "Anyone on this network who has the password or an API key can sign in and run code on this machine."
+            ? t("settings.anyoneOnThisNetworkCanSignIn")
             : t("settings.thisTextLaunchServesTheApiOnly")}
         </span>
       )}
       <span className="text-xs text-muted-foreground leading-snug">
-        Can't connect from another device? Allow Unsloth through this computer's
-        firewall, and check both devices are on the same network (guest Wi-Fi
-        often keeps devices apart).
+        {t("settings.canTConnectFromAnotherDevice")}
       </span>
     </div>
   );

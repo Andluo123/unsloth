@@ -719,6 +719,12 @@ export const en = {
     thePage: "The page",
   },
   computerUse: {
+    reason: {
+      ownerOnly: "Only the installation owner can use computer use.",
+      notThroughApiKey: "Computer use works only from the Unsloth app, not through an API key.",
+      toolsDisabled: "Tools are disabled on this server, so computer use is off.",
+      networkReachable: "Computer use is off because this Unsloth server can be reached from other machines (a network bind, Remote Access, or a hosted notebook). It works only when Unsloth serves the computer it runs on.",
+    },
     label: "Computer use",
     pill: "Computer",
     turnOff: "Turn off computer use",
@@ -1329,6 +1335,9 @@ export const en = {
     },
   },
   settings: {
+    canTConnectFromAnotherDevice: "Can't connect from another device? Allow Unsloth through this computer's firewall, and check both devices are on the same network (guest Wi-Fi often keeps devices apart).",
+    anyoneOnThisNetworkCanSignIn: "Anyone on this network who has the password or an API key can sign in and run code on this machine.",
+    anyoneOnThisPublicAddress: "{v0} is a public internet address, so this reaches beyond your local network. Anyone who has the password or an API key can sign in and run code on this machine.",
     lanAccessChosen: "Choose",
     memoryPersonalPlaceholder: "e.g. I prefer concise answers with code examples.",
     memoryProjectPlaceholder: "e.g. This project uses FastAPI and pytest.",

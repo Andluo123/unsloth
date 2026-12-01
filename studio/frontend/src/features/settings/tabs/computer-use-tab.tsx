@@ -29,6 +29,7 @@ import {
   unblockComputerUseApp,
   updateComputerUseSettings,
 } from "@/features/computer-use/api";
+import { computerUseReason } from "@/features/computer-use/reason";
 import { refreshComputerUseStatus, useComputerUseStore } from "@/features/computer-use/store";
 import { translate, useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
@@ -160,7 +161,11 @@ export function ComputerUseTab() {
           <SettingsRow
             icon={<HugeiconsIcon icon={Cursor02Icon} strokeWidth={1.75} className={ROW_ICON_CLASS} />}
             label={t("computerUse.settings.anyApp")}
-            description={status.available ? bold(t("computerUse.settings.anyAppDescription")) : status.reason}
+            description={
+              status.available
+                ? bold(t("computerUse.settings.anyAppDescription"))
+                : computerUseReason(status)
+            }
           >
             <Switch
               aria-label={t("computerUse.settings.anyApp")}

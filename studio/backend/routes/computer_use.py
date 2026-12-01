@@ -26,6 +26,8 @@ class ComputerUsePermissions(BaseModel):
 class ComputerUseStatus(BaseModel):
     available: bool
     reason: Optional[str] = None
+    # A stable code for `reason`; absent when the backend only knows the English text.
+    reason_code: Optional[str] = None
     enabled: bool
     coordinates: Literal["auto", "pixels", "grid"]
     platform: str
@@ -67,6 +69,7 @@ def _status() -> ComputerUseStatus:
     return ComputerUseStatus(
         available = reason is None,
         reason = reason,
+        reason_code = getattr(reason, "code", None),
         enabled = current["enabled"],
         coordinates = current["coordinates"],
         platform = backend.name,

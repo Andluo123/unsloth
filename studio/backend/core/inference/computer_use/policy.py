@@ -230,6 +230,21 @@ def coordinate_mode(model: Any, encoder: Optional[str] = None) -> str:
     return "grid"
 
 
+class HostProblem(str):
+    """A computer-use refusal that also carries a stable code.
+
+    It remains a ``str`` so existing callers, logs and tests keep reading the English
+    sentence, while the API can hand the UI a code to localize.
+    """
+
+    __slots__ = ("code",)
+
+    def __new__(cls, text: str, code: str) -> "HostProblem":
+        problem = super().__new__(cls, text)
+        problem.code = code
+        return problem
+
+
 def host_problem() -> Optional[str]:
     from auth.policy import full_access_permitted
     from state.tool_policy import get_tool_policy
@@ -237,16 +252,26 @@ def host_problem() -> Optional[str]:
     from utils.host_policy import serves_this_machine_only
 
     if not full_access_permitted():
-        return "Only the installation owner can use computer use."
+        return HostProblem(
+            "Only the installation owner can use computer use.",
+            "computerUse.ownerOnly",
+        )
     if via_api_key_context():
-        return "Computer use works only from the Unsloth app, not through an API key."
+        return HostProblem(
+            "Computer use works only from the Unsloth app, not through an API key.",
+            "computerUse.notThroughApiKey",
+        )
     if get_tool_policy() is False:
-        return "Tools are disabled on this server, so computer use is off."
+        return HostProblem(
+            "Tools are disabled on this server, so computer use is off.",
+            "computerUse.toolsDisabled",
+        )
     if not serves_this_machine_only():
-        return (
+        return HostProblem(
             "Computer use is off because this Unsloth server can be reached from other machines "
             "(a network bind, Remote Access, or a hosted notebook). It works only when Unsloth "
-            "serves the computer it runs on."
+            "serves the computer it runs on.",
+            "computerUse.networkReachable",
         )
     return None
 

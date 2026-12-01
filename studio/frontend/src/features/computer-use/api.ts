@@ -14,6 +14,8 @@ export type ComputerUsePermission = "screen" | "input";
 export type ComputerUseStatus = {
   available: boolean;
   reason: string | null;
+  /** A stable code for `reason`; absent when the backend only knows the English text. */
+  reasonCode?: string | null;
   enabled: boolean;
   coordinates: ComputerUseCoordinates;
   platform: string;
@@ -36,6 +38,7 @@ function fromApi(body: unknown): ComputerUseStatus {
   return {
     available: raw.available === true,
     reason: typeof raw.reason === "string" ? raw.reason : null,
+    reasonCode: typeof raw.reason_code === "string" ? raw.reason_code : null,
     enabled: raw.enabled === true,
     coordinates: raw.coordinates === "pixels" || raw.coordinates === "grid" ? raw.coordinates : "auto",
     platform: typeof raw.platform === "string" ? raw.platform : "none",
