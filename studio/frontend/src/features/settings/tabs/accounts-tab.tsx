@@ -593,7 +593,7 @@ function OwnerAccountsTab() {
             value={aliasDraft}
             onChange={(event) => setAliasDraft(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === translate("components.enter")) saveSignInName();
+              if (event.key === "Enter") saveSignInName();
             }}
             placeholder="unsloth"
             autoCapitalize="none"

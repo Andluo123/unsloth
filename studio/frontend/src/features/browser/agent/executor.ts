@@ -974,12 +974,12 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
     gates.push(gateElement("select", chosen, here, action.policy, permissions(context)));
   }
   // Enter or Space on a focused button or link is a click on it, so it asks what a click would.
-  const activates = action.op === "press" && (action.key === translate("components.enter") || action.key === translate("browser.space"));
+  const activates = action.op === "press" && (action.key === "Enter" || action.key === translate("browser.space"));
   // The frame would follow a pressed link unchecked.
   if (context.inFile && activates && info.role === "link") return { ok: false, error: "click the link instead of pressing a key on it." };
   if (activates && !TEXT_ROLES.has(info.role)) gates.push(gateElement("click", gated, here, action.policy, permissions(context)));
   // Deleting is editing: a password or card field the agent can't type into it can't empty either.
-  if (action.op === "press" && (action.key === translate("audio.backspace") || action.key === translate("common.delete"))) {
+  if (action.op === "press" && (action.key === "Backspace" || action.key === "Delete")) {
     gates.push(gateElement("type", gated, here, action.policy, permissions(context)));
     // Outside a text field it is an app's delete shortcut, asked like a Delete button.
     if (!TEXT_ROLES.has(info.role)) {
@@ -989,7 +989,7 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
   // Enter in a field sends its form, so it is held to what a submit button would be.
   const submits =
     (action.op === "type" && action.submit) ||
-    (action.op === "press" && action.key === translate("components.enter") && TEXT_ROLES.has(info.role)) ||
+    (action.op === "press" && action.key === "Enter" && TEXT_ROLES.has(info.role)) ||
     ((action.op === "click" || activates) && info.submits);
   // A link the page follows itself (a native view's click, Enter on a link) is gated before it
   // loads; the proxied frame's clicks come back as `navigate` and are gated below.

@@ -195,7 +195,7 @@ export function HubSplitDivider({
     if (next !== null) {
       event.preventDefault();
       onWidthChange(next);
-    } else if (event.key === translate("assistantUi.home")) {
+    } else if (event.key === "Home") {
       event.preventDefault();
       onWidthChange(null);
     }

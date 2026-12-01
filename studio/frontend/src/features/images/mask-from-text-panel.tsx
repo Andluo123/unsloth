@@ -282,7 +282,7 @@ export function MaskFromTextPanel({
           disabled={!ready}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === translate("components.enter")) {
+            if (e.key === "Enter") {
               e.preventDefault();
               void run();
             }

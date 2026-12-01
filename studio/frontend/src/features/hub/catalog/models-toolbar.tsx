@@ -377,9 +377,9 @@ export const ModelsToolbar = memo(function ModelsToolbar({
             }
           }}
           onKeyDown={(event) => {
-            if (event.key === translate("components.enter") && isDiscover) {
+            if (event.key === "Enter" && isDiscover) {
               recordRecentSearch(query);
-            } else if (event.key === translate("components.escape") && showRecentSearches) {
+            } else if (event.key === "Escape" && showRecentSearches) {
               event.currentTarget.blur();
             }
           }}

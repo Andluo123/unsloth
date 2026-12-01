@@ -4487,7 +4487,7 @@ export function ComposerModelPicker({
             onClick={() => pick(row)}
             onKeyDown={(event) => {
               // Enter on a row's own button (eject, star, menu) is that button's.
-              if (event.key === translate("components.enter")) {
+              if (event.key === "Enter") {
                 if (event.target === event.currentTarget) {
                   pick(row);
                 }

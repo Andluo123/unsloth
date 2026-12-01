@@ -867,7 +867,7 @@ export function SettingsDialog() {
                     setOpenedResult(null);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === translate("components.escape") && query) {
+                    if (e.key === "Escape" && query) {
                       e.stopPropagation();
                       clearSearch();
                     }

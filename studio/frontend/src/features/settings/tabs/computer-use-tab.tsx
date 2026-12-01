@@ -285,7 +285,7 @@ export function ComputerUseTab() {
                   placeholder={t("computerUse.settings.appNamePlaceholder")}
                   onChange={(event) => setDraft(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === translate("components.escape")) setDraft(null);
+                    if (event.key === "Escape") setDraft(null);
                   }}
                   className="h-8 flex-1"
                 />

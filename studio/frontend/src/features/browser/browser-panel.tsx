@@ -468,8 +468,8 @@ function TabRenameInput({ tab, title }: { tab: BrowserTab; title: string }) {
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
         event.stopPropagation();
-        if (event.key === translate("components.enter")) finish(event.currentTarget.value);
-        else if (event.key === translate("components.escape")) finish(null);
+        if (event.key === "Enter") finish(event.currentTarget.value);
+        else if (event.key === "Escape") finish(null);
       }}
       // The tab drags and activates on these; the field is for typing and selecting.
       onPointerDown={(event) => event.stopPropagation()}
@@ -697,7 +697,7 @@ function TabStrip({
                   if (event.button === 1) closeTab(tab.id);
                 }}
                 onKeyDown={(event) => {
-                  if (event.key === translate("components.enter") || event.key === " ")
+                  if (event.key === "Enter" || event.key === " ")
                     activateTab(tab.id);
                 }}
                 className={cn(
@@ -851,7 +851,7 @@ function AddressBar({
             }}
             onBlur={() => setEditing(false)}
             onKeyDown={(event) => {
-              if (event.key === translate("components.escape")) {
+              if (event.key === "Escape") {
                 setValue(address);
                 event.currentTarget.blur();
               }

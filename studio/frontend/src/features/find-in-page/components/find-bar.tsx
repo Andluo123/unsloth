@@ -247,7 +247,7 @@ export default function FindBar({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === translate("components.enter")) {
+          if (event.key === "Enter") {
             // An IME candidate commit Enter arrives here too and must not walk.
             if (isImeComposing(event.nativeEvent)) return;
             event.preventDefault();

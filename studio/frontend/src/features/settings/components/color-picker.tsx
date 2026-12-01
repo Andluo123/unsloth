@@ -232,7 +232,7 @@ export function ColorPickerSwatch({
               onChange={(e) => setHexDraft(e.target.value)}
               onBlur={commitHex}
               onKeyDown={(e) => {
-                if (e.key === translate("components.enter")) {
+                if (e.key === "Enter") {
                   commitHex();
                   e.currentTarget.blur();
                 }

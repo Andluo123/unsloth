@@ -636,7 +636,7 @@ const TurnRail: FC<{ viewportRef: RefObject<HTMLElement | null> }> = ({
 
   const onRailKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
-      if (event.key === translate("components.escape")) {
+      if (event.key === "Escape") {
         cancelHide();
         setPreviewOpen(false);
         setActiveMarker(null);

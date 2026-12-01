@@ -293,7 +293,7 @@ export function EditProjectDialog({
                 e.stopPropagation();
                 return;
               }
-              if (e.key === translate("components.enter")) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 // The chord would reach the dialog's handler too and save twice.
                 e.stopPropagation();

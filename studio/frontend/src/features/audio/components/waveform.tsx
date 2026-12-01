@@ -162,7 +162,7 @@ export function Waveform({
         } else if (event.key === "ArrowLeft") {
           event.preventDefault();
           seekTo(position - SEEK_STEP_SECONDS);
-        } else if (event.key === translate("assistantUi.home")) {
+        } else if (event.key === "Home") {
           event.preventDefault();
           seekTo(0);
         }

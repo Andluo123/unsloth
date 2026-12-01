@@ -447,7 +447,7 @@ export function useIntentAwareAutoScroll(): {
           !(
             e.key === "ArrowUp" ||
             e.key === "PageUp" ||
-            e.key === translate("assistantUi.home") ||
+            e.key === "Home" ||
             (e.key === " " && e.shiftKey)
           )
         ) {

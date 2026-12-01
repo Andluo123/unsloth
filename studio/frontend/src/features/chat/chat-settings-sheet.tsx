@@ -1240,7 +1240,7 @@ export function ChatSettingsPanel({
                       onClick={(e) => e.stopPropagation()}
                       onKeyDown={(e) => {
                         if (
-                          e.key === translate("components.enter") &&
+                          e.key === "Enter" &&
                           settingsHydrated &&
                           presetSaveState.canSubmit
                         ) {
@@ -1631,7 +1631,7 @@ export function ChatSettingsPanel({
                   }}
                   onKeyDown={(e) => {
                     // Blur is the only commit, so Enter has to reach it.
-                    if (e.key === translate("components.enter")) e.currentTarget.blur();
+                    if (e.key === "Enter") e.currentTarget.blur();
                   }}
                   placeholder={t("chat.random")}
                   aria-label={t("managedEngines.seed")}

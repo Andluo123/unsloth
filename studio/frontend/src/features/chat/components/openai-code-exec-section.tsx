@@ -422,7 +422,7 @@ export function OpenAICodeExecSection({
                   }}
                   onKeyDown={(e) => {
                     if (!canActivate) return;
-                    if (e.key === translate("components.enter") || e.key === " ") {
+                    if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       void onPick(c.id);
                     }
@@ -492,12 +492,12 @@ export function OpenAICodeExecSection({
             value={createName}
             onChange={(e) => setCreateName(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === translate("components.enter")) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 if (createName.trim() && !creating && hasCredential) {
                   void onCreate();
                 }
-              } else if (e.key === translate("components.escape")) {
+              } else if (e.key === "Escape") {
                 e.preventDefault();
                 setCreateOpen(false);
                 setCreateName("");

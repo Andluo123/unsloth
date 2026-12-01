@@ -113,7 +113,7 @@ export function HubOptionMenu<T extends string>({
       const currentIndex =
         resolvedActiveIndex >= 0 ? resolvedActiveIndex : selectedIndex;
 
-      if (event.key === translate("components.escape")) {
+      if (event.key === "Escape") {
         event.preventDefault();
         closeAndRestoreFocus();
         return;
@@ -136,7 +136,7 @@ export function HubOptionMenu<T extends string>({
         );
         return;
       }
-      if (event.key === translate("assistantUi.home")) {
+      if (event.key === "Home") {
         event.preventDefault();
         setActiveIndex(0);
         return;
@@ -146,7 +146,7 @@ export function HubOptionMenu<T extends string>({
         setActiveIndex(options.length - 1);
         return;
       }
-      if (event.key === translate("components.enter") || event.key === " ") {
+      if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         selectIndex(currentIndex);
       }

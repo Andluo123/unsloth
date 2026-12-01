@@ -478,7 +478,7 @@ function BrowserOverlay(): ReactElement {
     };
   }, []);
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key === translate("components.escape")) {
+    if (event.key === "Escape") {
       // Menus, fields and annotating handle their own Escape first.
       const target = event.target as HTMLElement;
       const typing = target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName);
@@ -2632,11 +2632,11 @@ function ProjectLanding({
                                 event.keyCode === 229
                               )
                                 return;
-                              if (event.key === translate("components.enter")) {
+                              if (event.key === "Enter") {
                                 event.preventDefault();
                                 skipRenameBlurRef.current = true;
                                 void commitRename(item);
-                              } else if (event.key === translate("components.escape")) {
+                              } else if (event.key === "Escape") {
                                 event.preventDefault();
                                 skipRenameBlurRef.current = true;
                                 setRenamingId(null);

@@ -7967,7 +7967,7 @@ export function ImagesPage({
                   aria-label={openImageLabel(t, selected.prompt)}
                   onClick={openViewer}
                   onKeyDown={(event) => {
-                    if (event.key === translate("components.enter") || event.key === " ") {
+                    if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
                       openViewer();
                     }

@@ -310,7 +310,7 @@ function SttModelPicker({
             className="h-8 pl-8 text-sm"
             autoFocus={true}
             onKeyDown={(event) => {
-              if (event.key === translate("components.enter") && items.length > 0) {
+              if (event.key === "Enter" && items.length > 0) {
                 event.preventDefault();
                 void selectModel(items[0]);
               }

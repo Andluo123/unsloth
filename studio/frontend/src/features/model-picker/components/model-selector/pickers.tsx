@@ -412,7 +412,7 @@ function moveFocusForKey(
   } else if (event.key === "ArrowUp") {
     event.preventDefault();
     moveFocus(optionKey, "previous");
-  } else if (event.key === translate("assistantUi.home")) {
+  } else if (event.key === "Home") {
     event.preventDefault();
     moveFocus(optionKey, "first");
   } else if (event.key === "End") {
@@ -8449,11 +8449,11 @@ export function HubModelPicker({
                               setFolderError(null);
                             }}
                             onKeyDown={(e) => {
-                              if (e.key === translate("components.enter")) {
+                              if (e.key === "Enter") {
                                 e.preventDefault();
                                 handleAddFolder();
                               }
-                              if (e.key === translate("components.escape")) {
+                              if (e.key === "Escape") {
                                 e.preventDefault();
                                 e.stopPropagation();
                                 setShowFolderInput(false);

@@ -238,7 +238,7 @@ export function PanelResizeHandle({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     // Keyboard collapse/expand; pointer-up handles the mouse.
-    if (event.key === translate("components.enter") || event.key === " ") {
+    if (event.key === "Enter" || event.key === " ") {
       // preventDefault cancels the native click; arming here would swallow the next AT click.
       event.preventDefault()
       onToggle()
@@ -257,7 +257,7 @@ export function PanelResizeHandle({
       setWidth(width + (event.key === outward ? RESIZE_STEP : -RESIZE_STEP))
       return
     }
-    if (event.key === translate("assistantUi.home")) {
+    if (event.key === "Home") {
       event.preventDefault()
       resetWidth()
     }

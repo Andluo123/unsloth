@@ -555,7 +555,7 @@ export function ProjectFilesPanel({
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === translate("components.escape") && query) {
+              if (event.key === "Escape" && query) {
                 event.preventDefault();
                 setQuery("");
               }

@@ -393,12 +393,12 @@ export function useTextareaSkillMentions({
         );
         return true;
       }
-      if ((event.key === translate("components.enter") && !event.shiftKey) || event.key === "Tab") {
+      if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
         event.preventDefault();
         insert(results[highlighted] ?? results[0]);
         return true;
       }
-      if (event.key === translate("components.escape")) {
+      if (event.key === "Escape") {
         event.preventDefault();
         setRange(null);
         return true;

@@ -721,7 +721,7 @@ function LibraryView({
         if (orderedKeys.length === 0) return;
         event.preventDefault();
         setSelection(new Set(orderedKeys));
-      } else if (event.key === translate("components.escape") && selecting) {
+      } else if (event.key === "Escape" && selecting) {
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         setSelection(new Set());
       }

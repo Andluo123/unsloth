@@ -154,7 +154,7 @@ function SpeakerChip({
           autoFocus={true}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === translate("components.enter")) {
+            if (event.key === "Enter") {
               event.preventDefault();
               save();
             }

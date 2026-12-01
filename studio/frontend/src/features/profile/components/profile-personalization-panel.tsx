@@ -379,7 +379,7 @@ export function ProfilePersonalizationPanel() {
               onChange={(e) => setDraftName(e.target.value)}
               onBlur={saveName}
               onKeyDown={(e) => {
-                if (e.key === translate("components.enter")) {
+                if (e.key === "Enter") {
                   e.preventDefault();
                   e.currentTarget.blur();
                 }
@@ -408,7 +408,7 @@ export function ProfilePersonalizationPanel() {
               onChange={(e) => setDraftNickname(e.target.value)}
               onBlur={saveNickname}
               onKeyDown={(e) => {
-                if (e.key === translate("components.enter")) {
+                if (e.key === "Enter") {
                   e.preventDefault();
                   e.currentTarget.blur();
                 }

@@ -487,7 +487,7 @@ export function ChatSkillsDialog({
                   value={searchQuery}
                   onChange={(event) => setSearchQuery(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === translate("components.escape") && searchQuery) {
+                    if (event.key === "Escape" && searchQuery) {
                       event.stopPropagation();
                       setSearchQuery("");
                     }

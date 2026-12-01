@@ -106,7 +106,7 @@ export function RunSettingsPicker({
     // Window capture runs before Radix's document listener, which then skips the prevented Escape.
     const keepPanel = (event: KeyboardEvent) => {
       if (
-        event.key === translate("components.escape") &&
+        event.key === "Escape" &&
         event.target instanceof Element &&
         event.target.closest("[data-run-settings-name]")
       ) {
@@ -134,10 +134,10 @@ export function RunSettingsPicker({
             onNamingChange({ ...naming, name: event.target.value })
           }
           onKeyDown={(event) => {
-            if (event.key === translate("components.enter")) {
+            if (event.key === "Enter") {
               event.preventDefault();
               onNamingSubmit();
-            } else if (event.key === translate("components.escape")) {
+            } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
               onNamingChange(null);
@@ -230,7 +230,7 @@ export function RunSettingsPicker({
                 if (event.key === "F2") {
                   event.preventDefault();
                   rename(entry.name);
-                } else if (event.key === translate("common.delete")) {
+                } else if (event.key === "Delete") {
                   event.preventDefault();
                   remove(entry.name);
                 }

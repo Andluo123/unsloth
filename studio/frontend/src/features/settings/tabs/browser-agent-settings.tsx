@@ -233,7 +233,7 @@ function PermissionsTable() {
                 setInvalid(false);
               }}
               onKeyDown={(event) => {
-                if (event.key === translate("components.escape")) setDraft(null);
+                if (event.key === "Escape") setDraft(null);
               }}
               className="h-8 flex-1"
             />

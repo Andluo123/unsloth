@@ -199,9 +199,9 @@ export const NumericValueInput = forwardRef<
         setDraft(next);
       }}
       onKeyDown={(e) => {
-        if (e.key === translate("components.enter")) {
+        if (e.key === "Enter") {
           e.currentTarget.blur();
-        } else if (e.key === translate("components.escape")) {
+        } else if (e.key === "Escape") {
           cancelBlurCommitRef.current = true;
           dirtyRef.current = false;
           lastBlurCommittedRef.current = null;

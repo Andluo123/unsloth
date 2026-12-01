@@ -115,7 +115,7 @@ export function StemMixer({
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
       seek(position - SEEK_STEP_SECONDS);
-    } else if (event.key === translate("assistantUi.home")) {
+    } else if (event.key === "Home") {
       event.preventDefault();
       seek(0);
     }

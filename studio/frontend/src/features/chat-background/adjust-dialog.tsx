@@ -234,7 +234,7 @@ export function WallpaperAdjustDialog({
       <DialogContent
         className="sm:max-w-[calc(600px*var(--ui-space-scale,1))] gap-0 p-5"
         onKeyDown={(event) => {
-          if (event.key === translate("components.enter") && (event.metaKey || event.ctrlKey)) {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
             apply();
           }

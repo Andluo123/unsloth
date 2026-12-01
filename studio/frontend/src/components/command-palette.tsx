@@ -274,7 +274,7 @@ function PaletteContent() {
           type="button"
           onClick={close}
           onKeyDown={(e) => {
-            if (e.key === translate("components.enter")) e.stopPropagation();
+            if (e.key === "Enter") e.stopPropagation();
           }}
           className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("common.close")}

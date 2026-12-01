@@ -346,7 +346,7 @@ export function ThreadSidebar({
             {...inputImeHandlers(renameImeRef.current)}
             onKeyDown={(e) => {
               if (imeOwnsInputKeydown(e, renameImeRef.current)) return;
-              if (e.key === translate("components.enter")) void commitRename();
+              if (e.key === "Enter") void commitRename();
             }}
             autoFocus
           />

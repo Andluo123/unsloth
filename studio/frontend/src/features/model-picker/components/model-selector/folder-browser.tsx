@@ -253,7 +253,7 @@ export function FolderBrowser({
       );
       return;
     }
-    if (event.key === translate("components.enter")) {
+    if (event.key === "Enter") {
       event.preventDefault();
       event.stopPropagation();
       if (loading || !current) return;
@@ -266,7 +266,7 @@ export function FolderBrowser({
       }
       return;
     }
-    if (event.key === translate("audio.backspace") && query === "" && data?.parent && !loading) {
+    if (event.key === "Backspace" && query === "" && data?.parent && !loading) {
       event.preventDefault();
       event.stopPropagation();
       navigate(data.parent, showHidden);
@@ -565,7 +565,7 @@ export function FolderBrowser({
                       void createFolder();
                     }}
                     onKeyDown={(event) => {
-                      if (event.key === translate("components.enter")) event.stopPropagation();
+                      if (event.key === "Enter") event.stopPropagation();
                     }}
                   >
                     <HugeiconsIcon

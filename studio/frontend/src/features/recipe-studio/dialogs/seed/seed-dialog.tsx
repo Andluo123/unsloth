@@ -232,7 +232,7 @@ export function GithubRepoSeedForm({
     if ([translate("components.enter"), ",", " "].includes(event.key)) {
       event.preventDefault();
       addRepos(repoDraft);
-    } else if (event.key === translate("audio.backspace") && !repoDraft && repos.length > 0) {
+    } else if (event.key === "Backspace" && !repoDraft && repos.length > 0) {
       event.preventDefault();
       removeRepo(repos.length - 1);
     }

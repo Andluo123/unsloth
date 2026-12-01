@@ -261,7 +261,7 @@ function ImageZoom({ src, alt = "Image preview", children }: ImageZoomProps) {
       return;
     }
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === translate("components.escape")) {
+      if (e.key === "Escape") {
         setIsOpen(false);
       }
     };

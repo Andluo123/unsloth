@@ -112,7 +112,7 @@ function useClickPin(enabled: boolean) {
       setPinned(false);
     };
     const releaseOnEscape = (event: KeyboardEvent) => {
-      if (event.key === translate("components.escape")) setPinned(false);
+      if (event.key === "Escape") setPinned(false);
     };
     document.addEventListener("pointerdown", release, true);
     document.addEventListener("keydown", releaseOnEscape, true);

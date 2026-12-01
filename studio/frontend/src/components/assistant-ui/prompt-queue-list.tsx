@@ -238,13 +238,13 @@ export function PromptQueueList({
                           }
                           if (composingRef.current) {
                             // Candidate-confirming Enter can arrive as non-composing; keep it gated.
-                            if (event.key === translate("components.enter")) {
+                            if (event.key === "Enter") {
                               if (!event.shiftKey) event.preventDefault();
                               return;
                             }
                             setComposing(false);
                           }
-                          if (event.key === translate("components.escape")) {
+                          if (event.key === "Escape") {
                             event.preventDefault();
                             event.stopPropagation();
                             finishEditing();
@@ -321,7 +321,7 @@ export function PromptQueueList({
                       onPointerCancel={cancelDrag}
                       onLostPointerCapture={cancelDrag}
                       onKeyDown={(event) => {
-                        if (event.key === translate("components.escape") && cancelDrag()) {
+                        if (event.key === "Escape" && cancelDrag()) {
                           event.preventDefault();
                           event.stopPropagation();
                           return;

@@ -442,7 +442,7 @@ export function ChatSearchDialog() {
             type="button"
             onClick={close}
             onKeyDown={(e) => {
-              if (e.key === translate("components.enter")) e.stopPropagation();
+              if (e.key === "Enter") e.stopPropagation();
             }}
             className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label={t("common.close")}
@@ -469,7 +469,7 @@ export function ChatSearchDialog() {
               onClick={() => switchTab(entry)}
               // cmdk runs the highlighted row on Enter; a focused tab must only switch.
               onKeyDown={(e) => {
-                if (e.key === translate("components.enter")) e.stopPropagation();
+                if (e.key === "Enter") e.stopPropagation();
               }}
               className={cn(
                 "shrink-0 rounded-full px-3 py-1 text-ui-13 font-medium transition-colors",

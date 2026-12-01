@@ -98,10 +98,10 @@ function DomainList({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === translate("components.enter") || event.key === ",") {
+    if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       addDraft();
-    } else if (event.key === translate("audio.backspace") && !draft && values.length) {
+    } else if (event.key === "Backspace" && !draft && values.length) {
       onChange(values.slice(0, -1));
     }
   };

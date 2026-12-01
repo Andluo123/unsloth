@@ -187,7 +187,7 @@ export function HubSettingsSection() {
                 aria-label={t("settings.general.hub.endpoint")}
                 onChange={(event) => setDraftEndpoint(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === translate("components.enter") && endpointChanged) {
+                  if (event.key === "Enter" && endpointChanged) {
                     saveEndpoint();
                   }
                 }}

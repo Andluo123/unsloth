@@ -179,7 +179,7 @@ export function DimensionSelect({
         onChange={(e) => setDraft(e.target.value.replace(/[^0-9]/g, ""))}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === translate("components.enter")) {
+          if (e.key === "Enter") {
             e.preventDefault();
             commit();
           }

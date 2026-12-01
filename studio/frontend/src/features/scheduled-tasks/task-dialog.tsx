@@ -397,7 +397,7 @@ export function TaskDialog({
           field?.setSelectionRange(field.value.length, field.value.length);
         }}
         onKeyDown={(event) => {
-          if (event.key === translate("components.enter") && (event.metaKey || event.ctrlKey)) {
+          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
             event.preventDefault();
             void save();
           }

@@ -324,7 +324,7 @@ function ManualDatasetOptions({
       : null;
   };
   const blurOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === translate("components.enter")) {
+    if (event.key === "Enter") {
       event.preventDefault();
       event.currentTarget.blur();
     }

@@ -78,17 +78,17 @@ export function imeOwnsInputKeydown(
   ime: InputImeState,
   options?: { modifiedEnterSubmits?: boolean },
 ): boolean {
-  if (event.key === translate("components.enter") && (event.nativeEvent.isComposing || ime.open)) {
+  if (event.key === "Enter" && (event.nativeEvent.isComposing || ime.open)) {
     ime.commitKeydownSeen = true;
   }
   const msSinceCompositionEnd = event.timeStamp - ime.endedAt;
   ime.endedAt = -Infinity;
   // A held candidate Enter repeats past compositionend: same press, never the submit.
-  if (event.key === translate("components.enter") && event.repeat) return true;
+  if (event.key === "Enter" && event.repeat) return true;
   if (event.nativeEvent.isComposing) return true;
   if (event.keyCode !== 229) {
     // Candidate-confirming Enter can arrive as keyCode 13 mid-composition; swallow it once.
-    const confirmsCandidate = ime.open && event.key === translate("components.enter");
+    const confirmsCandidate = ime.open && event.key === "Enter";
     ime.open = false;
     return confirmsCandidate;
   }

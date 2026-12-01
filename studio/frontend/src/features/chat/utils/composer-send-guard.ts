@@ -38,7 +38,7 @@ export function isGuardRetiringKey(event: {
     event.getModifierState?.("AltGraph") === true ||
     (event.ctrlKey && event.altKey === true && event.key.length === 1);
   if (!altGraph && (event.metaKey || event.ctrlKey)) return false;
-  if (event.key === translate("components.enter") || event.key === translate("components.escape") || event.key === "Tab") {
+  if (event.key === "Enter" || event.key === "Escape" || event.key === "Tab") {
     return false;
   }
   return ![translate("app.shift"), translate("computerUse.settings.control"), "Alt", translate("hub.meta"), "CapsLock"].includes(event.key);

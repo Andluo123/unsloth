@@ -76,11 +76,11 @@ export function RecipeStudioHeader({
   function handleWorkflowNameKeyDown(
     event: KeyboardEvent<HTMLInputElement>,
   ): void {
-    if (event.key === translate("components.enter")) {
+    if (event.key === "Enter") {
       closeWorkflowNameEditor();
       return;
     }
-    if (event.key === translate("components.escape")) {
+    if (event.key === "Escape") {
       setEditingWorkflowName(false);
     }
   }

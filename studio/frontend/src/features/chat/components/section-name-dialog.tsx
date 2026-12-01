@@ -95,7 +95,7 @@ function SectionNameForm({
         value={name}
         onChange={(event) => setName(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === translate("components.enter") && !event.nativeEvent.isComposing) {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
             event.preventDefault();
             submit();
           }

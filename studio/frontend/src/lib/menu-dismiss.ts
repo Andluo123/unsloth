@@ -30,7 +30,7 @@ let armedTrigger: HTMLElement | null = null;
 const CLICK_GRACE_MS = 500;
 
 const isActivationKey = (event: KeyboardEvent): boolean =>
-  event.key === " " || event.key === translate("lib.spacebar");
+  event.key === " " || event.key === " ";
 
 const disarmOnKey = (event: KeyboardEvent): void => {
   if (isActivationKey(event)) {

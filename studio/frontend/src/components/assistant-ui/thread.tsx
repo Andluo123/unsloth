@@ -5711,7 +5711,7 @@ const Composer: FC<{
   useEffect(() => {
     const collapseOnEscape = (event: globalThis.KeyboardEvent) => {
       if (
-        event.key === translate("components.escape") &&
+        event.key === "Escape" &&
         !event.isComposing &&
         !mentionOpenRef.current &&
         event.target instanceof Node &&
@@ -6756,7 +6756,7 @@ function useImeComposerInputHandlers({
       }
       if (composingRef.current) {
         // Candidate-confirming Enter can arrive as non-composing; keep it gated.
-        if (e.key === translate("components.enter")) {
+        if (e.key === "Enter") {
           if (!e.shiftKey) {
             e.preventDefault();
           }
@@ -8614,7 +8614,7 @@ const AssistantMessage: FC = () => {
                 if (isModEnter(e)) {
                   handleSave();
                 }
-                if (e.key === translate("components.escape")) {
+                if (e.key === "Escape") {
                   setEditingId(null); // UX: Close editor on Escape
                 }
               }}

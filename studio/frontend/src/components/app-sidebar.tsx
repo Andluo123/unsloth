@@ -7137,7 +7137,7 @@ export function AppSidebar() {
           }}
           onKeyDown={(event) => {
             if (imeOwnsInputKeydown(event, renameImeRef.current)) return;
-            if (event.key === translate("components.enter")) {
+            if (event.key === "Enter") {
               event.preventDefault();
               void commitRename();
             }

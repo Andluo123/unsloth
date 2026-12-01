@@ -106,7 +106,7 @@ export function DictationDictionaryView({ onBack }: { onBack: () => void }) {
             value={newEntry}
             onChange={(e) => setNewEntry(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === translate("components.enter")) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 handleAddEntry();
               }

@@ -121,7 +121,7 @@ export function WaveformRangeSelect({
     edge: RangeEdge,
   ) => {
     if (disabled) return;
-    if (event.key === translate("common.delete") || event.key === translate("audio.backspace")) {
+    if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
       remove(index);
       return;

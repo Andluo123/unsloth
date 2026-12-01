@@ -198,8 +198,8 @@ function RenameField({
       onFocus={(event) => event.currentTarget.select()}
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
-        if (event.key === translate("components.enter")) finish(event.currentTarget.value);
-        else if (event.key === translate("components.escape")) finish(null);
+        if (event.key === "Enter") finish(event.currentTarget.value);
+        else if (event.key === "Escape") finish(null);
       }}
       className="h-[calc(30px*var(--ui-space-scale,1))] w-full border-0 bg-transparent py-0 pl-3 pr-4 text-ui-14p5 font-medium leading-ui-19 tracking-nav text-foreground outline-none"
     />

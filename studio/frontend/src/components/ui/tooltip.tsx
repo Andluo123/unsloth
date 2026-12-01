@@ -172,7 +172,7 @@ function Tooltip({
       setClickOpen(false);
     };
     const releaseOnEscape = (event: KeyboardEvent) => {
-      if (event.key === translate("components.escape")) setClickOpen(false);
+      if (event.key === "Escape") setClickOpen(false);
     };
     const releaseNow = () => setClickOpen(false);
     document.addEventListener("pointerdown", release, true);

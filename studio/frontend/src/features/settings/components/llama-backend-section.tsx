@@ -156,7 +156,7 @@ function LlamaCppPathRow({ onChanged }: { onChanged: () => void }) {
             }
             onChange={(event) => setDraftPath(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === translate("components.enter") && pathDirty && !saving) {
+              if (event.key === "Enter" && pathDirty && !saving) {
                 void save(draftPath.trim() || null);
               }
             }}

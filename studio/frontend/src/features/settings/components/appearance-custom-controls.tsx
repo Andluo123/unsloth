@@ -805,7 +805,7 @@ function SizeInput({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === translate("components.enter")) {
+          if (e.key === "Enter") {
             commit();
             e.currentTarget.blur();
           }

@@ -69,11 +69,11 @@ export function ChipInput({
   }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === translate("components.enter")) {
+    if (event.key === "Enter") {
       event.preventDefault();
       addValue(draft, true);
     }
-    if (event.key === translate("audio.backspace") && !draft && values.length > 0) {
+    if (event.key === "Backspace" && !draft && values.length > 0) {
       onRemove(values.length - 1);
     }
   };

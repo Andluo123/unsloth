@@ -581,7 +581,7 @@ const GgufVariantMenuRow = memo(function GgufVariantMenuRow({
   const handleKeyDown = useCallback<KeyboardEventHandler<HTMLDivElement>>(
     (e) => {
       if (e.target !== e.currentTarget) return;
-      if (e.key === translate("components.enter") || e.key === " ") {
+      if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         selectVariant();
       }

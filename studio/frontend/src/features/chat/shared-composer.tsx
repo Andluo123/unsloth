@@ -1296,7 +1296,7 @@ export function SharedComposer({
   useEffect(() => {
     const collapseOnEscape = (event: globalThis.KeyboardEvent) => {
       if (
-        event.key === translate("components.escape") &&
+        event.key === "Escape" &&
         !event.isComposing &&
         !mentionOpenRef.current &&
         event.target instanceof Node &&
@@ -2460,7 +2460,7 @@ export function SharedComposer({
     // Non-IME key while composingRef is stuck; mirrors the fix in thread.tsx.
     if (composingRef.current) {
       // Candidate-confirming Enter can arrive as non-composing; keep it gated.
-      if (e.key === translate("components.enter")) {
+      if (e.key === "Enter") {
         if (!e.shiftKey) {
           e.preventDefault();
         }

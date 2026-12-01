@@ -183,7 +183,7 @@ export function CategoryDialog({
                 value={conditionDraft}
                 onChange={(event) => setConditionDraft(event.target.value)}
                 onKeyDown={(event) => {
-                  if (event.key === translate("components.enter")) {
+                  if (event.key === "Enter") {
                     event.preventDefault();
                     handleAddCondition();
                   }

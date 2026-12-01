@@ -601,7 +601,7 @@ export function ProjectsPage({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === translate("components.escape") && query) {
+                if (e.key === "Escape" && query) {
                   e.preventDefault();
                   setQuery("");
                 }
@@ -1064,7 +1064,7 @@ export function ProjectsPage({
             value={chatNameDraft}
             onChange={(e) => setChatNameDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === translate("components.enter")) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 void commitChatRename();
               }

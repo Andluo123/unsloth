@@ -205,7 +205,7 @@ export function MediaGenerationPresetControl({
               disabled={saving}
               onChange={(event) => setDraftName(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === translate("components.enter") && canSave) {
+                if (event.key === "Enter" && canSave) {
                   event.preventDefault();
                   save().catch(() => undefined);
                 }

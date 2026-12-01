@@ -275,7 +275,7 @@ export function NewProjectDialog({
                 })
               )
                 return;
-              if (e.key === translate("components.enter")) {
+              if (e.key === "Enter") {
                 e.preventDefault();
                 void commitCreate();
               }

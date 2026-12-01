@@ -21,13 +21,13 @@ export function useTypeToActivate(): void {
       if (
         e.altKey &&
         !altGraph &&
-        !(IS_MAC && (codePointCount(e.key) === 1 || e.key === translate("lib.dead")))
+        !(IS_MAC && (codePointCount(e.key) === 1 || e.key === "Dead"))
       ) {
         return;
       }
       // IME start and dead keys must reach the target so composition begins there.
       const compositionStart =
-        e.keyCode === 229 || e.isComposing || e.key === translate("lib.dead");
+        e.keyCode === 229 || e.isComposing || e.key === "Dead";
       if (
         !compositionStart &&
         (codePointCount(e.key) !== 1 || e.key === " ")
