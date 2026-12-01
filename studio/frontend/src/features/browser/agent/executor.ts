@@ -974,7 +974,7 @@ async function perform(action: BrowserAction, context: Run): Promise<Result> {
     gates.push(gateElement("select", chosen, here, action.policy, permissions(context)));
   }
   // Enter or Space on a focused button or link is a click on it, so it asks what a click would.
-  const activates = action.op === "press" && (action.key === "Enter" || action.key === translate("browser.space"));
+  const activates = action.op === "press" && (action.key === "Enter" || action.key === " ");
   // The frame would follow a pressed link unchecked.
   if (context.inFile && activates && info.role === "link") return { ok: false, error: "click the link instead of pressing a key on it." };
   if (activates && !TEXT_ROLES.has(info.role)) gates.push(gateElement("click", gated, here, action.policy, permissions(context)));

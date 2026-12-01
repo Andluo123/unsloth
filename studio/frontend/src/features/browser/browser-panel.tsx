@@ -1708,7 +1708,7 @@ function BrowserFileToolbar({
   const openInBrowser = () => {
     if (!blob || !tabType) return;
     const url = URL.createObjectURL(new Blob([blob], { type: tabType }));
-    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
+    window.open(url, "_blank", "noopener,noreferrer");
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
   const consoleLabel = t("browser.file.console");
@@ -2269,7 +2269,7 @@ function OpenSplit({ entry, blob }: { entry: FileEntry; blob: Blob | undefined }
   const openInBrowser = () => {
     if (!blob || !tabType) return;
     const url = URL.createObjectURL(new Blob([blob], { type: tabType }));
-    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
+    window.open(url, "_blank", "noopener,noreferrer");
     window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
   const defaultApp = apps?.find((app) => app.default) ?? null;

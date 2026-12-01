@@ -61,7 +61,7 @@ function Logo() {
       />
       <span
         className="text-ui-50 font-semibold leading-none tracking-[-0.02em] text-foreground"
-        style={{ fontFamily: t("tauri.hellixSansSerif") }}
+        style={{ fontFamily: '"Hellix", sans-serif' }}
       >
         unsloth
       </span>
@@ -153,7 +153,7 @@ function NotInstalledContent({
       <div className="mb-10 flex flex-col items-center gap-3">
         <p
           className="text-ui-13 font-semibold tracking-[-0.01em] text-muted-foreground"
-          style={{ fontFamily: t("tauri.hellixSansSerif") }}
+          style={{ fontFamily: '"Hellix", sans-serif' }}
         >
           {t("desktopStartup.installPrompt")}
         </p>

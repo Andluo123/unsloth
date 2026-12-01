@@ -299,7 +299,7 @@ export function GuidedTour({
                     "shadow-[0_30px_120px_rgba(0,0,0,0.35)]",
                   )}
                   style={{
-                    fontFamily: t("tour.figtreeVariableUiSansSerifSans"),
+                    fontFamily: "'Figtree Variable', ui-sans-serif, sans-serif",
                   }}
                 >
                   <div
