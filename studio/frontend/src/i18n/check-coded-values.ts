@@ -60,8 +60,24 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+// The shortcut module builds both the stored chord ("Mod+Shift+KeyO") and the labels shown
+// inside it, so every string here is a key name, never display copy.
+const SHORTCUT_MODULE = /features[\\/]settings[\\/]lib[\\/]keyboard-shortcuts\.ts$/;
+
 for (const file of walk(srcRoot)) {
   const text = readFileSync(file, "utf8");
+  if (SHORTCUT_MODULE.test(file)) {
+    const re = /\btranslate\(/g;
+    let match: RegExpExecArray | null;
+    while ((match = re.exec(text))) {
+      violations.push({
+        file: file.slice(srcRoot.length + 1),
+        line: text.slice(0, match.index).split("\n").length,
+        rule: "shortcut-key-name",
+        text: "key names are chord parts, not display copy",
+      });
+    }
+  }
   for (const rule of SOURCE_RULES) {
     rule.re.lastIndex = 0;
     let match: RegExpExecArray | null;

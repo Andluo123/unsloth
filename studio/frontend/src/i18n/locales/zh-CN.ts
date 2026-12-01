@@ -583,7 +583,7 @@ export const zhCN = {
       showEditor: "保存时显示编辑器",
       cancel: "取消",
       remove: "移除书签",
-      delete: "删除书签",
+      delete: "删除",
       save: "保存",
       saved: "已保存到书签",
       removed: "已移除书签",
@@ -1124,7 +1124,7 @@ export const zhCN = {
       drag: "拖动调整大小",
     },
     aria: {
-      home: "Unsloth 首页",
+      home: "首页",
       closeSidebar: "关闭侧边栏",
       openSidebar: "打开侧边栏",
       resizeSidebar: "调整或折叠侧边栏",
