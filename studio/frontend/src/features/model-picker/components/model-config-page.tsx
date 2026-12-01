@@ -729,13 +729,15 @@ function DiffusionContextNote({
   requested: number | null;
   loadedContext: number | null;
 }) {
+  const t = useT();
   if (loadedContext == null || value !== requested || value === loadedContext) {
     return null;
   }
   return (
     <p className="text-ui-11 text-amber-500">
-      DiffusionGemma did not apply this value. It sized the context to fit
-      memory and is running with {loadedContext.toLocaleString()} tokens.
+      {t("model-picker.diffusionGemmaIgnoredContext", {
+        v0: loadedContext.toLocaleString(),
+      })}
     </p>
   );
 }
@@ -949,8 +951,7 @@ function GpuMemorySettings({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={LABEL_CLASS}>GPUs</span>
             <InfoHint>
-              Unsloth picks GPUs automatically. Checking them here limits it to
-              those.
+              {t("model-picker.unslothPicksGpusAutomatically")}
               {!isDiffusion &&
                 t("modelPicker.theirOrderHereIsTheOrder")}{" "}{t("modelPicker.keepAtLeastOneSelected")}{showSplit &&
                 (splitIsPercent
@@ -1218,15 +1219,10 @@ function AdvancedGroup({
   );
 }
 
-const GGUF_VISION_HINT =
-  translate("modelPicker.loadsTheVisionProjectorSoThe") +
-  translate("modelPicker.freesThatVramForMoreLayers") +
-  "either way.";
+// Resolved per render: a module-level translate() would freeze the first locale seen.
+const ggufVisionHint = () => translate("model-picker.visionHintGguf");
 
-const MLX_VISION_HINT =
-  translate("modelPicker.letsTheModelReadImagesTurning") +
-  translate("modelPicker.memoryTheVisionWeightsHoldText") +
-  "and models that take audio keep it on.";
+const mlxVisionHint = () => translate("model-picker.visionHintMlx");
 
 function VisionRow({
   config,
@@ -1540,12 +1536,7 @@ function MlxSpeculativeRows({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={LABEL_CLASS}>{t("model-picker.draftTokens")}</span>
             <InfoHint>
-              Tokens per draft: up to the drafter's depth (3 for MTP heads),
-              every step drafts exactly this many, even when plain decoding would
-              be faster (a copy of repeated text replaces a draft when it should
-              yield more). Above that depth, or for Ngram, it is a
-              ceiling and Unsloth decodes plainly when drafting would be slower.
-              Leave blank to let Unsloth tune it for this machine.
+              {t("model-picker.draftTokensHint")}
             </InfoHint>
           </div>
           <input
@@ -1662,9 +1653,7 @@ function NpuAdvancedSettings({
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>{t("model-picker.powerMode")}</span>
           <InfoHint>
-            How hard FastFlowLM drives the NPU. Turbo answers fastest and draws
-            the most power, Power saver the least. Default keeps FastFlowLM&apos;s
-            own. Changing it reloads the model.
+            {t("model-picker.npuPowerModeHint")}
           </InfoHint>
         </div>
         <Select
@@ -1847,7 +1836,7 @@ function MlxAdvancedSettings({
         </div>
       )}
       {servedByMlx && (
-        <VisionRow config={config} update={update} hint={MLX_VISION_HINT} />
+        <VisionRow config={config} update={update} hint={mlxVisionHint()} />
       )}
       {servedByMlx && (int8PrefillAvailable || config.mlxInt8Prefill) && (
         <div className={ROW_CLASS}>
@@ -2272,7 +2261,7 @@ function GgufAdvancedSettings({
       />
 
       {!isDiffusion && (
-        <VisionRow config={config} update={update} hint={GGUF_VISION_HINT} />
+        <VisionRow config={config} update={update} hint={ggufVisionHint()} />
       )}
       {!isDiffusion && (
         <EngramTableRow config={config} update={update} source={engramSource} />
@@ -2327,8 +2316,7 @@ function GgufAdvancedSettings({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={LABEL_CLASS}>{t("model-picker.draftTokens")}</span>
             <InfoHint>
-              Max draft tokens per step. Leave blank for the default (2 or 3,
-              depending on the strategy and device).
+              {t("model-picker.maxDraftTokensHint")}
             </InfoHint>
           </div>
           <input
@@ -2410,10 +2398,7 @@ function GgufAdvancedSettings({
           <div className={ROW_CLASS}>
             <div className="flex min-w-0 items-center gap-1.5">
               <span className={LABEL_CLASS}>{t("model-picker.batchSize")}</span>
-              <InfoHint>
-                Logical prompt batch size (--batch-size). Leave blank for the
-                default (2048). The micro-batch below usually matters more.
-              </InfoHint>
+              <InfoHint>{t("model-picker.promptBatchSizeHint")}</InfoHint>
             </div>
             <input
               type="number"
@@ -4589,14 +4574,15 @@ export function ModelConfigPage({
                   <p className="text-ui-11 text-amber-500">
                     {isAppleUnifiedMemory ? (
                       <>
-                        Above Unsloth&apos;s free-memory estimate (
-                        {loadedMaxContextLength.toLocaleString()} tokens). It
-                        may still load, but macOS may have to compress or swap
-                        other apps and generation may slow down.
+                        {t("model-picker.aboveFreeMemoryEstimate", {
+                          v0: loadedMaxContextLength.toLocaleString(),
+                        })}
                       </>
                     ) : (
-                      <>{t("modelPicker.exceedsEstimatedVramCapacity")}{loadedMaxContextLength.toLocaleString()} tokens). The
-                        model may use system RAM.
+                      <>
+                        {t("model-picker.aboveVramEstimate", {
+                          v0: loadedMaxContextLength.toLocaleString(),
+                        })}
                       </>
                     )}
                   </p>
@@ -4879,9 +4865,7 @@ export function ModelConfigPage({
           <AlertDialogHeader>
             <AlertDialogTitle>{t("model-picker.turnOnInt8Prefill")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Long prompts are read faster, but the model&apos;s answers will
-              change and may be less accurate. Some models are affected more
-              than others. You can turn it off at any time.
+              {t("model-picker.int8PrefillConfirmBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -4930,10 +4914,7 @@ export function ModelConfigPage({
           <AlertDialogHeader>
             <AlertDialogTitle>{t("model-picker.turnOnFastVerify")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Speculative decoding runs faster, but the model&apos;s answers will
-              change slightly from plain decoding, the same way on every run. It
-              applies only when a drafter loads, and changing it reloads the
-              model. You can turn it off at any time.
+              {t("model-picker.fastVerifyConfirmBody")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
