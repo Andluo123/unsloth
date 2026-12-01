@@ -385,7 +385,9 @@ export const ModelsToolbar = memo(function ModelsToolbar({
           }}
           placeholder={
             tab === "downloaded"
-              ? `Search on-device ${isDataset ? "datasets" : "models"}`
+              ? isDataset
+                ? t("hub.searchOnDeviceDatasets")
+                : t("hub.searchOnDeviceModels")
               : isDataset
                 ? t("hub.searchDatasets")
                 : t("hub.searchAllModels")

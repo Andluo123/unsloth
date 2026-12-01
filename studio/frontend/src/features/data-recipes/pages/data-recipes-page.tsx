@@ -3,6 +3,7 @@
 
 import { useAppShellReadySignal } from "@/components/app-readiness";
 import { translate, useT } from "@/i18n";
+import type { TranslationKey } from "@/i18n";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -168,7 +169,7 @@ const TEMPLATE_CARDS: TemplateCard[] = [
   {
     title: translate("recipe-studio.githubCrawler"),
     description:
-      "Crawl real GitHub issues and PRs and invert each thread into a {User, Assistant} training pair.",
+      translate("dataRecipes.crawlRealGithubIssuesAndPrsAndInvert"),
     icon: GithubIcon,
     difficulty: "Intermediate",
     learningBadges: ["GitHub", "LLM Text", "Structured LLM"],
@@ -182,7 +183,7 @@ const TEMPLATE_CARDS: TemplateCard[] = [
     learningRecipeId: "github-support-bot",
   },
   {
-    title: "Books & Documents to Text",
+    title: translate("dataRecipes.booksAndDocumentsToText"),
     description:
       translate("dataRecipes.extractEpubMobiPdfWordExcel"),
     icon: BookOpen01Icon,
@@ -270,10 +271,10 @@ function LearningRecipeCards({
               <Badge
                 className="absolute right-3 top-3"
                 variant={
-                  template.difficulty === translate("settings.general.mlWarmup.advanced") ? "secondary" : "outline"
+                  template.difficulty === "Advanced" ? "secondary" : "outline"
                 }
               >
-                {template.difficulty}
+                {translate(`dataRecipes.${template.difficulty.toLowerCase()}` as TranslationKey)}
               </Badge>
               <div className="inline-flex size-10 items-center justify-center rounded-md border border-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-edge-gain,1)),transparent)] bg-background/80">
                 <HugeiconsIcon
