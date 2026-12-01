@@ -102,6 +102,8 @@ const CODE_SHAPES: RegExp[] = [
   /^[a-z][\w-]*(?:\.[a-z][\w-]*){1,}$/,
   /^[a-z-]+!$/,
   /(?:monospace|sans-serif|serif)/,
+  // Model and family names are product names: "FLUX.2 Klein", "Qwen Image Edit".
+  /^(?:FLUX|Qwen|Wan|SDXL|SD15|Chroma|LTX|HiDream|Hunyuan|Llama|Gemma|Mistral|Phi|DeepSeek|Moonshot|Kimi|GLM|InternVL)\b.*[A-Za-z]{2}/,
 ];
 
 function isCodeValue(value: string): boolean {
