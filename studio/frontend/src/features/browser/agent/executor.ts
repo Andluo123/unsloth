@@ -583,7 +583,7 @@ function notifyOffScreenQuestion(chat: string): void {
   const item =
     visibleChatItems(useChatNavigationStore.getState()).find((candidate) => candidate.id === id && candidate.type === type) ?? null;
   toast(translate("browser.agent.waiting", { chat: item?.title || translate("browser.agent.otherChat", undefined, getLocale()) }, getLocale()), {
-    id: translate("browser.browserAgentQuestion2", { v0: chat }),
+    id: `browser-agent-question:${chat}` ,
     action: item ? { label: translate("browser.agent.show", undefined, getLocale()), onClick: () => openChatItemById(item) } : undefined,
   });
 }

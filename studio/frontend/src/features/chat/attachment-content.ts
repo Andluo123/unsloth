@@ -2184,7 +2184,7 @@ function strictDecode(
 
 export function extractHtmlAttachmentText(html: string): string {
   const doc = new DOMParser().parseFromString(html, "text/html");
-  for (const el of doc.querySelectorAll(translate("chat.scriptStyleNoscriptTemplate"))) {
+  for (const el of doc.querySelectorAll("script, style, noscript, template")) {
     el.remove();
   }
   const preformatted: string[] = [];

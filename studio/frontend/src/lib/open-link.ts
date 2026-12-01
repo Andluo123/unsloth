@@ -19,7 +19,7 @@ export function openExternalLink(url: string): void {
       openUrl(url).catch(console.error);
     });
   } else {
-    window.open(url, "_blank", translate("browser.noopenerNoreferrer"));
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 }
 

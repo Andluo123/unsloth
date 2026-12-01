@@ -70,7 +70,7 @@ export function createPickToast({ describe, classNames }: PickToastOptions): Pic
     show: (modelName) => {
       if (live) toast.dismiss(live.id);
       seq += 1;
-      live = { id: translate("lib.diffusionPick2", { v0: seq }), phase: "preparing", progress: null, modelName };
+      live = { id: `diffusion-pick:${seq}`, phase: "preparing", progress: null, modelName };
       render();
       return live.id;
     },

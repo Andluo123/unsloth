@@ -296,7 +296,7 @@ export function installPageAgent(): PageAgent {
     };
     visit(document);
     // A frame's fields (card and code widgets often live in one) can't be read from here: hide it.
-    for (const frame of Array.from(document.querySelectorAll<HTMLElement>(translate("browser.iframeFrame")))) {
+    for (const frame of Array.from(document.querySelectorAll<HTMLElement>("iframe, frame"))) {
       masked.set(frame, frame.getAttribute("style"));
       frame.style.setProperty("visibility", "hidden", "important");
     }
@@ -603,7 +603,7 @@ export function installPageAgent(): PageAgent {
    *  in tree order (form.elements leaves out <input type=image>). */
   const defaultButton = (form: HTMLFormElement | null) =>
     form
-      ? (Array.from(document.querySelectorAll(translate("browser.buttonInput"))).find(
+      ? (Array.from(document.querySelectorAll("button, input")).find(
           (node) => (node as HTMLInputElement).form === form && isSubmitter(node),
         ) as HTMLButtonElement | HTMLInputElement | undefined)
       : undefined;
@@ -655,7 +655,7 @@ export function installPageAgent(): PageAgent {
       host.setAttribute("aria-hidden", "true");
       const root = host.attachShadow({ mode: "closed" });
       const mover = styled(document.createElement("div"), {
-        position: "absolute", left: "0", top: "0", opacity: "0", "will-change": translate("browser.transformOpacity"),
+        position: "absolute", left: "0", top: "0", opacity: "0", "will-change": "transform, opacity",
         transition: "opacity 160ms ease-out",
       });
       const ring = styled(document.createElement("div"), {
@@ -740,7 +740,7 @@ export function installPageAgent(): PageAgent {
         // forced layout a transition reset would need.
         const glide = shown && !still;
         c.mover.style.transition = glide
-          ? translate("browser.transformMsCubicBezier272", { v0: glideMs })
+          ? `transform ${glideMs}ms cubic-bezier(.2,.7,.3,1), opacity 160ms ease-out`
           : "opacity 160ms ease-out";
         c.mover.style.transform = `translate3d(${Math.round(at.x)}px, ${Math.round(at.y)}px, 0)`;
         c.mover.style.opacity = masking ? "0" : "1";

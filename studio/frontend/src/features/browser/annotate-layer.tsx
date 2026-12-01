@@ -34,8 +34,8 @@ import { useBrowserStore } from "./store";
 
 // The blocks a click marks whole. Anything else marks the nearest element that holds text itself.
 const BLOCK =
-  translate("browser.pLiH1H2H3H4");
-const NESTED_BLOCK = translate("browser.ulOlTablePreBlockquoteDiv");
+  "p, li, h1, h2, h3, h4, h5, h6, pre, blockquote, td, th, dt, dd, figcaption, caption, img";
+const NESTED_BLOCK = "ul, ol, table, pre, blockquote, div";
 const MAX_QUOTE_CHARS = 280;
 const PAD = 5;
 const DRAG_THRESHOLD = 4;
