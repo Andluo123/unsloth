@@ -2,12 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { AdvancedGpuSlider } from "./advanced-gpu-slider";
-import { translate, useT } from "@/i18n";
 // eslint-disable-next-line no-restricted-imports -- leaf import; the UI barrels would cycle.
 import { VramBudgetControl } from "@/features/settings/components/vram-budget-control";
-import { ArrowTurnBackwardIcon } from "@hugeicons/core-free-icons";
+import { ArrowTurnBackwardIcon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { InferenceEnginePicker } from "./inference-engines";
+import { engineForModel, ggufOnManagedEngine } from "@/lib/managed-engine";
 import { looksLikeLocalPath } from "@/lib/local-path";
 import { modelDisplayName } from "../model-config/model-identity";
 import {
@@ -77,6 +77,7 @@ import {
   distributeByWeight,
   rebalanceSplit,
 } from "@/features/chat/stores/chat-runtime-store";
+import { useIsAccountOwner } from "@/features/auth";
 import { prepareHfTokenForUse } from "@/features/hf-auth";
 import {
   dropVramBudgetRetry,
@@ -175,6 +176,14 @@ import {
   sanitizeStoredExtraArgs,
 } from "../model-config/llama-extra-args";
 import {
+  attachedLoraAdapters,
+  loraAdapterChoices,
+  loraAdapterLabel,
+  loraAdapterPathPlaceholder,
+  withLoraAdapter,
+  withoutLoraAdapter,
+} from "../model-config/lora-adapter-args";
+import {
   useDefaultChatTemplate,
   useModelMaxPositionEmbeddings,
 } from "../hooks/use-model-defaults";
@@ -257,6 +266,7 @@ import { type EngramTableDetail, formatBytes, listGgufVariants } from "@/feature
 import { isAudioRuntimeGguf } from "../../audio/audio-cpp-catalog";
 import {
   isNpuModelId,
+  isNpuOnnxModel,
   refreshNpuModels,
   useNpuCatalogStore,
   useNpuDisplayName,
@@ -272,7 +282,6 @@ import {
 } from "../sharing";
 import { ChatTemplateEditorDialog } from "./chat-template-editor-dialog";
 import { MemoryEstimateRow } from "./memory-estimate-row";
-import { LoadedPlacementRow } from "./loaded-placement-row";
 import type { ModelPickTarget } from "./model-selector/types";
 import type { ModelConfigFocus } from "../model-config/model-config-handoff";
 import { reconcileTensorSplit } from "@/hooks/gpu-tensor-split";
@@ -295,33 +304,38 @@ const SELECT_TRIGGER_CLASS = `panel-select-trigger grid h-8! min-w-0 grid-cols-[
 const NUMBER_INPUT_CLASS = `panel-field h-8 ${INPUT_WIDTH_CLASS}`;
 const TEXT_INPUT_CLASS = `panel-field h-8 ${INPUT_WIDTH_CLASS} min-w-0`;
 
-// Mirrors the backend's Auto default once GPU-only placement is impossible.
-const AUTO_OFFLOAD_CONTEXT_LENGTH = 8192;
+// Bare number: "auto (2048)" overflows the 84px field.
+function autoFieldProps(served: number | null | undefined) {
+  return served != null
+    ? { placeholder: String(served), title: `Auto: ${served} in use` }
+    : { placeholder: "auto" };
+}
+
 const KV_CACHE_DTYPE_DEFAULT = "f16";
 const MLX_SPECULATIVE_TYPE_LABELS: Record<
   (typeof MLX_SPECULATIVE_TYPES)[number],
   string
 > = {
-  auto: translate("settings.sandbox.memoryAuto"),
+  auto: "Auto",
   mtp: "MTP",
   dflash: "DFlash",
   dspark: "DSpark",
   eagle3: "EAGLE-3",
-  ngram: translate("modelPicker.ngram"),
-  off: translate("chatBackground.materialSolid"),
+  ngram: "Ngram",
+  off: "Off",
 };
 
 const LOAD_MODE_LABELS: Record<(typeof LOAD_MODES)[number], string> = {
-  auto: translate("settings.sandbox.memoryAuto"),
-  none: translate("chatBackground.none"),
+  auto: "Auto",
+  none: "None",
   mmap: "mmap",
   mlock: "mlock",
-  "mmap+mlock": translate("modelPicker.mmapMlock"),
+  "mmap+mlock": "mmap+mlock",
   dio: "DirectIO",
 };
 
 // Mirrors _LOAD_MODE_MLOCK_VALUES | _LOAD_MODE_RESERVING_VALUES in llama_server_args.py.
-const RAM_RESERVING_LOAD_MODES = new Set(["none", "mlock", translate("modelPicker.mmapMlock")]);
+const RAM_RESERVING_LOAD_MODES = new Set(["none", "mlock", "mmap+mlock"]);
 
 /** null when the pick reaches the command line untouched; Keep resident wins outright. */
 function loadModeOverrideNotice(
@@ -332,9 +346,9 @@ function loadModeOverrideNotice(
     return null;
   }
   if (settings.keepResident && !settings.noRamReserve) {
-    return mode === translate("modelPicker.mmapMlock")
+    return mode === "mmap+mlock"
       ? null
-      : translate("modelPicker.thisTextWillBeReplacedByMmap");
+      : "This will be replaced by mmap+mlock: Keep model in GPU memory, in Settings, owns how the weights are held.";
   }
   if (settings.noRamReserve && RAM_RESERVING_LOAD_MODES.has(mode)) {
     return "This will be removed: Don't reserve system RAM, in Settings, chooses the loading policy. Supported Windows builds skip the mapping for a full GPU offload; other placements use the default mmap path.";
@@ -470,21 +484,20 @@ function ChatTemplateSetting({
   onEditTemplate: () => void;
   readOnly?: boolean;
 }) {
-  const t = useT();
   return (
     <div className={ROW_CLASS}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className={LABEL_CLASS}>{t("model-picker.chatTemplate")}</span>
+        <span className={LABEL_CLASS}>Chat Template</span>
         <InfoHint>
           {readOnly
-            ? t("modelPicker.previewTheModelSChatTemplate")
-            : t("modelPicker.replaceTheModelSChatTemplate")}
+            ? "Preview the model's chat template. This backend cannot take a custom one."
+            : "Replace the model's chat template with custom Jinja. Applies on load."}
         </InfoHint>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {readOnly ? null : (
           <span className="text-ui-12 text-muted-foreground">
-            {config.chatTemplateOverride ? t("settings.profile.greetingCustom") : t("browser.agentSettings.default")}
+            {config.chatTemplateOverride ? "Custom" : "Default"}
           </span>
         )}
         <Button
@@ -494,7 +507,7 @@ function ChatTemplateSetting({
           className={`h-8 px-3.5 text-ui-13 ${CONTROL_SURFACE}`}
           onClick={onEditTemplate}
         >
-          {readOnly ? t("scheduledTasks.toast.view") : t("shell.sections.edit")}
+          {readOnly ? "View" : "Edit"}
         </Button>
       </div>
     </div>
@@ -526,8 +539,7 @@ function MaxSeqLengthSetting({
   unknownLabel?: string;
   hint?: string;
 }) {
-  const t = useT();
-  const label = isMlx ? t("context.title") : t("modelPicker.maxSeqLength");
+  const label = isMlx ? "Context" : "Max Seq Length";
   const { draft, sliderProps } = useSliderDraft(
     // Clamped, or the first nudge would jump from the shown number to the bound.
     Math.min(Math.max(value, MAX_SEQ_LENGTH_MIN), max),
@@ -541,12 +553,12 @@ function MaxSeqLengthSetting({
           <span className={LABEL_CLASS}>{label}</span>
           <InfoHint>
             {hint ?? (isMlx
-              ? t("modelPicker.tokensOfContextTheModelIs") +
+              ? "Tokens of context the model is sized for." +
                 (fittedToMemory
-                  ? t("modelPicker.fittedToThisMachineSMemory") +
-                    t("modelPicker.windowSetALengthToAsk")
+                  ? " Fitted to this machine's memory, which is less than the model's own " +
+                    "window. Set a length to ask for a different one."
                   : "")
-              : t("modelPicker.maximumContextWindowInTokensApplies"))}
+              : "Maximum context window in tokens. Applies on load.")}
           </InfoHint>
         </div>
         <NumericValueInput
@@ -591,7 +603,7 @@ function GgufContextLengthSetting({
   stacked = false,
 }: {
   value: number;
-  autoValue: number;
+  autoValue: number | null;
   min: number;
   max: number;
   nativeContextLength: number | null;
@@ -603,7 +615,6 @@ function GgufContextLengthSetting({
   // The narrow Run settings sidebar has no room for the slider beside the label and value.
   stacked?: boolean;
 }) {
-  const t = useT();
   // Auto (0) shows as a full bar; once a number is set, the far right is the real max.
   // Within a step of max counts: Radix rounds from min and may never land on max.
   const isMaxPosition = (v: number) => v > max - CONTEXT_SLIDER_STEP;
@@ -626,8 +637,8 @@ function GgufContextLengthSetting({
       type="button"
       onClick={() => onChange(0)}
       className="inline-flex size-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-      aria-label={t("model-picker.resetContextToAuto")}
-      title={t("model-picker.resetToAuto")}
+      aria-label="Reset context to Auto"
+      title="Reset to Auto"
     >
       <HugeiconsIcon icon={ArrowTurnBackwardIcon} className="size-4" strokeWidth={2} />
     </button>
@@ -635,7 +646,7 @@ function GgufContextLengthSetting({
   const label = (
     // The hint and reset float after the label, so the slider's left gap counts from its text.
     <div className="relative flex shrink-0 items-center">
-      <span className={LABEL_CLASS}>{t("context.title")}</span>
+      <span className={LABEL_CLASS}>Context</span>
       <span className="absolute left-full ml-1.5 flex items-center gap-1">
         <InfoHint>
           The model&apos;s context window. Auto (a full bar) picks one that
@@ -643,13 +654,13 @@ function GgufContextLengthSetting({
           number requests an exact context window, up to{" "}
           {max.toLocaleString()} tokens; larger ones use more memory.
           {isAuto && activeLoadedContext != null
-            ? t("modelPicker.autoCurrentlySelectedTokens2", { v0: String(activeLoadedContext.toLocaleString()) })
+            ? ` Auto currently selected ${activeLoadedContext.toLocaleString()} tokens.`
             : ""}
           {isAuto && refitsLoadedContext != null
             ? ` The loaded ${refitsLoadedContext.toLocaleString()} tokens were fitted to other settings; Auto fits again on load.`
             : ""}
           {nativeContextLength != null
-            ? t("modelPicker.thisTextModelSNativeContextIs2", { v0: String(nativeContextLength.toLocaleString()) })
+            ? ` This model's native context is ${nativeContextLength.toLocaleString()} tokens.`
             : ""}
         </InfoHint>
         {stacked ? null : reset}
@@ -670,13 +681,13 @@ function GgufContextLengthSetting({
           keyed.current = false;
         }}
         className={stacked ? undefined : "ml-12 mr-7 min-w-0 flex-1"}
-        aria-label={t("context.title")}
+        aria-label="Context"
         thumbValueText={(v) =>
           !(isMaxPosition(v) && value === 0)
             ? `${(isMaxPosition(v) ? max : v).toLocaleString()} tokens`
-            : activeLoadedContext != null
-              ? t("modelPicker.autoCurrentlyTokens2", { v0: String(autoValue.toLocaleString()) })
-              : t("settings.sandbox.memoryAuto")
+            : activeLoadedContext != null && autoValue != null
+              ? `Auto, currently ${autoValue.toLocaleString()} tokens`
+              : "Auto"
         }
       />
     ) : null;
@@ -685,13 +696,15 @@ function GgufContextLengthSetting({
       {stacked ? reset : null}
       <NumericValueInput
         ref={inputRef}
-        value={isAuto ? autoValue : shown}
+        value={isAuto ? (autoValue ?? 0) : shown}
         min={min}
         max={max}
         step={1}
         onChange={onChange}
-        displayValue={isAuto ? t("settings.sandbox.memoryAuto") : undefined}
-        ariaLabel={t("context.title")}
+        displayValue={isAuto ? "Auto" : undefined}
+        emptyOnFocus={isAuto && autoValue == null}
+        placeholder={isAuto ? "Auto" : undefined}
+        ariaLabel="Context"
         className={NUMBER_INPUT_CLASS}
         fixedWidth={true}
         size={8}
@@ -729,15 +742,13 @@ function DiffusionContextNote({
   requested: number | null;
   loadedContext: number | null;
 }) {
-  const t = useT();
   if (loadedContext == null || value !== requested || value === loadedContext) {
     return null;
   }
   return (
     <p className="text-ui-11 text-amber-500">
-      {t("model-picker.diffusionGemmaIgnoredContext", {
-        v0: loadedContext.toLocaleString(),
-      })}
+      DiffusionGemma did not apply this value. It sized the context to fit
+      memory and is running with {loadedContext.toLocaleString()} tokens.
     </p>
   );
 }
@@ -771,7 +782,6 @@ function GpuMemorySettings({
   gpuLayersInputRef?: Ref<NumericValueInputHandle>;
   moeLayersInputRef?: Ref<NumericValueInputHandle>;
 }) {
-  const t = useT();
   const mode = config.gpuMemoryMode ?? "auto";
   const isManual = mode === "manual";
   const gpuLayers = config.gpuLayers ?? GPU_LAYERS_AUTO;
@@ -867,14 +877,16 @@ function GpuMemorySettings({
     <>
       <div className={isDiffusion ? "hidden" : ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.gpuMemory")}</span>
+          <span className={LABEL_CLASS}>GPU Memory</span>
           <InfoHint>
             <div className="flex flex-col gap-1.5">
               <div>
-                {t("model-picker.gpuMemoryDefaultHint")}
+                <span className="font-medium">Default:</span> Unsloth fits the
+                model and context to your GPUs.
               </div>
               <div>
-                {t("model-picker.gpuMemoryManualHint")}
+                <span className="font-medium">Manual:</span> set GPU Layers
+                yourself.
               </div>
             </div>
           </InfoHint>
@@ -905,8 +917,8 @@ function GpuMemorySettings({
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="menu-soft-surface ring-0 border-0 rounded-lg">
-            <SelectItem value="auto">{t("browser.agentSettings.default")}</SelectItem>
-            <SelectItem value="manual">{t("settings.debugging.modeManual")}</SelectItem>
+            <SelectItem value="auto">Default</SelectItem>
+            <SelectItem value="manual">Manual</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -916,22 +928,23 @@ function GpuMemorySettings({
       {!isDiffusion && isManual && (
         <>
           <AdvancedGpuSlider
-            label={t("model-picker.gpuLayers")}
+            label="GPU Layers"
             inputRef={gpuLayersInputRef}
             value={Math.max(GPU_LAYERS_AUTO, Math.min(gpuLayers, gpuLayersMax))}
             min={GPU_LAYERS_AUTO}
             max={gpuLayersMax}
             onChange={(v) => update(gpuLayersPatch(v))}
-            format={(v) => (v < 0 ? t("settings.sandbox.memoryAuto") : undefined)}
+            format={(v) => (v < 0 ? "Auto" : undefined)}
             info={
               <>
-                {t("model-picker.gpuLayersHint")}
+                Layers to keep on the GPU (--gpu-layers); the rest run on CPU.
+                Auto sizes the split to fit VRAM.
               </>
             }
           />
           {showMoeSlider && (
             <AdvancedGpuSlider
-              label={t("model-picker.moeLayersOnCpu")}
+              label="MoE Layers on CPU"
               inputRef={moeLayersInputRef}
               value={Math.min(nCpuMoe, moeLayersMax)}
               min={0}
@@ -939,7 +952,8 @@ function GpuMemorySettings({
               onChange={(v) => update({ nCpuMoe: v })}
               info={
                 <>
-                  {t("model-picker.cpuMoeLayersHint")}
+                  Keep the experts of this many MoE layers on the CPU
+                  (--n-cpu-moe) to save VRAM. 0 keeps every expert on the GPU.
                 </>
               }
             />
@@ -951,19 +965,24 @@ function GpuMemorySettings({
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={LABEL_CLASS}>GPUs</span>
             <InfoHint>
-              {t("model-picker.unslothPicksGpusAutomatically")}
+              Unsloth picks GPUs automatically. Checking them here limits it to
+              those.
               {!isDiffusion &&
-                t("modelPicker.theirOrderHereIsTheOrder")}{" "}{t("modelPicker.keepAtLeastOneSelected")}{showSplit &&
+                " Their order here is the order the model gets them."}{" "}
+              Keep at least one selected.
+              {showSplit &&
                 (splitIsPercent
-                  ? t("modelPicker.theNumberBesideEachIsIts")
-                  : t("modelPicker.theNumbersSetTheRelativeLayer"))}
+                  ? " The number beside each is its share of every layer, in percent (--tensor-split)."
+                  : " The numbers set the relative layer split (--tensor-split). Estimated Memory Usage shows the resulting placement when available.")}
             </InfoHint>
             {showSplit && splitIsCustom && (
               <button
                 type="button"
                 className="ml-auto shrink-0 rounded px-1 text-ui-12 text-muted-foreground hover:text-foreground"
                 onClick={() => update({ tensorSplit: null })}
-              >{t("modelPicker.resetSplit")}</button>
+              >
+                Reset split
+              </button>
             )}
           </div>
           <div className="flex flex-col gap-2">
@@ -995,8 +1014,8 @@ function GpuMemorySettings({
                       derived={!splitIsCustom}
                       ariaLabel={
                         splitIsPercent
-                          ? t("modelPicker.shareOfEachLayerOnGpu2", { v0: d.index })
-                          : t("modelPicker.layerSplitWeightForGpu2", { v0: d.index })
+                          ? `Share of each layer on GPU ${d.index}, percent`
+                          : `Layer split weight for GPU ${d.index}`
                       }
                       className="panel-field h-7 w-[calc(52px*var(--ui-space-scale,1))] shrink-0"
                       fixedWidth={true}
@@ -1053,13 +1072,13 @@ const MLX_OFFLOAD_SLIDERS = [
   {
     part: "experts",
     key: "mlxExpertOffload",
-    label: translate("modelPicker.expertsOnDisk"),
+    label: "Experts on Disk",
     hint: "Share of the MoE experts read from disk as they are needed instead of held in memory. Saves memory but slows generation a lot. 0% keeps every expert in memory; Auto leaves it to Unsloth.",
   },
   {
     part: "ple",
     key: "mlxPleOffload",
-    label: translate("modelPicker.pleOnDisk2"),
+    label: "PLE on Disk",
     hint: "Share of the per-layer embedding tables read from disk instead of held in memory. Saves memory at a small cost to generation speed. 0% keeps them all in memory; Auto leaves it to Unsloth.",
   },
 ] as const satisfies readonly {
@@ -1082,7 +1101,6 @@ function MlxOffloadSettings({
   decided: Record<MlxOffloadablePart, number | null> | null;
   notes: Record<MlxOffloadablePart, string | null>;
 }) {
-  const t = useT();
   const sliders = MLX_OFFLOAD_SLIDERS.filter(
     ({ part, key }) => offloadable.includes(part) || config[key] != null,
   );
@@ -1093,7 +1111,7 @@ function MlxOffloadSettings({
     <>
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.diskOffload")}</span>
+          <span className={LABEL_CLASS}>Disk Offload</span>
           <InfoHint>
             <div className="flex flex-col gap-1.5">
               <div>
@@ -1129,8 +1147,10 @@ function MlxOffloadSettings({
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="menu-soft-surface ring-0 border-0 rounded-lg">
-            <SelectItem value="auto">{t("browser.agentSettings.default")}</SelectItem>
-            <SelectItem value="manual" disabled={!isManual && !decided}>{t("settings.debugging.modeManual")}</SelectItem>
+            <SelectItem value="auto">Default</SelectItem>
+            <SelectItem value="manual" disabled={!isManual && !decided}>
+              Manual
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -1144,7 +1164,7 @@ function MlxOffloadSettings({
             max={100}
             step={5}
             onChange={(v) => update({ [key]: mlxOffloadFromSlider(v) })}
-            format={(v) => (v < 0 ? t("settings.sandbox.memoryAuto") : `${v}%`)}
+            format={(v) => (v < 0 ? "Auto" : `${v}%`)}
             info={hint}
           />
         ))}
@@ -1164,18 +1184,22 @@ function AdvancedSettingsToggle({
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
 }) {
-  const t = useT();
   return (
     <div className={ROW_CLASS}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-muted-foreground">{t("model-picker.advancedSettings")}</span>
-        <InfoHint>{t("model-picker.extraOptionsForHowTheModel")}</InfoHint>
+        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-muted-foreground">
+          Advanced settings
+        </span>
+        <InfoHint>
+          Extra options for how the model loads. Unsloth already picks the best
+          settings for your device, so most setups don't need these.
+        </InfoHint>
       </div>
       <Switch
         className="shrink-0"
         checked={checked}
         onCheckedChange={onCheckedChange}
-        aria-label={t("model-picker.showAdvancedSettings")}
+        aria-label="Show advanced settings"
       />
     </div>
   );
@@ -1219,10 +1243,15 @@ function AdvancedGroup({
   );
 }
 
-// Resolved per render: a module-level translate() would freeze the first locale seen.
-const ggufVisionHint = () => translate("model-picker.visionHintGguf");
+const GGUF_VISION_HINT =
+  "Loads the vision projector so the model can read images. Turning it off " +
+  "frees that VRAM for more layers on the GPU. Text generation is unaffected " +
+  "either way.";
 
-const mlxVisionHint = () => translate("model-picker.visionHintMlx");
+const MLX_VISION_HINT =
+  "Lets the model read images. Turning it off stops image input and frees the " +
+  "memory the vision weights hold. Text generation works either way. Adapters " +
+  "and models that take audio keep it on.";
 
 function VisionRow({
   config,
@@ -1233,16 +1262,15 @@ function VisionRow({
   update: (patch: Partial<PerModelConfig>) => void;
   hint: string;
 }) {
-  const t = useT();
   return (
     <div className={ROW_CLASS}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className={LABEL_CLASS}>{t("assistantUi.vision")}</span>
+        <span className={LABEL_CLASS}>Vision</span>
         <InfoHint>{hint}</InfoHint>
       </div>
       <Switch
         className="shrink-0"
-        aria-label={t("assistantUi.vision")}
+        aria-label="Vision"
         checked={!config.disableVision}
         onCheckedChange={(checked) => update({ disableVision: !checked })}
       />
@@ -1250,11 +1278,13 @@ function VisionRow({
   );
 }
 
-const ggufReasoningBudgetHint = () =>
-  translate("model-picker.maximumThinkingTokensLeaveBlank");
+const GGUF_REASONING_BUDGET_HINT =
+  "Maximum thinking tokens. Leave blank for unlimited; 0 turns reasoning off.";
 
-const mlxReasoningBudgetHint = () =>
-  translate("model-picker.maximumThinkingTokensPerReply");
+const MLX_REASONING_BUDGET_HINT =
+  "Maximum thinking tokens per reply. Leave blank for unlimited; 0 closes the " +
+  "thinking block as soon as it opens. While a budget is set, replies decode " +
+  "without a speculative drafter.";
 
 function ReasoningBudgetRows({
   config,
@@ -1265,12 +1295,11 @@ function ReasoningBudgetRows({
   update: (patch: Partial<PerModelConfig>) => void;
   hint: string;
 }) {
-  const t = useT();
   return (
     <>
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.reasoningBudget")}</span>
+          <span className={LABEL_CLASS}>Reasoning Budget</span>
           <InfoHint>{hint}</InfoHint>
         </div>
         {/* Blank, not -1: a literal -1 made the next digit typed read -15 and clamp back. */}
@@ -1294,26 +1323,29 @@ function ReasoningBudgetRows({
               });
             }
           }}
-          aria-label={t("model-picker.reasoningBudget")}
+          aria-label="Reasoning Budget"
           className={NUMBER_INPUT_CLASS}
         />
       </div>
 
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS_WRAP}>{t("model-picker.reasoningBudgetMessage")}</span>
-          <InfoHint>{t("model-picker.optionalTextAddedBeforeTheEnd")}</InfoHint>
+          <span className={LABEL_CLASS_WRAP}>Reasoning Budget Message</span>
+          <InfoHint>
+            Optional text added before the end-of-thinking tag when the budget
+            runs out.
+          </InfoHint>
         </div>
         <input
           type="text"
           value={config.reasoningBudgetMessage}
-          placeholder={t("chatBackground.none")}
+          placeholder="None"
           onChange={(event) => {
             if (isReasoningBudgetMessageValid(event.target.value)) {
               update({ reasoningBudgetMessage: event.target.value });
             }
           }}
-          aria-label={t("model-picker.reasoningBudgetMessage")}
+          aria-label="Reasoning Budget Message"
           className={TEXT_INPUT_CLASS}
         />
       </div>
@@ -1323,18 +1355,18 @@ function ReasoningBudgetRows({
 
 const MLX_BATCH_HINT =
   "Most prompt tokens one prefill step reads across replies started together. " +
-  translate("modelPicker.leaveBlankToReadEveryWaiting") +
+  "Leave blank to read every waiting reply at once. Lower values hold less " +
   "memory at once; below the micro-batch size, replies are read one at a time.";
 
 const MLX_CACHE_RAM_HINT =
-  translate("modelPicker.memoryInMibKeptForReusing") +
-  translate("modelPicker.isNotReadAgainLeaveBlank") +
+  "Memory in MiB kept for reusing earlier prompts, so a returning conversation " +
+  "is not read again. Leave blank for the default (15% of the memory the GPU may " +
   "use); 0 turns it off. It comes out of the memory the model and its context can use.";
 
 const MLX_MICRO_BATCH_HINT =
-  translate("modelPicker.promptTokensEachPrefillStepReads") +
+  "Prompt tokens each prefill step reads. Leave blank for the default (2048). " +
   "Larger values read long prompts faster but use more memory; when experts " +
-  translate("modelPicker.areReadFromDiskUnslothS");
+  "are read from disk, Unsloth's own step is the most it uses.";
 
 /** A blank-means-default count, clamped to the batch bounds llama.cpp and MLX share. */
 function BatchCountRow({
@@ -1386,12 +1418,12 @@ function BatchCountRow({
 }
 
 const GGUF_PARALLEL_HINT =
-  translate("modelPicker.decodeSlotsParallelForConcurrentRequests") +
-  translate("modelPicker.defaultTextMoreSlotsShareTheContext");
+  "Decode slots (--parallel) for concurrent requests. Leave blank for the server " +
+  "default. More slots share the context pool and use more VRAM.";
 
 const MLX_PARALLEL_HINT =
-  translate("modelPicker.chatRepliesThisModelDecodesAt") +
-  translate("modelPicker.defaultTextRepliesSharingADecodeFinish") +
+  "Chat replies this model decodes at once (--parallel). Leave blank for the " +
+  "default. Replies sharing a decode finish sooner together, but each one holds " +
   "its own context in memory for as long as it runs, and nothing reduces the " +
   "number to fit — raise it only if the memory is there.";
 
@@ -1400,13 +1432,14 @@ function ParallelSlotsRow({
   update,
   hint,
   focusOnMount = false,
+  served = null,
 }: {
   config: PerModelConfig;
   update: (patch: Partial<PerModelConfig>) => void;
   hint: string;
   focusOnMount?: boolean;
+  served?: number | null;
 }) {
-  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!focusOnMount) {
@@ -1422,7 +1455,7 @@ function ParallelSlotsRow({
   return (
     <div className={ROW_CLASS}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className={LABEL_CLASS}>{t("model-picker.parallelSlots")}</span>
+        <span className={LABEL_CLASS}>Parallel Slots</span>
         <InfoHint>{hint}</InfoHint>
       </div>
       <input
@@ -1432,7 +1465,7 @@ function ParallelSlotsRow({
         max={N_PARALLEL_MAX}
         step={1}
         value={config.nParallel ?? ""}
-        placeholder="auto"
+        {...autoFieldProps(served)}
         onChange={(event) => {
           const raw = event.target.value;
           if (raw === "") {
@@ -1449,7 +1482,7 @@ function ParallelSlotsRow({
             });
           }
         }}
-        aria-label={t("model-picker.parallelDecodeSlots")}
+        aria-label="Parallel decode slots"
         className={NUMBER_INPUT_CLASS}
       />
     </div>
@@ -1472,7 +1505,6 @@ function MlxSpeculativeRows({
   fastVerifyAvailable: boolean;
   onFastVerifyChange: (checked: boolean) => void;
 }) {
-  const t = useT();
   const [drafters, setDrafters] = useState<MlxDrafter[]>([]);
   useEffect(() => {
     const controller = new AbortController();
@@ -1490,7 +1522,7 @@ function MlxSpeculativeRows({
     <>
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS_WRAP}>{t("model-picker.speculativeDecoding")}</span>
+          <span className={LABEL_CLASS_WRAP}>Speculative Decoding</span>
           <InfoHint>
             Faster generation. Auto uses the first cached drafter (an MTP head
             or assistant, then DFlash2, DFlash, DSpark, EAGLE-3), tunes the
@@ -1534,9 +1566,14 @@ function MlxSpeculativeRows({
       {DRAFT_N_MAX_SPEC_TYPES.has(mode) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.draftTokens")}</span>
+            <span className={LABEL_CLASS}>Draft Tokens</span>
             <InfoHint>
-              {t("model-picker.draftTokensHint")}
+              Tokens per draft: up to the drafter's depth (3 for MTP heads),
+              every step drafts exactly this many, even when plain decoding would
+              be faster (a copy of repeated text replaces a draft when it should
+              yield more). Above that depth, or for Ngram, it is a
+              ceiling and Unsloth decodes plainly when drafting would be slower.
+              Leave blank to let Unsloth tune it for this machine.
             </InfoHint>
           </div>
           <input
@@ -1556,7 +1593,7 @@ function MlxSpeculativeRows({
                 }),
               );
             }}
-            aria-label={t("model-picker.speculativeDecodingDraftTokens")}
+            aria-label="Speculative decoding draft tokens"
             className={NUMBER_INPUT_CLASS}
           />
         </div>
@@ -1564,8 +1601,12 @@ function MlxSpeculativeRows({
       {DRAFTER_MODEL_SPEC_TYPES.has(mode) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("modelPicker.drafter")}</span>
-            <InfoHint>{t("model-picker.aDrafterFromTheLocalHugging")}</InfoHint>
+            <span className={LABEL_CLASS}>Drafter</span>
+            <InfoHint>
+              A drafter from the local Hugging Face cache that fits this
+              model. Auto uses the model's own head or the first cached drafter
+              named for it.
+            </InfoHint>
           </div>
           <Select
             value={config.specDraftModel ?? "auto"}
@@ -1581,13 +1622,13 @@ function MlxSpeculativeRows({
               animateRadius={false}
               icon={ChevronDownStandardIcon}
               iconClassName="size-3.5"
-              aria-label={t("model-picker.speculativeDecodingDrafter")}
+              aria-label="Speculative decoding drafter"
               className={SELECT_TRIGGER_CLASS}
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="menu-soft-surface ring-0 border-0 rounded-lg">
-              <SelectItem value="auto">{t("settings.sandbox.memoryAuto")}</SelectItem>
+              <SelectItem value="auto">Auto</SelectItem>
               {mlxDrafterChoices(drafters, mode, config.specDraftModel ?? null).map(
                 ([repo, label]) => (
                   <SelectItem key={repo} value={repo}>
@@ -1603,7 +1644,7 @@ function MlxSpeculativeRows({
       {((fastVerifyAvailable && DRAFTER_MODEL_SPEC_TYPES.has(mode)) || config.mlxFastVerify) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.fastVerify")}</span>
+            <span className={LABEL_CLASS}>Fast Verify</span>
             <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">
               Exp
             </span>
@@ -1625,15 +1666,15 @@ function MlxSpeculativeRows({
 }
 
 const NPU_DEFAULT_CHOICE = "default";
-const NPU_DEFAULT_LABEL = translate("browser.agentSettings.default");
+const NPU_DEFAULT_LABEL = "Default";
 const NPU_POWER_MODE_LABELS: Record<NpuPowerMode, string> = {
-  powersaver: translate("modelPicker.powerSaver"),
-  balanced: translate("translate.model.balanced"),
-  performance: translate("modelPicker.performance"),
-  turbo: translate("modelPicker.turbo"),
+  powersaver: "Power saver",
+  balanced: "Balanced",
+  performance: "Performance",
+  turbo: "Turbo",
 };
 // FastFlowLM's pre-resize levels 0 to NPU_IMG_PRE_RESIZE_MAX, by the height an image is scaled to.
-const NPU_IMG_PRE_RESIZE_LABELS = [translate("chatBackground.original"), "480p", "720p", "1080p", "1440p"];
+const NPU_IMG_PRE_RESIZE_LABELS = ["Original size", "480p", "720p", "1080p", "1440p"];
 
 function NpuAdvancedSettings({
   config,
@@ -1646,14 +1687,15 @@ function NpuAdvancedSettings({
   contextLength: number;
   showImagePreResize: boolean;
 }) {
-  const t = useT();
   return (
     <div className="flex flex-col gap-5">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.powerMode")}</span>
+          <span className={LABEL_CLASS}>Power Mode</span>
           <InfoHint>
-            {t("model-picker.npuPowerModeHint")}
+            How hard FastFlowLM drives the NPU. Turbo answers fastest and draws
+            the most power, Power saver the least. Default keeps FastFlowLM&apos;s
+            own. Changing it reloads the model.
           </InfoHint>
         </div>
         <Select
@@ -1666,7 +1708,7 @@ function NpuAdvancedSettings({
             animateRadius={false}
             icon={ChevronDownStandardIcon}
             iconClassName="size-3.5"
-            aria-label={t("model-picker.npuPowerMode")}
+            aria-label="NPU power mode"
             className={SELECT_TRIGGER_CLASS}
           >
             <SelectValue />
@@ -1683,8 +1725,11 @@ function NpuAdvancedSettings({
       </div>
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.prefillChunkLength")}</span>
-          <InfoHint>{t("model-picker.promptTokensFastflowlmReadsPerStep")}</InfoHint>
+          <span className={LABEL_CLASS}>Prefill Chunk Length</span>
+          <InfoHint>
+            Prompt tokens FastFlowLM reads per step. Leave blank for its
+            default. Never more than the context window.
+          </InfoHint>
         </div>
         <input
           type="number"
@@ -1704,7 +1749,7 @@ function NpuAdvancedSettings({
               update({ npuPrefillChunkLen: Math.max(1, Math.min(contextLength, parsed)) });
             }
           }}
-          aria-label={t("model-picker.npuPrefillChunkLength")}
+          aria-label="NPU prefill chunk length"
           className={NUMBER_INPUT_CLASS}
         />
       </div>
@@ -1712,7 +1757,7 @@ function NpuAdvancedSettings({
       {(showImagePreResize || config.npuImgPreResize != null) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.imagePreResize")}</span>
+            <span className={LABEL_CLASS}>Image Pre-resize</span>
             <InfoHint>
               The height FastFlowLM scales an image to before reading it.
               Smaller answers sooner; Original size keeps every detail. Default
@@ -1733,7 +1778,7 @@ function NpuAdvancedSettings({
               animateRadius={false}
               icon={ChevronDownStandardIcon}
               iconClassName="size-3.5"
-              aria-label={t("model-picker.npuImagePreResize")}
+              aria-label="NPU image pre-resize"
               className={SELECT_TRIGGER_CLASS}
             >
               <SelectValue />
@@ -1790,14 +1835,13 @@ function MlxAdvancedSettings({
   onEditTemplate: () => void;
   templateOutcome: string | null;
 }) {
-  const t = useT();
   return (
     <div className="flex flex-col gap-5">
       {servedByMlx && (
         <div className="space-y-1">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.kvCacheDtype")}</span>
+          <span className={LABEL_CLASS}>KV Cache Dtype</span>
           <InfoHint>
             Lower KV cache precision to save memory, at some cost to quality.
             Auto keeps full precision; 8-bit is the safest step down.
@@ -1821,7 +1865,7 @@ function MlxAdvancedSettings({
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="menu-soft-surface ring-0 border-0 rounded-lg">
-            <SelectItem value={MLX_KV_QUANT_AUTO}>{t("settings.sandbox.memoryAuto")}</SelectItem>
+            <SelectItem value={MLX_KV_QUANT_AUTO}>Auto</SelectItem>
             {MLX_KV_QUANTS.map((quant) => (
               <SelectItem key={quant} value={quant}>
                 {mlxKvQuantLabel(quant)}
@@ -1836,16 +1880,19 @@ function MlxAdvancedSettings({
         </div>
       )}
       {servedByMlx && (
-        <VisionRow config={config} update={update} hint={mlxVisionHint()} />
+        <VisionRow config={config} update={update} hint={MLX_VISION_HINT} />
       )}
       {servedByMlx && (int8PrefillAvailable || config.mlxInt8Prefill) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("modelPicker.int8Prefill")}</span>
+            <span className={LABEL_CLASS}>Int8 Prefill</span>
             <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">
               Exp
             </span>
-            <InfoHint>{t("model-picker.readsLongPromptsFasterByDoing")}</InfoHint>
+            <InfoHint>
+              Reads long prompts faster by doing part of the math at lower
+              precision. Answers can change and may be less accurate.
+            </InfoHint>
           </div>
           <Switch
             className="shrink-0"
@@ -1857,11 +1904,15 @@ function MlxAdvancedSettings({
       {servedByMlx && (anePrefillAvailable || config.mlxAnePrefill) && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.neuralEnginePrefill")}</span>
+            <span className={LABEL_CLASS}>Neural Engine Prefill</span>
             <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">
               Exp
             </span>
-            <InfoHint>{t("model-picker.readsLongPromptsFasterByRunning")}</InfoHint>
+            <InfoHint>
+              Reads long prompts faster by running part of each layer on the
+              Neural Engine beside the GPU. Answers can change slightly. Loading
+              takes longer the first time while it measures this Mac.
+            </InfoHint>
           </div>
           <Switch
             className="panel-switch shrink-0"
@@ -1885,27 +1936,27 @@ function MlxAdvancedSettings({
       )}
       {servedByMlx && (
         <BatchCountRow
-          label={t("model-picker.batchSize")}
+          label="Batch Size"
           hint={MLX_BATCH_HINT}
-          ariaLabel={t("model-picker.promptBatchSize")}
+          ariaLabel="Prompt batch size"
           value={config.nBatch}
           onChange={(nBatch) => update({ nBatch })}
         />
       )}
       {servedByMlx && (
         <BatchCountRow
-          label={t("model-picker.microBatchSize")}
+          label="Micro-batch Size"
           hint={MLX_MICRO_BATCH_HINT}
-          ariaLabel={t("model-picker.promptMicroBatchSize")}
+          ariaLabel="Prompt micro-batch size"
           value={config.nUbatch}
           onChange={(nUbatch) => update({ nUbatch })}
         />
       )}
       {servedByMlx && (
         <BatchCountRow
-          label={t("model-picker.cacheRam")}
+          label="Cache RAM"
           hint={MLX_CACHE_RAM_HINT}
-          ariaLabel={t("model-picker.promptCacheSizeInMib")}
+          ariaLabel="Prompt cache size in MiB"
           value={config.cacheRam}
           onChange={(cacheRam) => update({ cacheRam })}
           min={0}
@@ -1916,7 +1967,7 @@ function MlxAdvancedSettings({
         <ReasoningBudgetRows
           config={config}
           update={update}
-          hint={mlxReasoningBudgetHint()}
+          hint={MLX_REASONING_BUDGET_HINT}
         />
       )}
       {servedByMlx && (
@@ -1950,7 +2001,6 @@ function LoadModeRow({
   config: PerModelConfig;
   update: (patch: Partial<PerModelConfig>) => void;
 }) {
-  const t = useT();
   const adviceId = useId();
   const [modelMemory, setModelMemory] = useState<ModelMemorySettings | null>(
     null,
@@ -1977,7 +2027,11 @@ function LoadModeRow({
         <div className="flex min-w-0 items-center gap-1.5">
           <span className={LABEL_CLASS}>Mmap/Mlock</span>
           <InfoHint>
-            {t("model-picker.mmapMlockHint")}
+            How the weights are read off disk (--load-mode). Auto is the
+            default and lets Unsloth pick. mmap maps the file, mlock keeps the
+            model in RAM, DirectIO streams it, and None asks for no special
+            mode.
+            Model Memory, in Settings, overrides this when it is on.
           </InfoHint>
         </div>
         <Select
@@ -2071,7 +2125,6 @@ function EngramTableRow({
   update: (patch: Partial<PerModelConfig>) => void;
   source: EngramTableSource | null;
 }) {
-  const t = useT();
   const noteId = useId();
   const listing = useEngramTables(source);
   if (!listing) return null;
@@ -2089,22 +2142,22 @@ function EngramTableRow({
   let note: string | null = null;
   if (supported === false) {
     note = swapped
-      ? t("modelPicker.thisTextLlamaCppBuildCannotLoad")
-      : t("modelPicker.swappingTheTableNeedsANewer");
+      ? "This llama.cpp build cannot load a separate table, so the next load fails. Update llama.cpp, or pick the built-in table."
+      : "Swapping the table needs a newer llama.cpp. Update it to choose another precision.";
   } else if (swapped && table && !table.downloaded) {
-    note = t("modelPicker.theNextLoadDownloadsTheTable2", { v0: table.precision, v1: String(formatBytes(table.size_bytes)) });
+    note = `The next load downloads the ${table.precision} table (${formatBytes(table.size_bytes)}).`;
     if (!ownReady && ownTable) {
-      note += t("modelPicker.theBuiltInTableIsNot2", { v0: own, v1: String(formatBytes(ownTable.size_bytes)) });
+      note += ` The built-in ${own} table (${formatBytes(ownTable.size_bytes)}) is not needed.`;
     }
   } else if (!swapped && quantDownloaded && !ownReady && ownTable) {
     // On disk with another table in place of its own.
-    note = t("modelPicker.theNextLoadDownloadsTheBuilt2", { v0: own, v1: String(formatBytes(ownTable.size_bytes)) });
+    note = `The next load downloads the built-in ${own} table (${formatBytes(ownTable.size_bytes)}).`;
   }
   return (
     <div className="space-y-1">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.engramTable")}</span>
+          <span className={LABEL_CLASS}>Engram Table</span>
           <InfoHint>
             Precision of the model's n-gram lookup table. A higher precision
             stays closer to the original model and takes more disk; a lower
@@ -2175,6 +2228,7 @@ function GgufAdvancedSettings({
   draftKey,
   focusParallelSlots,
   engramSource,
+  served,
 }: {
   config: PerModelConfig;
   update: (patch: Partial<PerModelConfig>) => void;
@@ -2192,8 +2246,13 @@ function GgufAdvancedSettings({
   onExtraArgsLoadableChange: (loadable: boolean) => void;
   draftKey: string;
   focusParallelSlots: boolean;
+  /** Null unless this page is the loaded model. */
+  served: {
+    parallelSlots: number | null;
+    nBatch: number | null;
+    nUbatch: number | null;
+  } | null;
 }) {
-  const t = useT();
   const batchAdviceId = useId();
   const ubatchAdviceId = useId();
   const llamaBackend = useLlamaCppBackend();
@@ -2212,13 +2271,14 @@ function GgufAdvancedSettings({
   return (
     <>
       {(!isDiffusion || showGpuPicker) && (
-      <AdvancedGroup title={t("settings.resources.liveMonitor.memory")}>
+      <AdvancedGroup title="Memory">
       {!isDiffusion && (
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS}>{t("model-picker.kvCacheDtype")}</span>
+          <span className={LABEL_CLASS}>KV Cache Dtype</span>
           <InfoHint>
-            {t("model-picker.kvCacheDtypeHint")}
+            Lower KV cache precision to save VRAM, at some cost to quality. f16
+            is the default; q8_0 through iq4_nl are quantized.
           </InfoHint>
         </div>
         <Select
@@ -2261,7 +2321,7 @@ function GgufAdvancedSettings({
       />
 
       {!isDiffusion && (
-        <VisionRow config={config} update={update} hint={ggufVisionHint()} />
+        <VisionRow config={config} update={update} hint={GGUF_VISION_HINT} />
       )}
       {!isDiffusion && (
         <EngramTableRow config={config} update={update} source={engramSource} />
@@ -2270,12 +2330,15 @@ function GgufAdvancedSettings({
       )}
 
       {!isDiffusion && (
-      <AdvancedGroup title={t("settings.voice.readAloud.speedLabel")}>
+      <AdvancedGroup title="Speed">
       <div className={ROW_CLASS}>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className={LABEL_CLASS_WRAP}>{t("model-picker.speculativeDecoding")}</span>
+          <span className={LABEL_CLASS_WRAP}>Speculative Decoding</span>
           <InfoHint>
-            {t("model-picker.speculativeDecodingHint")}
+            Faster generation. Auto picks the best strategy for the model and
+            platform, or choose one to force it. DSpark and DFlash download a
+            drafter sidecar (about 11 GB and 1.5 GB) and trade VRAM for speed;
+            MTP and ngram do not change output.
           </InfoHint>
         </div>
         <Select
@@ -2314,9 +2377,10 @@ function GgufAdvancedSettings({
       {showDraftTokens && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.draftTokens")}</span>
+            <span className={LABEL_CLASS}>Draft Tokens</span>
             <InfoHint>
-              {t("model-picker.maxDraftTokensHint")}
+              Max draft tokens per step. Leave blank for the default (2 or 3,
+              depending on the strategy and device).
             </InfoHint>
           </div>
           <input
@@ -2337,7 +2401,7 @@ function GgufAdvancedSettings({
                 update({ specDraftNMax: Math.max(1, Math.min(16, parsed)) });
               }
             }}
-            aria-label={t("model-picker.speculativeDecodingDraftTokens")}
+            aria-label="Speculative decoding draft tokens"
             className={NUMBER_INPUT_CLASS}
           />
         </div>
@@ -2346,7 +2410,7 @@ function GgufAdvancedSettings({
       {showSpecDraftCacheDtype && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS_WRAP}>{t("model-picker.specDecodingKvCacheDtype")}</span>
+            <span className={LABEL_CLASS_WRAP}>Spec Decoding KV Cache Dtype</span>
             <InfoHint>
               KV cache precision for the draft model's own context, separate
               from the KV Cache Dtype above. f16 is the default; quantizing it
@@ -2391,14 +2455,18 @@ function GgufAdvancedSettings({
         update={update}
         hint={GGUF_PARALLEL_HINT}
         focusOnMount={focusParallelSlots}
+        served={served?.parallelSlots}
       />
 
       {!isDiffusion && (
         <div className="space-y-1">
           <div className={ROW_CLASS}>
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className={LABEL_CLASS}>{t("model-picker.batchSize")}</span>
-              <InfoHint>{t("model-picker.promptBatchSizeHint")}</InfoHint>
+              <span className={LABEL_CLASS}>Batch Size</span>
+              <InfoHint>
+                Logical prompt batch size (--batch-size). Leave blank for the
+                default (2048). The micro-batch below usually matters more.
+              </InfoHint>
             </div>
             <input
               type="number"
@@ -2406,7 +2474,7 @@ function GgufAdvancedSettings({
               max={N_BATCH_MAX}
               step={1}
               value={config.nBatch ?? ""}
-              placeholder="auto"
+              {...autoFieldProps(served?.nBatch)}
               onChange={(event) => {
                 const raw = event.target.value;
                 if (raw === "") {
@@ -2420,16 +2488,17 @@ function GgufAdvancedSettings({
                   });
                 }
               }}
-              aria-label={t("model-picker.promptBatchSize")}
+              aria-label="Prompt batch size"
               aria-describedby={batchBelowFloor ? batchAdviceId : undefined}
               className={NUMBER_INPUT_CLASS}
             />
           </div>
           {batchBelowFloor && (
-            <p id={batchAdviceId} className="text-ui-11 text-muted-foreground">{t("modelPicker.tooSmallForLlamaServerSo")}{batchFloor}.
+            <p id={batchAdviceId} className="text-ui-11 text-muted-foreground">
+              Too small for llama-server, so the load will raise it to {batchFloor}.
               {config.nParallel != null && config.nParallel > 2
-                ? t("modelPicker.itNeedsOneOutputSlotPer")
-                : t("modelPicker.itCannotRunABatchBelow")}
+                ? " It needs one output slot per parallel slot."
+                : " It cannot run a batch below 2."}
             </p>
           )}
         </div>
@@ -2439,9 +2508,12 @@ function GgufAdvancedSettings({
         <div className="space-y-1">
           <div className={ROW_CLASS}>
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className={LABEL_CLASS}>{t("model-picker.microBatchSize")}</span>
+              <span className={LABEL_CLASS}>Micro-batch Size</span>
               <InfoHint>
-                {t("model-picker.ubatchSizeHint")}
+                Physical prompt micro-batch size (--ubatch-size). Leave blank
+                for the default (512, or 1120 on Gemma 4 vision models). Larger
+                values speed up prompt processing but use more VRAM; capped at
+                the batch size.
               </InfoHint>
             </div>
             <input
@@ -2450,7 +2522,7 @@ function GgufAdvancedSettings({
               max={N_BATCH_MAX}
               step={1}
               value={config.nUbatch ?? ""}
-              placeholder="auto"
+              {...autoFieldProps(served?.nUbatch)}
               onChange={(event) => {
                 const raw = event.target.value;
                 if (raw === "") {
@@ -2464,13 +2536,14 @@ function GgufAdvancedSettings({
                   });
                 }
               }}
-              aria-label={t("model-picker.promptMicroBatchSize")}
+              aria-label="Prompt micro-batch size"
               aria-describedby={ubatchExceedsBatch ? ubatchAdviceId : undefined}
               className={NUMBER_INPUT_CLASS}
             />
           </div>
           {ubatchExceedsBatch && (
-            <p id={ubatchAdviceId} className="text-ui-11 text-muted-foreground">{t("modelPicker.microBatchIsLargerThanThe")}{" "}
+            <p id={ubatchAdviceId} className="text-ui-11 text-muted-foreground">
+              Micro-batch is larger than the batch size, so llama.cpp will run at{" "}
               {effectiveBatch}. Raise the batch size to use {config.nUbatch}.
             </p>
           )}
@@ -2480,12 +2553,15 @@ function GgufAdvancedSettings({
       {!isDiffusion && (
         <div className={ROW_CLASS}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className={LABEL_CLASS}>{t("model-picker.tensorParallelism")}</span>
-            <InfoHint>{t("model-picker.speedsUpDenseModelsAcrossMultiple")}</InfoHint>
+            <span className={LABEL_CLASS}>Tensor Parallelism</span>
+            <InfoHint>
+              Speeds up dense models across multiple GPUs. No effect on a single
+              GPU, and MoE models don't benefit.
+            </InfoHint>
           </div>
           <Switch
             className="shrink-0"
-            aria-label={t("model-picker.tensorParallelism")}
+            aria-label="Tensor Parallelism"
             checked={config.tensorParallel}
             onCheckedChange={(checked) => update({ tensorParallel: checked })}
           />
@@ -2494,12 +2570,12 @@ function GgufAdvancedSettings({
       </AdvancedGroup>
       )}
 
-      <AdvancedGroup title={t("generationStats.timing.output")}>
+      <AdvancedGroup title="Output">
       {!isDiffusion && (
         <ReasoningBudgetRows
           config={config}
           update={update}
-          hint={ggufReasoningBudgetHint()}
+          hint={GGUF_REASONING_BUDGET_HINT}
         />
       )}
 
@@ -2508,14 +2584,17 @@ function GgufAdvancedSettings({
 
       {/* llama-server-only knobs; the diffusion runner launches no llama-server. */}
       {!isDiffusion && (
-        <AdvancedGroup title={t("modelPicker.server")}>
+        <AdvancedGroup title="Server">
           <LoadModeRow config={config} update={update} />
 
           <div className={ROW_CLASS}>
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className={LABEL_CLASS}>{t("modelPicker.checkpoints")}</span>
+              <span className={LABEL_CLASS}>Checkpoints</span>
               <InfoHint>
-                {t("model-picker.ctxCheckpointsHint", { v0: CTX_CHECKPOINTS_LLAMA_DEFAULT })}
+                Checkpoints kept per slot (--ctx-checkpoints), which let a
+                sliding-window model rewind instead of re-processing the prompt.
+                Leave blank for the default ({CTX_CHECKPOINTS_LLAMA_DEFAULT}); 0
+                disables them. Each one costs host memory.
               </InfoHint>
             </div>
             <input
@@ -2541,16 +2620,19 @@ function GgufAdvancedSettings({
                   });
                 }
               }}
-              aria-label={t("model-picker.contextCheckpointsPerSlot")}
+              aria-label="Context checkpoints per slot"
               className={NUMBER_INPUT_CLASS}
             />
           </div>
 
           <div className={ROW_CLASS}>
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className={LABEL_CLASS}>{t("model-picker.cacheRam")}</span>
+              <span className={LABEL_CLASS}>Cache RAM</span>
               <InfoHint>
-                {t("model-picker.cacheRamHint", { v0: CACHE_RAM_LLAMA_DEFAULT })}
+                Host memory in MiB for caching prompt state evicted from a slot
+                (--cache-ram), so a returning conversation is not re-processed.
+                Leave blank for the default ({CACHE_RAM_LLAMA_DEFAULT}); 0
+                disables it and -1 lifts the limit.
               </InfoHint>
             </div>
             <input
@@ -2576,7 +2658,7 @@ function GgufAdvancedSettings({
                   });
                 }
               }}
-              aria-label={t("model-picker.hostPromptCacheSizeIn")}
+              aria-label="Host prompt cache size in MiB"
               className={NUMBER_INPUT_CLASS}
             />
           </div>
@@ -2594,6 +2676,139 @@ function GgufAdvancedSettings({
   );
 }
 
+const LORA_ADAPTER_HINT = "A LoRA adapter GGUF from this base model, applied with --lora.";
+
+/** Edits the same extra args the load sends, so reload and saved settings follow. */
+function LoraAdapterRow({
+  config,
+  update,
+}: {
+  config: PerModelConfig;
+  update: (patch: Partial<PerModelConfig>) => void;
+}) {
+  const loras = useChatRuntimeStore((s) => s.loras);
+  const deviceType = usePlatformStore((s) => s.deviceType);
+  const choices = useMemo(() => loraAdapterChoices(loras), [loras]);
+  const attached = attachedLoraAdapters(config.llamaExtraArgs);
+  const attachedPaths = new Set(attached.map((a) => a.path));
+  const available = choices.filter((c) => !attachedPaths.has(c.path));
+  const [pathDraft, setPathDraft] = useState("");
+  const [pickEpoch, setPickEpoch] = useState(0);
+  const attach = (path: string) => {
+    const trimmed = path.trim();
+    if (!trimmed) {
+      return;
+    }
+    update({ llamaExtraArgs: withLoraAdapter(config.llamaExtraArgs, trimmed) });
+  };
+  return (
+    <div className="space-y-2" data-lora-adapter-row="">
+      <div className={`${ROW_CLASS} gap-2`}>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span className={LABEL_CLASS_WRAP}>LoRA Adapter</span>
+          <InfoHint>{LORA_ADAPTER_HINT}</InfoHint>
+        </div>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+        {available.length > 0 ? (
+        <Select
+          key={pickEpoch}
+          onValueChange={(value) => {
+            attach(value);
+            setPickEpoch((epoch) => epoch + 1);
+          }}
+          disabled={available.length === 0}
+        >
+          <SelectTrigger
+            animateRadius={false}
+            icon={ChevronDownStandardIcon}
+            iconClassName="size-3.5"
+            className={SELECT_TRIGGER_CLASS}
+            aria-label="Add a LoRA adapter GGUF"
+          >
+            <SelectValue
+              placeholder={
+                available.length > 0
+                  ? "Add adapter"
+                  : choices.length > 0
+                    ? "All attached"
+                    : "None found"
+              }
+            />
+          </SelectTrigger>
+          <SelectContent className="menu-soft-surface ring-0 border-0 rounded-lg">
+            {available.map((choice) => (
+              <SelectItem key={choice.path} value={choice.path} title={choice.path}>
+                {choice.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        ) : null}
+        <input
+          type="text"
+          value={pathDraft}
+          spellCheck={false}
+          placeholder={loraAdapterPathPlaceholder(deviceType)}
+          title={loraAdapterPathPlaceholder(deviceType)}
+          aria-label="LoRA adapter GGUF path"
+          onChange={(event) => setPathDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              attach(pathDraft);
+              setPathDraft("");
+            }
+          }}
+          className="panel-field h-8 min-w-0 flex-1 truncate font-mono text-ui-12"
+        />
+        {pathDraft.trim() ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              attach(pathDraft);
+              setPathDraft("");
+            }}
+          >
+            Attach
+          </Button>
+        ) : null}
+        </div>
+      </div>
+      {attached.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label="Attached LoRA adapters">
+          {attached.map((adapter) => (
+            <li
+              key={`${adapter.start}:${adapter.path}`}
+              title={adapter.path}
+              data-attached-lora=""
+              className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-primary/10 py-0.5 pl-2.5 pr-1 text-ui-12 text-primary"
+            >
+              <span className="min-w-0 truncate">
+                {loraAdapterLabel(adapter.path)}
+                {adapter.scale != null ? ` x${adapter.scale}` : ""}
+              </span>
+              <button
+                type="button"
+                aria-label={`Detach ${loraAdapterLabel(adapter.path)}`}
+                className="grid size-5 shrink-0 place-items-center rounded-full hover:bg-primary/15"
+                onClick={() =>
+                  update({
+                    llamaExtraArgs: withoutLoraAdapter(config.llamaExtraArgs, adapter.path),
+                  })
+                }
+              >
+                <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** The long tail of llama-server flags; validate_extra_args is the real boundary. */
 function ExtraArgsRow({
   config,
@@ -2606,7 +2821,6 @@ function ExtraArgsRow({
   onLoadableChange: (loadable: boolean) => void;
   draftKey: string;
 }) {
-  const t = useT();
   const [catalog, setCatalog] = useState<LlamaFlagCatalog | null>(null);
   const adviceId = useId();
   // The typed draft, not stored tokens, or the other editor re-quotes half-typed input.
@@ -2694,12 +2908,17 @@ function ExtraArgsRow({
   return (
     <div className="space-y-2">
       <div className="flex min-w-0 items-center gap-1.5">
-        <span className={LABEL_CLASS}>{t("model-picker.extraArguments")}</span>
+        <span className={LABEL_CLASS}>Extra Arguments</span>
         <InfoHint>
           <div className="flex flex-col gap-1.5">
-            <div>{t("model-picker.passedStraightToLlamaServerAfter")}</div>
             <div>
-              {t("model-picker.extraParamsHint")}
+              Passed straight to llama-server after the settings above, so
+              anything set in both is taken from here.
+            </div>
+            <div>
+              Quote values with spaces or backslashes. Nothing runs a shell, so
+              $HOME, ; and | are ordinary characters. Flags Unsloth owns, like
+              the model and the port, are refused.
             </div>
           </div>
         </InfoHint>
@@ -2710,8 +2929,8 @@ function ExtraArgsRow({
             value={text}
             onChange={(event) => commit(event.target.value)}
             spellCheck={false}
-            placeholder={t("model-picker.ropeScalingYarnYarnOrig")}
-            aria-label={t("model-picker.extraLlamaServerArguments")}
+            placeholder="--rope-scaling yarn --yarn-orig-ctx 32768"
+            aria-label="Extra llama-server arguments"
             aria-describedby={diagnostics.length > 0 ? adviceId : undefined}
             className="block size-full resize-none bg-transparent px-3.5 py-2.5 text-left font-mono text-ui-12 leading-relaxed text-foreground outline-none placeholder:text-muted-foreground"
           />
@@ -2769,7 +2988,6 @@ export function ModelConfigPage({
   showHeader = true,
   focusField,
 }: ModelConfigPageProps) {
-  const t = useT();
   const saveStatusId = useId();
   const alwaysLoadId = useId();
   const platformDeviceType = usePlatformStore((s) => s.deviceType);
@@ -2789,6 +3007,12 @@ export function ModelConfigPage({
   const loadedGpuIndexKind = useChatRuntimeStore((s) => s.loadedGpuIndexKind);
   const loadedCpuFallback = useChatRuntimeStore((s) => s.loadedCpuFallback);
   const loadedGpuLayers = useChatRuntimeStore((s) => s.loadedGpuLayers);
+  const loadedParallelSlots = useChatRuntimeStore((s) => s.loadedParallelSlots);
+  const loadedIsDiffusion = useChatRuntimeStore((s) => s.loadedIsDiffusion);
+  const loadedEffectiveNBatch = useChatRuntimeStore((s) => s.loadedEffectiveNBatch);
+  const loadedEffectiveNUbatch = useChatRuntimeStore(
+    (s) => s.loadedEffectiveNUbatch,
+  );
   const loadedSplitRatio = useChatRuntimeStore((s) => s.loadedSplitRatio);
   const residentModelLoading = useChatRuntimeStore((s) => s.modelLoading);
   const residentEstimateSettings = useChatRuntimeStore(
@@ -2826,6 +3050,10 @@ export function ModelConfigPage({
   const npuName = useNpuDisplayName(targetIsNpu ? target.id : null);
   const npuCatalogVision = useNpuCatalogStore(
     (s) => s.models?.some((m) => m.model_path === target.id && m.supports_vision) ?? false,
+  );
+  // ONNX Runtime GenAI serves it, so FastFlowLM's settings would do nothing.
+  const npuCatalogOnnx = useNpuCatalogStore(
+    (s) => s.models?.some((m) => m.model_path === target.id && isNpuOnnxModel(m)) ?? false,
   );
   // List the catalog here too: a chat opened straight onto an NPU model needs its vision flag.
   const npuCatalogListed = useNpuCatalogStore((s) => s.models != null);
@@ -3029,7 +3257,12 @@ export function ModelConfigPage({
   const autoOpenForNpuFlm = targetIsNpu && initialNpuFlm;
   // Opened to change one field: show its section for this visit, leaving the saved switch alone.
   const [revealForFocus, setRevealForFocus] = useState(focusField != null);
-  const showAdvanced =
+  const onManagedEngine = ggufOnManagedEngine(
+    target.isGguf,
+    configState.engine,
+  );
+  const isAccountOwner = useIsAccountOwner();
+  const advancedExpanded =
     revealForFocus ||
     (advancedPreference ??
       (autoOpenAdvanced ||
@@ -3039,6 +3272,7 @@ export function ModelConfigPage({
         autoOpenForMlxFastVerify ||
         autoOpenForMlxOffload ||
         autoOpenForNpuFlm));
+  const showAdvanced = advancedExpanded && !onManagedEngine;
   const toggleAdvanced = (open: boolean) => {
     setRevealForFocus(false);
     saveAdvancedSettingsOpen(open);
@@ -3494,9 +3728,7 @@ export function ModelConfigPage({
   const targetIsMlx = servedByMlx;
   const localMlxCheckpoint =
     targetIsMlx && !target.meta.isLora && looksLikeLocalPath(target.meta.loadId || target.id);
-  const weightPrecisionLabel = localMlxCheckpoint
-    ? translate("model-picker.useSavedPrecision")
-    : translate("model-picker.loadIn4Bit");
+  const weightPrecisionLabel = localMlxCheckpoint ? "Use saved precision" : "Load in 4-bit";
   const pinsContextLength = targetIsMlx || targetIsNpu;
   const atBaseline = perModelConfigsEqual(config, baseline, {
     followGlobal: true,
@@ -3566,7 +3798,8 @@ export function ModelConfigPage({
     shouldRequestMemoryEstimate({
       isGguf: Boolean(target.isGguf),
       isAppleUnifiedMemory,
-      classifiedIsDiffusion,
+      classifiedIsDiffusion:
+        classifiedIsDiffusion ?? (isActiveModel && loadedIsDiffusion === false ? false : undefined),
     })
       ? {
           modelPath: target.id,
@@ -3577,7 +3810,7 @@ export function ModelConfigPage({
           hfToken: hfToken || null,
           nativePathToken,
           // The context Load sends, not the displayed one (which shows 32,768 before the header).
-          nCtx: resolveEstimateContext(runtimeConfig.customContextLength ?? null),
+          nCtx: resolveEstimateContext(runtimeConfig.customContextLength ?? activeLoadedContext),
           cacheTypeKv: runtimeConfig.kvCacheDtype,
           maxSeqLength: target.isGguf
             ? null
@@ -3585,7 +3818,8 @@ export function ModelConfigPage({
           mlxKvQuant: runtimeConfig.mlxKvQuant ?? null,
           mlxPleOffload: targetIsMlx ? (runtimeConfig.mlxPleOffload ?? null) : null,
           mlxExpertOffload: targetIsMlx ? (runtimeConfig.mlxExpertOffload ?? null) : null,
-          nParallel: runtimeConfig.nParallel,
+          nParallel:
+            runtimeConfig.nParallel ?? (activeLoadedContext != null ? loadedParallelSlots : null),
           nBatch: runtimeConfig.nBatch,
           nUbatch: runtimeConfig.nUbatch,
           ctxCheckpoints: runtimeConfig.ctxCheckpoints ?? null,
@@ -3926,19 +4160,19 @@ export function ModelConfigPage({
   const saveStatus = naming
     ? ""
     : loadsOnce && !pickEdited
-      ? t("modelPicker.loadsOnceNextLoadsUse2", { v0: pinnedSet })
+      ? `Loads once. Next loads use ${pinnedSet}.`
       : selectedSet === null
         ? !atDefault
-          ? t("chat.unsavedChanges")
+          ? "Unsaved changes"
           : savedRemember
-            ? t("chat.savedSettingsWillBeForgotten")
-            : t("modelPicker.usingTheDefaultSettings")
+            ? "Saved settings will be forgotten"
+            : "Using the default settings"
         : setUnsaved
-          ? t("chat.unsavedChanges")
+          ? "Unsaved changes"
           : pinnedSet !== null
-            ? t("modelPicker.loadsEveryTime")
-            : t("chat.savedForThisModel");
-  const primaryActionLabel = isActiveModel ? t("images.reloadModel") : t("settings.mcp.toolLabels.loadModel");
+            ? "Loads every time"
+            : "Saved for this model";
+  const primaryActionLabel = isActiveModel ? "Reload model" : "Load model";
 
   const [engineReady, setEngineReady] = useState(true);
   const commitDraft = () => {
@@ -4081,10 +4315,10 @@ export function ModelConfigPage({
     toast.success(
       message ??
         (nextRemember
-          ? translate("modelPicker.settingsSaved")
+          ? "Settings saved."
           : keep
-            ? translate("modelPicker.defaultTextSettingsKept")
-            : translate("modelPicker.settingsForgotten")),
+            ? "Default settings kept."
+            : "Settings forgotten."),
     );
   };
 
@@ -4128,8 +4362,8 @@ export function ModelConfigPage({
   };
   const saveSetError = (name: string) =>
     isRunSettingsLimitReached(configId, name)
-      ? t("modelPicker.thisTextModelAlreadyHasSavedSettings2", { v0: SAVED_RUN_SETTINGS_PER_MODEL_MAX })
-      : t("modelPicker.couldnTSaveTheseSettings");
+      ? `This model already has ${SAVED_RUN_SETTINGS_PER_MODEL_MAX} saved settings. Delete one to save these.`
+      : "Couldn't save these settings.";
 
   // From the committed config: a number blurred by this very click is not in customName yet.
   const committedCustomName = (committed: PerModelConfig) =>
@@ -4156,7 +4390,7 @@ export function ModelConfigPage({
       return false;
     }
     if (keep && extraArgsBlocked) {
-      toast.error(translate("toasts.modelPicker.fixExtraArguments"));
+      toast.error("Fix the extra arguments before saving.");
       return false;
     }
     if (keep && !saveSharedSet(target, effectiveRuntimeConfig)) {
@@ -4258,7 +4492,7 @@ export function ModelConfigPage({
     if (name === null || !setPinnedRunSettings(configId, target.ggufVariant, name)) {
       return;
     }
-    const message = translate("modelPicker.nowLoadsEveryTime2", { v0: name });
+    const message = `"${name}" now loads every time.`;
     if (selectedSet === null || setUnsaved) {
       if (!handleSave(name, message, name)) {
         setPinnedRunSettings(configId, target.ggufVariant, pinnedSet);
@@ -4287,7 +4521,7 @@ export function ModelConfigPage({
     }
     if (naming.mode === "rename") {
       if (name !== naming.target && !renameSavedRunSettings(configId, naming.target, name)) {
-        toast.error(translate("toasts.modelPicker.duplicateSettingName"));
+        toast.error("Another saved setting already has that name.");
         return;
       }
       if (pickedSet === naming.target) {
@@ -4297,7 +4531,7 @@ export function ModelConfigPage({
       return;
     }
     if (findSavedRunSettings(savedSets, name)) {
-      toast.error(translate("toasts.modelPicker.duplicateSettingName"));
+      toast.error("Another saved setting already has that name.");
       return;
     }
     if (handleSave(name)) {
@@ -4326,7 +4560,7 @@ export function ModelConfigPage({
     // Load saves into the set too (an edited Default becomes one), so the two never drift apart.
     let loadSet = selectedSet ?? committedCustomName(effectiveRuntimeConfig);
     if (loadSet !== null && !saveSharedSet(loadSet, effectiveRuntimeConfig)) {
-      toast.error(translate("toasts.modelPicker.loadingAnyway", { v0: saveSetError(loadSet) }));
+      toast.error(`${saveSetError(loadSet)} Loading with them anyway.`);
       // Never select a set that was not created.
       if (loadSet !== selectedSet) {
         loadSet = null;
@@ -4394,7 +4628,7 @@ export function ModelConfigPage({
             // Drop the retry, or the teardown flush would race this load's request.
           dropVramBudgetRetry();
           toast.error(
-            error instanceof Error ? error.message : translate("images.failedToSaveVramBudget"),
+            error instanceof Error ? error.message : "Failed to save VRAM budget",
           );
         })
         .finally(() => {
@@ -4429,7 +4663,7 @@ export function ModelConfigPage({
               onBack && "pl-6.75",
             )}
           >
-            {t("chat.runSettings")}
+            Run settings
           </div>
           <div
             data-config-header=""
@@ -4441,7 +4675,7 @@ export function ModelConfigPage({
                 type="button"
                 onClick={onBack}
                 className="nav-icon-btn -my-1.5 -ml-2.75 shrink-0 text-nav-icon-idle hover:bg-panel-surface-hover hover:text-black dark:hover:text-white"
-                aria-label={t("model-picker.backToModelList")}
+                aria-label="Back to model list"
               >
                 <HugeiconsIcon
                   icon={ChevronLeftStandardIcon}
@@ -4466,9 +4700,6 @@ export function ModelConfigPage({
         hasSavedSettings={savedRemember}
       />
       <div data-pinned-footer-above={variant === "page" || undefined} className="space-y-5">
-        {!target.isGguf && !targetIsMlx && !targetIsNpu && !classifiedIsDiffusion && !target.meta.isLora && !target.meta.audioType && (
-          <InferenceEnginePicker parallelism={config.engineParallelism ?? "tensor"} onParallelismChange={engineParallelism => update({ engineParallelism })} precision={config.enginePrecision ?? "auto"} onPrecisionChange={enginePrecision => update({ enginePrecision })} kvCacheDtype={config.engineKvCacheDtype ?? "auto"} onKvCacheDtypeChange={engineKvCacheDtype => update({ engineKvCacheDtype })} gpuMemoryUtilization={config.engineGpuMemoryUtilization ?? null} onGpuMemoryUtilizationChange={engineGpuMemoryUtilization => update({ engineGpuMemoryUtilization })} seed={config.engineSeed ?? null} onSeedChange={engineSeed => update({ engineSeed })} value={config.engine ?? "auto"} onChange={engine => update({ engine })} onReadyChange={setEngineReady} onUse={handleRun} gpuIds={config.selectedGpuIds} onGpuChange={ids => update({ selectedGpuIds: ids, selectedGpuIndexKind: "physical" })} />
-        )}
         {/* LoRA adapters keep the precision they were trained in, so they get no switch. */}
         {!target.isGguf &&
           (!targetIsMlx || localMlxCheckpoint) &&
@@ -4482,8 +4713,8 @@ export function ModelConfigPage({
               <span className={LABEL_CLASS}>{weightPrecisionLabel}</span>
               <InfoHint>
                 {localMlxCheckpoint
-                  ? t("model-picker.loadDenseFp16OrBf16")
-                  : t("model-picker.quantizesTheModelTo4Bits2")}
+                  ? "Load dense FP16 or BF16 weights at their saved precision. This can use more memory than the default 4-bit load."
+                  : "Quantizes the model to 4 bits as it loads, using about a quarter of the memory. Turn it off to run the model in 16-bit, the same precision as a 16-bit LoRA or full fine-tune."}
               </InfoHint>
             </div>
             <Switch
@@ -4497,9 +4728,13 @@ export function ModelConfigPage({
           </div>
         )}
         {audioRuntimeGguf ? (
-          <p className="text-ui-12 leading-snug text-muted-foreground">{t("model-picker.thisModelRunsOnTheAudio")}</p>
+          <p className="text-ui-12 leading-snug text-muted-foreground">
+            This model runs on the audio runtime, so llama.cpp settings do not
+            apply. Its generation options are under Advanced on the Audio page
+            once it is loaded.
+          </p>
         ) : null}
-        {(memoryEstimateRequest != null || estimateAwaitingProbe) && !audioRuntimeGguf && (
+        {!onManagedEngine && (memoryEstimateRequest != null || estimateAwaitingProbe) && !audioRuntimeGguf && (
           <MemoryEstimateRow
             estimate={memoryEstimate.estimate}
             loading={memoryEstimate.loading || estimateAwaitingProbe}
@@ -4534,25 +4769,20 @@ export function ModelConfigPage({
             reclaimableGpuBytes={reclaimableCredit.gpuBytes}
             expanded={memoryBreakdownOpen}
             onExpandedChange={setMemoryBreakdownOpen}
+            loaded={isActiveModel && target.isGguf === true}
           />
         )}
-        {isActiveModel && target.isGguf && !audioRuntimeGguf ? (
-          // The same pool the estimate above names: "Unified" on Apple Silicon, "Shared" on other one-pool machines.
-          <LoadedPlacementRow
-            pool={singleMemoryPool ? (isAppleUnifiedMemory ? "unified" : "shared") : null}
-          />
-        ) : null}
         {target.isGguf && !audioRuntimeGguf && (
           <>
             <GgufContextLengthSetting
               value={contextIsAuto ? 0 : contextValue}
-              autoValue={Math.min(
-                Math.max(
-                  activeLoadedContext ?? AUTO_OFFLOAD_CONTEXT_LENGTH,
-                  minContext,
-                ),
-                maxContext,
-              )}
+              // Only a loaded model's fitted context is known; before a load Auto has no number yet
+              // (the backend fits it at load time), so the editor stays "Auto" instead of a guess.
+              autoValue={
+                activeLoadedContext != null
+                  ? Math.min(Math.max(activeLoadedContext, minContext), maxContext)
+                  : null
+              }
               min={minContext}
               max={maxContext}
               nativeContextLength={nativeContextLength}
@@ -4574,15 +4804,16 @@ export function ModelConfigPage({
                   <p className="text-ui-11 text-amber-500">
                     {isAppleUnifiedMemory ? (
                       <>
-                        {t("model-picker.aboveFreeMemoryEstimate", {
-                          v0: loadedMaxContextLength.toLocaleString(),
-                        })}
+                        Above Unsloth&apos;s free-memory estimate (
+                        {loadedMaxContextLength.toLocaleString()} tokens). It
+                        may still load, but macOS may have to compress or swap
+                        other apps and generation may slow down.
                       </>
                     ) : (
                       <>
-                        {t("model-picker.aboveVramEstimate", {
-                          v0: loadedMaxContextLength.toLocaleString(),
-                        })}
+                        Exceeds estimated VRAM capacity (
+                        {loadedMaxContextLength.toLocaleString()} tokens). The
+                        model may use system RAM.
                       </>
                     )}
                   </p>
@@ -4590,8 +4821,13 @@ export function ModelConfigPage({
               }
             />
 
+            {/* --lora is owner-only; a LoRA run already gets its own adapter from Studio, so a second copy would apply twice. */}
+            {isAccountOwner && !target.meta.isLora && !resolvedIsDiffusion && !onManagedEngine && (
+              <LoraAdapterRow config={config} update={update} />
+            )}
+
             <AdvancedSettingsToggle
-              checked={showAdvanced}
+              checked={advancedExpanded}
               onCheckedChange={toggleAdvanced}
             />
 
@@ -4612,9 +4848,20 @@ export function ModelConfigPage({
                 draftKey={draftKey}
                 onExtraArgsLoadableChange={setExtraArgsLoadable}
                 focusParallelSlots={focusField === "parallelSlots"}
+                served={
+                  isActiveModel
+                    ? {
+                        parallelSlots:
+                          loadedConfig?.nParallel == null ? loadedParallelSlots : null,
+                        nBatch: loadedConfig?.nBatch == null ? loadedEffectiveNBatch : null,
+                        nUbatch:
+                          loadedConfig?.nUbatch == null ? loadedEffectiveNUbatch : null,
+                      }
+                    : null
+                }
                 engramSource={
                   target.ggufVariant
-                    ? { repoId: target.id, ggufVariant: target.ggufVariant, hfToken: hfToken || null }
+                    ? { repoId: configId, ggufVariant: target.ggufVariant, hfToken: hfToken || null }
                     : null
                 }
               />
@@ -4638,10 +4885,10 @@ export function ModelConfigPage({
                 mlxServedWindow == null &&
                 npuServedWindow == null
               }
-              unknownLabel={targetIsNpu ? t("settings.sandbox.memoryAuto") : undefined}
+              unknownLabel={targetIsNpu ? "Auto" : undefined}
               hint={
                 targetIsNpu
-                  ? t("modelPicker.contextTheNpuLoadsTheModel")
+                  ? "Context the NPU loads the model with. Auto fits it to the RAM free at load time, up to 65,536 tokens or the model's limit."
                   : undefined
               }
               onChange={(value) =>
@@ -4662,7 +4909,12 @@ export function ModelConfigPage({
               onCheckedChange={toggleAdvanced}
             />
             {showAdvanced &&
-              (targetIsNpu ? (
+              (targetIsNpu && npuCatalogOnnx ? (
+                <p className="text-ui-12 text-muted-foreground">
+                  AMD&apos;s ONNX Runtime GenAI runs this model. It has no
+                  advanced settings here.
+                </p>
+              ) : targetIsNpu ? (
                 <NpuAdvancedSettings
                   config={config}
                   update={update}
@@ -4703,6 +4955,9 @@ export function ModelConfigPage({
                 />
               ))}
           </>
+        )}
+        {!targetIsMlx && !targetIsNpu && !classifiedIsDiffusion && !target.meta.isLora && !target.meta.audioType && (
+          <InferenceEnginePicker expanded={advancedExpanded} isGguf={target.isGguf} parallelism={config.engineParallelism ?? "tensor"} onParallelismChange={engineParallelism => update({ engineParallelism })} precision={config.enginePrecision ?? "auto"} onPrecisionChange={enginePrecision => update({ enginePrecision })} kvCacheDtype={config.engineKvCacheDtype ?? "auto"} onKvCacheDtypeChange={engineKvCacheDtype => update({ engineKvCacheDtype })} gpuMemoryUtilization={config.engineGpuMemoryUtilization ?? null} onGpuMemoryUtilizationChange={engineGpuMemoryUtilization => update({ engineGpuMemoryUtilization })} seed={config.engineSeed ?? null} onSeedChange={engineSeed => update({ engineSeed })} value={engineForModel(config.engine, target.isGguf)} onChange={engine => update({ engine })} onReadyChange={setEngineReady} onUse={handleRun} gpuIds={config.selectedGpuIds} onGpuChange={ids => update({ selectedGpuIds: ids, selectedGpuIndexKind: "physical" })} />
         )}
       </div>
 
@@ -4747,7 +5002,7 @@ export function ModelConfigPage({
           <Checkbox
             id={alwaysLoadId}
             className="size-[calc(13px*var(--ui-space-scale,1))] rounded-full border-[color-mix(in_oklab,var(--foreground)_calc(30%*var(--contrast-edge-gain,1)),transparent)] disabled:opacity-70"
-            aria-label={t("model-picker.alwaysLoadWithTheseSettings")}
+            aria-label="Always load with these settings"
             aria-describedby={saveStatusId}
             checked={selectedSet !== null && selectedSet === pinnedSet}
             disabled={
@@ -4764,16 +5019,16 @@ export function ModelConfigPage({
             title={
               selectedSet === null && customName === null
                 ? "Change a setting or pick a saved one to always load it"
-                : t("modelPicker.everyLoadOfThisModelUses")
+                : "Every load of this model uses these settings, even after you load it once with others"
             }
             className="shrink-0 cursor-pointer select-none text-ui-12 text-foreground/80 peer-disabled:cursor-default peer-disabled:opacity-70"
           >
-            {variant === "sidebar" ? t("modelPicker.alwaysLoad") : t("model-picker.alwaysLoadWithTheseSettings")}
+            {variant === "sidebar" ? "Always load" : "Always load with these settings"}
           </label>
           <p
             id={saveStatusId}
             aria-live="polite"
-            data-state={saveStatus === t("chat.unsavedChanges") ? "dirty" : undefined}
+            data-state={saveStatus === "Unsaved changes" ? "dirty" : undefined}
             className="ml-auto min-w-0 truncate text-ui-11 leading-snug text-muted-foreground data-[state=dirty]:text-amber-600 dark:data-[state=dirty]:text-amber-400"
             title={saveStatus || undefined}
           >
@@ -4815,7 +5070,9 @@ export function ModelConfigPage({
               ((selectedSet !== null || customName !== null) && extraArgsBlocked)
             }
             onClick={onSaveClick}
-          >{t("browser.downloadPrompt.save")}</Button>
+          >
+            Save
+          </Button>
           <Button
             type="button"
             variant="outline"
@@ -4828,7 +5085,9 @@ export function ModelConfigPage({
               budgetSettling
             }
             onClick={() => pickSet(pinnedSet)}
-          >{t("export.resetAll")}</Button>
+          >
+            Reset all
+          </Button>
           {target.isGguf && (
             <SharedRunConfigControls
               className="text-muted-foreground"
@@ -4863,20 +5122,24 @@ export function ModelConfigPage({
       >
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("model-picker.turnOnInt8Prefill")}</AlertDialogTitle>
+            <AlertDialogTitle>Turn on Int8 Prefill?</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("model-picker.int8PrefillConfirmBody")}
+              Long prompts are read faster, but the model&apos;s answers will
+              change and may be less accurate. Some models are affected more
+              than others. You can turn it off at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
                 update({ mlxInt8Prefill: true });
                 setInt8PrefillConfirmOpen(false);
               }}
-            >{t("computerUse.settings.confirm")}</AlertDialogAction>
+            >
+              Turn on
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -4886,7 +5149,7 @@ export function ModelConfigPage({
       >
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("model-picker.turnOnNeuralEnginePrefill")}</AlertDialogTitle>
+            <AlertDialogTitle>Turn on Neural Engine Prefill?</AlertDialogTitle>
             <AlertDialogDescription>
               Long prompts are read faster, but the model&apos;s answers will
               change slightly. The first load on this Mac takes longer while it
@@ -4895,14 +5158,16 @@ export function ModelConfigPage({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
                 update({ mlxAnePrefill: true });
                 setAnePrefillConfirmOpen(false);
               }}
-            >{t("computerUse.settings.confirm")}</AlertDialogAction>
+            >
+              Turn on
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -4912,20 +5177,25 @@ export function ModelConfigPage({
       >
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("model-picker.turnOnFastVerify")}</AlertDialogTitle>
+            <AlertDialogTitle>Turn on Fast Verify?</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("model-picker.fastVerifyConfirmBody")}
+              Speculative decoding runs faster, but the model&apos;s answers will
+              change slightly from plain decoding, the same way on every run. It
+              applies only when a drafter loads, and changing it reloads the
+              model. You can turn it off at any time.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
                 update({ mlxFastVerify: true });
                 setFastVerifyConfirmOpen(false);
               }}
-            >{t("computerUse.settings.confirm")}</AlertDialogAction>
+            >
+              Turn on
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -4944,11 +5214,11 @@ export function ModelConfigPage({
               {pendingDelete !== null &&
               quantsSelectingRunSettings(configId, pendingDelete).length > 0
                 ? "Anything that loads with these settings goes back to the default settings."
-                : t("modelPicker.theseSavedSettingsWillBeRemoved")}
+                : "These saved settings will be removed for this model."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -4957,7 +5227,9 @@ export function ModelConfigPage({
                 }
                 setPendingDelete(null);
               }}
-            >{t("common.delete")}</AlertDialogAction>
+            >
+              Delete
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -870,16 +870,19 @@ const ReasoningGroupBlock = ({
   }, [foldLead, isOpen, roundKey]);
   useLayoutEffect(() => () => clearReasoningRound(roundKey), [roundKey]);
 
-  // Detach from bottom on a manual open, or the viewport pins the bottom and shoves the header up.
   const detachFromBottom = useDetachThreadFromBottom();
+  const messageRunning = useAuiState(
+    ({ message }) => message.status?.type === "running",
+  );
+  const detachIfComplete = useCallback(() => {
+    if (!messageRunning) detachFromBottom();
+  }, [detachFromBottom, messageRunning]);
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (open) {
-        detachFromBottom();
-      }
+      if (open) detachIfComplete();
       setOverride(open);
     },
-    [detachFromBottom],
+    [detachIfComplete],
   );
 
   return (
@@ -901,7 +904,7 @@ const ReasoningGroupBlock = ({
                 label={tailExpanded ? t("assistantUi.collapseThinking") : t("assistantUi.expandThinking")}
                 aria-expanded={tailExpanded}
                 onClick={() => {
-                  if (!tailExpanded) detachFromBottom();
+                  if (!tailExpanded) detachIfComplete();
                   setTailExpanded(!tailExpanded);
                 }}
               >

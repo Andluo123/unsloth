@@ -26,6 +26,7 @@ export type SkillRecord = {
   compatibility?: string | null;
   metadata?: Record<string, string> | null;
   allowed_tools?: string | null;
+  user_invocable?: boolean | null;
   path?: string | null;
 };
 

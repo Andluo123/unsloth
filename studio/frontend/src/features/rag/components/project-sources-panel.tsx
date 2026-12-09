@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { translate, useT } from "@/i18n";
 import { useNativeFileDrop } from "@/features/native-intents";
 import type { NativeIntent } from "@/features/native-intents";
 import { isTauri } from "@/lib/api-base";
@@ -27,9 +26,9 @@ import {
 import { LinkedFoldersManager } from "./linked-folders-manager";
 import { ProjectSourceChip } from "./project-source-chip";
 import {
-  RAG_SOURCE_UPLOAD_ACCEPT,
-  SUPPORTED_SOURCES_HINT,
-  isSupportedSourceName,
+  RAG_LIBRARY_UPLOAD_ACCEPT,
+  SUPPORTED_LIBRARY_SOURCES_HINT,
+  isSupportedLibrarySourceName,
 } from "./source-drop-policy";
 import {
   type RagUploadItem,
@@ -40,7 +39,6 @@ import { useUploadQueue } from "./use-upload-queue";
 import { linkedFolderDocumentsSummary } from "./source-folder-copy";
 
 export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
-  const t = useT();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lister = useCallback(
     () => listProjectDocuments(projectId),
@@ -88,19 +86,19 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
   const pickFolder = useCallback(() => {
     openFolderPicker(({ files: supported, truncated }) => {
       if (supported.length === 0) {
-        toast.info(translate("toasts.rag.noSupportedFiles"), {
-          description: SUPPORTED_SOURCES_HINT,
+        toast.info("No supported files in that folder", {
+          description: SUPPORTED_LIBRARY_SOURCES_HINT,
         });
         return;
       }
       if (truncated > 0) {
-        toast.info(translate("toasts.rag.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
+        toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
           description:
-            translate("rag.theRestWereLeftOutPick"),
+            "The rest were left out. Pick a smaller folder for them.",
         });
       }
       handleItems(fileItems(supported));
-    }, isSupportedSourceName);
+    }, isSupportedLibrarySourceName);
   }, [handleItems]);
 
   const groups = useMemo(() => groupByLinkedFolder(documents), [documents]);
@@ -151,7 +149,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
   } = useNativeFileDrop({
     onFiles: handleFiles,
     onNativeIntents: handleNativeIntents,
-    accept: RAG_SOURCE_UPLOAD_ACCEPT,
+    accept: RAG_LIBRARY_UPLOAD_ACCEPT,
     folders: true,
   });
 
@@ -163,10 +161,10 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
       className="text-muted-foreground"
       disabled={loading}
       onClick={pickFolder}
-      title={t("rag.uploadEverySupportedFileIn")}
+      title="Upload every supported file in a folder. Linking a folder that stays in sync needs the desktop app."
     >
       <HugeiconsIcon icon={FolderAddIcon} data-icon="inline-start" />
-      {t("rag.addFolder")}
+      Add folder
     </Button>
   );
 
@@ -176,7 +174,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
         ref={fileInputRef}
         type="file"
         multiple={true}
-        accept={RAG_SOURCE_UPLOAD_ACCEPT}
+        accept={RAG_LIBRARY_UPLOAD_ACCEPT}
         className="hidden"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
@@ -200,8 +198,14 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
           )}
         >
           <div className="space-y-1">
-            <p className="text-ui-15 font-semibold text-foreground">{t("rag.giveThisProjectContext")}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">{t("rag.addDocumentsSpreadsheetsSlidesEBooks")}</p>
+            <p className="text-ui-15 font-semibold text-foreground">
+              Give this project context
+            </p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Add documents, spreadsheets, slides, e-books, email, text, code,
+              images or videos.
+              Every chat in this project can use them.
+            </p>
           </div>
           <div className="mt-1 flex items-center gap-1">
             <Button
@@ -212,12 +216,12 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
               onClick={() => fileInputRef.current?.click()}
             >
               <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-              {t("rag.addSources")}
+              Add sources
             </Button>
             {addFolderButton}
           </div>
           <p className="text-ui-11 text-muted-foreground">
-            {isTauri ? t("rag.orDropFilesHere") : t("rag.orDropFilesOrAFolder")}
+            {isTauri ? "Or drop files here" : "Or drop files or a folder here"}
           </p>
         </div>
       ) : (
@@ -231,7 +235,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
           <div className="flex items-center justify-between gap-3">
             <p
               className="text-sm text-muted-foreground"
-              title={t("rag.filesAddedToThisProject")}
+              title="Files added to this project, counting each file from a source folder. A folder that is still syncing adds its files as it reaches them."
             >
               {documents.length === 1
                 ? "1 source"
@@ -247,7 +251,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
                 onClick={() => fileInputRef.current?.click()}
               >
                 <HugeiconsIcon icon={PlusSignIcon} data-icon="inline-start" />
-                {t("rag.addSources")}
+                Add sources
               </Button>
             </div>
           </div>
@@ -257,7 +261,7 @@ export function ProjectSourcesPanel({ projectId }: { projectId: string }) {
               const indexing = docs.filter(
                 (doc) => doc.status === "pending" || doc.status === "running",
               ).length;
-              const name = folderNames.get(folderId) ?? translate("rag.linkedFolder");
+              const name = folderNames.get(folderId) ?? "Linked folder";
               return (
                 <DocumentStatusChip
                   key={`folder:${folderId}`}

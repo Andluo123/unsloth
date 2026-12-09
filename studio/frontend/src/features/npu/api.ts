@@ -3,10 +3,14 @@
 
 import { authFetch } from "@/features/auth/api";
 import { readFastApiError } from "@/lib/format-fastapi-error";
+import {
+  compactSearchHaystack,
+  compactSearchTerms,
+  compactHaystackHasTerms,
+} from "@/lib/search-match";
 import { readSseJsonEvents } from "@/lib/sse-json-events";
 import type { NpuCompat } from "./compat";
 import { npuSearchText } from "./display-name";
-import { translate } from "@/i18n";
 
 export const NPU_MODEL_PREFIX = "lemonade:";
 
@@ -69,6 +73,25 @@ export interface NpuModel {
   fits_memory?: boolean | null;
   /** A Q4NX folder converted on the Export page; absent from servers that predate them. */
   local?: NpuLocalModel | null;
+  /** The Lemonade recipe serving it: "flm" (FastFlowLM) or "ryzenai-llm" (ONNX Runtime GenAI). */
+  recipe?: string | null;
+  /** "hybrid" for an ONNX model that prefills on the NPU and decodes on the iGPU. */
+  execution?: "npu" | "hybrid" | null;
+}
+
+export const NPU_ONNX_RECIPE = "ryzenai-llm";
+
+/** Whether AMD's ONNX Runtime GenAI serves it, so FastFlowLM's settings do not apply. */
+export function isNpuOnnxModel(model: Pick<NpuModel, "recipe">): boolean {
+  return model.recipe === NPU_ONNX_RECIPE;
+}
+
+/** Where the model runs, as rows show it: "NPU", or "NPU + iGPU" for an ONNX hybrid model. */
+export function npuEngineLabel(
+  model: Pick<NpuModel, "recipe" | "execution">,
+): string {
+  if (!isNpuOnnxModel(model)) return "NPU";
+  return model.execution === "hybrid" ? "NPU + iGPU (ONNX)" : "NPU (ONNX)";
 }
 
 export interface NpuLocalModel {
@@ -88,15 +111,16 @@ export function npuRowsFor(
     query: string;
   },
 ): NpuModel[] {
-  const needle = query.trim().toLowerCase();
+  const terms = compactSearchTerms(query);
   return (models ?? [])
     .filter(
       (model) =>
         (!onDevice || model.downloaded) &&
-        (!needle ||
-          `${npuSearchText(model)} ${model.local?.folder ?? ""}`
-            .toLowerCase()
-            .includes(needle)),
+        (terms.length === 0 ||
+          compactHaystackHasTerms(
+            compactSearchHaystack(npuSearchText(model), model.local?.folder),
+            terms,
+          )),
     )
     .sort((a, b) => npuRank(a.checkpoint) - npuRank(b.checkpoint));
 }
@@ -123,10 +147,10 @@ export interface NpuCapability {
 
 export function npuCapabilities(model: NpuModel): NpuCapability[] {
   const out: NpuCapability[] = [];
-  if (model.supports_vision) out.push({ key: "vision", label: translate("assistantUi.vision") });
+  if (model.supports_vision) out.push({ key: "vision", label: "Vision" });
   if (model.supports_reasoning)
-    out.push({ key: "reasoning", label: translate("assistantUi.reasoning") });
-  if (model.supports_tools) out.push({ key: "tools", label: translate("browser.tools") });
+    out.push({ key: "reasoning", label: "Reasoning" });
+  if (model.supports_tools) out.push({ key: "tools", label: "Tools" });
   return out;
 }
 
@@ -146,7 +170,7 @@ export function npuSizeLabel(sizeGb: number | null): string | null {
 
 /** Row tag for a model the backend says is larger than the NPU memory window. */
 export function npuMemoryTag(model: NpuModel): string | null {
-  return model.fits_memory === false ? translate("export.mayNotFitNpuMemory") : null;
+  return model.fits_memory === false ? "May not fit NPU memory" : null;
 }
 
 /** The full warning for such a model, or null. It only warns: the window is an estimate. */
@@ -158,7 +182,7 @@ export function npuMemoryWarning(
   const needed = model.memory_needed_gb;
   const window = status.memory_window_gb;
   if (needed == null || window == null) {
-    return translate("npu.thisTextModelMayNeedMoreNpu");
+    return "This model may need more NPU memory than this PC can give the NPU.";
   }
   return `Needs about ${Math.round(needed)} GB of NPU memory; this PC can give the NPU about ${Math.round(window)} GB.`;
 }
@@ -166,7 +190,7 @@ export function npuMemoryWarning(
 /** FastFlowLM pins repos by branch, which moves; only a commit revision matches the hash-checked files. */
 export function npuReadmeNote(model: NpuModel): string | null {
   return model.hf_repo && !/^[0-9a-f]{40}$/i.test(model.hf_revision ?? "")
-    ? translate("npu.latestOnHuggingFaceMayBe")
+    ? "Latest on Hugging Face (may be newer than the installed files)"
     : null;
 }
 
@@ -178,8 +202,8 @@ export function npuResumeLabel(model: NpuModel): string | null {
 
 export function npuRowDetails(model: NpuModel): string[] {
   return [
-    "NPU",
-    model.local ? translate("audio.converted") : null,
+    npuEngineLabel(model),
+    model.local ? "Converted" : null,
     npuSizeLabel(model.size_gb),
     npuMemoryTag(model),
     npuResumeLabel(model),
@@ -193,13 +217,13 @@ export function npuRowTooltip(model: NpuModel): string | null {
   const where = /^(\/|[A-Za-z]:\/)/.test(folder) ? folder : `exports/${folder}`;
   return problem
     ? `Can't load ${folder}: ${problem}`
-    : translate("npu.convertedOnTheExportPageFrom2", { v0: where });
+    : `Converted on the Export page, from ${where}`;
 }
 
 export function npuDeleteDescription(model: NpuModel): string {
   return model.local
-    ? translate("npu.thisTextRemovesTheModelFromThe")
-    : translate("hub.thisRemovesTheModelS");
+    ? "This removes the model from the NPU list. Your exported folder stays on disk."
+    : "This removes the model's NPU files from this device.";
 }
 
 /** Rehashing kept files before a resume, or Lemonade registering the files after the download. */
@@ -212,7 +236,7 @@ export function npuDownloadLabel(
 ): string {
   const done = percent == null ? "" : ` ${Math.round(percent)}%`;
   if (reconnecting) return `Reconnecting${done}`;
-  if (phase === "finishing") return translate("npu.finishing");
+  if (phase === "finishing") return "Finishing";
   return phase === "verifying" ? `Verifying${done}` : `Downloading${done}`;
 }
 
@@ -231,7 +255,7 @@ export async function getNpuStatus(signal?: AbortSignal): Promise<NpuStatus> {
   const response = await authFetch("/api/npu/status", { signal });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotReadTheNpuStatus")),
+      await readFastApiError(response, "Could not read the NPU status"),
     );
   }
   return (await response.json()) as NpuStatus;
@@ -241,7 +265,7 @@ export async function getNpuCompat(): Promise<NpuCompat> {
   const response = await authFetch("/api/npu/compat");
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotReadNpuModelSupport")),
+      await readFastApiError(response, "Could not read NPU model support"),
     );
   }
   return (await response.json()) as NpuCompat;
@@ -251,7 +275,7 @@ export async function enableNpu(): Promise<NpuStatus> {
   const response = await authFetch("/api/npu/enable", { method: "POST" });
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotEnableTheNpuRuntime")),
+      await readFastApiError(response, "Could not enable the NPU runtime"),
     );
   }
   return (await response.json()) as NpuStatus;
@@ -261,7 +285,7 @@ export async function listNpuModels(): Promise<NpuModel[]> {
   const response = await authFetch("/api/npu/models");
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotListNpuModels")),
+      await readFastApiError(response, "Could not list NPU models"),
     );
   }
   return ((await response.json()) as { models: NpuModel[] }).models;
@@ -276,7 +300,7 @@ export async function listNpuDownloads(): Promise<NpuRunningDownload[]> {
   const response = await authFetch("/api/npu/downloads");
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotListNpuDownloads")),
+      await readFastApiError(response, "Could not list NPU downloads"),
     );
   }
   return ((await response.json()) as { downloads: NpuRunningDownload[] })
@@ -292,7 +316,7 @@ export async function deleteNpuModel(id: string): Promise<void> {
   );
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotDeleteTheModel")),
+      await readFastApiError(response, "Could not delete the model"),
     );
   }
 }
@@ -305,7 +329,7 @@ export async function cancelNpuModelDownload(id: string): Promise<void> {
   // 404: the pull already ended.
   if (!response.ok && response.status !== 404) {
     throw new Error(
-      await readFastApiError(response, translate("settings.voice.dictation.sttCancelDownloadFailed")),
+      await readFastApiError(response, "Could not cancel the download"),
     );
   }
 }
@@ -319,7 +343,7 @@ export async function deleteNpuModelByCheckpoint(
   );
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotDeleteTheModel")),
+      await readFastApiError(response, "Could not delete the model"),
     );
   }
   return ((await response.json()) as { model: string }).model;
@@ -336,7 +360,7 @@ export async function downloadNpuModel(
   );
   if (!response.ok || !response.body) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotDownloadTheModel")),
+      await readFastApiError(response, "Could not download the model"),
     );
   }
   await readDownloadStream(response.body, onProgress);
@@ -352,7 +376,7 @@ export async function followNpuModelDownload(
   if (response.status === 404) return;
   if (!response.ok || !response.body) {
     throw new Error(
-      await readFastApiError(response, translate("npu.couldNotFollowTheDownload")),
+      await readFastApiError(response, "Could not follow the download"),
     );
   }
   await readDownloadStream(response.body, onProgress);
@@ -368,13 +392,13 @@ async function readDownloadStream(
 ): Promise<void> {
   for await (const event of readSseJsonEvents<NpuDownloadEvent>(body)) {
     if (event.event === "error") {
-      throw new NpuDownloadError(event.error || translate("npu.theDownloadFailed"));
+      throw new NpuDownloadError(event.error || "The download failed");
     }
     if (event.event === "cancelled") {
-      throw new NpuDownloadCancelled(translate("npu.theDownloadWasCancelled"));
+      throw new NpuDownloadCancelled("The download was cancelled");
     }
     onProgress(event);
     if (event.event === "complete") return;
   }
-  throw new Error(translate("npu.theDownloadEndedBeforeItCompleted"));
+  throw new Error("The download ended before it completed");
 }

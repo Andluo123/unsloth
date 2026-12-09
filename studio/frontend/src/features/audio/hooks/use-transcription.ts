@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AUTH_SESSION_ENDING_EVENT } from "@/features/auth";
 import { useVoiceSettingsStore } from "@/features/settings";
 import { isTauri } from "@/lib/api-base";
-import { copyToClipboard } from "@/lib/copy-to-clipboard";
+import { copyToClipboard, copyToClipboardFrom } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
 import { AudioApiError } from "../api";
 import { type AudioSourceSelection, sourceRefOf } from "../audio-run-request";
@@ -20,6 +20,8 @@ import { downloadTranscript } from "../transcript-download";
 import {
   type TranscriptExportFormat,
   needsSavedTimings,
+  toTxt,
+  transcriptExportFromRecord,
 } from "../transcript-export";
 import {
   readTranscriptDraft,
@@ -37,7 +39,6 @@ import type {
 } from "../transcript-stream";
 import type { AudioHostState } from "./audio-host-state";
 import type { SttSidecar } from "./use-stt-sidecar";
-import { translate } from "@/i18n";
 
 function withName(
   names: Record<string, string>,
@@ -128,7 +129,7 @@ export function useTranscription({
       transcriptRecord !== null ||
       transcriptExported ||
       window.confirm(
-        translate("audio.thisTextTranscriptCouldNotBeSaved"),
+        "This transcript could not be saved. Download it before continuing, or continue and discard it?",
       )
     );
   }, [transcript, transcriptRecord, transcriptExported]);
@@ -141,13 +142,13 @@ export function useTranscription({
       draftKey,
       unsaved ? {
         text: transcript,
-        title: transcribedName ?? translate("audio.transcript"),
+        title: transcribedName ?? "Transcript",
         model: transcriptModel,
         details: transcriptDetails,
         speakerNames,
       } : null,
     )) {
-      toast.error(translate("toasts.audio.transcriptRecoveryUpdateFailed"));
+      toast.error("Could not update transcript recovery. Download unsaved text before leaving.");
     }
     if (isTauri) {
       void import("@tauri-apps/api/core")
@@ -158,7 +159,7 @@ export function useTranscription({
           }),
         )
         .catch(() =>
-          toast.error(translate("toasts.audio.transcriptCloseProtectionFailed")),
+          toast.error("Could not update transcript close protection."),
         );
     }
     if (!unsaved) return;
@@ -169,13 +170,13 @@ export function useTranscription({
     const confirmLogout = (event: Event) => {
       if (
         !window.confirm(
-          translate("audio.thisTextTranscriptCouldNotBeSaved2"),
+          "This transcript could not be saved. Download it before logging out, or log out and discard it?",
         )
       ) {
         event.preventDefault();
       } else if (!writeTranscriptDraft(draftKey, null)) {
         event.preventDefault();
-        toast.error(translate("toasts.audio.discardRecoveryFailed"));
+        toast.error("Could not discard the transcript recovery copy. Try again.");
       }
     };
     window.addEventListener("beforeunload", warn);
@@ -189,7 +190,7 @@ export function useTranscription({
   const prepareTranscriptionModel = useCallback(async () => {
     const repo = selectedSttRepoRef.current ?? lastSttRepo;
     if (!repo) {
-      toast.info(translate("toasts.audio.pickSttModel"));
+      toast.info("Pick a speech-to-text model first.");
       return null;
     }
     selectedSttRepoRef.current = repo;
@@ -297,14 +298,14 @@ export function useTranscription({
         setTranscriptRecord(result.record);
         setTranscriptDetails(detailsFrom(result));
         if (!result.text)
-          toast.info(translate("toasts.audio.noSpeechDetected"));
+          toast.info("The model heard no speech in that audio.");
         else if (!result.record)
           toast.error(
-            translate("toasts.audio.transcriptSaveFailed"),
+            "Transcript could not be saved. Download a copy to keep it.",
           );
       } catch (error) {
         if (controller.signal.aborted) {
-          setTranscriptError(translate("audio.transcriptionCancelled"));
+          setTranscriptError("Transcription cancelled.");
           return;
         }
         if (
@@ -316,7 +317,7 @@ export function useTranscription({
           return;
         }
         const message =
-          error instanceof Error ? error.message : translate("audio.transcriptionFailed2");
+          error instanceof Error ? error.message : "Transcription failed.";
         setTranscriptError(message);
         toast.error(message);
       } finally {
@@ -358,7 +359,7 @@ export function useTranscription({
       })
       .catch((error: unknown) => {
         if (transcriptVersion.current === version)
-          toastFailure(translate("audio.couldNotLoadThisTranscriptS"), error);
+          toastFailure("Could not load this transcript's timing", error);
       });
   }, []);
 
@@ -376,19 +377,30 @@ export function useTranscription({
         setSpeakerNames((current) =>
           (current[id] ?? "") === name ? withName(current, id, previous) : current,
         );
-        toastFailure(translate("audio.couldNotRenameTheSpeaker"), error);
+        toastFailure("Could not rename the speaker", error);
       });
     },
     [speakerNames, transcriptRecord],
   );
 
-  const handleCopyTranscript = useCallback(() => {
-    void copyToClipboard(transcript).then((ok) =>
-      ok
-        ? toast.success(translate("audio.transcriptCopied"))
-        : toast.error(translate("toasts.audio.couldNotCopyTranscript")),
-    );
-  }, [transcript]);
+  const handleCopyTranscript = useCallback(async () => {
+    const ok =
+      transcriptRecord &&
+      !transcriptDetails.segments.length &&
+      needsSavedTimings("txt", transcriptRecord)
+        ? await copyToClipboardFrom(async () =>
+            toTxt(transcriptExportFromRecord(await getTranscript(transcriptRecord.id))),
+          )
+        : await copyToClipboard(toTxt({
+            title: transcribedName ?? "transcript",
+            text: transcript,
+            model: transcriptModel,
+            details: transcriptDetails,
+            names: speakerNames,
+          }));
+    if (ok) toast.success("Transcript copied");
+    else toast.error("Could not copy the transcript.");
+  }, [speakerNames, transcript, transcriptDetails, transcriptModel, transcriptRecord, transcribedName]);
 
   const handleDownloadTranscript = useCallback(
     async (format: TranscriptExportFormat) => {
@@ -407,7 +419,7 @@ export function useTranscription({
           details = detailsFrom(full);
           names = full.speaker_names ?? {};
         } catch (error) {
-          toastFailure(translate("audio.couldNotLoadThisTranscriptS"), error);
+          toastFailure("Could not load this transcript's timing", error);
           return;
         }
       }

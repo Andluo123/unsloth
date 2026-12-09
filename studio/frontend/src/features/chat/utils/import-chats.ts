@@ -13,7 +13,7 @@ import {
 } from "./chat-import";
 import { translate } from "@/i18n";
 
-export const CHAT_IMPORT_ACCEPT = ".json,.jsonl,.ndjson,.csv,.md,.markdown";
+export const CHAT_IMPORT_ACCEPT = ".json,.jsonl,.ndjson,.csv,.md,.markdown,.zip";
 
 export interface ChatImportTarget {
   projectId: string | null;

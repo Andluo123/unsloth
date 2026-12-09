@@ -6,7 +6,7 @@ import type { ComponentType } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFullAccessAllowed } from "@/features/auth/account-session";
 import { useSettingsDialogStore } from "@/features/settings";
-import { translate, useT } from "@/i18n";
+import { useT } from "@/i18n";
 
 import {
   AlertDialog,
@@ -91,26 +91,26 @@ export const PERMISSION_MODE_OPTIONS: readonly {
 }[] = [
   {
     value: "ask",
-    label: translate("settings.general.permissions.names.ask"),
-    description: translate("chat.askBeforeUsingToolsOrThe"),
+    label: "Ask for approval",
+    description: "Ask before using tools or the internet",
     icon: ApprovalHandIcon,
   },
   {
     value: "auto",
-    label: translate("settings.general.permissions.names.auto"),
-    description: translate("chat.onlyAskForActionsThatLook"),
+    label: "Approve for me",
+    description: "Only ask for actions that look risky",
     icon: ShieldCheckGlyph,
   },
   {
     value: "off",
-    label: translate("settings.general.permissions.names.off"),
-    description: translate("chat.neverAskMcpRunsOutsideTheSandbox"),
+    label: "Run automatically",
+    description: "Never ask. MCP runs outside the sandbox",
     icon: SparklesGlyph,
   },
   {
     value: "full",
-    label: translate("settings.general.permissions.names.full"),
-    description: translate("chat.fullAccessToYourComputer"),
+    label: "Full access",
+    description: "Full access to your computer",
     icon: ShieldAlertGlyph,
   },
 ] as const;
@@ -118,18 +118,18 @@ export const PERMISSION_MODE_OPTIONS: readonly {
 const FULL_ACCESS_SCOPES = [
   {
     icon: Folder01Icon,
-    title: translate("shell.search.tabs.files"),
-    description: translate("chat.readChangeOrDeleteAnyFile"),
+    title: "Files",
+    description: "Read, change or delete any file you can access",
   },
   {
     icon: ComputerTerminal01Icon,
-    title: translate("chat.commands"),
-    description: translate("chat.runTerminalAndPythonCodeInstall"),
+    title: "Commands",
+    description: "Run terminal and Python code, install packages",
   },
   {
     icon: InternetIcon,
-    title: translate("chat.internet"),
-    description: translate("chat.browseSendDataAndUseMcp"),
+    title: "Internet",
+    description: "Browse, send data and use MCP tools",
   },
 ] as const;
 
@@ -454,7 +454,6 @@ export function FullAccessConfirmContent({
   onConfirm: () => void;
   onClose: () => void;
 }) {
-  const t = useT();
   const openSettings = useSettingsDialogStore((s) => s.openDialog);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   return (
@@ -470,8 +469,12 @@ export function FullAccessConfirmContent({
     >
       <AlertDialogHeader className="gap-2">
         <AlertDialogTitle className="flex items-center gap-2.5">
-          <ShieldAlertGlyph className="size-5 shrink-0" strokeWidth={2} />{t("chat.turnOnFullAccess")}</AlertDialogTitle>
-        <AlertDialogDescription className="text-pretty leading-relaxed">{t("chat.toolsWillRunWithoutAskingAnd")}</AlertDialogDescription>
+          <ShieldAlertGlyph className="size-5 shrink-0" strokeWidth={2} />
+          Turn on Full access?
+        </AlertDialogTitle>
+        <AlertDialogDescription className="text-pretty leading-relaxed">
+          Tools will run without asking and outside the sandbox, including:
+        </AlertDialogDescription>
       </AlertDialogHeader>
       <ul className="flex flex-col rounded-xl bg-muted/50 px-5 py-1.5">
         {FULL_ACCESS_SCOPES.map((scope) => (
@@ -491,8 +494,9 @@ export function FullAccessConfirmContent({
         ))}
       </ul>
       <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
-        Risks include data loss or exposure and prompt injection. You can turn this off
-        anytime.{" "}
+        Terminal commands use a chat-specific home directory. GitHub CLI commands
+        can use your existing login when you ask. Risks include data loss or
+        exposure and prompt injection. You can turn this off anytime.{" "}
         <button
           type="button"
           className="cursor-pointer text-foreground underline underline-offset-2"
@@ -503,11 +507,15 @@ export function FullAccessConfirmContent({
               opener: returnFocusRef.current,
             });
           }}
-        >{t("browser.siteInfo.learnMore")}</button>
+        >
+          Learn more
+        </button>
       </p>
       <AlertDialogFooter className="mt-1">
-        <AlertDialogCancel variant="muted">{t("browser.agentSettings.cancel")}</AlertDialogCancel>
-        <AlertDialogAction variant="destructive" onClick={onConfirm}>{t("chat.confirm")}</AlertDialogAction>
+        <AlertDialogCancel variant="muted">Cancel</AlertDialogCancel>
+        <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          Confirm
+        </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
   );
@@ -551,7 +559,6 @@ export function PermissionModeDropdown({
   /** Off in Settings, which shows the level and the setup in their own rows. */
   sandboxControls?: boolean;
 } = {}) {
-  const t = useT();
   const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [sandboxSetupOpen, setSandboxSetupOpen] = useState(false);
@@ -566,7 +573,7 @@ export function PermissionModeDropdown({
             variant="picker"
             size="sm"
             className={cn("gap-1.5", triggerClassName)}
-            aria-label={t("chat.permissionLevelForToolCalls")}
+            aria-label="Permission level for tool calls"
           >
             <ActiveIcon className="size-3.5 shrink-0" strokeWidth={2} />
             <span className="min-w-0 flex-1 truncate text-left">
@@ -611,7 +618,6 @@ export function PermissionModeComposerPill({
 }: {
   side?: "top" | "bottom";
 } = {}) {
-  const t = useT();
   const { permissionMode, fullAccessAllowed } = useAccountPermissionMode();
   const setBypassConfirmOpen = useChatRuntimeStore(
     (s) => s.setBypassConfirmOpen,
@@ -626,8 +632,8 @@ export function PermissionModeComposerPill({
           type="button"
           className="composer-pill-btn composer-pill-permissions"
           data-pill-label={active.label}
-          aria-label={t("chat.permissionLevelForToolCalls")}
-          title={`${active.label}: ${active.description}`}
+          aria-label="Permission level for tool calls"
+          title="Change permissions"
         >
           <span className="composer-pill-glyph">
             <ActiveIcon className="size-[calc(15px*var(--ui-space-scale,1))]" strokeWidth={2} />

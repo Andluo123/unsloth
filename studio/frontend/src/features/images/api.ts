@@ -255,6 +255,8 @@ export interface DiffusionGenerateRequest {
   steps?: number;
   guidance?: number;
   seed?: number;
+  // `seed` was drawn here, not picked: the server may render this request in one batched call with others.
+  seed_is_random?: boolean;
   batch_size?: number;
   init_image?: string;
   mask_image?: string;
@@ -359,6 +361,7 @@ export interface GalleryImage {
   batch_size: number;
   generation_seconds?: number | null;
   generation_count?: number | null;
+  warmup_render?: boolean | null;
   model: string | null;
   // Repo id alone is not enough; recipes need quant, torchao, adapters, engine (seed varies).
   engine?: string | null;

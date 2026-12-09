@@ -37,6 +37,9 @@ export function memoryToolFeedback({
           : translate("assistantUi.savedForFutureChats"),
     };
   }
+  if (resultText.startsWith("Memory unchanged: no ")) {
+    return { detail: "", canManage: true, label: "No matching memory" };
+  }
   if (resultText.startsWith("Memory unchanged:")) {
     return {
       detail: "",

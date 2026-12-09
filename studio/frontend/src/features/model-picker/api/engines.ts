@@ -3,11 +3,19 @@
 
 import { authFetch } from "@/features/auth";
 import { readFastApiError } from "@/lib/format-fastapi-error";
-import { translate } from "@/i18n";
+import {
+  type InferenceEngineId,
+  type ManagedEngineId,
+  engineLoadsModel,
+  isStackEngine,
+  rememberEngineNames,
+} from "../../../lib/managed-engine.ts";
 
-export type InferenceEngine = "auto" | "vllm" | "sglang";
+export type InferenceEngine = InferenceEngineId;
 export interface EngineStatus {
-  engine: Exclude<InferenceEngine, "auto">;
+  engine: ManagedEngineId;
+  name?: string;
+  formats?: string[];
   version: string;
   installed_version: string | null;
   installed: boolean;
@@ -16,10 +24,6 @@ export interface EngineStatus {
   restored?: boolean;
   can_rollback: boolean;
   unsupported_reason: string | null;
-  /** A stable code for unsupported_reason; absent when the backend only knows the English text. */
-  unsupported_reason_code?: string | null;
-  /** Placeholders for unsupported_reason_code. */
-  unsupported_reason_params?: Record<string, string | number> | null;
   /** Load precisions this host's build of the engine supports; absent from older backends. */
   precisions?: string[];
   /** "rocm": the engine runs on an AMD GPU. */
@@ -48,6 +52,13 @@ export function isEngineReady(engine: EngineStatus | undefined): boolean {
   );
 }
 
+export function enginesForModel(
+  engines: readonly EngineStatus[],
+  model: { isGguf: boolean },
+): EngineStatus[] {
+  return engines.filter((engine) => engineLoadsModel(engine, model));
+}
+
 /** The backend says this host can run vLLM, installed or not. */
 export function vllmHostSupported(engines: readonly EngineStatus[]): boolean {
   const vllm = engines.find((engine) => engine.engine === "vllm");
@@ -60,6 +71,11 @@ export function precisionAfterEngineSwitch<P extends string>(
   engine: EngineStatus | undefined,
 ): P | "auto" {
   return supportsPrecision(engine, precision) ? precision : "auto";
+}
+
+export function hasPrecisionChoice(engine: EngineStatus | undefined): boolean {
+  if (!engine) return false;
+  return isStackEngine(engine.engine) || (engine.precisions?.length ?? 0) > 1;
 }
 
 export function supportsPrecision(
@@ -98,25 +114,29 @@ export async function listEngines(): Promise<EngineStatus[]> {
   const response = await authFetch("/api/engines");
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("modelPicker.couldNotReadInferenceEngines")),
+      await readFastApiError(response, "Could not read inference engines"),
     );
   }
-  return response.json();
+  const engines: EngineStatus[] = await response.json();
+  rememberEngineNames(engines);
+  return engines;
 }
 
 export async function changeEngine(
   engine: string,
   operation: "install" | "cancel" | "remove" | "rollback",
+  repair = false,
 ): Promise<void> {
+  const path = operation === "remove" ? "" : `/${operation}`;
   const response = await authFetch(
-    `/api/engines/${engine}${operation === "remove" ? "" : `/${operation}`}`,
+    `/api/engines/${engine}${path}${operation === "install" ? `?repair=${repair}` : ""}`,
     {
       method: operation === "remove" ? "DELETE" : "POST",
     },
   );
   if (!response.ok) {
     throw new Error(
-      await readFastApiError(response, translate("modelPicker.couldNotChangeInferenceEngine")),
+      await readFastApiError(response, "Could not change inference engine"),
     );
   }
   window.dispatchEvent(new Event("studio-engines-changed"));

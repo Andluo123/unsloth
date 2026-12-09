@@ -17,19 +17,21 @@ import { stripSearchImageTokens } from "../search-images/search-images";
 import { useExternalProvidersStore } from "../stores/external-providers-store";
 import { markdownToSpeechText } from "../utils/speech-text";
 import { splitIntoSentences } from "../voice/speech-text";
+import { canProbeLinuxVoice, linuxVoiceAvailable, speakLinuxVoice } from "../voice/linux-system-voice";
 import { planTtsChunk } from "../voice/tts-chunk-plan";
 import { translate } from "@/i18n";
 
 /** "default" resolves to the platform's default voice; undefined lets the browser pick. */
 export function findTtsVoice(
   voiceURI: string,
+  lang?: string,
 ): SpeechSynthesisVoice | undefined {
   if (typeof window === "undefined" || !window.speechSynthesis) {
     return undefined;
   }
   if (!voiceURI) return undefined;
   const voices = window.speechSynthesis.getVoices();
-  if (voiceURI === "default") return voices.find((voice) => voice.default);
+  if (voiceURI === "default") return defaultDeviceVoice(voices, lang);
   return voices.find((voice) => voice.voiceURI === voiceURI);
 }
 
@@ -215,6 +217,25 @@ export function findVoiceForLanguage(
     .sort((a, b) => score(b) - score(a))[0];
 }
 
+// Chrome on Linux flags a voice of another language (Google Deutsch) as the default.
+function defaultDeviceVoice(
+  voices: readonly SpeechSynthesisVoice[],
+  lang?: string,
+): SpeechSynthesisVoice | undefined {
+  const platform = voices.find((voice) => voice.default);
+  const wanted = lang
+    ? [lang]
+    : navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language];
+  for (const tag of wanted) {
+    if (platform && langBase(tag) === langBase(platform.lang)) return platform;
+    const voice = findVoiceForLanguage(tag, voices);
+    if (voice) return voice;
+  }
+  return platform;
+}
+
 export function createConfiguredUtterance(
   text: string,
   lang?: string,
@@ -222,7 +243,7 @@ export function createConfiguredUtterance(
   const { ttsVoiceURI, ttsRate, ttsPitch, ttsVolume } =
     useVoiceSettingsStore.getState();
   const utterance = new SpeechSynthesisUtterance(text);
-  const picked = findTtsVoice(ttsVoiceURI) ?? defaultTtsVoice();
+  const picked = findTtsVoice(ttsVoiceURI, lang) ?? defaultTtsVoice();
   // A voice reads another language's text with its own sounds, or not at all.
   const voice =
     lang && (!picked || langBase(picked.lang) !== langBase(lang))
@@ -631,7 +652,14 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
       handleEnd("finished");
       return res;
     }
-    const speakWithSystemVoice = (spoken = text) => {
+    const browserVoice = StudioSpeechSynthesisAdapter.systemVoicesSupported();
+    const speakWithSystemVoice = (spoken: string, native: boolean) => {
+      if (native) {
+        const { ttsRate: rate, ttsPitch: pitch, ttsVolume: volume } = useVoiceSettingsStore.getState();
+        res.status = { type: "running" };
+        cancelImpl = speakLinuxVoice({ text: spoken, lang, rate, pitch, volume }, handleEnd);
+        return;
+      }
       const utterance = createConfiguredUtterance(spoken, lang);
       utterance.addEventListener("end", () => handleEnd("finished"));
       utterance.addEventListener("error", (e) => handleEnd("error", e.error));
@@ -646,10 +674,29 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
         handleEnd("cancelled");
       };
     };
-    if (
-      ttsEngine !== "system" ||
-      !StudioSpeechSynthesisAdapter.systemVoicesSupported()
-    ) {
+    const trySystemVoice = (spoken: string, unavailable: () => void, fallback = false) => {
+      const play = (native: boolean) => {
+        if (fallback) {
+          toast.info("No Unsloth speech model is loaded, so this device's voice is reading.");
+        }
+        speakWithSystemVoice(spoken, native);
+        for (const handler of subscribers) handler();
+      };
+      if (browserVoice) {
+        play(false);
+      } else if (canProbeLinuxVoice()) {
+        cancelImpl = () => handleEnd("cancelled");
+        void linuxVoiceAvailable().then((available) => {
+          if (res.status.type === "ended") return;
+          if (available) play(true);
+          else unavailable();
+        });
+      } else {
+        unavailable();
+      }
+    };
+
+    const speakWithModel = () => {
       const generate =
         ttsEngine === "custom"
           ? generateCustomTtsAudio
@@ -665,14 +712,9 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
           ttsEngine === "studio" &&
           error instanceof Error &&
           NO_SPEECH_MODEL.test(error.message) &&
-          StudioSpeechSynthesisAdapter.systemVoicesSupported() &&
           res.status.type !== "ended"
         ) {
-          toast.info(
-            "No Unsloth speech model is loaded, so this device's voice is reading.",
-          );
-          speakWithSystemVoice(unplayed);
-          for (const handler of subscribers) handler();
+          trySystemVoice(unplayed ?? text, () => handleEnd(reason, error), true);
           return;
         }
         handleEnd(reason, error);
@@ -684,10 +726,10 @@ export class StudioSpeechSynthesisAdapter implements SpeechSynthesisAdapter {
         for (const handler of subscribers) handler();
       });
       cancelImpl = session.cancel;
-      return res;
-    }
+    };
 
-    speakWithSystemVoice();
+    if (ttsEngine === "system") trySystemVoice(text, speakWithModel);
+    else speakWithModel();
     return res;
   }
 }

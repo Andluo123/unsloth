@@ -2,16 +2,18 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { toast } from "@/lib/toast";
-import { translate } from "@/i18n";
 
 export const LOAD_WARNING_TOAST_ID = "model-load-warning";
 
-export function showLoadWarning(warning: string | null | undefined): void {
+export function showLoadWarning(
+  warning: string | null | undefined,
+  title = "Model loaded with a warning",
+): void {
   if (!warning) {
     toast.dismiss(LOAD_WARNING_TOAST_ID);
     return;
   }
-  toast.warning(translate("chat.modelLoadedWithAWarning"), {
+  toast.warning(title, {
     id: LOAD_WARNING_TOAST_ID,
     description: warning,
     duration: 12000,

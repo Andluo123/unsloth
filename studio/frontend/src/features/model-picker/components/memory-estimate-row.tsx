@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -196,7 +195,7 @@ function gpuPlacementRow(
       ? cacheBytes !== null && subtotal - total >= gib / 100
         ? `${name} is ${formatMemoryGb(subtotal - total)} over capacity.`
         : `${name} exceeds capacity.`
-      : exceedsFree ? translate("modelPicker.exceedsFreeVram2", { v0: name }) : null,
+      : exceedsFree ? `${name} exceeds free VRAM.` : null,
     deviceLabel: device?.name && device.name !== name ? `${name} · ${device.name}` : name,
     value: cacheBytes === null ? memoryFigureCandidates(subtotal, true)[0] : formatMemoryGb(subtotal),
     note: details.filter(Boolean).join(NOTE_SEPARATOR),
@@ -210,11 +209,11 @@ function gpuLayersNote(estimate: MemoryEstimate): string | null {
     // layerCount can include unused draft slots: count placed blocks.
     const layers = estimate.perGpu.reduce((sum, gpu) => sum + gpu.layerCount, 0);
     const output = estimate.perGpu.some((gpu) => gpu.outputLayer);
-    return translate("modelPicker.repeatingOnGpu2", { v0: layers, v1: String(layers === 1 ? "layer" : "layers"), v2: String(output ? " and the output layer" : "") });
+    return `${layers} repeating ${layers === 1 ? "layer" : "layers"}${output ? " and the output layer" : ""} on GPU`;
   }
   if (estimate.gpuLayers === null || estimate.gpuLayers < 0 || estimate.layerCount === null) return null;
   const slots = estimate.layerCount + 1;
-  return translate("modelPicker.ofLayersOnGpu2", { v0: String(Math.min(estimate.gpuLayers, slots)), v1: slots });
+  return `${Math.min(estimate.gpuLayers, slots)} of ${slots} layers on GPU`;
 }
 
 function MemoryEstimateHeader({
@@ -226,19 +225,22 @@ function MemoryEstimateHeader({
   contentId: string;
   onExpandedChange: (next: boolean) => void;
 }) {
-  const t = useT();
   return (
     <button
       type="button"
       onClick={() => onExpandedChange(!expanded)}
       aria-expanded={expanded}
       aria-controls={contentId}
-      aria-label={`Estimated Memory Usage: ${expanded ? t("modelPicker.hide") : t("browser.agent.show")} breakdown`}
+      aria-label={`Estimated Memory Usage: ${expanded ? "Hide" : "Show"} breakdown`}
       className="group flex min-h-8 w-full items-center justify-between gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <span className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">{t("model-picker.estimatedMemoryUsage")}</span>
-        <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">{t("modelPicker.beta")}</span>
+        <span className="min-w-0 text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">
+          Estimated Memory Usage
+        </span>
+        <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium uppercase tracking-wide text-muted-foreground dark:bg-muted">
+          Beta
+        </span>
       </span>
       <HugeiconsIcon
         icon={ChevronDownStandardIcon}
@@ -249,7 +251,7 @@ function MemoryEstimateHeader({
   );
 }
 
-const PLACEHOLDER_LINES = [translate("modelPicker.weights"), translate("managedEngines.kvCache"), translate("model-picker.computeBuffers")];
+const PLACEHOLDER_LINES = ["Weights", "KV cache", "Compute buffers"];
 
 export function MemoryEstimateRow({
   estimate,
@@ -273,6 +275,7 @@ export function MemoryEstimateRow({
   reclaimableGpuBytes,
   expanded,
   onExpandedChange,
+  loaded = false,
 }: {
   estimate: MemoryEstimate | null;
   loading: boolean;
@@ -299,8 +302,8 @@ export function MemoryEstimateRow({
   reclaimableGpuBytes?: number;
   expanded: boolean;
   onExpandedChange: (next: boolean) => void;
+  loaded?: boolean;
 }) {
-  const t = useT();
   const contentId = useId();
   if (!estimate?.available) {
     if (!loading) return null;
@@ -314,9 +317,9 @@ export function MemoryEstimateRow({
         />
         <div aria-busy="true" className="space-y-3">
           {(singleMemoryPool
-            ? [isUnifiedMemory ? t("modelPicker.unified") : t("chat.shared")]
+            ? [isUnifiedMemory ? "Unified" : "Shared"]
             : gpuCapacityGb > 0
-              ? ["GPU", t("generationStats.timing.total")]
+              ? ["GPU", "GPU+RAM"]
               : ["RAM"]
           ).map((label) => (
             <div
@@ -368,7 +371,7 @@ export function MemoryEstimateRow({
   const kvNote = resolveKvNote(estimate);
   const weightsNote = [
     gpuLayersNote(estimate),
-    estimate.mlxPleOffload ? t("modelPicker.pleOnDisk3", { v0: String(mlxOffloadPercent(estimate.mlxPleOffload)) }) : null,
+    estimate.mlxPleOffload ? `PLE ${mlxOffloadPercent(estimate.mlxPleOffload)} on disk` : null,
     estimate.mlxExpertOffload
       ? `experts ${mlxOffloadPercent(estimate.mlxExpertOffload)} on disk`
       : null,
@@ -396,8 +399,8 @@ export function MemoryEstimateRow({
               ? "RAM"
               : singleMemoryPool
                 ? isUnifiedMemory
-                  ? t("modelPicker.unified")
-                  : t("chat.shared")
+                  ? "Unified"
+                  : "Shared"
                 : "GPU"
           }
           bytes={
@@ -415,20 +418,21 @@ export function MemoryEstimateRow({
         />
         {singleMemoryPool || cpuOnly ? null : (
           <MemoryFigure
-            label={t("generationStats.timing.total")}
+            label="GPU+RAM"
             bytes={estimate.totalBytes}
             bounded={bounded}
             tone={MEMORY_VALUE_TONE[totalFit]}
           />
-        )}{t("generationStats.timing.total")}</div>
+        )}
+      </div>
       <div id={contentId} hidden={!expanded} className="mt-3 space-y-3">
         <MemoryBreakdownLine
-          label={t("modelPicker.weights")}
+          label="Weights"
           value={formatMemoryGb(estimate.weightsBytes)}
           note={weightsNote || undefined}
         />
         <MemoryBreakdownLine
-          label={t("model-picker.kvCache")}
+          label="KV cache"
           value={
             estimate.kvEstimable
               ? formatMemoryGb(estimate.kvBytes - estimate.kvCheckpointBytes)
@@ -439,18 +443,18 @@ export function MemoryEstimateRow({
         />
         {estimate.kvEstimable && estimate.kvCheckpointBytes > 0 && (
           <MemoryBreakdownLine
-            label={t("model-picker.contextCheckpoints")}
+            label="Context checkpoints"
             value={formatMemoryGb(estimate.kvCheckpointBytes)}
-            note={t("modelPicker.hostRamFilledAsConversationsGrow")}
+            note="host RAM, filled as conversations grow"
           />
         )}
         <MemoryBreakdownLine
-          label={t("model-picker.computeBuffers")}
+          label="Compute buffers"
           value={formatMemoryGb(estimate.computeBytes)}
         />
         {estimate.projectorRuntimeBytes > 0 && (
           <MemoryBreakdownLine
-            label={t("model-picker.visionEncoder")}
+            label="Vision encoder"
             value={formatMemoryGb(estimate.projectorRuntimeBytes)}
           />
         )}
@@ -458,14 +462,14 @@ export function MemoryEstimateRow({
             already inside Weights, so the note says so rather than adding it twice. */}
         {(estimate.lookupTableBytes ?? 0) > 0 && (
           <MemoryBreakdownLine
-            label={t("model-picker.lookupTables")}
+            label="Lookup tables"
             value={formatMemoryGb(estimate.lookupTableBytes ?? 0)}
-            note={estimate.lookupTableOnDisk ? "on disk" : t("modelPicker.inTextRamPartOfWeights")}
+            note={estimate.lookupTableOnDisk ? "on disk" : "in RAM, part of Weights"}
           />
         )}
         {estimate.drafterRuntimeBytes > 0 && (
           <MemoryBreakdownLine
-            label={t("model-picker.draftCache")}
+            label="Draft cache"
             value={formatMemoryGb(estimate.drafterRuntimeBytes)}
             note={draftCacheNote}
           />
@@ -473,7 +477,7 @@ export function MemoryEstimateRow({
         {gpuRows.length > 0 ? (
           <details className="group/placement text-ui-11 leading-relaxed text-muted-foreground">
             <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 rounded-md text-ui-12 font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
-              <span>{t("model-picker.weightsCachePerGpu")}</span>
+              <span>Weights + cache per GPU</span>
               <HugeiconsIcon
                 icon={ChevronDownStandardIcon}
                 aria-hidden="true"
@@ -490,19 +494,21 @@ export function MemoryEstimateRow({
                   exceeds={row.exceedsTotal || row.exceedsFree}
                 />
               ))}
-              <p>{t("modelPicker.computeBuffersAndOtherRuntimeAllocations")}{estimate.perGpuBasis === "free_memory" && t("modelPicker.theSplitUsesCurrentlyFreeVram")}
+              <p>
+                Compute buffers and other runtime allocations need additional memory.
+                {estimate.perGpuBasis === "free_memory" && " The split uses currently free VRAM and can change when a model unloads."}
               </p>
             </div>
           </details>
         ) : placementMode && !stale && !cpuOnly ? (
           <p className="text-ui-12 text-muted-foreground">
             {placementMode === "auto"
-              ? t("modelPicker.perGpuPlacementIsDeterminedAt")
-              : t("modelPicker.perGpuPlacementIsUnavailableFor")}
+              ? "Per-GPU placement is determined at load time."
+              : "Per-GPU placement is unavailable for these settings."}
           </p>
         ) : null}
       </div>
-      {advisory && (
+      {advisory && !(loaded && advisory.tone === "muted") && (
         <p
           data-memory-advisory=""
           className={`mt-1.5 text-pretty text-ui-12 leading-relaxed ${advisory.tone === "warn" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}

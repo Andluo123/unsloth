@@ -3,7 +3,6 @@
 
 // eslint-disable-next-line no-restricted-imports -- The hub index would put the Hub pages in the startup bundle.
 import { formatBytes } from "@/features/hub/lib/format";
-import { translate, useT } from "@/i18n";
 import {
   consumeNativePathToken,
   nativeFileName,
@@ -24,10 +23,10 @@ import {
 } from "../api/rag-api";
 import { watchIngestion } from "../api/save-markdown-source";
 import {
-  RAG_SOURCE_UPLOAD_ACCEPT,
-  SUPPORTED_SOURCES_HINT,
-  isSupportedSourceName,
-  partitionSupported,
+  RAG_LIBRARY_UPLOAD_ACCEPT,
+  SUPPORTED_LIBRARY_SOURCES_HINT,
+  isSupportedLibrarySourceName,
+  partitionLibrarySupported,
 } from "./source-drop-policy";
 import {
   addStagedSources,
@@ -101,7 +100,7 @@ async function uploadStaged(
   for (const entry of staged) {
     try {
       if (isExpired(entry, Date.now())) {
-        throw new Error(translate("rag.theDropExpiredAddItAgain"));
+        throw new Error("The drop expired. Add it again from the project.");
       }
       // Leases are short-lived, so mint one per file as its turn comes up.
       const source =
@@ -130,7 +129,7 @@ async function uploadStaged(
       merged.length === 1
         ? `${merged[0]} matched a file already added`
         : `${merged.length} files matched files already added`,
-      { description: translate("rag.identicalContentsAreStoredOnce") },
+      { description: "Identical contents are stored once." },
     );
   }
 }
@@ -147,7 +146,6 @@ export function ProjectSourceDropzone({
   /** Native drops settle asynchronously; Create must wait or it commits without them. */
   onPendingChange?: (pending: boolean) => void;
 }) {
-  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   // Count enter/leave pairs: children fire dragleave on the parent.
   const dragDepth = useRef(0);
@@ -206,9 +204,9 @@ export function ProjectSourceDropzone({
         const dropped = current.length - kept.length;
         toast.info(
           dropped === 1
-            ? translate("rag.aDroppedFileExpired")
+            ? "A dropped file expired"
             : `${dropped} dropped files expired`,
-          { description: translate("rag.dragThemInAgainToAdd") },
+          { description: "Drag them in again to add them." },
         );
       },
       Math.max(0, Math.min(...expiries) - EXPIRY_GRACE_MS - Date.now()),
@@ -224,9 +222,9 @@ export function ProjectSourceDropzone({
       if (unsupported.length > 0) {
         toast.info(
           unsupported.length === 1
-            ? translate("rag.canTAdd2", { v0: String(unsupported[0]) })
-            : translate("rag.canTAddFiles2", { v0: unsupported.length }),
-          { description: SUPPORTED_SOURCES_HINT },
+            ? `Can't add ${unsupported[0]}`
+            : `Can't add ${unsupported.length} files`,
+          { description: SUPPORTED_LIBRARY_SOURCES_HINT },
         );
       }
       // Name, size and mtime can match for two different files, so never drop one silently.
@@ -243,7 +241,7 @@ export function ProjectSourceDropzone({
 
   const addFiles = useCallback(
     (files: FileList | File[]) => {
-      const { supported, unsupported } = partitionSupported(
+      const { supported, unsupported } = partitionLibrarySupported(
         Array.from(files),
         (file) => file.name,
       );
@@ -255,7 +253,7 @@ export function ProjectSourceDropzone({
   const addNativePaths = useCallback(
     async (paths: string[]) => {
       const claimed = generation.current;
-      const { supported, unsupported } = partitionSupported(
+      const { supported, unsupported } = partitionLibrarySupported(
         paths,
         nativeFileName,
       );
@@ -271,7 +269,7 @@ export function ProjectSourceDropzone({
       const failed = settled.length - staged.length;
       if (failed > 0) {
         toast.error(
-          failed === 1 ? translate("rag.couldnTAddADroppedFile") : translate("rag.couldnTAddDroppedFiles2", { v0: failed }),
+          failed === 1 ? "Couldn't add a dropped file" : `Couldn't add ${failed} dropped files`,
         );
       }
     },
@@ -283,8 +281,8 @@ export function ProjectSourceDropzone({
     onDrop: (paths) => {
       // Claimed but refusing, so tell the user instead of making the file vanish.
       if (disabled) {
-        toast.error(translate("toasts.rag.sourcesStillUploading"), {
-          description: translate("rag.waitForThemToFinishThen"),
+        toast.error("Sources are still uploading", {
+          description: "Wait for them to finish, then drop again.",
         });
         return;
       }
@@ -300,7 +298,7 @@ export function ProjectSourceDropzone({
 
   return (
     <div className="space-y-2.5">
-      <p className="text-ui-15 font-medium text-foreground">{t("chat.sources")}</p>
+      <p className="text-ui-15 font-medium text-foreground">Sources</p>
       <div
         ref={nativeDropRef}
         // preventDefault even while disabled, or the browser navigates to the file and kills uploads.
@@ -325,25 +323,25 @@ export function ProjectSourceDropzone({
           endDrag();
           const claimed = generation.current;
           addPending(1);
-          void filesFromDrop(e.dataTransfer, isSupportedSourceName)
+          void filesFromDrop(e.dataTransfer, isSupportedLibrarySourceName)
             .then(
               ({ files, truncated, hadFolder }) => {
                 if (!mounted.current || claimed !== generation.current) return;
                 if (hadFolder && files.length === 0) {
-                  toast.info(translate("components.noSupportedFilesInThatFolder"), {
-                    description: SUPPORTED_SOURCES_HINT,
+                  toast.info("No supported files in that folder", {
+                    description: SUPPORTED_LIBRARY_SOURCES_HINT,
                   });
                   return;
                 }
                 if (truncated > 0) {
-                  toast.info(translate("toasts.rag.addedFirstFiles", { v0: MAX_FOLDER_FILES }), {
+                  toast.info(`Added the first ${MAX_FOLDER_FILES} files`, {
                     description:
-                      translate("nativeIntents.theRestWereLeftOutDrop"),
+                      "The rest were left out. Drop a smaller folder for them.",
                   });
                 }
                 addFiles(files);
               },
-              () => toast.error(translate("components.couldnTReadTheDroppedFolder")),
+              () => toast.error("Couldn't read the dropped folder"),
             )
             .finally(() => addPending(-1));
         }}
@@ -358,7 +356,7 @@ export function ProjectSourceDropzone({
           ref={inputRef}
           type="file"
           multiple={true}
-          accept={RAG_SOURCE_UPLOAD_ACCEPT}
+          accept={RAG_LIBRARY_UPLOAD_ACCEPT}
           className="hidden"
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
@@ -369,7 +367,7 @@ export function ProjectSourceDropzone({
         {staged.length === 0 ? (
           <button
             type="button"
-            aria-label={t("rag.addSources")}
+            aria-label="Add sources"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
             className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl px-6 py-12 text-center transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
@@ -379,7 +377,9 @@ export function ProjectSourceDropzone({
               strokeWidth={1.75}
               className="size-6 text-muted-foreground"
             />
-            <span className="text-sm text-muted-foreground">{t("rag.addDocumentsForChatsInThis")}</span>
+            <span className="text-sm text-muted-foreground">
+              Add documents for chats in this project to search
+            </span>
           </button>
         ) : (
           <div className="flex flex-col gap-1 p-2">
@@ -429,7 +429,9 @@ export function ProjectSourceDropzone({
                 icon={PlusSignIcon}
                 strokeWidth={1.75}
                 className="size-4"
-              />{t("rag.addFiles")}</button>
+              />
+              Add files
+            </button>
           </div>
         )}
       </div>

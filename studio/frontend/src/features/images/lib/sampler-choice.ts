@@ -1,5 +1,4 @@
-
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Backend ids: core/inference/diffusion_sampler.py. Labels follow AUTOMATIC1111. */
@@ -7,18 +6,19 @@ export const DEFAULT_SAMPLER = "default";
 export const AUTOMATIC_SCHEDULE = "automatic";
 
 export const SAMPLER_LABELS: Record<string, string> = {
-  default: translate("managedEngines.precisionAuto"),
-  euler: translate("audio.euler"),
+  default: "Model default",
+  euler: "Euler",
   euler_a: "Euler a",
   dpmpp_2m: "DPM++ 2M",
-  dpmpp_2m_sde: translate("images.dpm2mSde"),
+  dpmpp_2m_sde: "DPM++ 2M SDE",
+  unipc_2m: "UniPC 2M",
 };
 
 export const SCHEDULE_LABELS: Record<string, string> = {
-  automatic: translate("computerUse.settings.coordinatesAuto"),
-  uniform: translate("images.uniform"),
-  karras: translate("images.karras"),
-  exponential: translate("images.exponential"),
+  automatic: "Automatic",
+  uniform: "Uniform",
+  karras: "Karras",
+  exponential: "Exponential",
 };
 
 export interface SamplerOption {

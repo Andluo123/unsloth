@@ -19,7 +19,6 @@ import {
   type ReapOptions,
 } from "../api/export-api";
 import type { ExportMethod } from "../constants";
-import { translate } from "@/i18n";
 
 // Here, not in export-api: tests swap that module for a stub of its request functions.
 function exportDrafterFrom(
@@ -36,7 +35,7 @@ function exportDrafterFrom(
 /** Thrown by status recovery when the backend reports the op was cancelled. */
 class ExportCanceledError extends Error {
   constructor() {
-    super(translate("export.exportTextCanceled"));
+    super("Export canceled");
     this.name = "ExportCanceledError";
   }
 }
@@ -46,6 +45,8 @@ const RECOVERY_POLL_INTERVAL_MS = 1500;
 const RECOVERY_GRACE_MS = 15000; // wait this long for the op to appear on status
 const RECOVERY_MAX_MS = 2 * 60 * 60 * 1000;
 const RECOVERY_MAX_STATUS_FAILS = 5;
+// Prefix of the backend's CHECKPOINT_CHANGED refusal (core/export/orchestrator.py).
+const CHECKPOINT_CHANGED = "The loaded checkpoint changed";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -60,7 +61,7 @@ async function recoverViaStatus(
   let sawActive = false;
 
   while (Date.now() - start < RECOVERY_MAX_MS) {
-    if (!isCurrent()) throw new Error(translate("export.exportTextRunSuperseded"));
+    if (!isCurrent()) throw new Error("Export run superseded");
     await sleep(RECOVERY_POLL_INTERVAL_MS);
 
     let st: ExportStatus;
@@ -73,7 +74,7 @@ async function recoverViaStatus(
         Date.now() - start > RECOVERY_GRACE_MS &&
         statusFails >= RECOVERY_MAX_STATUS_FAILS
       ) {
-        throw new Error(translate("export.lostConnectionToTheExportServer"));
+        throw new Error("Lost connection to the export server.");
       }
       continue;
     }
@@ -93,14 +94,14 @@ async function recoverViaStatus(
         return { outputPath: st.last_op_output_path ?? null };
       }
       if (st.last_op_status === "cancelled") throw new ExportCanceledError();
-      throw new Error(st.last_op_error || translate("export.exportTextFailed"));
+      throw new Error(st.last_op_error || "Export failed");
     }
 
     if (Date.now() - start > RECOVERY_GRACE_MS) {
-      throw new Error(translate("export.couldNotConfirmTheExportOperation"));
+      throw new Error("Could not confirm the export operation on the server.");
     }
   }
-  throw new Error(translate("export.timedOutWaitingForTheExport"));
+  throw new Error("Timed out waiting for the export to finish.");
 }
 
 /** Every quant in the run folder's gguf/export.json, else the ones requested. */
@@ -340,7 +341,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
             ...base,
             isExporting: false,
             phase: "error" as const,
-            error: status.last_op_error ?? translate("export.exportTextFailed"),
+            error: status.last_op_error ?? "Export failed",
           };
         }
         if (status.last_op_status === "cancelled") {
@@ -438,7 +439,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
       } catch {
         baseline = null;
       }
-      if (!isCurrent()) throw new Error(translate("export.exportTextRunSuperseded"));
+      if (!isCurrent()) throw new Error("Export run superseded");
       if (get().cancelRequested) throw new ExportCanceledError();
       try {
         const resp = await post(opId);
@@ -457,16 +458,18 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
       }
     };
 
+    const loadedPath =
+      params.sourceMode === "checkpoint" ? params.checkpointPath : params.source;
+    let checkpointReplaced = false;
     try {
       if (params.sourceMode === "checkpoint") {
-        if (!params.checkpointPath) {
-          throw new Error(translate("export.noCheckpointSelected"));
+        if (!loadedPath) {
+          throw new Error("No checkpoint selected");
         }
-        const checkpointPath = params.checkpointPath;
         await runRecoverableOp((op_id) =>
           loadCheckpoint({
             op_id,
-            checkpoint_path: checkpointPath,
+            checkpoint_path: loadedPath,
             trust_remote_code: params.trustRemoteCode,
             approved_remote_code_fingerprint:
               params.approvedRemoteCodeFingerprint ?? null,
@@ -507,6 +510,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
           const { outputPath, details: mergedDetails } = await runRecoverableOp((op_id) =>
             exportMerged({
               op_id,
+              expected_checkpoint: loadedPath,
               save_directory: params.saveDirectory,
               format_type: sel.formatType,
               compressed_method: sel.compressedMethod,
@@ -531,6 +535,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         const { outputPath, details } = await runRecoverableOp((op_id) =>
           exportGGUF({
             op_id,
+            expected_checkpoint: loadedPath,
             save_directory: params.saveDirectory,
             quantization_method: params.quantLevels,
             push_to_hub: pushToHub,
@@ -559,7 +564,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         drafter = exportDrafterFrom(details);
         if (outputPath && params.npuQ4nx) {
           const sep = outputPath.includes("\\") ? "\\" : "/";
-          outputs.push({ label: translate("export.amdNpuQ4nx"), path: `${outputPath}${sep}npu-q4nx` });
+          outputs.push({ label: "AMD NPU (Q4NX)", path: `${outputPath}${sep}npu-q4nx` });
         }
         if (!isCurrent()) return;
         set({ quantIndex: get().quantTotal });
@@ -567,6 +572,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         const { outputPath, details: loraDetails } = await runRecoverableOp((op_id) =>
           exportLoRA({
             op_id,
+            expected_checkpoint: loadedPath,
             save_directory: params.saveDirectory,
             push_to_hub: pushToHub,
             repo_id: params.repoId,
@@ -580,7 +586,7 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         );
         if (outputPath) {
           outputs.push({
-            label: params.loraGguf ? translate("export.ggufLoraAdapter") : translate("assistantUi.loraAdapter"),
+            label: params.loraGguf ? "GGUF LoRA adapter" : "LoRA adapter",
             path: outputPath,
           });
         }
@@ -600,6 +606,8 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
         },
       });
     } catch (err) {
+      checkpointReplaced =
+        err instanceof Error && err.message.startsWith(CHECKPOINT_CHANGED);
       if (!isCurrent()) return;
       if (get().cancelRequested || err instanceof ExportCanceledError) {
         set({
@@ -613,16 +621,19 @@ export const useExportRuntimeStore = create<ExportRuntimeStore>()((set, get) => 
           phase: "error",
           isExporting: false,
           reconnecting: false,
-          error: err instanceof Error ? err.message : translate("export.exportTextFailed"),
+          error: err instanceof Error ? err.message : "Export failed",
         });
       }
     } finally {
       // Only the run that still owns the store releases ownership and frees the worker.
       if (isCurrent()) {
-        try {
-          await cleanupExport();
-        } catch {
-          // ignore
+        // A refusal means another window's load replaced ours; that worker is its to free.
+        if (!checkpointReplaced) {
+          try {
+            await cleanupExport();
+          } catch {
+            // ignore
+          }
         }
         if (isCurrent()) {
           set({ ownsRun: false });

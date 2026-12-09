@@ -82,7 +82,7 @@ export function SpeakConnectionRail({
         label={t("settings.voice.readAloud.speedLabel")}
         value={connection.speed}
         min={0.25}
-        max={4}
+        max={connection.maxSpeed}
         step={0.05}
         onChange={setSpeed}
         disabled={disabled}

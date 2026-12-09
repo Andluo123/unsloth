@@ -88,6 +88,7 @@ interface ModelRowMenuDelete {
 interface ModelRowMenuCachePath {
   repoId: string;
   variant?: string;
+  path?: string | null;
 }
 
 export function ModelRowMenu({
@@ -184,18 +185,19 @@ export function ModelRowMenu({
 
   const cachePathRepoId = cachePath?.repoId;
   const cachePathVariant = cachePath?.variant;
+  const cachePathPath = cachePath?.path;
   const handleReveal = useCallback(() => {
     const reveal = onReveal
       ? onReveal()
       : cachePathRepoId
-        ? revealCachedModel(cachePathRepoId, cachePathVariant)
+        ? revealCachedModel(cachePathRepoId, cachePathVariant, cachePathPath)
         : null;
     reveal?.catch((err) => {
       toast.error(
         err instanceof Error ? err.message : translate("hub.failedToOpenFileManager"),
       );
     });
-  }, [onReveal, cachePathRepoId, cachePathVariant]);
+  }, [onReveal, cachePathRepoId, cachePathVariant, cachePathPath]);
 
   const hasSavedRunSettings = useHasRememberedRunSettings(runSettings ?? null);
   const handleResetRunSettings = useCallback(() => {

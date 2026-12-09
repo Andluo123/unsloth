@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { useComposerModelPickerSource } from "@/components/assistant-ui/composer-model-picker/context";
-import { translate, useT } from "@/i18n";
+import { usePlusMenuHintOnScreen } from "@/components/assistant-ui/plus-menu-hint";
 import { MascotImg, publicAssetUrl } from "@/components/mascot-img";
 import { Button } from "@/components/ui/button";
 import {
@@ -118,14 +118,14 @@ const featureIcon = (icon: typeof StarIcon) => (
 const FEATURES = [
   {
     icon: featureIcon(DashboardCircleIcon),
-    label: translate("assistantUi.findAndSwitchModelsFast"),
+    label: "Find and switch models fast",
   },
-  { icon: featureIcon(Settings01Icon), label: translate("assistantUi.runSettingsForEachModel") },
+  { icon: featureIcon(Settings01Icon), label: "Run settings for each model" },
   {
     icon: <BulbIcon className="size-4" />,
-    label: translate("assistantUi.adjustThinkingEffortEasily"),
+    label: "Adjust thinking effort easily",
   },
-  { icon: featureIcon(StarIcon), label: translate("assistantUi.starTheOnesYouUseMost") },
+  { icon: featureIcon(StarIcon), label: "Star the ones you use most" },
 ] as const;
 
 const USE_STEPS = [
@@ -153,11 +153,11 @@ const MOCK_ROWS = [
 export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
   className,
 }) => {
-  const t = useT();
   const source = useComposerModelPickerSource();
   const dismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
   // Beside the onboarding dialog's edge it read as a doubled border.
   const onboarding = useOnboardingStore((s) => s.pages !== null);
+  const underHint = usePlusMenuHintOnScreen();
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
   const openPickerOnClose = useRef(false);
@@ -176,6 +176,7 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
             className,
           )}
           data-model-picker-announcement=""
+          data-under-hint={underHint ? "" : undefined}
         >
           <div className="relative w-full max-w-[calc(460px*var(--ui-space-scale,1))]">
             <button
@@ -187,8 +188,12 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
               className="glass-float-surface relative flex w-full items-center gap-4 overflow-hidden rounded-[calc(22px*var(--ui-space-scale,1))] py-5 pr-3 pl-5 text-left bg-white shadow-[var(--composer-shadow)] dark:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="relative flex min-w-0 flex-1 flex-col items-start gap-1">
-                <span className="font-heading font-semibold text-base text-foreground tracking-[-0.01em]">{t("components.meetTheNewModelPicker")}</span>
-                <span className="inline-flex items-center gap-1 font-medium text-primary text-xs">{t("browser.siteInfo.learnMore")}<HugeiconsIcon
+                <span className="font-heading font-semibold text-base text-foreground tracking-[-0.01em]">
+                  Meet the new model picker
+                </span>
+                <span className="inline-flex items-center gap-1 font-medium text-primary text-xs">
+                  Learn more
+                  <HugeiconsIcon
                     icon={ChevronRightStandardIcon}
                     strokeWidth={2}
                     className="size-3.5"
@@ -205,7 +210,7 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
             <button
               type="button"
               onClick={dismiss}
-              aria-label={t("settings.resources.gpu.dismissNotice")}
+              aria-label="Dismiss"
               className="glass-float-surface absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full text-muted-foreground bg-white shadow-[var(--composer-shadow)] dark:bg-card transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <HugeiconsIcon
@@ -237,15 +242,20 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
               className="absolute top-3 right-3 z-10 max-sm:fixed max-sm:top-[calc(0.75rem+var(--studio-window-chrome-top,0px))]"
             >
               <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">{t("imageViewer.close")}</span>
+              <span className="sr-only">Close</span>
             </Button>
           </DialogClose>
           {page === 0 ? (
             <>
               <div className="mt-4 flex flex-col items-center gap-2.5 px-4 text-center">
                 <NewBadge />
-                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">{t("components.meetTheNewModelPicker")}</DialogTitle>
-                <DialogDescription className="text-balance">{t("components.theModelPickerNowLivesIn")}</DialogDescription>
+                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">
+                  Meet the new model picker
+                </DialogTitle>
+                <DialogDescription className="text-balance">
+                  The model picker now lives in the chat box, next to the send
+                  button.
+                </DialogDescription>
               </div>
               <div className="mt-8">
                 <DialogHero />
@@ -274,7 +284,9 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
                     openPickerOnClose.current = true;
                     setOpen(false);
                   }}
-                >{t("settings.keyboardShortcuts.actions.openModelPicker.label")}<HugeiconsIcon
+                >
+                  Open model picker
+                  <HugeiconsIcon
                     icon={ChevronRightStandardIcon}
                     strokeWidth={2}
                     className="size-4"
@@ -286,8 +298,12 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
             <>
               <FoldHero />
               <div className="mt-7 flex flex-col items-center gap-2.5 px-4 text-center">
-                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">{t("assistantUi.howToUseIt")}</DialogTitle>
-                <DialogDescription className="sr-only">{t("components.fourWaysToUseTheModel")}</DialogDescription>
+                <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">
+                  How to use it
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Four ways to use the model picker.
+                </DialogDescription>
               </div>
               <ol className="mt-6 flex flex-col gap-2.5 rounded-[calc(22px*var(--ui-space-scale,1))] bg-muted dark:bg-muted/50 px-5 py-4 text-sm">
                 {USE_STEPS.map((step, index) => (
@@ -307,7 +323,9 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
                   openPickerOnClose.current = true;
                   setOpen(false);
                 }}
-              >{t("settings.keyboardShortcuts.actions.openModelPicker.label")}<HugeiconsIcon
+              >
+                Open model picker
+                <HugeiconsIcon
                   icon={ChevronRightStandardIcon}
                   strokeWidth={2}
                   className="size-4"
@@ -325,7 +343,9 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
                 icon={ChevronLeftStandardIcon}
                 strokeWidth={2}
                 className="size-4"
-              />{t("browser.back")}</Button>
+              />
+              Back
+            </Button>
             <div className="flex items-center">
               {[0, 1].map((dot) => (
                 <button
@@ -351,7 +371,9 @@ export const ModelPickerAnnouncement: FC<{ className?: string }> = ({
               variant="ghost"
               className={cn("gap-1 text-[0.95rem]", page === 1 && "invisible")}
               onClick={() => setPage(1)}
-            >{t("tour.next")}<HugeiconsIcon
+            >
+              Next
+              <HugeiconsIcon
                 icon={ChevronRightStandardIcon}
                 strokeWidth={2}
                 className="size-4"
@@ -431,13 +453,13 @@ interface HeroRow {
 
 const FALLBACK_ROWS: readonly HeroRow[] = [
   {
-    name: translate("assistantUi.qwen3827bGguf"),
+    name: "Qwen3.8-27B-GGUF",
     logo: "/hub/profile/logo/qwen.png",
     detail: "27B",
   },
   { name: "gemma-4-26B-A4B-it-GGUF", logo: GOOGLE_MARK, detail: "26B" },
   {
-    name: translate("assistantUi.deepseekV41Flash1017Gguf"),
+    name: "DeepSeek-V4.1-Flash-1017-GGUF",
     logo: "/hub/profile/logo/deepseek.svg",
     detail: "748B",
   },
@@ -497,7 +519,6 @@ function useTrendingRows(): readonly HeroRow[] {
 }
 
 const DialogHero: FC = () => {
-  const t = useT();
   const rows = useTrendingRows();
   const chosen = rows[0];
   return (
@@ -506,7 +527,9 @@ const DialogHero: FC = () => {
       className="relative mx-auto mt-2 h-[calc(240px*var(--ui-space-scale,1))] max-sm:h-[calc(254px*var(--ui-space-scale,1))] w-full max-w-[calc(460px*var(--ui-space-scale,1))]"
     >
       <div className="absolute inset-x-0 bottom-4 flex flex-col gap-3 rounded-[calc(22px*var(--ui-space-scale,1))] bg-white px-3 pt-3 pb-2.5 shadow-[var(--composer-shadow)] dark:bg-card">
-        <span className="px-1.5 text-muted-foreground text-xs">{t("assistantUi.askAnything")}</span>
+        <span className="px-1.5 text-muted-foreground text-xs">
+          Ask anything
+        </span>
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <span className="flex size-7 shrink-0 items-center justify-center text-foreground">
             <HugeiconsIcon
@@ -518,7 +541,7 @@ const DialogHero: FC = () => {
           <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-muted-foreground/10 py-1.5 pr-3 pl-2 font-medium text-foreground text-sm">
             <LogoDot src={chosen.logo} className="size-4" />
             <span className="min-w-0 truncate">{chosen.name}</span>
-            <span className="shrink-0 text-muted-foreground">{t("settings.chat.thinking.visibility")}</span>
+            <span className="shrink-0 text-muted-foreground">Thinking</span>
           </span>
           <MicIcon className="mx-1 size-4.5 shrink-0" />
           <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -561,7 +584,7 @@ const DialogHero: FC = () => {
             strokeWidth={1.75}
             className="size-3"
           />
-          <span className="flex-1">{t("components.searchModelsToDownload")}</span>
+          <span className="flex-1">Search models to download</span>
           <HugeiconsIcon
             icon={FilterMailIcon}
             strokeWidth={1.75}
@@ -603,7 +626,7 @@ const EffortMock: FC = () => (
       <span className="font-medium text-muted-foreground tracking-wide">
         EFFORT
       </span>
-      <span className="text-foreground">{translate("settings.library.medium")}</span>
+      <span className="text-foreground">Medium</span>
     </div>
     <div className="relative h-3">
       <span className="composer-effort-track absolute inset-x-0 top-[calc(1.5px*var(--ui-space-scale,1))] h-[calc(9px*var(--ui-space-scale,1))] rounded-full" />
@@ -628,7 +651,6 @@ const EffortMock: FC = () => (
 );
 
 const FoldHero: FC = () => {
-  const t = useT();
   const rows = useTrendingRows();
   const model = rows[0];
   return (
@@ -700,7 +722,7 @@ const FoldHero: FC = () => {
             strokeWidth={1.75}
             className="size-3"
           />
-          <span className="flex-1">{t("components.searchOnDeviceModels")}</span>
+          <span className="flex-1">Search on device models</span>
           <HugeiconsIcon
             icon={FilterMailIcon}
             strokeWidth={1.75}

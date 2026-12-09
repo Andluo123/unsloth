@@ -33,6 +33,7 @@ export {
   matchesFormat,
   matchesRecommended,
   matchesRecommendedDiffusion,
+  runsRecommendedFormat,
 } from "./format-filters";
 export {
   formatLocalUpdated,

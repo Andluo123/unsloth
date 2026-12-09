@@ -40,6 +40,7 @@ import {
   shortcutOwningBinding,
   useKeyboardShortcutsStore,
 } from "./features/settings/stores/keyboard-shortcuts-store";
+import { syncBrowserThemeColor } from "./features/settings/stores/theme-store";
 import { initializeLocale } from "./i18n";
 import { localizedProblem } from "./lib/backend-error-i18n";
 import { setProblemLocalizer } from "./lib/format-fastapi-error";
@@ -59,6 +60,7 @@ import { watchTimeFormat } from "./lib/time-format";
 import { translate } from "@/i18n";
 
 markAppSessionStart();
+syncBrowserThemeColor();
 setHubSessionRefresh(refreshSession);
 
 const startPath = window.location.pathname;
@@ -106,6 +108,9 @@ if (isTauri && document.documentElement.classList.contains("render-linux")) {
       }
       if (status.legacyCompositor) {
         document.documentElement.classList.add("webkit-legacy-compositor");
+      }
+      if (status.compositingOff) {
+        document.documentElement.classList.add("webkit-no-compositing");
       }
     },
     () => undefined,

@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { useEffect, useRef, useState } from "react";
-import { translate, useT } from "@/i18n";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -48,10 +47,12 @@ function ProjectWorkingFolder({
   project,
   disabled,
   onPendingChange,
+  chosenFolderOptions,
 }: {
   project: ProjectRecord;
   disabled: boolean;
   onPendingChange: (pending: boolean) => void;
+  chosenFolderOptions: ReactNode;
 }) {
   const [saved, setSaved] = useState(project);
   const seed = `${project.id}\n${project.workingFolder ?? ""}\n${project.workingFolderStatus ?? ""}`;
@@ -71,13 +72,44 @@ function ProjectWorkingFolder({
   }
 
   return (
-    <WorkingFolderPicker
-      value={folder.chosen ? folder.label : null}
-      detail={folder}
-      onChange={apply}
-      disabled={disabled}
-      onPendingChange={onPendingChange}
-    />
+    <div className="flex flex-col gap-2">
+      <WorkingFolderPicker
+        value={folder.chosen ? folder.label : null}
+        detail={folder}
+        onChange={apply}
+        disabled={disabled}
+        onPendingChange={onPendingChange}
+      />
+      {folder.chosen ? chosenFolderOptions : null}
+    </div>
+  );
+}
+
+function ProjectFolderSandbox({
+  checked,
+  onChange,
+  disabled,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  disabled: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-1 px-1">
+      <label className="flex items-center gap-2 text-ui-13">
+        <Checkbox
+          checked={checked}
+          disabled={disabled}
+          onCheckedChange={(next) => onChange(next === true)}
+        />
+        Keep the sandbox on in this folder
+      </label>
+      <p className="text-ui-13 text-muted-foreground">
+        When Sandbox is High, Python and Terminal can change files only in this
+        folder and cannot read your other files. Builds that need folders
+        outside it may fail.
+      </p>
+    </div>
   );
 }
 
@@ -90,7 +122,6 @@ function ProjectMcpServers({
   onChange: (value: string[] | null) => void;
   disabled: boolean;
 }) {
-  const t = useT();
   const [servers, setServers] = useState<McpServerConfig[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
 
@@ -111,7 +142,9 @@ function ProjectMcpServers({
 
   return (
     <fieldset disabled={disabled} className="flex flex-col gap-1.5">
-      <legend className="text-ui-15 font-medium text-foreground">{t("settings.keyboardShortcuts.actions.openMcpServers.label")}</legend>
+      <legend className="text-ui-15 font-medium text-foreground">
+        MCP servers
+      </legend>
       <label className="flex items-center gap-2 text-ui-13">
         <Checkbox
           checked={value !== null}
@@ -120,14 +153,22 @@ function ProjectMcpServers({
             if (checked !== true) onChange(null);
             else if (servers) onChange(servers.map((server) => server.id));
           }}
-        />{t("chat.useASpecificSetOfServers")}</label>
-      <p className="text-ui-13 text-muted-foreground">{t("chat.appliesWhenMcpIsOnIn")}</p>
+        />
+        Use a specific set of servers for this project
+      </label>
+      <p className="text-ui-13 text-muted-foreground">
+        Applies when MCP is on in a chat. Servers disabled globally stay off.
+      </p>
       {loadFailed ? (
-        <p role="status" className="text-ui-13 text-muted-foreground">{t("chat.couldNotLoadMcpServers")}</p>
+        <p role="status" className="text-ui-13 text-muted-foreground">
+          Could not load MCP servers.
+        </p>
       ) : value !== null && servers ? (
         <div className="max-h-28 space-y-1 overflow-y-auto">
           {servers.length === 0 ? (
-            <p className="text-ui-13 text-muted-foreground">{t("chat.noMcpServersEnabledGlobally")}</p>
+            <p className="text-ui-13 text-muted-foreground">
+              No MCP servers enabled globally.
+            </p>
           ) : (
             servers.map((server) => (
               <label
@@ -165,10 +206,12 @@ export function EditProjectDialog({
   onOpenChange: (open: boolean) => void;
   onDelete: (project: ProjectRecord) => void;
 }) {
-  const t = useT();
   const [name, setName] = useState(project?.name ?? "");
   const [instructions, setInstructions] = useState(project?.instructions ?? "");
   const [mcpServerIds, setMcpServerIds] = useState(project?.mcpServerIds ?? null);
+  const [sandboxFolder, setSandboxFolder] = useState(
+    project?.sandboxWorkingFolder ?? false,
+  );
   const [busy, setBusy] = useState(false);
   const [folderBusy, setFolderBusy] = useState(false);
   const nameImeRef = useRef(newInputImeState());
@@ -188,6 +231,7 @@ export function EditProjectDialog({
     setName(project?.name ?? "");
     setInstructions(project?.instructions ?? "");
     setMcpServerIds(project?.mcpServerIds ?? null);
+    setSandboxFolder(project?.sandboxWorkingFolder ?? false);
     setBusy(false);
     setFolderBusy(false);
   }
@@ -208,7 +252,10 @@ export function EditProjectDialog({
       previousMcpServerIds === null ||
       mcpServerIds.length !== previousMcpServerIds.length ||
       mcpServerIds.some((id) => !previousMcpServerIds.includes(id)));
-  const dirty = nameChanged || instructionsChanged || mcpChanged;
+  const sandboxChanged =
+    sandboxFolder !== (project.sandboxWorkingFolder ?? false);
+  const dirty =
+    nameChanged || instructionsChanged || mcpChanged || sandboxChanged;
 
   function close() {
     if (busy || folderBusy) return;
@@ -232,9 +279,14 @@ export function EditProjectDialog({
         await updateStoredChatProject(target.id, { mcpServerIds });
         void refreshContextUsage({ invalidate: true });
       }
+      if (sandboxChanged) {
+        await updateStoredChatProject(target.id, {
+          sandboxWorkingFolder: sandboxFolder,
+        });
+      }
       onOpenChange(false);
     } catch (err) {
-      toast.error(translate("toasts.chat.projectSaveFailed"), {
+      toast.error("Failed to save project", {
         description: err instanceof Error ? err.message : undefined,
       });
     } finally {
@@ -269,8 +321,11 @@ export function EditProjectDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="text-ui-21">{t("chat.editProject")}</DialogTitle>
-          <DialogDescription className="sr-only">{t("chat.renameThisProjectSetInstructionsChoose")}</DialogDescription>
+          <DialogTitle className="text-ui-21">Edit project</DialogTitle>
+          <DialogDescription className="sr-only">
+            Rename this project, set instructions, choose its working folder,
+            and manage source folders for document search.
+          </DialogDescription>
         </DialogHeader>
         {/* The same name field the create dialog uses. */}
         <div className="flex items-stretch overflow-hidden rounded-full border border-border bg-background transition-colors focus-within:border-ring has-[input:disabled]:opacity-50 dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]">
@@ -303,8 +358,8 @@ export function EditProjectDialog({
             autoFocus={true}
             disabled={busy || folderBusy}
             maxLength={120}
-            placeholder={t("chat.projectName")}
-            aria-label={t("chat.projectName")}
+            placeholder="Project name"
+            aria-label="Project name"
             className="min-w-0 flex-1 bg-transparent py-4 pr-4 pl-3.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           />
         </div>
@@ -312,15 +367,19 @@ export function EditProjectDialog({
           <label
             htmlFor="edit-project-instructions"
             className="text-ui-15 font-medium text-foreground"
-          >{t("skills.instructionsLabel")}</label>
-          <p className="text-ui-13 text-muted-foreground">{t("chat.sentWithEveryChatInThis")}</p>
+          >
+            Instructions
+          </label>
+          <p className="text-ui-13 text-muted-foreground">
+            Sent with every chat in this project, ahead of the conversation.
+          </p>
           <Textarea
             id="edit-project-instructions"
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             disabled={busy || folderBusy}
             rows={4}
-            placeholder={t("chat.howShouldTheModelAnswer")}
+            placeholder="How should the model answer in this project?"
             className="mt-0.5 resize-none rounded-xl"
           />
         </div>
@@ -335,13 +394,23 @@ export function EditProjectDialog({
           project={project}
           disabled={busy}
           onPendingChange={setFolderBusy}
+          chosenFolderOptions={
+            <ProjectFolderSandbox
+              checked={sandboxFolder}
+              onChange={setSandboxFolder}
+              disabled={busy || folderBusy}
+            />
+          }
         />
         {/* The Sources tab's own manager, so a folder linked here is linked there. */}
         <div className="flex flex-col gap-1.5">
           <h3 className="text-ui-15 font-medium text-foreground">
-            {t("rag.sourceFolders")}
+            Source folders
           </h3>
-          <p className="text-ui-13 text-muted-foreground">{t("chat.keepSupportedDocumentsInSyncFor")}</p>
+          <p className="text-ui-13 text-muted-foreground">
+            Keep supported documents in sync for chats to search. Linking does
+            not grant access to edit the original files.
+          </p>
           <div className="mt-0.5">
             <LinkedFoldersManager
               scope={{ type: "project", id: project.id }}
@@ -358,20 +427,24 @@ export function EditProjectDialog({
               onOpenChange(false);
               onDelete(project);
             }}
-          >{t("library.chats.menu.deleteProject")}</Button>
+          >
+            Delete project
+          </Button>
           <span className="flex flex-wrap gap-2">
             <Button
               type="button"
               variant="ghost"
               disabled={busy || folderBusy}
               onClick={close}
-            >{t("browser.agentSettings.cancel")}</Button>
+            >
+              Cancel
+            </Button>
             <Button
               type="button"
               onClick={() => void save()}
               disabled={busy || folderBusy || !trimmedName}
             >
-              {busy ? "Saving…" : t("browser.downloadPrompt.save")}
+              {busy ? "Saving…" : "Save"}
             </Button>
           </span>
         </DialogFooter>
