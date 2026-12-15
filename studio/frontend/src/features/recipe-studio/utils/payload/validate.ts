@@ -15,7 +15,6 @@ import {
 import { VALIDATOR_OXC_CODE_LANGS } from "../validators/code-lang";
 import { isOxcCodeShape } from "../validators/oxc-code-shape";
 import { isOxcValidationMode } from "../validators/oxc-mode";
-import { translate } from "@/i18n";
 
 export function validateSubcategoryConfigs(
   configs: Record<string, NodeConfig>,
@@ -28,7 +27,7 @@ export function validateSubcategoryConfigs(
     }
     const parentName = config.subcategory_parent;
     if (!parentName) {
-      errors.push(translate("recipeStudio.subcategoryParentCategoryRequired2", { v0: config.name }));
+      errors.push(`Subcategory ${config.name}: parent category required.`);
       continue;
     }
     const parent = nameToConfig.get(parentName);
@@ -41,7 +40,7 @@ export function validateSubcategoryConfigs(
       const list = mapping[value];
       if (!list || list.length === 0) {
         errors.push(
-          translate("recipeStudio.subcategoryNeedsAtLeast1Subcategory2", { v0: config.name, v1: value }),
+          `Subcategory ${config.name}: '${value}' needs at least 1 subcategory.`,
         );
       }
     }
@@ -60,7 +59,7 @@ export function validateTimedeltaConfigs(
     const reference = config.reference_column_name?.trim() ?? "";
     if (!reference) {
       errors.push(
-        translate("recipeStudio.timedeltaReferenceDatetimeColumnRequired3", { v0: config.name }),
+        `Timedelta ${config.name}: reference datetime column required.`,
       );
       continue;
     }
@@ -71,7 +70,7 @@ export function validateTimedeltaConfigs(
       parent.sampler_type !== "datetime"
     ) {
       errors.push(
-        translate("recipeStudio.timedeltaReferenceMustBeDatetime2", { v0: config.name, v1: reference }),
+        `Timedelta ${config.name}: reference '${reference}' must be datetime.`,
       );
     }
   }
@@ -85,6 +84,35 @@ export function validateModelAliasLinks(
   for (const alias of modelAliases) {
     if (!modelConfigConfigs.some((config) => config.name === alias)) {
       errors.push(`LLM model_alias ${alias}: missing model config.`);
+    }
+  }
+}
+
+export function validateModelAliasKinds(
+  configs: Record<string, NodeConfig>,
+  modelConfigConfigs: ModelConfig[],
+  errors: string[],
+): void {
+  const imagePresets = new Set(
+    modelConfigConfigs
+      .filter((config) => config.generation === "image")
+      .map((config) => config.name),
+  );
+  for (const config of Object.values(configs)) {
+    if (config.kind === "llm" && imagePresets.has(config.model_alias)) {
+      errors.push(
+        `LLM ${config.name}: ${config.model_alias} is an image model preset; pick a text one.`,
+      );
+    }
+    if (
+      config.kind === "image" &&
+      config.model_alias &&
+      modelConfigConfigs.some((preset) => preset.name === config.model_alias) &&
+      !imagePresets.has(config.model_alias)
+    ) {
+      errors.push(
+        `Image ${config.name}: ${config.model_alias} is a text model preset; pick an image one.`,
+      );
     }
   }
 }
@@ -105,17 +133,17 @@ export function validateModelConfigProviders(
     const isLegacyLocalPlaceholder = model.toLowerCase() === "local";
 
     if (!isLocal && isUsed && isLegacyLocalPlaceholder) {
-      errors.push(translate("recipeStudio.modelConfigModelIsRequired2", { v0: alias }));
+      errors.push(`Model config ${alias}: model is required.`);
       continue;
     }
-    if (isLocal && isUsed && !model) {
-      errors.push(translate("recipeStudio.modelConfigChooseALocalModel4", { v0: alias }));
+    if (isLocal && isUsed && !model && config.generation !== "image") {
+      errors.push(`Model config ${alias}: choose a local model.`);
     }
     if (!isLocal && isUsed && !model) {
-      errors.push(translate("recipeStudio.modelConfigModelIsRequired2", { v0: alias }));
+      errors.push(`Model config ${alias}: model is required.`);
     }
     if (provider && !modelProviderNames.has(provider)) {
-      errors.push(translate("recipeStudio.modelConfigProviderNotFound2", { v0: alias, v1: provider }));
+      errors.push(`Model config ${alias}: provider ${provider} not found.`);
     }
   }
 }
@@ -136,7 +164,7 @@ export function validateUsedProviders(
       continue;
     }
     if (!provider.endpoint.trim()) {
-      errors.push(translate("recipeStudio.modelProviderEndpointIsRequired2", { v0: provider.name }));
+      errors.push(`Model provider ${provider.name}: endpoint is required.`);
     }
     const providerType =
       normalizeModelProviderType(provider.provider_type) || "openai";
@@ -163,7 +191,7 @@ export function validateValidatorConfigs(
     }
     const targetConfig = nameToConfig.get(target);
     if (!targetConfig) {
-      errors.push(translate("recipeStudio.validatorTargetNotFound2", { v0: config.name, v1: target }));
+      errors.push(`Validator ${config.name}: target '${target}' not found.`);
       continue;
     }
     if (
@@ -176,14 +204,14 @@ export function validateValidatorConfigs(
         targetConfig.kind !== "sampler"
       ) {
         errors.push(
-          translate("recipeStudio.validatorTargetMustBeAGenerated2", { v0: config.name, v1: target }),
+          `Validator ${config.name}: target '${target}' must be a generated field.`,
         );
       }
       continue;
     }
     if (targetConfig.kind !== "llm" || targetConfig.llm_type !== "code") {
       errors.push(
-        translate("recipeStudio.validatorTargetMustBeLlmCode2", { v0: config.name, v1: target }),
+        `Validator ${config.name}: target '${target}' must be LLM Code.`,
       );
       continue;
     }
@@ -194,7 +222,7 @@ export function validateValidatorConfigs(
       )
     ) {
       errors.push(
-        translate("recipeStudio.validatorTargetMustUseJavascriptTypescript2", { v0: config.name, v1: target }),
+        `Validator ${config.name}: target '${target}' must use javascript/typescript/jsx/tsx.`,
       );
       continue;
     }

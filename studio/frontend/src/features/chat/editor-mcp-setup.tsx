@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
-import { translate, useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import { openLink } from "@/lib/open-link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import { subscribeToMcpServerMutationSettlements } from "./api/mcp-server-mutation-tracker";
 import {
   type EditorMcpId,
@@ -29,7 +29,6 @@ import { useChatRuntimeStore } from "./stores/chat-runtime-store";
 
 /** Epic's Unreal MCP can build a level but not save it; this installs Unsloth's save tools into the project. */
 function UnrealToolsInstaller() {
-  const t = useT();
   const [projectPath, setProjectPath] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -39,7 +38,7 @@ function UnrealToolsInstaller() {
     setResult(null);
     try {
       await installUnrealTools(projectPath.trim());
-      setResult({ ok: true, text: translate("chat.installedRestartUnrealEditorToLoad") });
+      setResult({ ok: true, text: "Installed. Restart Unreal Editor to load the level save tools." });
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : String(err) });
     } finally {
@@ -49,11 +48,11 @@ function UnrealToolsInstaller() {
 
   return (
     <div className="space-y-2 border-t pt-3">
-      <p>{t("chat.unrealMcpCannotSaveLevelsInstall")}</p>
-      <Label htmlFor="unreal-tools-project">{t("chat.unrealProjectFolder")}</Label>
+      <p>Unreal MCP cannot save levels. Install Unsloth&apos;s level save tools into your project so the model can save what it builds.</p>
+      <Label htmlFor="unreal-tools-project">Unreal project folder</Label>
       <div className="flex flex-wrap items-center gap-2">
-        <Input id="unreal-tools-project" className="min-w-0 flex-1" value={projectPath} disabled={busy} placeholder={t("chat.folderThatHoldsYourUproject")} onChange={(event) => { setProjectPath(event.target.value); setResult(null); }} />
-        <Button size="sm" variant="outline" disabled={busy || !projectPath.trim()} onClick={() => void install()}>{t("chat.installLevelSaveTools")}</Button>
+        <Input id="unreal-tools-project" className="min-w-0 flex-1" value={projectPath} disabled={busy} placeholder="Folder that holds your .uproject file" onChange={(event) => { setProjectPath(event.target.value); setResult(null); }} />
+        <Button size="sm" variant="outline" disabled={busy || !projectPath.trim()} onClick={() => void install()}>Install level save tools</Button>
       </div>
       {result && <p role={result.ok ? "status" : "alert"} className={`text-xs ${result.ok ? "" : "text-destructive"}`}>{result.text}</p>}
     </div>
@@ -88,7 +87,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       const rows = await listMcpBuiltins(wait, editorId);
       if (generation.current !== current) return;
       const row = rows.find((item) => item.builtin_id === editorId);
-      if (!row) throw new Error(translate("chat.mcpIsNotAvailableFromThis2", { v0: copy.name }));
+      if (!row) throw new Error(`${copy.name} MCP is not available from this Unsloth backend.`);
       setConfig(row);
       setLoadError(null);
       if (!initialized.current) {
@@ -116,7 +115,9 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
   }, [refresh, onBusyChange]);
 
   const validPort = /^\d+$/.test(port) && Number(port) >= 1 && Number(port) <= 65535;
-  const ready = copy.noPort || validPort;
+  const hosted = Boolean(config?.hosted);
+  const ready = hosted || copy.noPort || validPort;
+  const sceneName = editorId === "unreal" ? "level" : "scene";
   const locked = busy;
   const duplicate = servers.some((server) => !server.builtin_id && copy.duplicate.test(`${server.display_name} ${server.url}`));
 
@@ -133,22 +134,22 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       if (action === "test") {
         const result = await testEditorMcp(editorId, { ...settings, consent });
         if (!mounted.current) return;
-        if (!result.ok) throw new Error(result.error ?? translate("chat.mcpConnectionFailedRetryOrCheck"));
+        if (!result.ok) throw new Error(result.error ?? "MCP connection failed. Retry or check the Unsloth backend.");
         setConnection(result.editor_ready ? "ready" : "partial");
-        setMessage(translate("chat.mcpConnectedTools2", { v0: result.tool_count, v1: String(result.editor_ready
+        setMessage(`MCP connected (${result.tool_count} tools). ${result.editor_ready
           ? `${copy.name} ready.`
-          : result.editor_error ?? translate("chat.isNotConnectedOpenSetupHelp", { v0: copy.name })) }));
+          : result.editor_error ?? `${copy.name} is not connected. Open Setup help below.`}`);
       } else if (action === "disable" && config?.server_id) {
         await updateMcpServer(config.server_id, { isEnabled: false });
         if (!mounted.current) return;
-        setMessage(translate("chat.toolsDisabledYourWindowRemainsOpen2", { v0: copy.name, v1: copy.name }));
+        setMessage(`${copy.name} tools disabled. Your ${copy.name} window remains open.`);
       } else {
         const updated = await updateEditorMcp(editorId, { ...settings, is_enabled: action === "enable", consent });
         if (!mounted.current) return;
         if (updated.is_enabled) useChatRuntimeStore.getState().setMcpEnabledForChat(true);
         setConfig(updated);
         setMessage(updated.is_enabled
-          ? translate("chat.mcpEnabledForThisChat2", { v0: copy.name })
+          ? `${copy.name} MCP enabled for this chat.`
           : `Settings saved; ${copy.name} is disabled.`);
       }
     } catch (err) {
@@ -165,7 +166,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
 
   const portInput = (
     <div className="space-y-1">
-      <Label htmlFor={`${editorId}-mcp-port`}>{t("chat.port")}</Label>
+      <Label htmlFor={`${editorId}-mcp-port`}>Port</Label>
       <Input id={`${editorId}-mcp-port`} inputMode="numeric" value={port} disabled={locked || !config} onChange={(event) => { setPort(event.target.value); setMessage(null); setConnection(null); }} />
     </div>
   );
@@ -182,22 +183,25 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
                   : connection === "failed" ? "text-destructive" : "text-muted-foreground"
             }`}>
               <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-current ${connection === "checking" ? "motion-safe:animate-pulse" : ""}`} />
-              {connection === "ready" ? t("onboarding.connect.connected")
-                : connection === "partial" ? t("chat.mcpOnly")
-                  : connection === "failed" ? t("chat.connectionFailed") : "Testing…"}
+              {connection === "ready" ? "Connected"
+                : connection === "partial" ? "MCP only"
+                  : connection === "failed" ? "Connection failed" : "Testing…"}
             </span>
           )}
         </div>
         <span className="text-xs text-muted-foreground">
-          {!config ? "Loading…" : config.is_enabled ? t("settings.accounts.active") : !config.available ? t("settings.about.desktopAppVersionUnavailable") : t("settings.accounts.inactive")}
+          {!config ? "Loading…" : config.is_enabled ? "Enabled" : !config.available ? "Unavailable" : "Disabled"}
         </span>
       </div>
-      {!config?.is_enabled && <p className="text-sm leading-relaxed text-muted-foreground">{t("chat.unslothConnectsToTheMcpServer")}{copy.name} add-on runs on this computer. Nothing is downloaded.
+      {!config?.is_enabled && <p className="text-sm leading-relaxed text-muted-foreground">
+        {hosted
+          ? `Connect to ${copy.name} on this Studio host to build and inspect a ${sceneName} in this chat.`
+          : `Unsloth connects to the MCP server that the ${copy.name} add-on runs on this computer.`}
       </p>}
       {config?.installed === false && !config.is_enabled && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs leading-relaxed text-muted-foreground">{copy.name} was not found on this computer.</p>
-          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide(copy.guide, onClose)}>{t("chat.guideToInstall")}</Button>
+          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide(copy.guide, onClose)}>Guide to Install</Button>
         </div>
       )}
       {duplicate && <p className="text-xs leading-relaxed text-amber-600">A custom {copy.name} server also exists. Disable it in Manage MCP servers if you prefer Unsloth’s managed setup.</p>}
@@ -219,37 +223,39 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
             disabled={locked}
             onCheckedChange={(checked) => setConsent(checked === true)}
           />
-          <Label htmlFor={`${editorId}-mcp-consent`} className="text-xs font-normal leading-relaxed">{copy.consent}</Label>
+          <Label htmlFor={`${editorId}-mcp-consent`} className="text-xs font-normal leading-relaxed">{hosted ? `Allow Unsloth to edit and save this chat’s ${copy.name} ${sceneName}.` : copy.consent}</Label>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2">
         {config && !config.is_enabled && (
-          <Button size="sm" disabled={locked || !config.available || !ready || !consent} onClick={() => void act("enable")}>{t("settings.accounts.reactivate")}{copy.name} MCP</Button>
+          <Button size="sm" disabled={locked || !config.available || !ready || !consent} onClick={() => void act("enable")}>Enable {copy.name} MCP</Button>
         )}
-        <Button size="sm" variant="outline" disabled={locked || !config?.available || !ready || (!config.is_enabled && !consent)} onClick={() => void act("test")}>{t("chat.testConnection")}</Button>
-        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>{t("settings.accounts.deactivate")}</Button>}
-        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />{t("chat.checkingMcp")}</span>}
+        <Button size="sm" variant="outline" disabled={locked || !config?.available || !ready || (!config.is_enabled && !consent)} onClick={() => void act("test")}>Test connection</Button>
+        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>Disable</Button>}
+        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />Checking MCP…</span>}
       </div>
-      <Collapsible className="border-t pt-3">
+      {!hosted && <Collapsible className="border-t pt-3">
         <CollapsibleTrigger className="group flex items-center gap-1 rounded-full py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {config?.server_id ? t("chat.setupHelp") : t("chat.setUp2", { v0: copy.name })}
+          {config?.server_id ? "Setup help" : `Set up ${copy.name}`}
           <HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4 text-sm leading-relaxed text-muted-foreground">
-          <p>{t("settings.data.fineTuneRunAction")}{copy.name} on the Unsloth backend machine.</p>
+          <p>Run {copy.name} on the Unsloth backend machine.</p>
           <Button size="sm" variant="outline" onClick={() => openLink(copy.link.url)}>{copy.link.label}</Button>
           <ol className="list-decimal space-y-3 pl-5">
             {copy.steps.map((step, index) => <li key={index}>{step}</li>)}
           </ol>
-          <p>{t("chat.keep")}{copy.name} open, then test the connection above.</p>
+          <p>Keep {copy.name} open, then test the connection above.</p>
           {copy.installTools && <UnrealToolsInstaller />}
         </div>
         </CollapsibleContent>
-      </Collapsible>
+      </Collapsible>}
 
-      <Collapsible className="border-t pt-3">
-        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("studio.preview.advancedSettings")}<HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+      {!hosted && <Collapsible className="border-t pt-3">
+        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Advanced settings
+          <HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4">
@@ -257,17 +263,17 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
           {!copy.noPort && <div className="grid gap-3 sm:grid-cols-[100px_1fr]">{portInput}</div>}
           {copy.projectField && (
             <div className="space-y-1">
-              <Label htmlFor={`${editorId}-mcp-project`}>{t("chat.enginewireProjectFolderOptional")}</Label>
-              <Input id={`${editorId}-mcp-project`} value={projectPath} disabled={locked || !config} placeholder={t("chat.folderThatHoldsYourUproject")} onChange={(event) => { setProjectPath(event.target.value); setMessage(null); setConnection(null); }} />
+              <Label htmlFor={`${editorId}-mcp-project`}>EngineWire project folder (optional)</Label>
+              <Input id={`${editorId}-mcp-project`} value={projectPath} disabled={locked || !config} placeholder="Folder that holds your .uproject file" onChange={(event) => { setProjectPath(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
           )}
           <Button size="sm" variant="outline" disabled={locked || !config || !ready} onClick={() => void act("save")}>Save &amp; disable</Button>
         </div>
         </CollapsibleContent>
-      </Collapsible>
+      </Collapsible>}
       {config?.unavailable_reason && <p className="text-xs text-muted-foreground">{config.unavailable_reason}</p>}
       {message && <p role="status" className="text-xs">{message}</p>}
-      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>{t("sandboxSetup.retry")}</Button>}</div>}
+      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>Retry</Button>}</div>}
     </section>
   );
 }

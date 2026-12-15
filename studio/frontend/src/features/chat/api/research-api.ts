@@ -7,6 +7,7 @@ import { watchStreamSilence } from "@/lib/stream-silence";
 import type {
   CreateResearchRunInput,
   ResearchEvent,
+  ResearchInferenceRequest,
   ResearchPlan,
   ResearchRun,
   ResearchWebsitePolicy,
@@ -127,6 +128,7 @@ export const retryResearchRun = (
   settings?: {
     modelTimeoutSeconds: number;
     websitePolicy: ResearchWebsitePolicy;
+    inferenceRequest?: ResearchInferenceRequest;
   },
 ) =>
   mutate(
@@ -139,6 +141,9 @@ export const retryResearchRun = (
             allowedDomains: [...settings.websitePolicy.allowedDomains],
             blockedDomains: [...settings.websitePolicy.blockedDomains],
           },
+          ...(settings.inferenceRequest
+            ? { inferenceRequest: settings.inferenceRequest }
+            : {}),
         }
       : undefined,
   );

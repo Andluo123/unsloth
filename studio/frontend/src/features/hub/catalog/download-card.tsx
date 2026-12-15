@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import type { ReactNode } from "react";
-import { useT } from "@/i18n";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +19,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
@@ -40,7 +41,7 @@ import {
   downloadActionAriaLabel,
   downloadActionLabel,
 } from "./use-download-card-state";
-import { PlayIcon } from "lucide-react";
+import { PlayIcon } from "@/lib/play-icon";
 
 export function DownloadCard({
   job,
@@ -100,7 +101,6 @@ export function ModelRunActionButton({
   onClick: () => void;
   loading?: boolean;
 }) {
-  const t = useT();
   return (
     <button
       type="button"
@@ -118,7 +118,7 @@ export function ModelRunActionButton({
       ) : (
         <>
           <PlayIcon strokeWidth={2} className="[&_path]:fill-current" />
-          <span className="hub-run-action-label">{t("settings.data.fineTuneRunAction")}</span>
+          <span className="hub-run-action-label">Run</span>
         </>
       )}
     </button>
@@ -132,7 +132,6 @@ export function CardDeleteButton({
   label: string;
   onClick: () => void;
 }) {
-  const t = useT();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -152,7 +151,9 @@ export function CardDeleteButton({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>{t("hub.deleteFromDevice")}</TooltipContent>
+      <TooltipContent side="top" sideOffset={4}>
+        Delete from device
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -167,7 +168,6 @@ export function CardUpdateButton({
   /** Shows a tinted amber "update available" pill instead of the quiet icon. */
   emphasized?: boolean;
 }) {
-  const t = useT();
   if (emphasized) {
     return (
       <Tooltip>
@@ -185,9 +185,13 @@ export function CardUpdateButton({
               icon={Refresh01Icon}
               strokeWidth={2}
               className="size-3.5"
-            />{t("settings.about.engines.update")}</button>
+            />
+            Update
+          </button>
         </TooltipTrigger>
-        <TooltipContent side="top" sideOffset={4}>{t("hub.aNewerVersionIsAvailableOn")}</TooltipContent>
+        <TooltipContent side="top" sideOffset={4}>
+          A newer version is available on Hugging Face
+        </TooltipContent>
       </Tooltip>
     );
   }
@@ -210,7 +214,9 @@ export function CardUpdateButton({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={4}>{t("hub.updateFromHuggingFace")}</TooltipContent>
+      <TooltipContent side="top" sideOffset={4}>
+        Update from Hugging Face
+      </TooltipContent>
     </Tooltip>
   );
 }
@@ -305,7 +311,9 @@ export function DeleteConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={deleting}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={deleting || blocked}
@@ -314,7 +322,7 @@ export function DeleteConfirmDialog({
               onConfirm();
             }}
           >
-            {deleting ? "Deleting…" : t("common.delete")}
+            {deleting ? t("composerModelPicker.hubDialogs.deleting") : t("common.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -346,7 +354,9 @@ export function UpdateConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={updating}>{t("browser.agentSettings.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={updating}>
+            {t("common.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="default"
             disabled={updating}
@@ -355,7 +365,7 @@ export function UpdateConfirmDialog({
               onConfirm();
             }}
           >
-            {updating ? "Updating…" : t("settings.about.engines.update")}
+            {updating ? t("composerModelPicker.hubDialogs.updating") : t("composerModelPicker.rowMenu.update")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

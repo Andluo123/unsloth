@@ -19,6 +19,7 @@ export type TranslateHistoryEntry = {
   from: string | null;
   model: string | null;
   settings?: string;
+  clipped?: boolean;
 };
 
 export const TRANSLATE_HISTORY_MAX_ENTRIES = 100;
@@ -65,6 +66,7 @@ export function parseHistory(value: unknown): TranslateHistoryEntry[] {
       ...(typeof entry.settings === "string"
         ? { settings: entry.settings }
         : {}),
+      ...(typeof entry.clipped === "boolean" ? { clipped: entry.clipped } : {}),
     });
   }
   return capHistory(entries);

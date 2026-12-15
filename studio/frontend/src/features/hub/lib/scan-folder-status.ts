@@ -1,6 +1,8 @@
-
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
+
+import "@/i18n/en/surfaces";
+import { translate } from "@/i18n";
 
 /** A denied folder looks like an empty one, so the row must say which and where to fix it. */
 
@@ -26,11 +28,11 @@ function hostPlatform(userAgent: string): "mac" | "windows" | "other" {
 function permissionHint(userAgent: string): string {
   switch (hostPlatform(userAgent)) {
     case "mac":
-      return "Grant access in System Settings > Privacy & Security > Files and Folders, then refresh the list.";
+      return translate("composerModelPicker.folderStatus.permissionMac");
     case "windows":
-      return translate("hub.checkTheFolderSSecurityPermissions");
+      return translate("composerModelPicker.folderStatus.permissionWindows");
     default:
-      return translate("hub.checkTheFolderSPermissionsThen");
+      return translate("composerModelPicker.folderStatus.permission");
   }
 }
 
@@ -41,28 +43,28 @@ export function scanFolderStatusCopy(
   switch (status) {
     case "permission_denied":
       return {
-        title: translate("hub.unslothIsNotAllowedToRead"),
+        title: translate("composerModelPicker.folderStatus.denied"),
         hint: permissionHint(userAgent),
       };
     case "partial":
       return {
-        title: translate("hub.someModelsInThisFolderCould"),
+        title: translate("composerModelPicker.folderStatus.partial"),
         hint: permissionHint(userAgent),
       };
     case "missing":
       return {
-        title: translate("hub.thisTextFolderIsNoLongerThere"),
-        hint: translate("hub.itWasMovedRenamedOrIs"),
+        title: translate("composerModelPicker.folderStatus.missing"),
+        hint: translate("composerModelPicker.folderStatus.missingHint"),
       };
     case "unreadable":
       return {
-        title: translate("hub.thisTextFolderCouldNotBeRead"),
-        hint: translate("hub.theDriveMayBeDisconnectedOr"),
+        title: translate("composerModelPicker.folderStatus.unreadable"),
+        hint: translate("composerModelPicker.folderStatus.unreadableHint"),
       };
     case "slow":
       return {
-        title: translate("hub.thisTextFolderIsTakingTooLong"),
-        hint: translate("hub.itMayBeOnASlow"),
+        title: translate("composerModelPicker.folderStatus.slow"),
+        hint: translate("composerModelPicker.folderStatus.slowHint"),
       };
     default:
       return null;

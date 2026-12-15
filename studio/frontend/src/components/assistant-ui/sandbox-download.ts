@@ -5,8 +5,7 @@ import { authFetch } from "@/features/auth";
 import { apiUrl } from "@/lib/api-base";
 import { downloadShortLivedUrl } from "@/lib/native-files";
 
-import { sandboxFilePath, sandboxRoutePrefix } from "./sandbox-files";
-import { translate } from "@/i18n";
+import { type SandboxFile, sandboxFilePath, sandboxRoutePrefix } from "./sandbox-files";
 
 // Stream directly to disk: artifacts can be gigabytes.
 export async function saveSandboxFile(
@@ -20,23 +19,25 @@ export async function saveSandboxFile(
     const response = await authFetch(apiUrl(`/api/inference/sandbox-download-link?${query}`), {
       method: "POST",
     });
-    if (!response.ok) throw new Error(translate("assistantUi.downloadRefused2", { v0: response.status }));
+    if (!response.ok) throw new Error(`Download refused (${response.status})`);
     const { token } = (await response.json()) as { token: string };
     const separator = path.includes("?") ? "&" : "?";
     return apiUrl(`${path}${separator}download_token=${encodeURIComponent(token)}`);
   });
 }
 
-/** Relative names in this chat's folder; [] when nothing has been written yet. */
-export async function listSandboxFiles(sessionId: string): Promise<string[]> {
+export async function listSandboxFiles(sessionId: string): Promise<SandboxFile[]> {
   const { prefix, query } = sandboxRoutePrefix(sessionId);
   const response = await authFetch(apiUrl(`${prefix}${query}`));
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const { files } = (await response.json()) as { files?: unknown };
   if (!Array.isArray(files)) return [];
-  return files
-    .map((entry) => (entry as { name?: unknown } | null)?.name)
-    .filter(
-      (name): name is string => typeof name === "string" && name.length > 0,
-    );
+  return files.flatMap((entry: { name?: unknown; size?: unknown } | null) => {
+    if (!entry || typeof entry.name !== "string" || !entry.name) {
+      return [];
+    }
+    const size = typeof entry.size === "number" && entry.size >= 0 && Number.isSafeInteger(entry.size)
+      ? entry.size : null;
+    return [{ name: entry.name, size }];
+  });
 }

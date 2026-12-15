@@ -2,10 +2,20 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
-import { useT } from "@/i18n";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { ReactElement } from "react";
 import { LocalRecipeModelSelector } from "../../dialogs/models/local-recipe-model-selector";
-import type { ModelConfig, ModelProviderConfig } from "../../types";
+import type {
+  ModelConfig,
+  ModelGeneration,
+  ModelProviderConfig,
+} from "../../types";
 import { InlineField } from "./inline-field";
 
 type InlineModelPatch = Partial<ModelProviderConfig> | Partial<ModelConfig>;
@@ -17,18 +27,19 @@ type InlineModelProps = {
 };
 
 export function InlineModel(props: InlineModelProps): ReactElement {
-  const t = useT();
   if (props.config.kind === "model_provider") {
     if (props.config.is_local) {
       return (
         <div className="flex items-center gap-2 px-1 py-0.5">
-          <span className="text-xs font-medium text-muted-foreground">{t("recipeStudio.localModelChat")}</span>
+          <span className="text-xs font-medium text-muted-foreground">
+            Local model (Chat and Images)
+          </span>
         </div>
       );
     }
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <InlineField label={t("modelPicker.endpoint")}>
+        <InlineField label="Endpoint">
           <Input
             className="nodrag h-8 w-full text-xs"
             placeholder="https://api.example.com/v1"
@@ -38,11 +49,11 @@ export function InlineModel(props: InlineModelProps): ReactElement {
             }
           />
         </InlineField>
-        <InlineField label={t("recipe-studio.apiKey")}>
+        <InlineField label="API key">
           <Input
             className="nodrag h-8 w-full text-xs"
             data-reload-snapshot-sensitive
-            placeholder={t("studio.params.optional")}
+            placeholder="Optional"
             value={props.config.api_key ?? ""}
             onChange={(event) =>
               props.onUpdate({
@@ -60,6 +71,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
   const localNames = props.localProviderNames ?? new Set<string>();
   const modelConfig = props.config;
   const isLinkedToLocal = localNames.has(modelConfig.provider);
+  const isImage = modelConfig.generation === "image";
   const handleProviderChange = (nextProvider: string) => {
     const nextIsLocal = localNames.has(nextProvider);
     if (isLinkedToLocal !== nextIsLocal) {
@@ -84,16 +96,36 @@ export function InlineModel(props: InlineModelProps): ReactElement {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <InlineField label={t("assistantUi.provider")}>
+      <InlineField label="Generates" className="sm:col-span-2">
+        <Select
+          value={isImage ? "image" : "text"}
+          onValueChange={(value) =>
+            props.onUpdate({ generation: value as ModelGeneration })
+          }
+        >
+          <SelectTrigger className="nodrag h-8 w-full text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="text">Text</SelectItem>
+            <SelectItem value="image">Image</SelectItem>
+          </SelectContent>
+        </Select>
+      </InlineField>
+      <InlineField label="Provider">
         <Input
           className="nodrag h-8 w-full text-xs"
-          placeholder={t("recipe-studio.providerAlias")}
+          placeholder="provider alias"
           value={modelConfig.provider}
           onChange={(event) => handleProviderChange(event.target.value)}
         />
       </InlineField>
-      <InlineField label={t("settings.voice.dictation.customModelLabel")}>
-        {isLinkedToLocal ? (
+      <InlineField label="Model">
+        {isLinkedToLocal && isImage ? (
+          <p className="flex h-8 items-center px-1 text-xs text-muted-foreground">
+            Loaded image model
+          </p>
+        ) : isLinkedToLocal ? (
           <LocalRecipeModelSelector
             compact={true}
             className="h-8 rounded-full text-xs"
@@ -114,7 +146,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
         ) : (
           <Input
             className="nodrag h-8 w-full text-xs"
-            placeholder="gpt-4o-mini"
+            placeholder={isImage ? "gpt-image-1" : "gpt-4o-mini"}
             value={modelConfig.model}
             onChange={(event) =>
               props.onUpdate({
@@ -126,20 +158,36 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           />
         )}
       </InlineField>
-      <InlineField label={t("settings.resources.liveMonitor.temperature")} className="sm:col-span-2">
-        <Input
-          className="nodrag h-8 w-full text-xs"
-          type="number"
-          placeholder="0.7"
-          value={modelConfig.inference_temperature ?? ""}
-          onChange={(event) =>
-            props.onUpdate({
-              // biome-ignore lint/style/useNamingConvention: api schema
-              inference_temperature: event.target.value,
-            })
-          }
-        />
-      </InlineField>
+      {isImage ? (
+        <InlineField label="Size" className="sm:col-span-2">
+          <Input
+            className="nodrag h-8 w-full text-xs"
+            placeholder="1024x1024"
+            value={modelConfig.image_size ?? ""}
+            onChange={(event) =>
+              props.onUpdate({
+                // biome-ignore lint/style/useNamingConvention: api schema
+                image_size: event.target.value,
+              })
+            }
+          />
+        </InlineField>
+      ) : (
+        <InlineField label="Temperature" className="sm:col-span-2">
+          <Input
+            className="nodrag h-8 w-full text-xs"
+            type="number"
+            placeholder="0.7"
+            value={modelConfig.inference_temperature ?? ""}
+            onChange={(event) =>
+              props.onUpdate({
+                // biome-ignore lint/style/useNamingConvention: api schema
+                inference_temperature: event.target.value,
+              })
+            }
+          />
+        </InlineField>
+      )}
     </div>
   );
 }

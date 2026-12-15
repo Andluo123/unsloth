@@ -1,42 +1,45 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FileUploadIcon } from "@hugeicons/core-free-icons";
+import { type TranslationKey, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { NativeModelDropState } from "../use-native-drop";
-import { translate } from "@/i18n";
 
-function overlayCopy(state: NativeModelDropState): { title: string; description: string } {
+function overlayCopy(state: NativeModelDropState): { title: TranslationKey; description: TranslationKey; reason?: string } {
   if (state.status === "invalid") {
     return {
-      title: translate("nativeIntents.canTUseTheseFiles"),
-      description:
-        state.reason ?? translate("nativeIntents.dropAGgufModelOrDocuments"),
+      title: "chatExtras.nativeDrop.invalidTitle",
+      description: "chatExtras.nativeDrop.invalidDescription",
+      reason: state.reason ?? undefined,
     };
   }
   if (state.status === "valid" && state.action === "replace") {
     return {
-      title: translate("nativeIntents.dropToReplaceModel"),
-      description: translate("nativeIntents.currentModelWillUnloadFirst"),
+      title: "chatExtras.nativeDrop.replaceTitle",
+      description: "chatExtras.nativeDrop.replaceDescription",
     };
   }
   if (state.status === "valid" && state.action === "load") {
     return {
-      title: translate("nativeIntents.dropToLoadModel"),
-      description: translate("nativeIntents.addsItAsTheActiveChat"),
+      title: "chatExtras.nativeDrop.loadTitle",
+      description: "chatExtras.nativeDrop.loadDescription",
     };
   }
   return {
-    title: translate("nativeIntents.dropToAddModelChip"),
-    description: translate("nativeIntents.reviewItBeforeLoading"),
+    title: "chatExtras.nativeDrop.chipTitle",
+    description: "chatExtras.nativeDrop.chipDescription",
   };
 }
 
 export function NativeModelDropOverlay({ state }: { state: NativeModelDropState }) {
+  const t = useT();
   if (state.status === "attach") return null;
   const isIdle = state.status === "idle";
   const isAutoLoad =
     state.status === "valid" && state.action !== "chip";
   const isInvalid = state.status === "invalid";
-  const { title, description } = overlayCopy(state);
+  const copy = overlayCopy(state);
+  const title = t(copy.title);
+  const description = copy.reason ?? t(copy.description);
 
   return (
     <div

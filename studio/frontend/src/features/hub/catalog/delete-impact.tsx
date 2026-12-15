@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { useEffect, useState } from "react";
 import { formatBytes } from "@/features/hub/lib/format";
+import { translate, useT } from "@/i18n";
 import { fetchDeleteImpact, type DeleteImpact } from "../inventory";
 import { useHfTokenStore } from "../stores/hf-token-store";
-import { translate, useT } from "@/i18n";
 
 /** preview reclaimed and shared companion bytes; return `null` so confirmation stays available. */
 export function useDeleteImpact(
@@ -38,11 +39,15 @@ export function useDeleteImpact(
 }
 
 function joinNames(names: string[]): string {
-  const and = translate("hub.listSeparatorAnd");
-  if (names.length <= 2) return names.join(` ${and} `);
-  return `${names.slice(0, 2).join(", ")} ${translate("hub.andNMore", {
-    v0: String(names.length - 2),
-  })}`;
+  if (names.length < 2) return names.join("");
+  if (names.length === 2) {
+    return translate("composerModelPicker.deleteImpact.namesPair", { first: names[0], second: names[1] });
+  }
+  return translate("composerModelPicker.deleteImpact.namesMore", {
+    first: names[0],
+    second: names[1],
+    count: names.length - 2,
+  });
 }
 
 /** report reclaimed and retained bytes, but render nothing when the preview is unavailable. */
@@ -52,8 +57,7 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
   if (impact.blocked_by.length > 0) {
     return (
       <span className="mt-2 block text-ui-12p5 text-destructive">
-        {t("hub.theseAreSharedAssetsThat")} {joinNames(impact.blocked_by)}{" "}
-        {t("hub.stillNeedsSoTheyCannotBeRemoved")}
+        {t("composerModelPicker.deleteImpact.blocked", { models: joinNames(impact.blocked_by) })}
       </span>
     );
   }
@@ -63,30 +67,29 @@ export function DeleteImpactSummary({ impact }: { impact: DeleteImpact | null })
     <span className="mt-2 block space-y-1 text-ui-12p5">
       {impact.cache_path && (
         <span className="block break-all text-muted-foreground" data-testid="delete-impact-folder">
-          {t("hub.folderLabel")} {impact.cache_path}
+          {t("composerModelPicker.deleteImpact.folder", { path: impact.cache_path })}
         </span>
       )}
       <span className="block text-foreground" data-testid="delete-impact-reclaimed">
-        {t("hub.frees")} {formatBytes(impact.reclaimed_bytes)}{" "}
-        {t("hub.ofDiskSpace")}
+        {t("composerModelPicker.deleteImpact.reclaimed", { size: formatBytes(impact.reclaimed_bytes) })}
       </span>
       {retained > 0 ? (
         <span className="block text-muted-foreground" data-testid="delete-impact-retained">
-          {formatBytes(retained)} {t("hub.ofSharedAssetsStayOnDisk")}{" "}
-          {joinNames(impact.retained_companions.map((c) => c.repo_id))}{" "}
-          {t("hub.isStillNeededBy")}{" "}
-          {joinNames(
-            Array.from(new Set(impact.retained_companions.flatMap((c) => c.needed_by))),
-          )}
-          .
+          {t("composerModelPicker.deleteImpact.retained", {
+            size: formatBytes(retained),
+            assets: joinNames(impact.retained_companions.map((c) => c.repo_id)),
+            models: joinNames(
+              Array.from(new Set(impact.retained_companions.flatMap((c) => c.needed_by))),
+            ),
+          })}
         </span>
       ) : null}
       {freeable > 0 ? (
         <span className="block text-muted-foreground" data-testid="delete-impact-freeable">
-          {t("hub.thisTextAlsoLeaves")} {formatBytes(freeable)}{" "}
-          {t("hub.ofSharedAssets")}
-          {joinNames(impact.freeable_companions.map((c) => c.repo_id))}
-          {t("hub.thatNothingElseNeedsRemoveThemWith")}
+          {t("composerModelPicker.deleteImpact.freeable", {
+            size: formatBytes(freeable),
+            assets: joinNames(impact.freeable_companions.map((c) => c.repo_id)),
+          })}
         </span>
       ) : null}
     </span>

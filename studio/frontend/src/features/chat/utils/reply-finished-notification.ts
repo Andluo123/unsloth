@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
+import { translate } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import {
   notifyNative,
   primeNativeNotificationPermission,
 } from "@/lib/native-notifications";
 import { useChatPreferencesStore } from "../stores/chat-preferences-store.ts";
-import { translate } from "@/i18n";
-
-const TITLE = translate("chat.replyFinished");
-const BODY = translate("chat.yourReplyInUnslothIsReady");
 
 // A reply cut at Max Tokens resumes as a new run (auto-continue), and a queued prompt starts the
 // next one; any run starting cancels this wait, so one notification fires once replies settle.
@@ -20,7 +18,7 @@ let sequence = 0;
 let pending: ReturnType<typeof setTimeout> | null = null;
 
 function browserNotificationApi(): typeof Notification | null {
-  if (typeof window === "undefined" || !(translate("chat.notification") in window)) {
+  if (typeof window === "undefined" || !("Notification" in window)) {
     return null;
   }
   return window.Notification;
@@ -66,11 +64,13 @@ function sendReplyFinished(): void {
     return;
   }
   sequence += 1;
+  const title = translate("notifications.replyFinished");
+  const body = translate("notifications.replyFinishedBody");
   if (isTauri) {
     notifyNative({
-      key: translate("chat.replyFinished3", { v0: sequence }),
-      title: TITLE,
-      body: BODY,
+      key: `reply-finished:${sequence}`,
+      title,
+      body,
       requestPermission: false,
     }).catch(() => undefined);
     return;
@@ -81,7 +81,7 @@ function sendReplyFinished(): void {
   }
   try {
     // No tag: a same-tag replacement alerts only with renotify, so a later reply would be silent.
-    const notification = new api(TITLE, { body: BODY });
+    const notification = new api(title, { body });
     notification.onclick = () => {
       window.focus();
       notification.close();

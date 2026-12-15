@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { useEffect, useId, useRef, useState } from "react";
-import { translate, useT } from "@/i18n";
 import { toast } from "sonner";
 import { InfoHint } from "@/components/ui/info-hint";
 import { usePlatformStore } from "@/config/env";
+import { translate, useT } from "@/i18n";
 // eslint-disable-next-line no-restricted-imports -- leaf import; the UI barrels would cycle.
 import { AdvancedGpuSlider } from "@/features/model-picker/components/advanced-gpu-slider";
 // eslint-disable-next-line no-restricted-imports -- Pure conversions; avoid the model-picker UI barrel.
@@ -104,7 +105,7 @@ export function VramBudgetControl({
       }
       flushVramBudgetSave()?.catch((error: unknown) => {
         toast.error(
-          error instanceof Error ? error.message : translate("images.failedToSaveVramBudget"),
+          error instanceof Error ? error.message : translate("modelConfigPage.vramBudget.saveFailed"),
         );
       });
     },
@@ -135,7 +136,7 @@ export function VramBudgetControl({
         toast.error(
           error instanceof Error
             ? error.message
-            : translate("settings.failedToResetVramBudget"),
+            : t("modelConfigPage.vramBudget.resetFailed"),
         );
       });
   };
@@ -156,7 +157,7 @@ export function VramBudgetControl({
           toast.error(
             error instanceof Error
               ? error.message
-              : translate("images.failedToSaveVramBudget"),
+              : t("modelConfigPage.vramBudget.saveFailed"),
           );
         });
     }, 400);
@@ -165,7 +166,7 @@ export function VramBudgetControl({
   return (
     <div className="space-y-1">
       <AdvancedGpuSlider
-        label={t("settings.vramBudget")}
+        label={t("modelConfigPage.vramBudget.label")}
         value={percent}
         min={vramFractionToPercent(settings.minFraction)}
         max={vramFractionToPercent(settings.maxFraction)}
@@ -176,16 +177,15 @@ export function VramBudgetControl({
         disabled={locked || modelLoading}
         info={
           <div className="flex flex-col gap-1.5">
-            <div>
-              Shared across models. Changes apply on the next model load.
-              Default {defaultPercent}%.
-            </div>
-            <div>{t("settings.setsHowMuchGpuMemoryUnsloth")}</div>
+            <div>{t("modelConfigPage.vramBudget.infoShared", { percent: defaultPercent })}</div>
+            <div>{t("modelConfigPage.vramBudget.infoGpu")}</div>
           </div>
         }
       />
       {image && (
-        <p className="text-ui-11 text-muted-foreground">{t("settings.sharedAcrossModelsAppliesOnThe")}</p>
+        <p className="text-ui-11 text-muted-foreground">
+          {t("modelConfigPage.vramBudget.imageNote")}
+        </p>
       )}
       {shownPercent !== defaultPercent && (
         <p
@@ -193,12 +193,12 @@ export function VramBudgetControl({
           className="flex items-center gap-1 text-ui-11 text-muted-foreground"
         >
           {shownPercent > defaultPercent
-            ? t("settings.aboveDefaultMayRunOutOf")
-            : t("settings.belowDefaultMayRunSlower")}
+            ? t("modelConfigPage.vramBudget.above")
+            : t("modelConfigPage.vramBudget.below")}
           <InfoHint>
             {shownPercent > defaultPercent
-              ? "Above the default leaves less headroom and may cause an out-of-memory error."
-              : t("settings.belowTheDefaultLeavesMoreMemory")}
+              ? t("modelConfigPage.vramBudget.aboveDetail")
+              : t("modelConfigPage.vramBudget.belowDetail")}
           </InfoHint>
         </p>
       )}
@@ -208,10 +208,14 @@ export function VramBudgetControl({
           disabled={locked || modelLoading}
           onClick={resetBudget}
           className="text-ui-11 text-muted-foreground underline underline-offset-2 hover:text-foreground"
-        >{t("settings.resetToTheServerDefault")}</button>
+        >
+          {t("modelConfigPage.vramBudget.resetToServerDefault")}
+        </button>
       )}
       {settings.reloadRequired && (
-        <p className="text-ui-11 text-muted-foreground">{t("settings.theLoadedModelWasSizedWith")}</p>
+        <p className="text-ui-11 text-muted-foreground">
+          {t("modelConfigPage.vramBudget.reloadRequired")}
+        </p>
       )}
     </div>
   );

@@ -13,8 +13,40 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.utils import is_body_allowed_for_status_code
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from utils.error_codes import code_for, fields_for
-from utils.errors import UnslothError
+from loggers.job_errors import log_job_error
+
+# Use matched route templates so filenames and dataset names never become operation labels.
+_TRAINING_ACTIONS = {
+    ("POST", "/start"): "training start",
+    ("POST", "/stop"): "training stop",
+    ("POST", "/token-preview"): "training token preview",
+    ("POST", "/parallel/plan"): "training parallel plan",
+    ("POST", "/diffusion/start"): "diffusion training start",
+    ("POST", "/diffusion/stop"): "diffusion training stop",
+    ("POST", "/diffusion/dataset"): "diffusion dataset upload",
+    ("POST", "/diffusion/dataset/import-example"): "diffusion dataset import",
+    ("PUT", "/diffusion/dataset/{name}/caption/{filename}"): "diffusion caption update",
+    ("DELETE", "/diffusion/dataset/{name}/image/{filename}"): "diffusion dataset image deletion",
+}
+
+
+def _training_action(request):
+    scope = request.scope
+    path = scope["path"]
+    root = scope.get("root_path", "").rstrip("/")
+    if root and path.startswith(root + "/"):
+        path = path[len(root) :]
+
+    prefix = "/api/train"
+    route = scope.get("route")
+    if route is None or not path.startswith(prefix + "/"):
+        return None
+    # The template may be relative (new FastAPI) or prefixed; a nested /api/train/other/start must not match.
+    template = route.path
+    prefixed = template.startswith(prefix + "/")
+    if not route.path_regex.fullmatch(path if prefixed else path[len(prefix) :]):
+        return None
+    return _TRAINING_ACTIONS.get((request.method, template.removeprefix(prefix)))
 
 
 OPENAI_TYPE_BY_STATUS = {
@@ -49,9 +81,7 @@ ANTHROPIC_TYPE_BY_STATUS = {
 
 # Failure code as ``code k=v ...``, sent in a header; the body and detail text stay unchanged.
 PROBLEM_HEADER = "X-Unsloth-Problem"
-# A field value is substituted into localized UI text, so it may not carry the spaces or
-# quotes that would let one break out of the header's `code k=v` grammar.
-_PROBLEM_VALUE = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+_PROBLEM_TOKEN = re.compile(r"^[A-Za-z0-9_.:/-]{1,200}$")
 
 
 def problem_headers(code: str, **fields) -> dict:
@@ -59,39 +89,9 @@ def problem_headers(code: str, **fields) -> dict:
     pairs = [
         f"{key}={value}"
         for key, value in fields.items()
-        if value is not None and _PROBLEM_VALUE.match(str(value))
+        if value is not None and _PROBLEM_TOKEN.match(str(value))
     ]
     return {PROBLEM_HEADER: " ".join([code, *pairs])}
-
-
-def merge_headers(base, extra) -> dict:
-    """``base`` plus ``extra``, keeping ``base``'s value for a header both set.
-
-    A route that already tagged the failure keeps its own tag; a wrapped code only fills
-    the gap.
-    """
-    merged = dict(base or {})
-    tagged = any(key.lower() == PROBLEM_HEADER.lower() for key in merged)
-    for key, value in (extra or {}).items():
-        if tagged and key.lower() == PROBLEM_HEADER.lower():
-            continue
-        merged[key] = value
-    return merged
-
-
-def headers_for_exception(exc) -> dict:
-    """The ``X-Unsloth-Problem`` header for a coded failure, else an empty dict.
-
-    Routes raise ``UnslothError``, or raise their own exception ``from`` one; this turns
-    either into the tag, so a code reaches the frontend without every route building its
-    own response.
-    """
-    from utils.errors import as_unsloth_error
-
-    coded = as_unsloth_error(exc)
-    if coded is None:
-        return {}
-    return problem_headers(coded.code, **coded.fields)
 
 
 def openai_error_body(
@@ -294,6 +294,10 @@ def install_api_error_handlers(app) -> None:
     @app.exception_handler(RequestValidationError)
     async def _handle_validation_error(request, exc):
         path = request.url.path
+        if operation := _training_action(request):
+            # Validation input, messages and dynamic mapping keys may contain submitted data.
+            types = [str(err.get("type", "invalid")) for err in islice(exc.errors(), 5)]
+            log_job_error(operation, "Request validation failed: " + ", ".join(types))
         if wants_api_error_envelope(path):
             # Same sanitizing as the 422 branch: /v1 builds its message from msg, and a validator that quotes the submitted value (models/inference.py embeds an unsupported block's type with btype!r) makes msg unbounded.
             summary, param = _summarize_validation_errors(safe_validation_errors(exc.errors()))
@@ -307,38 +311,19 @@ def install_api_error_handlers(app) -> None:
             content = {"detail": jsonable_encoder(safe_validation_errors(exc.errors()))},
         )
 
-    @app.exception_handler(UnslothError)
-    async def _handle_unsloth_error(request, exc):
-        # A coded failure raised without a route building the response: same `{"detail": ...}`
-        # shape FastAPI uses, plus the tag, so the frontend can localize it.
-        path = request.url.path
-        headers = problem_headers(exc.code, **exc.fields)
-        if wants_api_error_envelope(path):
-            return JSONResponse(
-                status_code = exc.status,
-                content = error_body_for_path(path, str(exc), status = exc.status, code = exc.code),
-                headers = headers,
-            )
-        return JSONResponse(
-            status_code = exc.status,
-            content = {"detail": str(exc)},
-            headers = headers,
-        )
-
     @app.exception_handler(StarletteHTTPException)
     async def _handle_http_exception(request, exc):
         path = request.url.path
+        if (
+            exc.status_code >= 400
+            and not getattr(exc, "_unsloth_error_logged", False)
+            and (operation := _training_action(request))
+        ):
+            detail = exc.detail.get("message") if isinstance(exc.detail, dict) else exc.detail
+            log_job_error(
+                operation, detail if isinstance(detail, str) else f"HTTP {exc.status_code}"
+            )
         headers = getattr(exc, "headers", None)
-        # A route may have raised from a coded failure; tag it so the UI can localize the text.
-        headers = merge_headers(headers, headers_for_exception(exc))
-        # Most routes raise a plain English detail with no code. Derive one from the status
-        # and wording so the UI can localize it without every call site naming a code.
-        if not any(key.lower() == PROBLEM_HEADER.lower() for key in headers or ()):
-            detail = exc.detail
-            text = detail.get("message", detail) if isinstance(detail, dict) else detail
-            derived = code_for(exc.status_code, text)
-            if derived is not None:
-                headers = merge_headers(headers, problem_headers(derived, **fields_for(derived, text)))
         # Statuses like 204/304/1xx must not carry a body, mirroring FastAPI's default http_exception_handler, which returns a bodiless Response.
         if not is_body_allowed_for_status_code(exc.status_code):
             return Response(status_code = exc.status_code, headers = headers)

@@ -132,6 +132,7 @@ import {
   PlusSignIcon,
   PowerIcon,
   PencilEdit02Icon,
+  Refresh01Icon,
   LayoutAlignLeftIcon,
   Sun03Icon,
   UserCircleIcon,
@@ -141,13 +142,15 @@ import {
   PanelLeftIcon,
   LeftToRightListBulletIcon,
   LayerIcon,
+  ActivityIcon,
   ApiIcon,
   Clock01Icon,
   AiTranslateIcon,
+  MaskTheater02Icon,
 } from "@hugeicons/core-free-icons";
 import { Folder02Icon, FolderExportIcon } from "@/lib/folder-icons";
 import { Copy01Icon } from "@/lib/copy-icon";
-import { AiSpeechIcon, ChipIcon, FilterHorizontalCircleIcon, MessageCircleIcon, Settings01Icon, TestTubeOutlineIcon, TrashIcon, withNoticeDot } from "@/lib/hugeicons-derived";
+import { AiSpeechIcon, ChipIcon, FilterHorizontalCircleIcon, MessageCircleIcon, Settings01Icon, TestTubeOutlineIcon, TrashIcon, withNoticeDot, AssistantIcon } from "@/lib/hugeicons-derived";
 import {
   Tooltip,
   TooltipContent,
@@ -169,15 +172,27 @@ import {
 } from "@tanstack/react-router";
 import {
   archiveChatItem,
+  type ChatSleepTarget,
   deleteChatItem,
   renameChatItem,
   type SidebarItem,
+  sleepChatItems,
+  wakeChatItems,
 } from "@/features/chat/hooks/use-chat-sidebar-items";
+import { SleepUntilDialog } from "@/features/chat/components/sleep-until-dialog";
+import {
+  formatWakeTime,
+  wakeCheckDelay,
+  sleepIsOver,
+  anyRunGoesOn,
+  sleepPresets,
+} from "@/features/chat/utils/chat-sleep";
 import { ChatSearchDialog } from "@/features/chat/components/chat-search-dialog";
 import {
   canForkChatRow,
   forkChatRow,
   getSidebarItemThreadIds,
+  regenerateChatTitleWithToast,
   sandboxSessionIdsHolding,
 } from "@/features/chat/components/chat-row-menu";
 import { EditProjectDialog } from "@/features/chat/components/edit-project-dialog";
@@ -194,8 +209,12 @@ import {
 import {
   notifyChatHistoryUpdated,
   CHAT_HISTORY_UPDATED_EVENT,
+  chatSleepSupported,
   fetchSidebarThreadRows,
+  subscribeChatSleepSupport,
 } from "@/features/chat/api/chat-api";
+import { getActiveChatGenerationRuns } from "@/features/chat/api/chat-generation-api";
+import { getResearchThreadState } from "@/features/chat/api/research-api";
 import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
 import { useChatSearchStore } from "@/features/chat/stores/chat-search-store";
 import {
@@ -244,6 +263,7 @@ import {
   type SidebarOrganizeBy,
   type SidebarProjectSort,
 } from "@/features/chat/stores/sidebar-organization-store";
+import { useSidebarCollapseStore } from "@/features/chat/stores/sidebar-collapse-store";
 import type { ProjectRecord } from "@/features/chat/types";
 import {
   type ChatNavigationState,
@@ -325,13 +345,17 @@ import type { TrainingRunSummary } from "@/features/training";
 import { useExportRuntimeStore } from "@/features/export";
 import {
   Fragment,
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentProps,
   type ComponentType,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { toast } from "@/lib/toast";
@@ -355,8 +379,13 @@ import { useActiveChatMenuStore } from "@/features/chat/stores/active-chat-menu-
 import { PinnedPageRow, usePinnedPages } from "@/features/browser/pinned-page-row";
 import type { PinnedPage } from "@/features/browser/pinned-pages-store";
 import { useUnseenScheduledRuns } from "@/features/scheduled-tasks";
-import { translate, useT, type TranslationKey } from "@/i18n";
+import { translate, useLocale, useT, type TranslationKey } from "@/i18n";
 import { Tick02Icon } from "@/lib/tick-icon";
+
+// Lazy: keeps the mark (and its chat-index load) off the sidebar's first paint.
+const CharacterChatMark = lazy(() =>
+  import("@/features/characters/sidebar-mark").then((m) => ({ default: m.CharacterChatMark })),
+);
 
 const RECENT_SLOT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
 
@@ -384,6 +413,7 @@ type NavRowDef = {
   // Capability not yet measured: rendered with a spinner, neither enabled nor greyed.
   pending?: boolean;
   pendingTooltip?: string;
+  description?: string;
   // Greyed out but clickable: Train on an upgradable Chat only install opens the full install dialog.
   dimmed?: boolean;
   tooltipAction?: { label: string; onClick: () => void };
@@ -578,6 +608,13 @@ const CONTEXT_ROW_MENU: RowMenuParts = {
 // style after the :has(), which WebKit re-checks across the whole document on every keystroke.
 const REVEAL_WITH_OPEN_MENU_PROJECT_CHAT =
   "[&:has(~.sidebar-row-action[data-state=open])]:opacity-100 [&:has(~.sidebar-row-action[data-state=open])]:pointer-events-auto";
+const NO_SLEEPING_CHATS: SidebarItem[] = [];
+const SLEEP_RUN_RECHECK_MS = 5_000;
+/** The sleeping chats `query` leaves out: archiving a whole list must take them too. */
+const readSleepingRows = (query: Parameters<typeof readAllSidebarRows>[0]) =>
+  chatSleepSupported()
+    ? readAllSidebarRows({ ...query, sleeping: true })
+    : Promise.resolve<SidebarItem[]>([]);
 const REVEAL_WITH_OPEN_MENU_RECENT =
   "[&:has(~.sidebar-row-action[data-state=open])]:opacity-100 [&:has(~.sidebar-row-action[data-state=open])]:pointer-events-auto";
 
@@ -778,7 +815,7 @@ function ApprovalMark({ className, testId }: { className: string; testId?: strin
   );
 }
 
-const WORKFLOW_UNAVAILABLE = translate("components.theLoadedModelCannotDoThis");
+const WORKFLOW_UNAVAILABLE = "The loaded model cannot do this";
 
 // Re-read cadences for the hardware verdict below. An unmeasured verdict holds Train and Video on
 // a spinner, so it is re-read sooner than the background MLX self-heal check. A re-read outstanding
@@ -857,11 +894,10 @@ function MediaNavDisclosure({
   setExpanded: (expanded: boolean) => void;
   revealClassName: string;
 }) {
-  const t = useT();
   return (
     <button
       type="button"
-      aria-label={expanded ? t("components.hideWorkflows") : t("components.showWorkflows")}
+      aria-label={expanded ? "Hide workflows" : "Show workflows"}
       aria-expanded={expanded}
       onClick={(e) => {
         e.stopPropagation();
@@ -999,6 +1035,28 @@ const MORE_DOTS_ICON: IconSvgElement = [
 ];
 const MORE_DOTS_NOTICE_ICON = withNoticeDot(MORE_DOTS_ICON);
 
+function MoreItemDescription({
+  description,
+  hint,
+  side,
+  children,
+}: {
+  description?: string;
+  hint?: string;
+  side: "left" | "right";
+  children: ReactElement;
+}) {
+  if (!description || hint) return children;
+  return (
+    <Tooltip>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipContent side={side} sideOffset={8} className="tooltip-compact">
+        {description}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 function MoreMenuItem({
   icon,
   label,
@@ -1006,6 +1064,7 @@ function MoreMenuItem({
   disabled,
   dimmed,
   tooltip,
+  description,
   badge,
   spinner,
   newAction,
@@ -1018,6 +1077,7 @@ function MoreMenuItem({
   disabled?: boolean;
   dimmed?: boolean;
   tooltip?: string;
+  description?: string;
   badge?: string;
   spinner?: boolean;
   newAction?: NavRowDef["newAction"];
@@ -1025,6 +1085,7 @@ function MoreMenuItem({
   onIntent?: () => void;
 }) {
   return (
+    <MoreItemDescription description={description} hint={tooltip} side="right">
     <DropdownMenuItem
       disabled={disabled}
       // keep the tooltip while capability measurement leaves the row enabled.
@@ -1035,8 +1096,8 @@ function MoreMenuItem({
       className={cn("group/more-item", active && "bg-accent/60", dimmed && "opacity-50")}
     >
       <HugeiconsIcon icon={icon} strokeWidth={1.75} />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {badge && <span className={NAV_TAG}>{badge}</span>}
+      <span className={cn("min-w-0 truncate", !badge && "flex-1")}>{label}</span>
+      {badge && <span className={cn(NAV_TAG, "mr-auto")}>{badge}</span>}
       {spinner && <Spinner className="size-3.5 shrink-0 text-muted-foreground" />}
       {newAction && (
         <button
@@ -1057,6 +1118,7 @@ function MoreMenuItem({
         </button>
       )}
     </DropdownMenuItem>
+    </MoreItemDescription>
   );
 }
 
@@ -1066,6 +1128,7 @@ type MediaMoreSubmenuProps<Id extends string> = {
   active: boolean;
   disabled?: boolean;
   tooltip?: string;
+  description?: string;
   badge?: string;
   spinner?: boolean;
   onIntent?: () => void;
@@ -1080,6 +1143,7 @@ function MediaMoreSubmenu<Id extends string>({
   active,
   disabled,
   tooltip,
+  description,
   badge,
   spinner,
   onIntent,
@@ -1096,6 +1160,8 @@ function MediaMoreSubmenu<Id extends string>({
 }) {
   return (
     <DropdownMenuSub>
+      {/* Left: the workflow submenu opens to the right. */}
+      <MoreItemDescription description={description} hint={tooltip} side="left">
       <DropdownMenuSubTrigger
         disabled={disabled}
         title={tooltip}
@@ -1116,6 +1182,7 @@ function MediaMoreSubmenu<Id extends string>({
           <Spinner className="size-3.5 shrink-0 text-muted-foreground" />
         )}
       </DropdownMenuSubTrigger>
+      </MoreItemDescription>
       <DropdownMenuSubContent {...contentProps} className="sidebar-more-menu w-44 p-1">
         {tabs.map((tab) => (
           <DropdownMenuItem
@@ -1423,25 +1490,25 @@ export function AppSidebar() {
           chatOnlyHint
           ? chatOnlyHint
           : canRepair
-            ? t("components.trainingWasLeftOutOfThis")
-            : t("components.trainingWasLeftOutOfThis2")
+            ? "Training was left out of this install (Chat only). Use Upgrade to full install in Settings to add it."
+            : "Training was left out of this install (--no-torch). Reinstall without --no-torch to enable Train."
         : chatOnlyReason === "rosetta"
         ? "Unsloth is running under Rosetta (x86_64 Python). Re-run the installer from a native arm64 terminal to enable training."
         : chatOnlyReason === "intel_mac"
-        ? t("components.trainingNeedsAppleSiliconOrA")
+        ? "Training needs Apple Silicon or a GPU. Intel Macs are chat-only."
         : chatOnlyReason === "torch_cpu_build" ||
             chatOnlyReason === "torch_cuda_unavailable"
           ? // The host HAS GPUs; this PyTorch cannot open them. "Get a GPU" is both wrong
             // and unactionable here, so name the installed build and point at the repair.
             // A closed AMD device node is not fixed by a reinstall (#14067).
             chatOnlyHint
-            ? t("components.trainingCannotUseThisMachineS2", { v0: chatOnlyHint })
+            ? `Training cannot use this machine's GPU. ${chatOnlyHint}`
             : chatOnlyDetail
               ? `Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch ${chatOnlyDetail} cannot use them; repair the installation.`
               : "Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch cannot use them; repair the installation."
           : chatOnlyReason === "no_gpu"
             ? // With PyTorch this host trains on CPU; without it there is nothing to train with.
-              t("components.trainingNeedsPytorchWhichIsNot")
+              "Training needs PyTorch, which is not installed. Reinstall without --no-torch to enable Train."
             : undefined;
   // Everything without a hint reaches VideoPage, which answers from the backend's video verdict.
   const videoDisabledHint = videoNavHint(chatOnlyMeasured, chatOnlyReason, videoCpuOptIn, cpuTraining);
@@ -1501,7 +1568,14 @@ export function AppSidebar() {
 
   const isChatRoute = pathname.startsWith("/chat");
   const isStudioRoute = pathname === "/studio" || pathname.startsWith("/studio/");
-  const [chatOpen, setChatOpen] = useState(true);
+  const collapsedKeys = useSidebarCollapseStore((state) => state.collapsedKeys);
+  const setSidebarOpen = useSidebarCollapseStore((state) => state.setOpen);
+  const chatOpen = !collapsedKeys.includes("recents");
+  const setChatOpen = (open: boolean) => setSidebarOpen("recents", open);
+  const [sleepingOpen, setSleepingOpen] = useState(false);
+  const [sleepDialogItems, setSleepDialogItems] = useState<SidebarItem[] | null>(null);
+  const sleepSupported = useSyncExternalStore(subscribeChatSleepSupport, chatSleepSupported);
+  const locale = useLocale();
 
   const [morePinnedOpen, setMorePinnedOpen] = useState(false);
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -1530,16 +1604,8 @@ export function AppSidebar() {
   const handleMoreTooltipOpenChange = useCallback((next: boolean) => {
     if (!(next && moreFocusReturning.current)) setMoreTooltipOpen(next);
   }, []);
-  const [runsOpen, setRunsOpen] = useState(true);
-
-  useEffect(() => {
-    if (!isChatRoute) return;
-    queueMicrotask(() => setChatOpen(true));
-  }, [isChatRoute]);
-  useEffect(() => {
-    if (!isStudioRoute) return;
-    queueMicrotask(() => setRunsOpen(true));
-  }, [isStudioRoute]);
+  const runsOpen = !collapsedKeys.includes("runs");
+  const setRunsOpen = (open: boolean) => setSidebarOpen("runs", open);
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -1787,6 +1853,13 @@ export function AppSidebar() {
             lookupOnly: true,
           }
         : null,
+      sleeping: sleepSupported
+        ? {
+            query: sidebarRowQuery({ sleeping: true }),
+            initialLimit: Number.MAX_SAFE_INTEGER,
+            lookupOnly: true,
+          }
+        : null,
     };
     for (const section of customSections) {
       const members = sectionFiledChatIds.filter((id) => sectionByChatId[id] === section.id);
@@ -1841,6 +1914,7 @@ export function AppSidebar() {
     slotActiveId,
     openedChatIds,
     runningThreadKey,
+    sleepSupported,
   ]);
   const {
     lists: chatRowLists,
@@ -1924,9 +1998,11 @@ export function AppSidebar() {
       ),
     [listedChatItems, pinnedIdSet, sectionByChatId, organizeBy],
   );
-  const [pinnedOpen, setPinnedOpen] = useState(true);
+  const pinnedOpen = !collapsedKeys.includes("pinned");
+  const setPinnedOpen = (open: boolean) => setSidebarOpen("pinned", open);
   const pinnedPages = usePinnedPages();
-  const [projectsOpen, setProjectsOpen] = useState(true);
+  const projectsOpen = !collapsedKeys.includes("projects");
+  const setProjectsOpen = (open: boolean) => setSidebarOpen("projects", open);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const pinnedProjectIds = usePinnedProjectsStore((s) => s.pinnedIds);
   const toggleProjectPin = usePinnedProjectsStore((s) => s.togglePin);
@@ -2036,19 +2112,19 @@ export function AppSidebar() {
     setProjectPageLimit((count) => count + SIDEBAR_PAGE_SIZE);
   }, []);
   // Default expanded; the row toggles this. Show-more reveals chats past the limit.
-  const [collapsedProjectIds, setCollapsedProjectIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const collapsedProjectIds = useMemo(() => {
+    const prefix = projectOrderScope("");
+    return new Set(
+      collapsedKeys
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length)),
+    );
+  }, [collapsedKeys]);
   const [expandedChatProjectIds, setExpandedChatProjectIds] = useState<
     Set<string>
   >(() => new Set());
   const toggleProjectCollapsed = (id: string) =>
-    setCollapsedProjectIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setSidebarOpen(projectOrderScope(id), collapsedProjectIds.has(id));
   const toggleProjectShowAll = (id: string) =>
     setExpandedChatProjectIds((prev) => {
       const next = new Set(prev);
@@ -2378,18 +2454,13 @@ export function AppSidebar() {
     }
     return map;
   }, [customSectionRows]);
-  const [collapsedSectionIds, setCollapsedSectionIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
+  const collapsedSectionIds = useMemo(
+    () => new Set(collapsedKeys.map(customSectionIdOf).filter((id) => id !== null)),
+    [collapsedKeys],
   );
   const setCustomSectionOpen = useCallback((sectionId: string, open: boolean) => {
-    setCollapsedSectionIds((prev) => {
-      if (prev.has(sectionId) !== open) return prev;
-      const next = new Set(prev);
-      if (open) next.delete(sectionId);
-      else next.add(sectionId);
-      return next;
-    });
-  }, []);
+    setSidebarOpen(customSectionScope(sectionId), open);
+  }, [setSidebarOpen]);
   const customSectionProjectRecords = useMemo(
     () =>
       visibleCustomSections.flatMap((section) =>
@@ -2861,7 +2932,7 @@ export function AppSidebar() {
     if (!selectionActive) return;
     const onKeyDown = (event: KeyboardEvent) => {
       // Bare Escape only: modified Escape is another chord, and a menu closing is not a request.
-      if (event.key !== translate("components.escape") || event.defaultPrevented) return;
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
         return;
       }
@@ -3324,6 +3395,92 @@ export function AppSidebar() {
     rowIdByThreadId,
   ]);
 
+  const sleepingRows = chatRowLists.sleeping?.rows ?? NO_SLEEPING_CHATS;
+  const [wakeCheck, setWakeCheck] = useState(0);
+  // Re-checks when a sleep is due, and on focus: a suspended computer fires no timers.
+  useEffect(() => {
+    const delay = wakeCheckDelay(sleepingRows, Date.now());
+    if (delay === null) return;
+    const due = Date.now() + delay;
+    const read = () => {
+      setWakeCheck((n) => n + 1);
+    };
+    const check = () => {
+      if (Date.now() >= due) read();
+    };
+    const timer = setTimeout(read, delay);
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [sleepingRows, wakeCheck]);
+
+  const wakingRowIdsRef = useRef(new Set<string>());
+  const [runRecheck, setRunRecheck] = useState(0);
+  // A message sent in a sleeping chat is not news: the server clears that sleep as it stores it.
+  useEffect(() => {
+    const held = wakingRowIdsRef.current;
+    const pending = new Set<string>();
+    const arrived: SidebarItem[] = [];
+    const finishing: SidebarItem[] = [];
+    const now = Date.now();
+    for (const item of allChatItems) {
+      const over = sleepIsOver(item, now);
+      if (!over && !item.sleepEvent) continue;
+      pending.add(item.id);
+      if (held.has(item.id)) continue;
+      if (over) {
+        arrived.push(item);
+      } else if (!getSidebarItemThreadIds(item).some((id) => runningByThreadId[id])) {
+        finishing.push(item);
+      }
+    }
+    for (const id of held) if (!pending.has(id)) held.delete(id);
+    const wake = (items: SidebarItem[]) => {
+      if (items.length === 0) return;
+      for (const item of items) held.add(item.id);
+      const rows: Record<string, string> = {};
+      const unread: string[] = [];
+      for (const item of items) {
+        if (item.id === activeThreadId) continue;
+        for (const id of getSidebarItemThreadIds(item)) {
+          rows[id] = item.id;
+          unread.push(id);
+        }
+      }
+      markThreadsUnread(unread, rows);
+      void wakeChatItems(items, { arrivedAt: Date.now() }).catch(() =>
+        setTimeout(() => {
+          for (const item of items) held.delete(item.id);
+          setRunRecheck((n) => n + 1);
+        }, SLEEP_RUN_RECHECK_MS),
+      );
+    };
+    wake(arrived);
+    // Only the server knows every run: another window, or a reload, may have started one.
+    for (const item of finishing) {
+      held.add(item.id);
+      void anyRunGoesOn(getSidebarItemThreadIds(item), {
+        chatRuns: getActiveChatGenerationRuns,
+        research: getResearchThreadState,
+      })
+        .then((going) => {
+          if (going) throw new Error("still running");
+          held.delete(item.id);
+          wake([item]);
+        })
+        .catch(() =>
+          setTimeout(() => {
+            held.delete(item.id);
+            setRunRecheck((n) => n + 1);
+          }, SLEEP_RUN_RECHECK_MS),
+        );
+    }
+  }, [allChatItems, runningByThreadId, runRecheck, wakeCheck, activeThreadId, markThreadsUnread]);
+
   const activeJobId = useTrainingRuntimeStore((s) => s.jobId);
   const currentRunViewActive = useTrainingRuntimeStore((s) => s.currentRunViewActive);
   const selectedHistoryRunId = useTrainingRuntimeStore((s) => s.selectedHistoryRunId);
@@ -3373,7 +3530,7 @@ export function AppSidebar() {
       },
       className: "group/projects-item relative",
       newAction: {
-        label: t("library.chats.toolbar.newProject"),
+        label: "New project",
         run: () => {
           setMoreOpen(false);
           setProjectCreateMoveTarget(null);
@@ -3384,7 +3541,7 @@ export function AppSidebar() {
       children: (
         <button
           type="button"
-          aria-label={t("components.newProject")}
+          aria-label="New project"
           onClick={(e) => {
             e.stopPropagation();
             setProjectCreateMoveTarget(null);
@@ -3429,6 +3586,7 @@ export function AppSidebar() {
     images: {
       icon: ImageIcon,
       label: t("shell.navigation.images"),
+      description: t("shell.navigation.imagesDescription"),
       active: pathname === "/images" || pathname.startsWith("/images/"),
       onClick: () => {
         navigateFromRow({ to: "/images" });
@@ -3445,10 +3603,10 @@ export function AppSidebar() {
       disabled: trainBlocked && !fullInstall,
       dimmed: trainBlocked && fullInstall !== null,
       tooltip: fullInstall
-        ? t("components.trainingIsNotInstalledItNeeds")
+        ? "Training is not installed. It needs at least 5 GB of disk space."
         : trainDisabledHint,
       tooltipAction: fullInstall
-        ? { label: t("export.installTraining"), onClick: () => setFullInstallOpen(true) }
+        ? { label: "Install Training", onClick: () => setFullInstallOpen(true) }
         : undefined,
       spinner: trainingInProgress,
       pending: capabilitiesUnknown && !detectionDeferred,
@@ -3472,6 +3630,7 @@ export function AppSidebar() {
     video: {
       icon: FlimSlateIcon,
       label: t("shell.navigation.video"),
+      description: t("shell.navigation.videoDescription"),
       active: pathname === "/video" || pathname.startsWith("/video/"),
       disabled: videoDisabled,
       tooltip: videoDisabledHint,
@@ -3488,6 +3647,7 @@ export function AppSidebar() {
     audio: {
       icon: AiSpeechIcon,
       label: t("shell.navigation.audio"),
+      description: t("shell.navigation.audioDescription"),
       active: pathname === "/audio" || pathname.startsWith("/audio/"),
       onClick: () => {
         navigateFromRow({ to: "/audio" });
@@ -3517,6 +3677,7 @@ export function AppSidebar() {
     export: {
       icon: Download01Icon,
       label: t("shell.navigation.export"),
+      description: t("shell.navigation.exportDescription"),
       active: pathname === "/export" || pathname.startsWith("/export/"),
       spinner: exportInProgress,
       onClick: () => {
@@ -3593,6 +3754,94 @@ export function AppSidebar() {
       onIntent: () => {
         preloadSilently(router.preloadRoute({ to: "/translate" }));
       },
+    },
+    monitor: {
+      icon: ActivityIcon,
+      label: t("shell.navigation.monitor"),
+      badge: t("shell.navigation.newBadge"),
+      active: pathname === "/monitor",
+      onClick: () => {
+        navigateFromRow({ to: "/monitor" });
+        closeMobileIfOpen();
+      },
+      onIntent: () => {
+        preloadSilently(router.preloadRoute({ to: "/monitor" }));
+      },
+    },
+    characters: {
+      icon: MaskTheater02Icon,
+      label: t("shell.navigation.characters"),
+      active: pathname === "/characters" || pathname.startsWith("/characters/"),
+      onClick: () => {
+        navigateFromRow({ to: "/characters" });
+        closeMobileIfOpen();
+      },
+      onIntent: () => {
+        preloadSilently(router.preloadRoute({ to: "/characters" }));
+      },
+      className: "group/characters-item relative",
+      newAction: {
+        label: t("characters.newCharacter"),
+        run: () => {
+          setMoreOpen(false);
+          navigateFromRow({ to: "/characters/$characterId/edit", params: { characterId: "new" } });
+          closeMobileIfOpen();
+        },
+      },
+      children: (
+        <button
+          type="button"
+          aria-label={t("characters.newCharacter")}
+          onClick={(e) => {
+            e.stopPropagation();
+            navigateFromRow({ to: "/characters/$characterId/edit", params: { characterId: "new" } });
+            closeMobileIfOpen();
+          }}
+          className="sidebar-row-action group-hover/characters-item:opacity-100 group-hover/characters-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto group-data-[collapsible=icon]:hidden"
+        >
+          <span className="sidebar-row-action-glyph">
+            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-4" />
+          </span>
+        </button>
+      ),
+    },
+    assistants: {
+      icon: AssistantIcon,
+      label: t("shell.navigation.assistants"),
+      badge: t("shell.navigation.newBadge"),
+      active: pathname === "/assistants",
+      onClick: () => {
+        navigateFromRow({ to: "/assistants" });
+        closeMobileIfOpen();
+      },
+      onIntent: () => {
+        preloadSilently(router.preloadRoute({ to: "/assistants" }));
+      },
+      className: "group/assistants-item relative",
+      newAction: {
+        label: t("characters.assistants.new"),
+        run: () => {
+          setMoreOpen(false);
+          navigateFromRow({ to: "/characters/$characterId/edit", params: { characterId: "new" }, search: { assistant: true } });
+          closeMobileIfOpen();
+        },
+      },
+      children: (
+        <button
+          type="button"
+          aria-label={t("characters.assistants.new")}
+          onClick={(e) => {
+            e.stopPropagation();
+            navigateFromRow({ to: "/characters/$characterId/edit", params: { characterId: "new" }, search: { assistant: true } });
+            closeMobileIfOpen();
+          }}
+          className="sidebar-row-action group-hover/assistants-item:opacity-100 group-hover/assistants-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto group-data-[collapsible=icon]:hidden"
+        >
+          <span className="sidebar-row-action-glyph">
+            <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-4" />
+          </span>
+        </button>
+      ),
     },
   };
   const navRowPinned = (item: SidebarNavItemPref) =>
@@ -3702,7 +3951,9 @@ export function AppSidebar() {
           useSettingsDialogStore.getState().openArchivedChats();
         }}
         className="w-full cursor-pointer text-left"
-      >{t("components.youCanViewArchivedChatsIn")}</button>,
+      >
+        You can view archived chats in Settings
+      </button>,
       { closeButton: true },
     );
   }
@@ -3719,10 +3970,101 @@ export function AppSidebar() {
       });
       showArchivedChatsToast();
     } catch (err) {
-      toast.error(translate("toasts.appSidebar.failedToArchiveChat"), {
+      toast.error("Failed to archive chat", {
         description: err instanceof Error ? err.message : undefined,
       });
     }
+  }
+
+  async function wakeChats(items: SidebarItem[]) {
+    try {
+      await wakeChatItems(items);
+    } catch (err) {
+      toast.error(translate("shell.sleep.failedToWake"), {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  async function sleepChats(items: SidebarItem[], target: ChatSleepTarget) {
+    const active = items.find((item) => item.id === activeThreadId);
+    try {
+      await sleepChatItems(items, target, activeThreadId, (view) => {
+        navigate({
+          to: "/chat",
+          search: active?.projectId
+            ? { project: active.projectId }
+            : { new: view.newThreadNonce },
+        });
+      });
+      clearSelection();
+      toast(
+        "until" in target
+          ? translate("shell.sleep.toastUntil", {
+              time: formatWakeTime(target.until, Date.now(), locale),
+            })
+          : translate("shell.sleep.toastUntilFinished"),
+        {
+          action: {
+            label: translate("shell.sleep.undo"),
+            onClick: () => void wakeChats(items),
+          },
+        },
+      );
+    } catch (err) {
+      toast.error(translate("shell.sleep.failedToSleep"), {
+        description: err instanceof Error ? err.message : undefined,
+      });
+    }
+  }
+
+  function renderSleepSubmenu(P: RowMenuParts, items: SidebarItem[]) {
+    if (!sleepSupported || items.length === 0) return null;
+    const now = Date.now();
+    // Not for a compare: its models run one after the other, and the gap would read as finished.
+    const generating =
+      items.length === 1 &&
+      items[0].type === "single" &&
+      getSidebarItemThreadIds(items[0]).some((id) => Boolean(runningByThreadId[id]));
+    return (
+      <P.Sub>
+        <P.SubTrigger>
+          <HugeiconsIcon icon={Moon02Icon} strokeWidth={1.75} className="size-icon" />
+          <span>{t("shell.sleep.sleep")}</span>
+        </P.SubTrigger>
+        <P.SubContent
+          {...sidebarSubmenuOffsets}
+          className="unsloth-plus-menu sidebar-row-menu sidebar-menu w-64"
+        >
+          {sleepPresets(new Date(now)).map((preset) => (
+            <P.Item
+              key={preset.id}
+              onSelect={() => void sleepChats(items, { until: preset.at })}
+            >
+              <span className="truncate tabular-nums">
+                {t(`shell.sleep.${preset.id}` as TranslationKey)}
+                <span className="text-muted-foreground">
+                  {" · "}
+                  {formatWakeTime(preset.at, now, locale)}
+                </span>
+              </span>
+            </P.Item>
+          ))}
+          {generating && (
+            <>
+              <P.Separator />
+              <P.Item onSelect={() => void sleepChats(items, { event: "run" })}>
+                <span>{t("shell.sleep.whenFinished")}</span>
+              </P.Item>
+            </>
+          )}
+          <P.Separator />
+          <P.Item onSelect={() => setSleepDialogItems(items)}>
+            <span>{t("shell.sleep.custom")}</span>
+          </P.Item>
+        </P.SubContent>
+      </P.Sub>
+    );
   }
 
   async function forkChatFromRow(item: SidebarItem) {
@@ -3796,6 +4138,11 @@ export function AppSidebar() {
     const current = getTrainingRunDisplayTitle(run);
     setRenameDraft(current);
     setRenamingTarget({ kind: "run", run, current });
+  }
+  // Closes first: the handler writes the title itself, which would leave the draft stale.
+  function regenerateRenamingChatTitle(item: SidebarItem) {
+    setRenamingTarget(null);
+    void regenerateChatTitleWithToast(item);
   }
   async function commitRename() {
     const target = renamingTarget;
@@ -3908,7 +4255,7 @@ export function AppSidebar() {
           });
           deletedIds.add(project.id);
         } catch (err) {
-          toast.error(translate("toasts.appSidebar.failedToDeleteProject"), {
+          toast.error("Failed to delete project", {
             description: err instanceof Error ? err.message : undefined,
           });
         }
@@ -3944,7 +4291,7 @@ export function AppSidebar() {
           navigate({ to: "/chat", search: { new: createNavigationNonce() } });
         }
       } catch (err) {
-        toast.error(translate("toasts.appSidebar.failedToDeleteProject"), {
+        toast.error("Failed to delete project", {
           description: err instanceof Error ? err.message : undefined,
         });
       }
@@ -4018,7 +4365,7 @@ export function AppSidebar() {
       }
       return true;
     } catch (err) {
-      toast.error(translate("toasts.appSidebar.failedToMoveChat"), {
+      toast.error("Failed to move chat", {
         description: err instanceof Error ? err.message : undefined,
       });
       return false;
@@ -4051,11 +4398,11 @@ export function AppSidebar() {
       return markdown;
     });
     if (copied) {
-      toast.success(translate("components.chatCopiedAsMarkdown"));
+      toast.success("Chat copied as Markdown");
     } else if (empty.value) {
-      toast.info(translate("toasts.appSidebar.noExportableContent"));
+      toast.info("No exportable content.");
     } else {
-      toast.error(translate("toasts.appSidebar.couldNotCopyChat"));
+      toast.error("Could not copy this chat.");
     }
   }
 
@@ -4075,15 +4422,15 @@ export function AppSidebar() {
         const distinct = await sandboxSessionIdsHolding(ids);
         if (distinct.length > 1) {
           refusal.value = {
-            title: translate("library.chats.folder.manyFolders"),
-            description: translate("components.copyTheSessionIdFromA"),
+            title: "This chat wrote to more than one folder.",
+            description: "Copy the session id from a tool card instead.",
           };
           throw new Error("more than one folder");
         }
         sessionId = distinct[0];
       } catch (error) {
         refusal.value ??= {
-          title: translate("components.couldNotReadThisChatS"),
+          title: "Could not read this chat's session id.",
           description: error instanceof Error ? error.message : String(error),
         };
         throw error;
@@ -4094,13 +4441,13 @@ export function AppSidebar() {
           ? sandboxSessionIdFor(ids[0], item.projectId)
           : undefined;
       if (!sessionId) {
-        refusal.value = { title: translate("components.thisTextChatHasNoSingleSession") };
+        refusal.value = { title: "This chat has no single session id" };
         throw new Error("no session id");
       }
       return sessionId;
     });
     if (copied) {
-      toast.success(translate("components.sessionIdCopied"));
+      toast.success("Session id copied");
       return;
     }
     if (refusal.value) {
@@ -4109,7 +4456,7 @@ export function AppSidebar() {
       });
       return;
     }
-    toast.error(translate("toasts.appSidebar.couldNotCopySessionId"));
+    toast.error("Could not copy the session id.");
   }
 
   function openChatItem(item: SidebarItem) {
@@ -4156,7 +4503,7 @@ export function AppSidebar() {
   );
   const withActiveChat = (fn: (item: SidebarItem) => void) => {
     if (!activeChatItem) {
-      toast.info(translate("toasts.appSidebar.openChatFirst"));
+      toast.info("Open a chat first");
       return;
     }
     fn(activeChatItem);
@@ -4325,6 +4672,14 @@ export function AppSidebar() {
         copyMarkdown: () => void copyChatItemAsMarkdown(item),
         copySessionId: () => void copyChatSessionId(item),
         archive: () => void handleArchiveThread(item),
+        sleep: sleepSupported
+          ? {
+              generating: item.type === "single" && generating,
+              until: (at) => void sleepChats([item], { until: at }),
+              whenFinished: () => void sleepChats([item], { event: "run" }),
+              custom: () => setSleepDialogItems([item]),
+            }
+          : null,
         remove: () =>
           confirmDeleteChats
             ? openDeleteDialog({ kind: "chat", item })
@@ -4360,14 +4715,14 @@ export function AppSidebar() {
       const state = useChatNavigationStore.getState();
       const cleared = countUnreadRows(state);
       if (state.unreadThreadIds.size === 0) {
-        toast.info(translate("toasts.appSidebar.noUnreadChats"));
+        toast.info("No unread chats");
         return;
       }
       const threadIds = [...state.unreadThreadIds];
       const rowIds = { ...state.unreadRowIds };
       state.clearAllUnreads();
       toast.success(
-        translate("components.clearedUnread2", { v0: cleared, v1: String(cleared === 1 ? "chat" : "chats") }),
+        `Cleared ${cleared} unread ${cleared === 1 ? "chat" : "chats"}`,
         {
           action: {
             label: t("shell.sections.undo"),
@@ -4625,8 +4980,9 @@ export function AppSidebar() {
       const sectionPages = chatRowLists[`section:${section.id}`];
       const sectionQuery = chatRowSlots[`section:${section.id}`]?.query;
       const archiveSection = async () => {
-        const all =
+        const awake =
           sectionPages?.hasMore && sectionQuery ? await readAllSidebarRows(sectionQuery) : chats;
+        const all = sectionQuery ? [...awake, ...(await readSleepingRows(sectionQuery))] : awake;
         await archiveChatItems(all);
       };
       body = (
@@ -4740,7 +5096,9 @@ export function AppSidebar() {
               { closed: !pinnedOpen },
             )}
           >
-            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">{translate("library.chats.toolbar.pinned")}<HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
+            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">
+              Pinned
+              <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
             {renderSidebarHeaderMenu({
               ariaLabel: t("shell.organize.sortPinnedChats"),
@@ -4998,7 +5356,7 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <button
               type="button"
-              aria-label={t("components.newProject")}
+              aria-label="New project"
               onClick={() => {
                 setProjectCreateMoveTarget(null);
                 setCreatingProject(true);
@@ -5259,6 +5617,7 @@ export function AppSidebar() {
           "chat",
           selectedChatItems.map((selected) => selected.id),
         )}
+        {renderSleepSubmenu(CONTEXT_ROW_MENU, selectedChatItems)}
         <ContextMenuItem onSelect={() => void archiveSelected()}>
           <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
           <span>{t("shell.selection.archiveChats")}</span>
@@ -5311,11 +5670,11 @@ export function AppSidebar() {
               onSelect={() => openRenameChat(item)}
             >
               <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
-              <span>{translate("browser.tabMenu.rename")}</span>
+              <span>Rename</span>
             </P.Item>
             <P.Item onSelect={() => togglePinnedChat(item.id)}>
               <HugeiconsIcon icon={isPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
-              <span>{isPinned ? translate("settings.data.library.unpin") : "Pin"}</span>
+              <span>{isPinned ? "Unpin" : "Pin"}</span>
             </P.Item>
             <P.Item
               onSelect={() =>
@@ -5335,7 +5694,7 @@ export function AppSidebar() {
             <P.Separator />
             <P.Item
               disabled={!canForkChatRow(item) || isGenerating || forkInFlight}
-              title={t("components.copyThisChatIntoA")}
+              title="Copy this chat into a new one, from its last message"
               onSelect={() => void forkChatFromRow(item)}
             >
               <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-icon" />
@@ -5359,7 +5718,7 @@ export function AppSidebar() {
                   }}
                 >
                   <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
-                  <span>{t("components.newProject")}</span>
+                  <span>New project</span>
                 </P.Item>
                 {moveProjects.length > 0 && (
                   <div className={MOVE_TO_LIST}>
@@ -5398,10 +5757,11 @@ export function AppSidebar() {
                 })}
               </P.SubContent>
             </P.Sub>
+            {renderSleepSubmenu(P, [item])}
             <P.Separator />
             <P.Item onSelect={() => void handleArchiveThread(item)}>
               <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-              <span>{translate("settings.data.library.archive")}</span>
+              <span>Archive</span>
             </P.Item>
             <P.Item
               variant="destructive"
@@ -5414,7 +5774,7 @@ export function AppSidebar() {
               }
             >
               <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-              <span>{translate("common.delete")}</span>
+              <span>Delete</span>
             </P.Item>
       </>
     );
@@ -5576,6 +5936,11 @@ export function AppSidebar() {
               {isPinned && variant !== "project" && (
                 <HugeiconsIcon icon={MessageCircleIcon} strokeWidth={1.75} className="size-icon! shrink-0" />
               )}
+              {item.type !== "compare" && !(isPinned && variant !== "project") ? (
+                <Suspense fallback={null}>
+                  <CharacterChatMark threadId={item.id} />
+                </Suspense>
+              ) : null}
               <span className="truncate">
                 {pendingRename?.id === item.id ? pendingRename.title : item.title}
               </span>
@@ -5608,7 +5973,7 @@ export function AppSidebar() {
                     label={
                       isGenerating
                         ? translate("shell.navigation.chatGenerating")
-                        : translate("components.queued")
+                        : "Queued"
                     }
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
@@ -5648,7 +6013,7 @@ export function AppSidebar() {
               // In the trailing column the spinner uses, and yields it to the pin and kebab like the unread dot.
               <span
                 role="img"
-                aria-label={t("components.forkedChat")}
+                aria-label="Forked chat"
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 text-muted-foreground transition-opacity [@media(pointer:coarse)]:hidden",
                   variant === "project"
@@ -5666,7 +6031,7 @@ export function AppSidebar() {
                   e.stopPropagation();
                   togglePinnedChat(item.id);
                 }}
-                aria-label={isPinned ? translate("projectsPage.unpinChat") : translate("projectsPage.pinChat")}
+                aria-label={isPinned ? "Unpin chat" : "Pin chat"}
                 className={cn(
                   "sidebar-row-action sidebar-touch-reveal is-unpin-action group-hover/project-chat-item:opacity-100 group-hover/project-chat-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto",
                   REVEAL_WITH_OPEN_MENU_PROJECT_CHAT,
@@ -5686,7 +6051,7 @@ export function AppSidebar() {
                   e.stopPropagation();
                   togglePinnedChat(item.id);
                 }}
-                aria-label={isPinned ? translate("projectsPage.unpinChat") : translate("projectsPage.pinChat")}
+                aria-label={isPinned ? "Unpin chat" : "Pin chat"}
                 className={cn(
                   "sidebar-row-action sidebar-touch-reveal is-unpin-action group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto",
                   REVEAL_WITH_OPEN_MENU_RECENT,
@@ -5707,7 +6072,7 @@ export function AppSidebar() {
                   ref={triggerRef}
                   type="button"
                   onClick={(e) => e.stopPropagation()}
-                  aria-label={t("components.chatOptions")}
+                  aria-label="Chat options"
                   className={actionClass}
                 >
                   <span className="sidebar-row-action-glyph">
@@ -5737,6 +6102,7 @@ export function AppSidebar() {
       let all: SidebarItem[];
       try {
         all = await readAllSidebarRows(sidebarRowQuery({ projectId: project.id }));
+        all.push(...(await readSleepingRows(sidebarRowQuery({ projectId: project.id }))));
       } catch (err) {
         toast.error(translate("settings.data.failedToArchiveChats"), {
           description: err instanceof Error ? err.message : undefined,
@@ -5749,15 +6115,15 @@ export function AppSidebar() {
       <>
           <P.Item onSelect={() => openProject(project.id)}>
             <HugeiconsIcon icon={ProjectIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("components.projectHome")}</span>
+            <span>Project home</span>
           </P.Item>
           <P.Item onSelect={() => toggleProjectPin(project.id)}>
             <HugeiconsIcon icon={isProjectPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{isProjectPinned ? translate("settings.data.library.unpin") : "Pin"}</span>
+            <span>{isProjectPinned ? "Unpin" : "Pin"}</span>
           </P.Item>
           <P.Item onSelect={() => setEditingProject(project)}>
             <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} className="size-icon" />
-            <span>{translate("shell.sections.edit")}</span>
+            <span>Edit</span>
           </P.Item>
           <P.Separator />
           {renderSectionSubmenu(P, {
@@ -5767,7 +6133,7 @@ export function AppSidebar() {
           })}
           <P.Item onSelect={() => void archiveProjectChats()}>
             <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("components.archiveChats")}</span>
+            <span>Archive chats</span>
           </P.Item>
           <P.Separator />
           <P.Item
@@ -5778,7 +6144,7 @@ export function AppSidebar() {
             }}
           >
             <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-            <span>{t("components.deleteProject")}</span>
+            <span>Delete project</span>
           </P.Item>
       </>
     );
@@ -5877,7 +6243,7 @@ export function AppSidebar() {
           </SidebarMenuButton>
           <button
             type="button"
-            aria-label={t("components.newChat")}
+            aria-label="New chat"
             onClick={(e) => {
               e.stopPropagation();
               openNewChat(project.id);
@@ -5901,7 +6267,7 @@ export function AppSidebar() {
                 ref={triggerRef}
                 type="button"
                 onClick={(e) => e.stopPropagation()}
-                aria-label={t("components.projectOptions")}
+                aria-label="Project options"
                 className="sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"
               >
                 <span className="sidebar-row-action-glyph">
@@ -6263,9 +6629,16 @@ export function AppSidebar() {
                         : row.active
                     }
                     disabled={rowState.disabled}
-                    tooltip={rowState.tooltip}
+                    tooltip={
+                      rowState.tooltip ??
+                      (sidebarRowsLabelled ? row.description : undefined)
+                    }
                     tooltipAction={rowState.pending ? undefined : row.tooltipAction}
-                    alwaysTooltip={rowState.pending || Boolean(row.dimmed)}
+                    alwaysTooltip={
+                      rowState.pending ||
+                      Boolean(row.dimmed) ||
+                      (sidebarRowsLabelled && Boolean(row.description))
+                    }
                     spinner={rowState.spinner}
                     testId={`nav-row-${id}`}
                     onClick={row.onClick}
@@ -6424,6 +6797,7 @@ export function AppSidebar() {
                             active: row.active,
                             disabled: rowState.disabled,
                             tooltip: rowState.tooltip,
+                            description: row.description,
                             spinner: rowState.spinner,
                             onIntent: row.onIntent,
                             onOpen: () => {
@@ -6462,9 +6836,10 @@ export function AppSidebar() {
                             // A menu item holds no button, but selecting it runs the same action.
                             tooltip={
                               row.tooltipAction && !rowState.pending
-                                ? translate("components.clickToInstallIt2", { v0: rowState.tooltip })
+                                ? `${rowState.tooltip} Click to install it.`
                                 : rowState.tooltip
                             }
+                            description={row.description}
                             spinner={rowState.spinner}
                             newAction={row.newAction}
                             onSelect={row.onClick}
@@ -6604,6 +6979,75 @@ export function AppSidebar() {
             </SidebarGroup>
           </Collapsible>
         )}
+
+        {!isStudioRoute && !showTrainingRecents && sleepingRows.length > 0 && (
+          <Collapsible open={sleepingOpen} onOpenChange={setSleepingOpen} asChild>
+            <SidebarGroup className="group/sb-section group-data-[collapsible=icon]:hidden px-0 py-0">
+              <SidebarGroupLabel className={cn("sidebar-sticky-label sidebar-sticky-label-following", headerInset, scrolled && "is-scrolled")} asChild>
+                <CollapsibleTrigger
+                  data-testid="sleeping-chats-toggle"
+                  aria-label={t("shell.sleep.sleepingCount", { count: sleepingRows.length })}
+                  className="cursor-pointer flex w-full items-center gap-1 group/sb-collap"
+                >
+                  {t("shell.sleep.sleeping")}
+                  <span aria-hidden className="tabular-nums opacity-70">
+                    {sleepingRows.length}
+                  </span>
+                  <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
+                </CollapsibleTrigger>
+              </SidebarGroupLabel>
+              <CollapsibleContent>
+                <SidebarGroupContent className={unrailedRowPadding}>
+                  <SidebarMenu>
+                    {sleepingRows.map((item) => (
+                      <SidebarMenuItem key={item.id} className="group/recent-item relative">
+                        <SidebarMenuButton
+                          data-testid="sleeping-thread"
+                          data-thread-id={item.id}
+                          isActive={activeThreadId === item.id}
+                          // pr-9 holds the Wake button's room, hovered or not, so the time never sits under it.
+                          className="sidebar-nav-btn h-[calc(30px*var(--ui-space-scale,1))] cursor-pointer rounded-full py-0 pl-3 pr-9 text-ui-14p5 leading-ui-19 tracking-nav font-medium"
+                          onClick={() => openChatItem(item)}
+                        >
+                          <span className="truncate">{item.title}</span>
+                          <span className="ms-auto shrink-0 ps-2 text-xs font-normal tabular-nums text-muted-foreground">
+                            {item.sleepUntil
+                              ? formatWakeTime(item.sleepUntil, Date.now(), locale)
+                              : t("shell.sleep.untilFinished")}
+                          </span>
+                        </SidebarMenuButton>
+                        <button
+                          type="button"
+                          data-testid="wake-thread"
+                          title={t("shell.sleep.wake")}
+                          aria-label={t("shell.sleep.wakeChat", { title: item.title })}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            void wakeChats([item]);
+                          }}
+                          className="sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"
+                        >
+                          <span className="sidebar-row-action-glyph">
+                            <HugeiconsIcon icon={Sun03Icon} strokeWidth={1.75} className="size-icon" />
+                          </span>
+                        </button>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              </CollapsibleContent>
+            </SidebarGroup>
+          </Collapsible>
+        )}
+        <SleepUntilDialog
+          open={sleepDialogItems !== null}
+          onOpenChange={(open) => {
+            if (!open) setSleepDialogItems(null);
+          }}
+          onConfirm={(until) => {
+            if (sleepDialogItems) void sleepChats(sleepDialogItems, { until });
+          }}
+        />
 
         {showTrainingRecents && (
           <Collapsible open={runsOpen} onOpenChange={setRunsOpen} asChild>
@@ -7064,7 +7508,7 @@ export function AppSidebar() {
               <span className="block break-words text-xs leading-5 text-muted-foreground">
                 {confirmingDelete?.kind === "project"
                   ? (confirmingDelete.project.rootPath ??
-                    t("library.chats.dialog.deleteProjectFiles"))
+                    "The project workspace folder will be removed from disk.")
                   : confirmingDelete?.kind === "projects"
                     ? t("shell.selection.deleteProjectsFilesDescription")
                     : confirmingDelete?.kind === "chats" ||
@@ -7101,7 +7545,7 @@ export function AppSidebar() {
             {clearingAll
               ? t("settings.chat.clearingAction")
               : deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete
-                ? t("settings.data.deleteAllAction")
+                ? "Delete all"
                 : t("common.delete")}
           </Button>
         </DialogFooter>
@@ -7158,6 +7602,20 @@ export function AppSidebar() {
           className="focus-visible:border-input focus-visible:ring-0"
         />
         <DialogFooter className="flex-wrap gap-2 sm:justify-end">
+          {renamingTarget?.kind === "chat" && (
+            <Button
+              type="button"
+              variant="outline"
+              className="sm:mr-auto"
+              onClick={() => regenerateRenamingChatTitle(renamingTarget.item)}
+              disabled={getSidebarItemThreadIds(renamingTarget.item).some((id) =>
+                Boolean(runningByThreadId[id]),
+              )}
+            >
+              <HugeiconsIcon icon={Refresh01Icon} strokeWidth={1.75} className="size-icon" />
+              {t("library.menu.regenerateTitle")}
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -7183,9 +7641,15 @@ export function AppSidebar() {
         if (!open) setProjectCreateMoveTarget(null);
       }}
       title={
-        projectCreateMoveTarget ? t("components.moveToNewProject") : t("components.createProject")
+        projectCreateMoveTarget
+          ? t("projectDialog.create.moveTitle")
+          : t("projectDialog.create.title")
       }
-      submitLabel={projectCreateMoveTarget ? t("components.createAndMove") : t("components.createProject")}
+      submitLabel={
+        projectCreateMoveTarget
+          ? t("projectDialog.create.createAndMove")
+          : t("projectDialog.create.title")
+      }
       onCreated={afterCreateProject}
     />
     <SectionNameDialog

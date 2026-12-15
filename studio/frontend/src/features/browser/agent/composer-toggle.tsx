@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
+import { PlusItemText, PLUS_ITEM_DESCRIPTIONS, plusOffText, usePlusToggle } from "@/components/assistant-ui/plus-menu-parts";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { useT } from "@/i18n";
 import { useChatRuntimeStore } from "@/features/chat";
-import { Tick02Icon } from "@/lib/tick-icon";
+import { useT } from "@/i18n";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { ReactNode } from "react";
@@ -24,13 +25,18 @@ export function BrowserAgentMenuItem() {
   const disabled = useBrowserAgentDisabled();
   const enabled = useBrowserAgentStore((state) => state.enabled);
   const on = enabled && !disabled;
+  const toggle = usePlusToggle();
   return (
     <DropdownMenuItem
       disabled={disabled}
       className={on ? "text-primary font-medium" : undefined}
-      onSelect={() => useBrowserAgentStore.getState().setEnabled(!enabled)}
+      onSelect={() => useBrowserAgentStore.getState().setEnabled(toggle(enabled))}
     >
-      <HugeiconsIcon icon={CursorInWindowIcon} strokeWidth={2} />{t("browser.agentSettings.title")}{on ? <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="ml-auto" /> : null}
+      <HugeiconsIcon icon={CursorInWindowIcon} strokeWidth={2} />
+      <PlusItemText
+        label={t("settings.chat.menu.browserUse")}
+        description={on ? plusOffText("Browser use") : PLUS_ITEM_DESCRIPTIONS.browserUse}
+      />
     </DropdownMenuItem>
   );
 }
@@ -47,9 +53,9 @@ export function BrowserAgentPill({ glyph }: { glyph: (icon: ReactNode) => ReactN
       disabled={disabled}
       onClick={() => useBrowserAgentStore.getState().setEnabled(false)}
       className="composer-pill-btn"
-      data-pill-label="Browser"
+      data-pill-label={t("chatExtras.browserUse.pill")}
       data-active={disabled ? "false" : "true"}
-      aria-label={t("browser.disableBrowserUse")}
+      aria-label={t("chatExtras.browserUse.disable")}
     >
       {glyph(
         <HugeiconsIcon
@@ -58,7 +64,7 @@ export function BrowserAgentPill({ glyph }: { glyph: (icon: ReactNode) => ReactN
           strokeWidth={2}
         />,
       )}
-      <span>{t("browser.title")}</span>
+      <span>{t("chatExtras.browserUse.pill")}</span>
     </button>
   );
 }

@@ -9,6 +9,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import type * as React from "react";
 import { createContext, useContext } from "react";
 
+import { useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import {
   DropdownGlowContext,
@@ -18,7 +19,6 @@ import { MODAL_SURFACE, useSurfaceRef } from "@/lib/surface-registry";
 import { cn } from "@/lib/utils";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useT } from "@/i18n";
 
 const DialogPortalContainerContext = createContext<HTMLElement | null>(null);
 
@@ -99,8 +99,8 @@ function DialogContent({
   /** A darker overlay names it, so the custom titlebar dims to match. */
   overlayTone?: "strong" | "dense";
 }) {
-  const t = useT();
   const resolvedContainer = container ?? null;
+  const t = useT();
   const surfaceRef = useSurfaceRef(MODAL_SURFACE, ref);
   const inheritedGlow = useContext(DropdownGlowContext);
   const glow =
@@ -134,8 +134,8 @@ function DialogContent({
           )}
           onInteractOutside={(event) => {
             onInteractOutside?.(event);
-            // toasts and the corner cards render outside every dialog, so using one must not dismiss the dialog under it.
-            if ((event.target as Element | null)?.closest?.("[data-sonner-toaster], [data-overlay-rail]")) {
+            // Toasts, corner cards and floating monitors render outside every dialog; using one must not dismiss it.
+            if ((event.target as Element | null)?.closest?.("[data-sonner-toaster], [data-overlay-rail], [data-floating-panel]")) {
               event.preventDefault();
             }
           }}
@@ -157,7 +157,7 @@ function DialogContent({
                 size="icon-sm"
               >
                 <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-                <span className="sr-only">{t("imageViewer.close")}</span>
+                <span className="sr-only">{t("common.close")}</span>
               </Button>
             </DialogPrimitive.Close>
           )}
@@ -185,7 +185,6 @@ function DialogFooter({
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean;
 }) {
-  const t = useT();
   return (
     <div
       data-slot="dialog-footer"
@@ -198,7 +197,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">{t("imageViewer.close")}</Button>
+          <Button variant="outline">Close</Button>
         </DialogPrimitive.Close>
       )}
     </div>

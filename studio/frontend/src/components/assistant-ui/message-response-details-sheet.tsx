@@ -4,7 +4,6 @@
 "use client";
 
 import { useTimeFormat, withTimeFormat } from "@/lib/time-format";
-import { translate, useT } from "@/i18n";
 import {
   Sheet,
   SheetCloseButton,
@@ -83,6 +82,10 @@ function formatRate(value: number | undefined): string | null {
   return `${value.toFixed(1)} tok/s`;
 }
 
+function withApprox(prefix: string, value: string | null): string | null {
+  return value == null ? null : `${prefix}${value}`;
+}
+
 function formatDate(value: Date | number | string | undefined): string | null {
   if (value == null) return null;
   const date = value instanceof Date ? value : new Date(value);
@@ -103,27 +106,27 @@ function formatDate(value: Date | number | string | undefined): string | null {
 }
 
 const TOOL_CATEGORY_LABELS: Record<string, string> = {
-  search: translate("browser.pages.search"),
-  fetch: translate("assistantUi.fetch"),
-  code: translate("browser.tools"),
-  images: translate("shell.navigation.images"),
+  search: "Search",
+  fetch: "Fetch",
+  code: "Tools",
+  images: "Images",
   mcp: "MCP",
-  docs: translate("browser.agentSettings.docs"),
-  artifacts: translate("generationStats.timing.canvas"),
+  docs: "Docs",
+  artifacts: "Canvas",
 };
 
 const TOOL_CALL_LABELS: Record<string, string> = {
-  web_search: translate("browser.pages.search"),
-  web_fetch: translate("assistantUi.fetch"),
-  code_execution: translate("settings.appearance.code.title"),
+  web_search: "Search",
+  web_fetch: "Fetch",
+  code_execution: "Code",
   python: "Python",
-  terminal: translate("settings.sandbox.terminal"),
-  edit_file: translate("shell.sections.edit"),
-  image_generation: translate("shell.navigation.images"),
-  generate_image: translate("shell.navigation.images"),
-  generate_video: translate("shell.navigation.video"),
-  search_knowledge_base: translate("browser.agentSettings.docs"),
-  render_html: translate("generationStats.timing.canvas"),
+  terminal: "Terminal",
+  edit_file: "Edit",
+  image_generation: "Images",
+  generate_image: "Images",
+  generate_video: "Video",
+  search_knowledge_base: "Docs",
+  render_html: "Canvas",
 };
 
 function uniqueValues(values: string[]): string[] {
@@ -220,7 +223,7 @@ function enabledTools(
   const active = Object.keys(TOOL_CATEGORY_LABELS)
     .filter((key) => activeKeys.has(key))
     .map((key) => TOOL_CATEGORY_LABELS[key]);
-  return active.length > 0 ? active.join(", ") : translate("chatBackground.none");
+  return active.length > 0 ? active.join(", ") : "None";
 }
 
 function calledTools(
@@ -274,7 +277,6 @@ function DetailRow({
 }
 
 function useResponseModelDisplay() {
-  const t = useT();
   const message = useMessage();
   const models = useChatRuntimeStore((s) => s.models);
   const providers = useExternalProvidersStore((s) => s.providers);
@@ -303,7 +305,7 @@ function useResponseModelDisplay() {
     parsedExternal?.modelId ??
     modelSummary?.name ??
     recordedModelId ??
-    t("assistantUi.notRecorded");
+    "Not recorded";
   const providerLabel =
     responseDetails?.providerName ??
     provider?.name ??
@@ -312,7 +314,7 @@ function useResponseModelDisplay() {
       : parsedExternal
         ? customProviderDisplayName(provider?.providerType)
         : recordedModelId
-          ? t("settings.general.rag.localModel")
+          ? "Local model"
           : null);
 
   return {
@@ -329,13 +331,12 @@ function useResponseModelDisplay() {
 export const MessageResponseModelBadge: FC<{ className?: string }> = ({
   className,
 }) => {
-  const t = useT();
   const showResponseModel = useChatPreferencesStore(
     (state) => state.showResponseModel,
   );
   const { modelLabel, providerLabel } = useResponseModelDisplay();
 
-  if (!showResponseModel || modelLabel === t("assistantUi.notRecorded")) {
+  if (!showResponseModel || modelLabel === "Not recorded") {
     return null;
   }
 
@@ -358,7 +359,6 @@ export const MessageResponseDetailsSheet: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }> = ({ open, onOpenChange }) => {
-  const t = useT();
   const [mounted, setMounted] = useState(open);
   useTimeFormat();
   if (open && !mounted) setMounted(true);
@@ -380,7 +380,6 @@ const MessageResponseDetailsSheetContent: FC<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }> = ({ open, onOpenChange }) => {
-  const t = useT();
   const timing = useMessageTiming();
   const {
     message,
@@ -406,10 +405,12 @@ const MessageResponseDetailsSheetContent: FC<{
     (asNumber(serverTimings?.prompt_n) ?? 0) > 1 && (promptRate ?? 0) > 0
       ? promptRate
       : undefined;
+  // Studio-measured provider prompt time is time to first token, network included.
+  const approx = serverTimings?.source === "studio" ? "~" : "";
   const totalTime =
     responseDetails?.durationMs ?? timing?.totalStreamTime ?? undefined;
   const summaryLabel =
-    modelLabel === t("assistantUi.notRecorded") ? t("assistantUi.modelNotRecorded") : `Used ${modelLabel}`;
+    modelLabel === "Not recorded" ? "Model not recorded" : `Used ${modelLabel}`;
   const messageToolCalls = toolCallsFromContent(message.content);
   const mcpProvenance = mcpProvenanceFromContent(message.content);
   const toolCalls =
@@ -431,10 +432,14 @@ const MessageResponseDetailsSheetContent: FC<{
                 icon={InformationCircleIcon}
                 strokeWidth={1.75}
                 className="size-icon text-chat-icon-fg"
-              />{translate("components.responseDetails")}</SheetTitle>
+              />
+              Response details
+            </SheetTitle>
             <SheetCloseButton className="absolute top-1/2 right-0 -translate-y-1/2" />
           </div>
-          <SheetDescription className="sr-only">{translate("components.timingModelTokenAndToolDetails")}</SheetDescription>
+          <SheetDescription className="sr-only">
+            Timing, model, token, and tool details for this response.
+          </SheetDescription>
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
@@ -449,10 +454,10 @@ const MessageResponseDetailsSheetContent: FC<{
             ) : null}
           </div>
 
-          <DetailSection title={t("decisions.responseTitle")}>
-            <DetailRow label={t("settings.voice.dictation.customModelLabel")} value={modelLabel} />
+          <DetailSection title="Response">
+            <DetailRow label="Model" value={modelLabel} />
             <DetailRow
-              label={t("assistantUi.requested")}
+              label="Requested"
               value={
                 responseDetails?.modelId &&
                 responseDetails.modelId !== responseDetails.responseModelId
@@ -460,64 +465,65 @@ const MessageResponseDetailsSheetContent: FC<{
                   : null
               }
             />
-            <DetailRow label={t("assistantUi.provider")} value={providerLabel} />
-            <DetailRow label={translate("components.messageId")} value={message.id} mono={true} />
-            <DetailRow label={t("settings.accounts.created")} value={formatDate(message.createdAt)} />
+            <DetailRow label="Provider" value={providerLabel} />
+            <DetailRow label="Message ID" value={message.id} mono={true} />
+            <DetailRow label="Created" value={formatDate(message.createdAt)} />
             <DetailRow
-              label={t("assistantUi.started")}
+              label="Started"
               value={formatDate(responseDetails?.startedAt)}
             />
             <DetailRow
-              label={t("assistantUi.finished")}
+              label="Finished"
               value={formatDate(responseDetails?.finishedAt)}
             />
           </DetailSection>
 
-          <DetailSection title={t("generationStats.timing.tokens")}>
-            <DetailRow label={t("translate.promptLabel")} value={formatNumber(promptTokens)} mono />
+          <DetailSection title="Tokens">
+            <DetailRow label="Prompt" value={formatNumber(promptTokens)} mono />
             <DetailRow
-              label={t("translate.promptLabel")}
+              label="Output"
               value={formatNumber(completionTokens)}
               mono
-            />{t("generationStats.timing.output")}<DetailRow label={t("generationStats.timing.total")} value={formatNumber(totalTokens)} mono />
+            />
+            <DetailRow label="Total" value={formatNumber(totalTokens)} mono />
             <DetailRow
-              label={t("generationStats.timing.cacheHits")}
+              label="Cache hits"
               value={formatNumber(
                 usage?.cachedTokens ?? asNumber(serverTimings?.cache_n),
               )}
               mono
             />
             <DetailRow
-              label={translate("components.cacheWrites")}
+              label="Cache writes"
               value={formatNumber(usage?.cacheWriteTokens)}
               mono
             />
           </DetailSection>
 
-          <DetailSection title={t("assistantUi.timing")}>
-            <DetailRow label={t("generationStats.timing.total")} value={formatMs(totalTime)} mono />
+          <DetailSection title="Timing">
+            <DetailRow label="Total" value={formatMs(totalTime)} mono />
             <DetailRow
-              label={translate("components.firstToken")}
+              label="First token"
               value={formatMs(timing?.firstTokenTime)}
               mono
             />
             <DetailRow
-              label={translate("components.promptEval")}
-              value={formatMs(asNumber(serverTimings?.prompt_ms))}
+              label="Prompt eval"
+              value={withApprox(approx, formatMs(asNumber(serverTimings?.prompt_ms)))}
               mono
             />
             <DetailRow
-              label={translate("components.promptSpeed")}
+              label="Prompt speed"
               value={formatRate(promptSpeed)}
               mono
             />
             <DetailRow
-              label={t("generationStats.timing.generation")}
+              label="Generation"
               value={formatMs(asNumber(serverTimings?.predicted_ms))}
               mono
             />
             <DetailRow
-              label={t("settings.voice.readAloud.speedLabel")}
+              label="Speed"
               value={formatRate(
                 asNumber(serverTimings?.predicted_per_second) ??
                   timing?.tokensPerSecond,
@@ -525,45 +531,45 @@ const MessageResponseDetailsSheetContent: FC<{
               mono
             />
             <DetailRow
-              label={t("generationStats.timing.chunks")}
+              label="Chunks"
               value={formatNumber(timing?.totalChunks)}
               mono
             />
             <DetailRow
-              label={translate("components.toolCalls")}
+              label="Tool calls"
               value={formatNumber(timing?.toolCallCount)}
               mono
             />
           </DetailSection>
 
-          <DetailSection title={t("browser.tools")}>
+          <DetailSection title="Tools">
             <DetailRow
-              label={t("settings.accounts.active")}
+              label="Enabled"
               value={enabledTools(responseDetails?.tools, toolCalls)}
             />
-            <DetailRow label={t("assistantUi.called")} value={calledTools(toolCalls, mcpProvenance)} />
+            <DetailRow label="Called" value={calledTools(toolCalls, mcpProvenance)} />
             <DetailRow
-              label={t("assistantUi.confirmation")}
+              label="Confirmation"
               value={
                 responseDetails?.tools?.confirmToolCalls === true
-                  ? t("settings.appearance.gpuRendering.on")
+                  ? "On"
                   : responseDetails?.tools?.confirmToolCalls === false
-                    ? t("chatBackground.materialSolid")
+                    ? "Off"
                     : null
               }
             />
             <DetailRow
-              label={t("assistantUi.bypass")}
+              label="Bypass"
               value={
                 responseDetails?.tools?.bypassPermissions === true
-                  ? t("settings.appearance.gpuRendering.on")
+                  ? "On"
                   : responseDetails?.tools?.bypassPermissions === false
-                    ? t("chatBackground.materialSolid")
+                    ? "Off"
                     : null
               }
             />
-            <DetailRow label={t("assistantUi.session")} value={responseDetails?.sessionId} mono />
-            <DetailRow label={translate("components.runId")} value={responseDetails?.cancelId} mono />
+            <DetailRow label="Session" value={responseDetails?.sessionId} mono />
+            <DetailRow label="Run ID" value={responseDetails?.cancelId} mono />
           </DetailSection>
         </div>
       </SheetContent>

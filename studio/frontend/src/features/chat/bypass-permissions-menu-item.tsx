@@ -2,13 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ShieldBanIcon } from "@hugeicons/core-free-icons";
-import { useT } from "@/i18n";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { afterPlusPanelCloses, PlusItemText, PLUS_ITEM_DESCRIPTIONS, PlusSubContent } from "@/components/assistant-ui/plus-menu-parts";
 import { AlertDialog } from "@/components/ui/alert-dialog";
 import {
   DropdownMenuSub,
-  DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useChatRuntimeStore } from "@/features/chat/stores/chat-runtime-store";
@@ -20,7 +19,6 @@ import {
 
 // Fallback while recording hides the composer pill, the normal permission-mode control.
 export function BypassPermissionsMenuItem() {
-  const t = useT();
   const setBypassConfirmOpen = useChatRuntimeStore(
     (s) => s.setBypassConfirmOpen,
   );
@@ -28,16 +26,15 @@ export function BypassPermissionsMenuItem() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <HugeiconsIcon icon={ShieldBanIcon} strokeWidth={2} />{t("chat.toolPermissions")}</DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="unsloth-plus-menu w-[calc(330px*var(--ui-space-scale,1))]">
+        <HugeiconsIcon icon={ShieldBanIcon} strokeWidth={2} />
+        <PlusItemText label="Tool permissions" description={PLUS_ITEM_DESCRIPTIONS.permissions} />
+      </DropdownMenuSubTrigger>
+      <PlusSubContent className="unsloth-plus-menu w-[calc(330px*var(--ui-space-scale,1))]">
         <PermissionMenuLabel sandboxControls />
         <PermissionModeMenuItems
-          // Defer past Radix focus restoration, or the dropdown steals focus from the dialog trap.
-          onRequestFullAccess={() =>
-            setTimeout(() => setBypassConfirmOpen(true), 0)
-          }
+          onRequestFullAccess={() => afterPlusPanelCloses(() => setBypassConfirmOpen(true))}
         />
-      </DropdownMenuSubContent>
+      </PlusSubContent>
     </DropdownMenuSub>
   );
 }

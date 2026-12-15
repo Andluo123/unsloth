@@ -34,6 +34,8 @@ export interface PerModelConfig {
   engineKvCacheDtype?: "auto" | "fp8";
   engineSeed?: number | null;
   engineGpuMemoryUtilization?: number | null;
+  engineMtp?: "auto" | "on" | "off";
+  engineParallelRequests?: number | null;
   engine?: InferenceEngineId;
   /** Default engine only; optional so older blobs parse, and anything but false is the 4-bit default. */
   loadIn4bit?: boolean;
@@ -94,6 +96,8 @@ export const DEFAULT_PER_MODEL_CONFIG: PerModelConfig = {
   engineKvCacheDtype: "auto",
   engineSeed: null,
   engineGpuMemoryUtilization: null,
+  engineMtp: "auto",
+  engineParallelRequests: null,
   loadIn4bit: true,
   customContextLength: null,
   maxSeqLength: null,
@@ -132,6 +136,12 @@ export function normalizeEngineSeed(value: unknown): number | null {
     Number.isInteger(value) &&
     value >= 0 &&
     value <= 2 ** 31 - 1
+    ? value
+    : null;
+}
+
+export function normalizeEngineParallelRequests(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 1 && value <= 64
     ? value
     : null;
 }
@@ -312,11 +322,13 @@ export function loadedContextFields(resp: {
   // Unknown, not a default: omitted when reading the window failed.
   const loaded = resp.context_length ?? null;
   // The NPU reports the ctx_size it loaded even when Lemonade gives no model limit.
+  // A managed engine (vLLM, Strata, ...) enforces the window it launched with.
   if (
     !isGguf &&
     !resp.is_mlx &&
     !resp.is_npu &&
-    resp.native_context_length == null
+    resp.native_context_length == null &&
+    resp.context_length_enforced !== true
   ) {
     return {
       loadedContextLength: null,
@@ -354,7 +366,7 @@ export function loadedContextFields(resp: {
   };
 }
 
-// Matches studio/backend/core/inference/llama_cpp.py _valid_cache_types (f16 is the UI default).
+// Matches studio/backend/core/inference/llama_cpp.py _valid_cache_types, minus f16, which the dropdowns list on its own.
 export const KV_CACHE_DTYPES = [
   "bf16",
   "q8_0",
@@ -365,6 +377,11 @@ export const KV_CACHE_DTYPES = [
   "iq4_nl",
   "f32",
 ] as const;
+
+export const STORABLE_KV_CACHE_DTYPES: ReadonlySet<string> = new Set<string>([
+  "f16",
+  ...KV_CACHE_DTYPES,
+]);
 
 /** CUDA, ROCm and Metal lack an iq4_nl FlashAttention kernel. A selected value stays listed. */
 export function kvCacheDtypeOptions(
@@ -408,7 +425,6 @@ export function normalizeMlxKvQuant(
   const name = String(supersededBits);
   return VALID_MLX_KV_QUANTS.has(name) ? (name as MlxKvQuant) : null;
 }
-const VALID_KV_CACHE_DTYPES = new Set<string>(KV_CACHE_DTYPES);
 
 export type MlxOffload = "off" | number | null;
 
@@ -513,9 +529,11 @@ const LEGACY_MIGRATION_FLAG = "unsloth_model_configs_migrated";
 // would normalize the unknown field straight back out of the record.
 // v2 added nBatch/nUbatch, v3 llamaExtraArgs, v4 disableVision, v5 the llama-server tuning group
 // (loadMode / specDraftCacheDtype / ctxCheckpoints / cacheRam), v6 the reasoning budget pair,
-// v7 mlxKvQuant, v9 mlxInt8Prefill, v10 the per-GPU split, v11 the MLX drafter, v12 the MLX offload pair, v13 mlxAnePrefill, v14 mlxFastVerify, v15 engramPrecision, v16 the NPU trio. v8 is skipped: nightly builds stamped it for the reverted custom
+// v7 mlxKvQuant, v9 mlxInt8Prefill, v10 the per-GPU split, v11 the MLX drafter, v12 the MLX offload pair, v13 mlxAnePrefill, v14 mlxFastVerify, v15 engramPrecision, v16 the NPU trio, v17 mlxPreserveDtype,
+// v18 an explicit f16 KV or draft KV type (older clients fold "f16" back to Auto). v8 is skipped: nightly builds stamped it for the reverted custom
 // llama.cpp config (#12725), so a v8 client must not claim to understand an int8 prefill record.
-const STORAGE_SCHEMA_VERSION = 17;
+const STORAGE_SCHEMA_VERSION = 18;
+const PRE_KV_F16_PIN_SCHEMA_VERSION = 17;
 const PRE_MLX_PRESERVE_DTYPE_SCHEMA_VERSION = 16;
 const PRE_NPU_FLM_SCHEMA_VERSION = 15;
 const PRE_ENGRAM_SCHEMA_VERSION = 14;
@@ -1173,7 +1191,7 @@ function normalizeV1(partial: RawConfig): PerModelConfig {
     speculativeType != null &&
     SEPARATE_DRAFT_MODEL_SPEC_TYPES.has(speculativeType) &&
     typeof partial.specDraftCacheDtype === "string" &&
-    VALID_KV_CACHE_DTYPES.has(partial.specDraftCacheDtype)
+    STORABLE_KV_CACHE_DTYPES.has(partial.specDraftCacheDtype)
       ? partial.specDraftCacheDtype
       : null;
   const specDraftModel =
@@ -1200,6 +1218,12 @@ function normalizeV1(partial: RawConfig): PerModelConfig {
     engineGpuMemoryUtilization: stackOptions
       ? normalizeEngineGpuMemoryUtilization(partial.engineGpuMemoryUtilization)
       : null,
+    engineMtp:
+      engine === "strata" && (partial.engineMtp === "on" || partial.engineMtp === "off")
+        ? partial.engineMtp
+        : "auto",
+    engineParallelRequests:
+      engine === "strata" ? normalizeEngineParallelRequests(partial.engineParallelRequests) : null,
     loadIn4bit: partial.loadIn4bit !== false,
     customContextLength:
       typeof partial.customContextLength === "number" &&
@@ -1220,7 +1244,7 @@ function normalizeV1(partial: RawConfig): PerModelConfig {
     npuImgPreResize: normalizeNpuImgPreResize(partial.npuImgPreResize),
     kvCacheDtype:
       typeof partial.kvCacheDtype === "string" &&
-      VALID_KV_CACHE_DTYPES.has(partial.kvCacheDtype)
+      STORABLE_KV_CACHE_DTYPES.has(partial.kvCacheDtype)
         ? partial.kvCacheDtype
         : null,
     speculativeType,
@@ -1303,8 +1327,11 @@ function storedSchemaVersion(normalized: PerModelConfig): number {
   const mode = normalized.speculativeType;
   // A kept Auto and the MLX-only modes are values an older client folds back to unset.
   const mlxMode = mode === "auto" || (MLX_ONLY_SPEC_TYPES as readonly string[]).includes(mode ?? "");
-  if (normalized.mlxPreserveDtype) {
+  if (normalized.kvCacheDtype === "f16" || normalized.specDraftCacheDtype === "f16") {
     return STORAGE_SCHEMA_VERSION;
+  }
+  if (normalized.mlxPreserveDtype) {
+    return PRE_KV_F16_PIN_SCHEMA_VERSION;
   }
   if (
     normalized.npuPowerMode != null ||
@@ -1510,6 +1537,8 @@ export function isDefaultConfig(config: PerModelConfig): boolean {
     (config.engineKvCacheDtype ?? "auto") === "auto" &&
     config.engineSeed == null &&
     config.engineGpuMemoryUtilization == null &&
+    (config.engineMtp ?? "auto") === "auto" &&
+    config.engineParallelRequests == null &&
     config.loadIn4bit !== false &&
     config.customContextLength == null &&
     config.maxSeqLength == null &&

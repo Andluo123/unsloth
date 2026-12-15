@@ -25,24 +25,12 @@ from collections import deque
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
-class EngineReason(str):
-    """An unsupported-engine reason that also carries a stable code.
-
-    It stays a ``str`` so callers, logs and the existing tests keep reading the English
-    sentence, while the API can hand the UI a code to localize instead of shipping prose.
-    """
-
-    __slots__ = ("code", "params")
-
-    def __new__(cls, text: str, code: str, **params: object) -> "EngineReason":
-        reason = super().__new__(cls, text)
-        reason.code = code
-        reason.params = params
-        return reason
-
-
 PRECISIONS = ("auto", "bf16", "fp16", "int4", "int8", "fp8")
 from .engine_specs import INSTALLED_MARKER, SERVER_ENGINES, engine_names
+from .engine_strata import (
+    FULL_INSTALL_REQUIRED as STRATA_FULL_INSTALL_REQUIRED,
+    has_install_model_data,
+)
 
 ENGINE_NAMES = {"vllm": "vLLM", "sglang": "SGLang", **engine_names()}
 PROFILES = {
@@ -751,17 +739,6 @@ def _driver_rows(gpu_id: int | None, *, wait: bool = True):
         return _probe_rows(gpu_id) if rows is _PENDING else rows
 
 
-def _reason_payload(engine: str) -> dict:
-    """The reason text plus, when it knows one, the code the UI localizes from."""
-    reason = support_reason(engine, wait = False)
-    payload = {"unsupported_reason": reason}
-    code = getattr(reason, "code", None)
-    if code:
-        payload["unsupported_reason_code"] = code
-        payload["unsupported_reason_params"] = dict(reason.params)
-    return payload
-
-
 def support_reason(
     engine: str = "vllm",
     gpu_id: int | None = None,
@@ -774,39 +751,31 @@ def support_reason(
         server = SERVER_ENGINES[engine]
         gpu = gpu_platform()
         reason = server.support_reason(gpu)
-        if reason or gpu != "cuda":
+        if reason:
             return reason
-        rows = _driver_rows(gpu_id, wait = wait)
-        if rows is _PENDING:
-            return "Checking for a supported NVIDIA GPU."
-        return None if rows else f"{server.name} requires an NVIDIA GPU."
+        if gpu == "cuda":
+            rows = _driver_rows(gpu_id, wait = wait)
+            if rows is _PENDING:
+                return "Checking for a supported NVIDIA GPU."
+            if not rows:
+                return f"{server.name} requires an NVIDIA GPU."
+        return server.install_reason()
     if wsl_host.active():
         # WSL itself is not a prerequisite: installing the engine sets it up.
         reason = wsl_host.support_reason()
         if reason:
             return reason
     elif platform.system() != "Linux" or platform.machine() != "x86_64":
-        return EngineReason(
-            "Managed engines currently require Linux x86_64 or Windows x64.",
-            "engine.platformUnsupported",
-        )
+        return "Managed engines currently require Linux x86_64 or Windows x64."
     else:
         glibc = profile(engine).get("glibc", (2, 34))
         if tuple(int(x) for x in (platform.libc_ver()[1] or "0.0").split(".")[:2]) < glibc:
-            return EngineReason(
-                f"{ENGINE_NAMES[engine]} requires glibc {glibc[0]}.{glibc[1]} or newer.",
-                "engine.glibcTooOld",
-                engine = ENGINE_NAMES[engine],
-                version = f"{glibc[0]}.{glibc[1]}",
-            )
+            return f"{ENGINE_NAMES[engine]} requires glibc {glibc[0]}.{glibc[1]} or newer."
     if gpu_platform() == "rocm":
         return _rocm_reason(engine, gpu_id, wait)
     rows = _driver_rows(gpu_id, wait = wait)
     if rows is _PENDING:
-        return EngineReason(
-            "Checking for a supported NVIDIA GPU.",
-            "engine.checkingNvidiaGpu",
-        )
+        return "Checking for a supported NVIDIA GPU."
     try:
         if any(
             int(row[0].strip().split(".")[0]) >= profile(engine)["driver"] and float(row[1]) >= 8.0
@@ -816,11 +785,7 @@ def support_reason(
             return None
     except ValueError:
         pass
-    return EngineReason(
-        f"Requires an NVIDIA GPU with compute capability 8.0 or newer and driver {profile(engine)['driver']} or newer.",
-        "engine.needsCuda80AndDriver",
-        driver = profile(engine)["driver"],
-    )
+    return f"Requires an NVIDIA GPU with compute capability 8.0 or newer and driver {profile(engine)['driver']} or newer."
 
 
 ROCM_HOME = Path("/opt/rocm")
@@ -1202,6 +1167,7 @@ def status(engine: str) -> dict:
             pass
     wanted = profile(engine)
     server = SERVER_ENGINES.get(engine)
+    reason = support_reason(engine, wait = False)
     return {
         "engine": engine,
         "name": ENGINE_NAMES[engine],
@@ -1221,7 +1187,8 @@ def status(engine: str) -> dict:
             and not stale(info["previous"])
             and built_for_this_gpu(engine, info["previous"])
         ),
-        **_reason_payload(engine),
+        "unsupported_reason": reason,
+        "requires_full_install": engine == "strata" and reason == STRATA_FULL_INSTALL_REQUIRED,
         "precisions": list(wanted["precisions"]),
         "platform": gpu_platform(),
         # Only priced while an install or update is on offer: the plan reads Studio's packages.
@@ -1643,6 +1610,8 @@ def _activate_install(engine: str, root: Path, directory: str, info: dict) -> tu
 def _prune_native_installs(root: Path, keep: tuple[str, ...]) -> None:
     for old in root.glob("env-*"):
         if old.name not in keep and old.is_dir() and not old.is_symlink():
+            if root.name == "strata" and has_install_model_data(old):
+                continue
             shutil.rmtree(old, ignore_errors = True)
 
 
@@ -2069,6 +2038,24 @@ def cancel_install(engine: str) -> dict:
     return status(engine)
 
 
+def _strata_cache_data(root: Path) -> set[Path]:
+    """Strata's catalog links and prepared files kept beside an HF cache, current or saved
+    by any of the engine's environments."""
+    from .engine_strata import STRATA_CACHE_DIR, _saved_data_dir
+    from utils.hf_cache_settings import get_hf_cache_paths
+
+    caches = {get_hf_cache_paths().hub_cache}
+    if os.environ.get("HF_HUB_CACHE"):
+        caches.add(Path(os.environ["HF_HUB_CACHE"]))
+    dirs = {Path(cache) / STRATA_CACHE_DIR for cache in caches}
+    for env_path in (root, *root.glob("env-*")):
+        saved = _saved_data_dir(env_path)
+        # Only a directory Studio created; never a data dir the user picked in Strata.
+        if saved is not None and saved.name == STRATA_CACHE_DIR:
+            dirs.add(saved)
+    return dirs
+
+
 def remove(engine: str) -> dict:
     with engine_lease(engine, exclusive = True):
         root = engine_root() / engine
@@ -2093,7 +2080,11 @@ def remove(engine: str) -> dict:
                 raise RuntimeError(
                     "WSL is not responding, so the engine cannot be removed. Try again."
                 )
+        side_data = _strata_cache_data(root) if engine == "strata" else set()
         shutil.rmtree(root, ignore_errors = False) if root.exists() else None
+        for data in side_data:
+            if data.is_dir() and not data.is_symlink():
+                shutil.rmtree(data)
         with _lock:
             _jobs.pop(engine, None)
         (engine_root() / f"{engine}.job.json").unlink(missing_ok = True)

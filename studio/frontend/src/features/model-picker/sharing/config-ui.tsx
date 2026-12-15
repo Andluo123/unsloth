@@ -1,22 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { Button } from "@/components/ui/button";
 import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { Share01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { type TranslationKey, useT } from "@/i18n";
 import type { ModelPickTarget } from "../components/model-selector/types";
 import type { PerModelConfig } from "../model-config/per-model-config";
 import {
-  SHARED_CONFIG_FIELDS,
   SHARED_CONFIG_KEYS,
   formatSharedConfigValue,
 } from "./fields";
 import { scheduleRunConfigImport } from "./import-config";
 import { type RunConfigImport, runConfigInbox } from "./inbox";
 import { ShareRunConfigDialog } from "./share-dialog";
-import { translate, useT } from "@/i18n";
 
 export function SharedRunConfigActions({
   target,
@@ -64,8 +64,8 @@ export function SharedRunConfigActions({
         size="icon-sm"
         variant="outline"
         className={className}
-        aria-label={t("modelPicker.share")}
-        title={t("modelPicker.share")}
+        aria-label={t("modelConfigPage.sharedConfig.share")}
+        title={t("modelConfigPage.sharedConfig.share")}
         disabled={!ready || disabled}
         onClick={() => setSharing(true)}
       >
@@ -86,36 +86,54 @@ export function SharedRunConfigActions({
   );
 }
 
-function reviewTitle(changed: boolean, model?: string, ggufVariant?: string) {
+function reviewTitle(
+  changed: boolean,
+  model?: string,
+  ggufVariant?: string,
+  mlx = false,
+): TranslationKey {
   if (changed) {
-    return translate("modelPicker.settingsChangedByLink");
+    return "modelConfigPage.sharedConfig.changedByLink";
   }
   if (model) {
-    return translate("modelPicker.modelSelectedByLink");
+    return "modelConfigPage.sharedConfig.modelByLink";
   }
-  return ggufVariant
-    ? translate("modelPicker.ggufVariantSelectedByLink")
-    : translate("modelPicker.linkSettingsAlreadyMatchThisEditor");
+  if (!ggufVariant) {
+    return "modelConfigPage.sharedConfig.alreadyMatches";
+  }
+  return mlx
+    ? "modelConfigPage.sharedConfig.folderByLink"
+    : "modelConfigPage.sharedConfig.variantByLink";
 }
 
-function downloadNote(model?: string, ggufVariant?: string) {
+function downloadNote(
+  model?: string,
+  ggufVariant?: string,
+  mlx = false,
+): TranslationKey | null {
   if (model) {
-    return translate("modelPicker.ifTextTheModelIsnTOn");
+    return "modelConfigPage.sharedConfig.downloadModel";
   }
-  return ggufVariant
-    ? translate("modelPicker.ifTextThisVariantIsnTOn")
-    : null;
+  if (!ggufVariant) {
+    return null;
+  }
+  return mlx
+    ? "modelConfigPage.sharedConfig.downloadFolder"
+    : "modelConfigPage.sharedConfig.downloadVariant";
 }
 
-function savedSettingsNote(remember: boolean, hasSavedSettings: boolean) {
+function savedSettingsNote(
+  remember: boolean,
+  hasSavedSettings: boolean,
+): TranslationKey {
   if (remember) {
     return hasSavedSettings
-      ? translate("modelPicker.loadingReplacesYourSavedSettingsFor")
-      : translate("modelPicker.loadingSavesTheseSettingsForThis");
+      ? "modelConfigPage.sharedConfig.loadingReplaces"
+      : "modelConfigPage.sharedConfig.loadingSaves";
   }
   return hasSavedSettings
-    ? translate("modelPicker.loadingClearsYourSavedSettingsFor")
-    : translate("modelPicker.toKeepTheseSettingsForNext");
+    ? "modelConfigPage.sharedConfig.loadingClears"
+    : "modelConfigPage.sharedConfig.tickRemember";
 }
 
 export function SharedRunConfigReview({
@@ -136,6 +154,7 @@ export function SharedRunConfigReview({
     return null;
   }
   const { changes: config, model, ggufVariant } = imported;
+  const mlx = imported.format === "mlx";
   const keys = SHARED_CONFIG_KEYS.filter((key) => Object.hasOwn(config, key));
   if (
     keys.some(
@@ -145,13 +164,13 @@ export function SharedRunConfigReview({
     return null;
   }
   const selection = [model, ggufVariant].filter(Boolean).join(" · ");
-  const download = downloadNote(model, ggufVariant);
+  const download = downloadNote(model, ggufVariant, mlx);
   return (
     <details open={true} className="group mb-5 border-b border-border pb-5">
       <summary className="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
         <span className="flex min-h-8 min-w-0 items-center gap-2">
           <span className="min-w-0 truncate text-ui-13 font-medium leading-[1.25] tracking-nav text-foreground">
-            {reviewTitle(keys.length > 0, model, ggufVariant)}
+            {t(reviewTitle(keys.length > 0, model, ggufVariant, mlx))}
           </span>
           {keys.length > 0 && (
             <span className="shrink-0 rounded-md bg-[rgb(0_0_0_/_calc(0.04*var(--contrast-wash-gain,1)))] px-1.5 py-0.5 text-ui-10 font-medium tabular-nums text-muted-foreground dark:bg-muted">
@@ -179,15 +198,17 @@ export function SharedRunConfigReview({
                 className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-0.5"
               >
                 <dt className="text-ui-12 text-muted-foreground">
-                  {SHARED_CONFIG_FIELDS[key].label}
+                  {t(`modelConfigPage.sharedConfig.fields.${key}` as const)}
                 </dt>
                 <dd className="min-w-0 whitespace-pre-wrap text-right text-ui-12 text-foreground [overflow-wrap:anywhere]">
-                  {formatSharedConfigValue(key, currentConfig)}
+                  {formatSharedConfigValue(key, currentConfig, t)}
                 </dd>
                 {JSON.stringify(config[key]) !==
                   JSON.stringify(currentConfig[key]) && (
-                  <dd className="col-span-2 min-w-0 whitespace-pre-wrap text-ui-11 leading-relaxed text-muted-foreground/80 [overflow-wrap:anywhere]">{t("assistantUi.requested")}{formatSharedConfigValue(key, config)}, adjusted
-                    for this device or model.
+                  <dd className="col-span-2 min-w-0 whitespace-pre-wrap text-ui-11 leading-relaxed text-muted-foreground/80 [overflow-wrap:anywhere]">
+                    {t("modelConfigPage.sharedConfig.requested", {
+                      value: formatSharedConfigValue(key, config, t),
+                    })}
                   </dd>
                 )}
               </div>
@@ -195,8 +216,8 @@ export function SharedRunConfigReview({
           </dl>
         )}
         <div className="space-y-1 text-pretty text-ui-12 leading-relaxed text-muted-foreground">
-          {download && <p>{download}</p>}
-          <p>{savedSettingsNote(remember, hasSavedSettings)}</p>
+          {download && <p>{t(download)}</p>}
+          <p>{t(savedSettingsNote(remember, hasSavedSettings))}</p>
         </div>
       </div>
     </details>

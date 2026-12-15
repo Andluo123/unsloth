@@ -3,6 +3,7 @@
 
 import {
   clearApiMonitor,
+  deleteApiMonitorEntry,
   getApiMonitor,
   getApiMonitorEntry,
 } from "@/features/chat/api/chat-api";
@@ -74,6 +75,7 @@ interface UseApiMonitorResult {
   setPaused: (paused: boolean) => void;
   refresh: () => void;
   clear: () => Promise<void>;
+  remove: (id: string) => Promise<void>;
   details: Record<string, ApiMonitorEntry>;
   loadingDetails: ReadonlySet<string>;
   requestDetail: (id: string) => boolean;
@@ -272,6 +274,26 @@ export function useApiMonitor({
     [load],
   );
 
+  // Dropped here at once; the next poll confirms it, or brings it back if the delete failed.
+  const remove = useCallback(
+    async (id: string): Promise<void> => {
+      try {
+        await deleteApiMonitorEntry(id);
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to delete the request");
+        return;
+      }
+      setData((previous) =>
+        previous
+          ? { ...previous, entries: previous.entries.filter((entry) => entry.id !== id) }
+          : previous,
+      );
+      setDetails((previous) => dropDetail(previous, id));
+      await load();
+    },
+    [load],
+  );
+
   const entries = useMemo(() => data?.entries ?? [], [data]);
   const stats = useMemo(() => computeStats(entries), [entries]);
 
@@ -286,6 +308,7 @@ export function useApiMonitor({
     setPaused,
     refresh: () => void load(),
     clear,
+    remove,
     details,
     loadingDetails,
     requestDetail,

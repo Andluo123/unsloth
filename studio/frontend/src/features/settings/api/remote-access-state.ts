@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { isLoopbackHost, normalizeHost } from "../components/agent-command.ts";
-import { translate } from "@/i18n";
 
 export type RemoteAccessState =
   | "off"
@@ -19,6 +18,10 @@ export type RemoteAccessStatus = {
   error: string | null;
   autoStart: boolean;
   defaultAutoStart: boolean;
+  // Tool calls and local-command MCP servers on the public URL; off until the owner allows them.
+  allowTools: boolean;
+  allowMcp: boolean;
+  toolCallsPaused: boolean;
   available: boolean;
   managedBy: RemoteAccessOwner;
   canStart: boolean;
@@ -36,6 +39,12 @@ export type ApiRemoteAccessStatus = {
   auto_start: boolean;
   // biome-ignore lint/style/useNamingConvention: API schema
   default_auto_start: boolean;
+  // biome-ignore lint/style/useNamingConvention: API schema
+  allow_tools?: boolean;
+  // biome-ignore lint/style/useNamingConvention: API schema
+  allow_mcp?: boolean;
+  // biome-ignore lint/style/useNamingConvention: API schema
+  tool_calls_paused?: boolean;
   available: boolean;
   // biome-ignore lint/style/useNamingConvention: API schema
   managed_by?: RemoteAccessOwner;
@@ -60,6 +69,9 @@ export function normalizeRemoteAccessStatus(
     error: status.error ?? null,
     autoStart: status.auto_start,
     defaultAutoStart: status.default_auto_start,
+    allowTools: status.allow_tools === true,
+    allowMcp: status.allow_mcp === true,
+    toolCallsPaused: status.tool_calls_paused === true,
     available: status.available,
     managedBy: status.managed_by ?? null,
     canStart: status.can_start,
@@ -135,17 +147,19 @@ export function remoteAccessErrorMessage(
     case undefined:
       return null;
     case "cloudflared is unavailable":
-      return translate("settings.couldnTDownloadCloudflaredCheckYour");
+      return "Couldn't download cloudflared. Check your internet connection, or install cloudflared yourself (for example brew install cloudflared) and try again.";
     case "cloudflared did not produce a URL":
-      return translate("settings.cloudflareDidnTIssueAUrl");
+      return "Cloudflare didn't issue a URL. Check your connection and try again in a minute.";
+    case "Cloudflare rate limited the request":
+      return "Cloudflare has rate limited requests - please try again later.";
     case "cloudflared did not register a connection":
-      return translate("settings.cloudflareCouldnTConnectAFirewall");
+      return "Cloudflare couldn't connect. A firewall or VPN may be blocking it.";
     case "Cloudflare URL was not reachable":
-      return translate("settings.theUrlWasCreatedButDidn");
+      return "The URL was created but didn't respond. Try again.";
     case "cloudflared exited":
-      return translate("settings.theCloudflareTunnelStoppedUnexpectedlyStart");
+      return "The Cloudflare tunnel stopped unexpectedly. Start it again.";
     case "cloudflared could not be stopped":
-      return translate("settings.thePreviousCloudflareTunnelCouldNot");
+      return "The previous Cloudflare tunnel could not be stopped. Stop it before starting a new one.";
     default:
       return error;
   }
@@ -157,19 +171,19 @@ export function remoteAccessBlockMessage(
 ): string | null {
   switch (reason) {
     case "server_starting":
-      return translate("settings.unslothIsStillStarting");
+      return "Unsloth is still starting.";
     case "admin_password_change_required":
       return isDesktop
-        ? translate("settings.setARemotePasswordBeforeExposing")
-        : translate("settings.changeTheAdministratorPasswordBeforeExposing");
+        ? "Set a remote password before exposing this server."
+        : "Change the administrator password before exposing this server. In the desktop app, run unsloth studio reset-password.";
     case "explicitly_disabled":
-      return translate("settings.thisTextLaunchTurnedTheCloudflareTunnel");
+      return "This launch turned the Cloudflare tunnel off (--no-cloudflare, which unsloth start also sets). Relaunch with unsloth studio to use remote access.";
     case "launch_managed":
-      return translate("settings.thisTextTunnelIsManagedByThe");
+      return "This tunnel is managed by the launch command.";
     case "colab_managed":
-      return translate("settings.thisTextTunnelIsManagedByThe2");
+      return "This tunnel is managed by the Colab runtime.";
     case "colab":
-      return translate("settings.remoteAccessSettingsAreManagedBy");
+      return "Remote access settings are managed by the Colab runtime.";
     default:
       return null;
   }

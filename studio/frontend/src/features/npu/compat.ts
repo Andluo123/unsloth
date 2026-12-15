@@ -1,8 +1,9 @@
-
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // No path aliases here, so node:test can import it directly.
+
+import type { TranslationKey } from "../../i18n/messages.ts";
 
 /** One row of GET /api/npu/compat: a GGUF architecture and shape FastFlowLM runs. */
 export interface NpuCompatShape {
@@ -33,11 +34,11 @@ export interface NpuCompat {
 
 export type NpuTag = "runs" | "convertRuns" | "convertOnly" | "unsupported";
 
-export const NPU_TAG_TEXT: Record<NpuTag, string> = {
-  runs: translate("npu.runsOnNpu"),
-  convertRuns: translate("npu.convertThenRuns"),
-  convertOnly: translate("npu.convertsWonTRun"),
-  unsupported: translate("npu.notSupported"),
+export const NPU_TAG_TEXT: Record<NpuTag, TranslationKey> = {
+  runs: "composerModelPicker.npu.tags.runs",
+  convertRuns: "composerModelPicker.npu.tags.convertRuns",
+  convertOnly: "composerModelPicker.npu.tags.convertOnly",
+  unsupported: "composerModelPicker.npu.tags.unsupported",
 };
 
 /** A FastFlowLM catalog model: FastFlowLM ships it. */
@@ -109,7 +110,7 @@ export function npuFit(
   if (shapes.length > 0 && !sized) {
     // No size in the name: only the converter's size check after download settles it.
     return converts
-      ? { tag: "convertRuns", note: translate("npu.onlyTheseSizesRunOnThe2", { v0: arch, v1: String(list(runNames)) }) }
+      ? { tag: "convertRuns", note: `Only these ${arch} sizes run on the NPU: ${list(runNames)}.` }
       : {
           tag: "unsupported",
           note: `The Q4NX converter does not convert ${arch} models; FastFlowLM ships ${list(runNames)}.`,
@@ -119,12 +120,12 @@ export function npuFit(
     return {
       tag: "convertOnly",
       note: shapes.length
-        ? translate("npu.fastflowlmHasNoNpuKernelsFor3", { v0: arch, v1: String(list(runNames)) })
-        : translate("npu.fastflowlmHasNoNpuKernelsFor4", { v0: arch }),
+        ? `FastFlowLM has no NPU kernels for this size. The ${arch} sizes it runs: ${list(runNames)}.`
+        : `FastFlowLM has no NPU kernels for the ${arch} architecture.`,
     };
   }
   return {
     tag: "unsupported",
-    note: translate("npu.neitherFastflowlmNorTheQ4nxConverter2", { v0: arch }),
+    note: `Neither FastFlowLM nor the Q4NX converter supports the ${arch} architecture.`,
   };
 }

@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { useT } from "@/i18n";
 import {
   Collapsible,
   CollapsibleContent,
@@ -17,9 +16,10 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { type ReactElement, useEffect, useRef, useState } from "react";
-import type { ModelConfig } from "../../types";
+import type { ModelConfig, ModelGeneration } from "../../types";
 import { CollapsibleSectionTriggerButton } from "../shared/collapsible-section-trigger";
 import { FieldLabel } from "../shared/field-label";
 import { NameField } from "../shared/name-field";
@@ -32,21 +32,84 @@ type ModelConfigDialogProps = {
   onUpdate: (patch: Partial<ModelConfig>) => void;
 };
 
+type GenerationField = {
+  key:
+    | "inference_temperature"
+    | "inference_top_p"
+    | "inference_max_tokens"
+    | "inference_timeout"
+    | "image_size"
+    | "image_steps"
+    | "image_guidance";
+  id: string;
+  label: string;
+  hint: string;
+  placeholder?: string;
+};
+
+const TIMEOUT_FIELD: GenerationField = {
+  key: "inference_timeout",
+  id: "timeout",
+  label: "Timeout (seconds)",
+  hint: "How long to wait before a request is treated as failed.",
+};
+
+const TEXT_FIELDS: GenerationField[] = [
+  {
+    key: "inference_temperature",
+    id: "temperature",
+    label: "Temperature",
+    hint: "Higher values make responses more varied.",
+  },
+  {
+    key: "inference_top_p",
+    id: "top-p",
+    label: "Top-p",
+    hint: "Use this to limit how broad token selection can be.",
+  },
+  {
+    key: "inference_max_tokens",
+    id: "max-tokens",
+    label: "Max tokens",
+    hint: "Maximum length of the model response.",
+  },
+  TIMEOUT_FIELD,
+];
+
+const IMAGE_FIELDS: GenerationField[] = [
+  {
+    key: "image_size",
+    id: "image-size",
+    label: "Size",
+    hint: "Width x height. Leave blank for the model's default.",
+    placeholder: "1024x1024",
+  },
+  {
+    key: "image_steps",
+    id: "image-steps",
+    label: "Steps",
+    hint: "Denoising steps. Leave blank for the model's default.",
+  },
+  {
+    key: "image_guidance",
+    id: "image-guidance",
+    label: "Guidance",
+    hint: "How closely to follow the prompt. Leave blank for the model's default.",
+  },
+  TIMEOUT_FIELD,
+];
+
 export function ModelConfigDialog({
   config,
   providerOptions,
   localProviderNames,
   onUpdate,
 }: ModelConfigDialogProps): ReactElement {
-  const t = useT();
   const isLinkedToLocal = localProviderNames.has(config.provider);
+  const isImage = config.generation === "image";
   const [optionalOpen, setOptionalOpen] = useState(false);
   const modelId = `${config.id}-model`;
   const providerId = `${config.id}-provider`;
-  const tempId = `${config.id}-temperature`;
-  const topPId = `${config.id}-top-p`;
-  const maxTokensId = `${config.id}-max-tokens`;
-  const timeoutId = `${config.id}-timeout`;
   const extraBodyId = `${config.id}-inference-extra-body`;
   const skipHealthCheckId = `${config.id}-skip-health-check`;
   const providerAnchorRef = useRef<HTMLDivElement>(null);
@@ -87,19 +150,41 @@ export function ModelConfigDialog({
   return (
     <div className="space-y-4">
       <NameField
-        label={t("recipe-studio.modelPresetName")}
+        label="Model preset name"
         value={config.name}
         onChange={(value) => onUpdate({ name: value })}
       />
       <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3">
-        <p className="text-sm font-semibold text-foreground">{t("recipe-studio.setUpOneReusableModelChoice")}</p>
-        <p className="mt-1 text-xs text-muted-foreground">{t("recipe-studio.chooseTheProviderConnectionEnterThe")}</p>
+        <p className="text-sm font-semibold text-foreground">
+          Set up one reusable model choice for your AI steps
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Choose the provider connection, enter the exact model ID, then save
+          any generation defaults you want to reuse.
+        </p>
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label={t("recipe-studio.providerConnection")}
+          label="Generates"
+          hint="Text presets serve AI text steps; image presets serve AI image steps."
+        />
+        <Tabs
+          value={isImage ? "image" : "text"}
+          onValueChange={(value) =>
+            updateField("generation", value as ModelGeneration)
+          }
+        >
+          <TabsList className="w-full">
+            <TabsTrigger value="text">Text</TabsTrigger>
+            <TabsTrigger value="image">Image</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+      <div className="grid gap-1.5">
+        <FieldLabel
+          label="Provider connection"
           htmlFor={providerId}
-          hint={t("recipe-studio.chooseWhereThisModelShould")}
+          hint="Choose where this model should run."
         />
         <div ref={providerAnchorRef}>
           <Combobox
@@ -117,7 +202,7 @@ export function ModelConfigDialog({
             <ComboboxInput
               id={providerId}
               className="nodrag w-full"
-              placeholder={t("recipe-studio.chooseAProviderConnection")}
+              placeholder="Choose a provider connection"
               onBlur={() => {
                 const next = providerInputRef.current;
                 if (next !== config.provider) {
@@ -126,7 +211,7 @@ export function ModelConfigDialog({
               }}
             />
             <ComboboxContent anchor={providerAnchorRef}>
-              <ComboboxEmpty>{t("recipe-studio.noProvidersFound")}</ComboboxEmpty>
+              <ComboboxEmpty>No providers found</ComboboxEmpty>
               <ComboboxList>
                 {(provider: string) => (
                   <ComboboxItem key={provider} value={provider}>
@@ -139,21 +224,25 @@ export function ModelConfigDialog({
         </div>
         <p className="text-xs text-muted-foreground">
           {providerOptions.length === 0
-            ? t("recipeStudio.addAProviderConnectionStepFirst")
-            : t("recipeStudio.matchingBlocksAreLinkedAutomaticallyOn")}
+            ? "Add a Provider connection step first, then come back here."
+            : "Matching blocks are linked automatically on the canvas."}
         </p>
       </div>
       <div className="grid gap-1.5">
         <FieldLabel
-          label={t("recipe-studio.modelId")}
+          label="Model ID"
           htmlFor={modelId}
           hint={
             isLinkedToLocal
-              ? t("recipeStudio.chooseTheLocalModelRecipesShould")
-              : t("recipeStudio.theExactModelNameSentTo")
+              ? "Choose the local model Recipes should load before Run or Validate."
+              : "The exact model name sent to the connection."
           }
         />
-        {isLinkedToLocal ? (
+        {isLinkedToLocal && isImage ? (
+          <p className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
+            Uses the image model loaded on the Images page.
+          </p>
+        ) : isLinkedToLocal ? (
           <LocalRecipeModelSelector
             inputId={modelId}
             value={
@@ -172,7 +261,7 @@ export function ModelConfigDialog({
           <Input
             id={modelId}
             className="nodrag"
-            placeholder="gpt-4o-mini"
+            placeholder={isImage ? "gpt-image-1" : "gpt-4o-mini"}
             value={config.model}
             onChange={(event) =>
               onUpdate({
@@ -183,91 +272,54 @@ export function ModelConfigDialog({
             }
           />
         )}
-        {isLinkedToLocal ? (
-          <p className="text-xs text-muted-foreground">{t("recipe-studio.recipesWillLoadThisModelAutomatically")}</p>
+        {isLinkedToLocal && !isImage ? (
+          <p className="text-xs text-muted-foreground">
+            Recipes will load this model automatically. GGUF quantization is
+            saved with the preset.
+          </p>
         ) : null}
       </div>
       <div className="grid gap-3">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-foreground">{t("recipe-studio.defaultGenerationSettings")}</p>
-          <p className="text-xs text-muted-foreground">{t("recipe-studio.theseDefaultsAreReusedAnywhereYou")}</p>
+          <p className="text-sm font-semibold text-foreground">
+            Default generation settings
+          </p>
+          <p className="text-xs text-muted-foreground">
+            These defaults are reused anywhere you choose this model preset.
+          </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1.5">
-            <FieldLabel
-              label={t("settings.resources.liveMonitor.temperature")}
-              htmlFor={tempId}
-              hint={t("recipe-studio.higherValuesMakeResponsesMore")}
-            />
-            <Input
-              id={tempId}
-              className="nodrag"
-              value={config.inference_temperature ?? ""}
-              onChange={(event) =>
-                updateField("inference_temperature", event.target.value)
-              }
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <FieldLabel
-              label="Top-p"
-              htmlFor={topPId}
-              hint={t("recipe-studio.useThisToLimitHow")}
-            />
-            <Input
-              id={topPId}
-              className="nodrag"
-              value={config.inference_top_p ?? ""}
-              onChange={(event) =>
-                updateField("inference_top_p", event.target.value)
-              }
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <FieldLabel
-              label={t("recipe-studio.maxTokens")}
-              htmlFor={maxTokensId}
-              hint={t("recipe-studio.maximumLengthOfTheModel")}
-            />
-            <Input
-              id={maxTokensId}
-              className="nodrag"
-              value={config.inference_max_tokens ?? ""}
-              onChange={(event) =>
-                updateField("inference_max_tokens", event.target.value)
-              }
-            />
-          </div>
-          <div className="grid gap-1.5">
-            <FieldLabel
-              label={t("recipeStudio.timeoutSeconds")}
-              htmlFor={timeoutId}
-              hint={t("recipe-studio.howLongToWaitBefore")}
-            />
-            <Input
-              id={timeoutId}
-              className="nodrag"
-              value={config.inference_timeout ?? ""}
-              onChange={(event) =>
-                updateField("inference_timeout", event.target.value)
-              }
-            />
-          </div>
+          {(isImage ? IMAGE_FIELDS : TEXT_FIELDS).map((field) => (
+            <div key={field.key} className="grid gap-1.5">
+              <FieldLabel
+                label={field.label}
+                htmlFor={`${config.id}-${field.id}`}
+                hint={field.hint}
+              />
+              <Input
+                id={`${config.id}-${field.id}`}
+                className="nodrag"
+                placeholder={field.placeholder}
+                value={config[field.key] ?? ""}
+                onChange={(event) => updateField(field.key, event.target.value)}
+              />
+            </div>
+          ))}
         </div>
       </div>
       <Collapsible open={optionalOpen} onOpenChange={setOptionalOpen}>
         <CollapsibleTrigger asChild={true}>
           <CollapsibleSectionTriggerButton
-            label={t("recipe-studio.advancedRequestFields")}
+            label="Advanced request fields"
             open={optionalOpen}
           />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-3 space-y-4">
           <div className="grid gap-1.5">
             <FieldLabel
-              label={t("recipe-studio.advancedRequestFieldsJson")}
+              label="Advanced request fields (JSON)"
               htmlFor={extraBodyId}
-              hint={t("recipe-studio.extraRequestFieldsToSend")}
+              hint="Extra request fields to send with every call."
             />
             <Textarea
               id={extraBodyId}
@@ -289,7 +341,9 @@ export function ModelConfigDialog({
               onCheckedChange={(value) =>
                 updateField("skip_health_check", Boolean(value))
               }
-            />{t("recipe-studio.skipConnectionCheck")}</label>
+            />
+            Skip connection check
+          </label>
         </CollapsibleContent>
       </Collapsible>
     </div>

@@ -11,7 +11,7 @@ import {
 import { type ReactElement, useCallback, useEffect, useMemo } from "react";
 import { useT } from "@/i18n";
 import type { SamplerConfig } from "../../types";
-import { ChipInput } from "../../components/chip-input";
+import { ChipInput } from "@/components/chip-input";
 import { NameField } from "../shared/name-field";
 import { FieldLabel } from "../shared/field-label";
 

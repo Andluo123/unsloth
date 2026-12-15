@@ -1089,7 +1089,8 @@ export function GgufDownloadCard({
     downloadingThisVariant ||
     cancelling ||
     downloadAction.starting);
-  const showRunAction = !hubPlan &&
+  const pleTable = selected?.is_strata_ple;
+  const showRunAction = !pleTable && !hubPlan &&
     Boolean(onRun) &&
     selected?.downloaded === true &&
     selected.partial !== true &&

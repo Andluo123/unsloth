@@ -8,12 +8,11 @@ import {
   buildLocalTokenCountExtras,
   buildLocalTokenCountHistory,
   buildLocalTokenCountReasoning,
-  findLatestUserVideoBase64,
   hasUncountableChatAudio,
+  hasUncountableChatVideo,
   messagesContainImage,
 } from "./chat-adapter";
 import { type ChatCountTokensResponse, countChatInputTokens } from "./chat-api";
-import { translate } from "@/i18n";
 
 /** The header recount's payload, split. Null when the model or branch moved while counting. */
 export async function countContext(
@@ -26,8 +25,8 @@ export async function countContext(
   if (refusal) throw new Error(refusal);
   const checkpoint = start.params.checkpoint;
   const signature = branchSignature(branch);
-  const history = await buildLocalTokenCountHistory(branch, threadId);
-  const extras = await buildLocalTokenCountExtras(threadId, history.messages);
+  const { rolling, ...history } = await buildLocalTokenCountHistory(branch, threadId);
+  const extras = await buildLocalTokenCountExtras(threadId, history.messages, rolling);
   const counted = await countChatInputTokens({
     model: checkpoint,
     ...history,
@@ -74,20 +73,20 @@ function uncountable(
   loadedIsGguf: boolean | null,
 ): string | null {
   if (messagesContainImage(branch)) {
-    return translate("chat.cannotCountTokensForMessagesContaining");
+    return "Cannot count tokens for messages containing images.";
   }
   // A clip still in the composer is not part of the chat being counted.
   if (hasUncountableChatAudio(branch, false)) {
-    return translate("chat.cannotCountTokensForMessagesContaining2");
+    return "Cannot count tokens for messages containing audio.";
   }
-  if (findLatestUserVideoBase64(branch)) {
-    return translate("chat.cannotCountTokensForMessagesContaining3");
+  if (hasUncountableChatVideo(branch)) {
+    return "Cannot count tokens for messages containing video.";
   }
   if (
     !loadedIsGguf &&
     branch.some((message) => message.metadata?.custom?.contextTruncation)
   ) {
-    return translate("chat.cannotCountTokensForACompacted");
+    return "Cannot count tokens for a compacted chat on this model.";
   }
   return null;
 }

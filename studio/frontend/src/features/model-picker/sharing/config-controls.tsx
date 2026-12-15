@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { LazyImportBoundary } from "@/components/lazy-import-boundary";
-import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
+import { translate, useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { Share01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -47,7 +48,9 @@ export function SharedRunConfigReview({
       {props.imported && (
         <LazyImportBoundary
           fallback={
-            <p role="alert" className="mb-5 text-ui-12 text-muted-foreground">{t("model-picker.theLinkSettingsSummaryCouldNot")}</p>
+            <p role="alert" className="mb-5 text-ui-12 text-muted-foreground">
+              {t("modelConfigPage.sharedConfig.summaryFailed")}
+            </p>
           }
         >
           <Suspense fallback={null}>
@@ -59,7 +62,9 @@ export function SharedRunConfigReview({
         <p
           role="status"
           className="mb-5 border-b border-border pb-5 text-pretty text-ui-12 leading-relaxed text-muted-foreground"
-        >{t("model-picker.theGgufVariantCouldNotBe")}</p>
+        >
+          {t("modelConfigPage.sharedConfig.variantUnresolved")}
+        </p>
       )}
     </>
   );
@@ -83,10 +88,9 @@ export function SharedRunConfigControls({
   useLayoutEffect(() => {
     if (canImport) {
       return runConfigInbox.retainEditor(key, (request) => {
-        toast.info(translate("toasts.sharing.importCancelled"), {
+        toast.info(translate("modelConfigPage.sharedConfig.importCancelled"), {
           id: request.id,
-          description:
-            translate("modelPicker.theEditorClosedBeforeTheSettings"),
+          description: translate("modelConfigPage.sharedConfig.importCancelledDescription"),
         });
       });
     }
@@ -97,8 +101,8 @@ export function SharedRunConfigControls({
       size="icon-sm"
       variant="outline"
       className={props.className}
-      aria-label={t("modelPicker.share")}
-      title={t("modelPicker.share")}
+      aria-label={t("modelConfigPage.sharedConfig.share")}
+      title={t("modelConfigPage.sharedConfig.share")}
       disabled
     >
       <HugeiconsIcon

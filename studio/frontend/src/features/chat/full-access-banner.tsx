@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type ReactElement, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useFullAccessAllowed } from "@/features/auth/account-session";
+import { useT } from "@/i18n";
 import { openExternalLink } from "@/lib/open-link";
 import { ShieldAlertGlyph } from "@/lib/shield-alert-icon";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,6 @@ import {
   FULL_ACCESS_BANNER_HIDDEN_KEY,
   useChatRuntimeStore,
 } from "./stores/chat-runtime-store";
-import { useT } from "@/i18n";
 
 let closedThisSession = false;
 
@@ -43,7 +44,7 @@ export function FullAccessBanner({
 
   return (
     <section
-      aria-label={t("chat.fullAccessIsOn")}
+      aria-label={t("permissionMenu.banner.title")}
       data-full-access-banner=""
       className={cn(
         "glass-float-surface flex w-full items-center gap-4 rounded-[calc(22px*var(--ui-space-scale,1))] bg-white py-3.5 pr-3 pl-4 shadow-[var(--composer-shadow)] fade-in animate-in duration-300 dark:bg-card",
@@ -56,16 +57,16 @@ export function FullAccessBanner({
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="font-medium text-foreground text-sm">
-          Full access is on
+          {t("permissionMenu.banner.title")}
         </span>
         <span className="text-pretty text-muted-foreground text-xs leading-relaxed">
-          Tools run without asking and outside the sandbox.{" "}
+          {t("permissionMenu.banner.description")}{" "}
           <button
             type="button"
             className="cursor-pointer text-foreground underline underline-offset-2"
             onClick={() => openExternalLink(SANDBOX_DOCS_URL)}
           >
-            Learn more
+            {t("settings.sandbox.learnMore")}
           </button>
         </span>
       </div>
@@ -84,13 +85,13 @@ export function FullAccessBanner({
           setHidden(true);
         }}
       >
-        Don't show again
+        {t("permissionMenu.banner.dontShowAgain")}
       </Button>
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label="Close"
+        aria-label={t("common.close")}
         className="shrink-0 text-muted-foreground"
         onClick={() => {
           closedThisSession = true;

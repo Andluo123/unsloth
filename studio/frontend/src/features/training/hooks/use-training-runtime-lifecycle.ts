@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import "@/i18n/en/surfaces";
 import { hasAuthToken } from "@/features/auth";
 import { useHfTokenStore } from "@/features/hub";
+import { translate } from "@/i18n";
 import {
   notifyNative,
   safeNotificationLabel,
@@ -28,14 +30,12 @@ import {
 import { useTrainingConfigStore } from "../stores/training-config-store";
 import { useTrainingRuntimeStore } from "../stores/training-runtime-store";
 import type { TrainingRuntimeStore } from "../types/runtime";
-import { translate } from "@/i18n";
 
 const STATUS_POLL_INTERVAL_MS = 3000;
 const METRICS_POLL_INTERVAL_MS = 5000;
 const IDLE_POLL_INTERVAL_MS = 30000;
 const STREAM_RECONNECT_DELAY_MS = 1500;
-const GENERIC_TRAINING_STREAM_ERROR = translate("training.trainingStreamError");
-const DEFAULT_TRAINING_ERROR_BODY = translate("training.yourTrainingRunStoppedWithAn");
+const GENERIC_TRAINING_STREAM_ERROR = "Training stream error";
 
 function shouldUseLiveSync(state: TrainingRuntimeStore): boolean {
   return state.isTrainingRunning || state.phase === "training";
@@ -44,7 +44,7 @@ function shouldUseLiveSync(state: TrainingRuntimeStore): boolean {
 function getTrainingErrorBody(state: TrainingRuntimeStore): string {
   return sanitizeNotificationBody(
     state.error ?? state.message,
-    DEFAULT_TRAINING_ERROR_BODY,
+    translate("notifications.trainingFailedBody"),
   );
 }
 
@@ -86,20 +86,20 @@ function maybeNotifyTrainingTerminalTransition(
   if (after.phase === "completed" && !(sameJob && samePhase)) {
     const model = safeNotificationLabel(
       after.startModelName ?? useTrainingConfigStore.getState().selectedModel,
-      translate("training.yourTrainingRun"),
+      translate("notifications.trainingRunFallback"),
     );
     notifyNative({
-      key: translate("training.trainingCompleted2", { v0: after.jobId }),
-      title: translate("training.trainingFinished"),
-      body: `${model} is complete.`,
+      key: `training-completed:${after.jobId}`,
+      title: translate("notifications.trainingFinished"),
+      body: translate("notifications.trainingFinishedBody", { model }),
       requestPermission: false,
     }).catch(() => undefined);
   }
 
   if (shouldNotifyTrainingError(before, after)) {
     notifyNative({
-      key: translate("training.trainingError2", { v0: after.jobId }),
-      title: translate("training.trainingFailed"),
+      key: `training-error:${after.jobId}`,
+      title: translate("notifications.trainingFailed"),
       body: getTrainingErrorBody(after),
       requestPermission: false,
     }).catch(() => undefined);

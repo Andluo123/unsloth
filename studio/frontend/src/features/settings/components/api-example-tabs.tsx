@@ -47,18 +47,17 @@ export type ApiExampleKind =
   | "decision"
   | "agents";
 
-/** Training has no chip of its own: it shows only while the Train page's API button has it open. */
-export function useApiExampleKinds(current?: ApiExampleKind): {
+/** Every example chip. Training is always one, so the tab does not come and go with the Train page's API button. */
+export function useApiExampleKinds(): {
   id: ApiExampleKind;
   label: string;
   icon: IconSvgElement;
   /** Settings search target: the card is unmounted off its tab. */
   searchLabel?: TranslationKey;
 }[] {
-  const t = useT();
   const isOwner = useIsAccountOwner();
   return [
-    { id: "chat", label: t("shell.commandPalette.chat"), icon: MessageCircleIcon },
+    { id: "chat", label: "Chat", icon: MessageCircleIcon },
     {
       id: "media",
       label: "Images / Video",
@@ -67,28 +66,25 @@ export function useApiExampleKinds(current?: ApiExampleKind): {
     },
     {
       id: "audio",
-      label: t("shell.navigation.audio"),
+      label: "Audio",
       icon: AiSpeechIcon,
       searchLabel: "settings.apiKeys.audioApi.title",
     },
-    ...(current === "training"
-      ? [
-          {
-            id: "training" as const,
-            label: t("settings.profile.stats.trainingTitle"),
-            icon: TestTubeOutlineIcon,
-          },
-        ]
-      : []),
+    {
+      id: "training",
+      label: "Training",
+      icon: TestTubeOutlineIcon,
+      searchLabel: "settings.apiKeys.trainingApi.title",
+    },
     ...(isOwner
       ? [
           {
             id: "decision" as const,
-            label: t("settings.decision"),
+            label: "Decision",
             icon: TaskDone01Icon,
             searchLabel: "settings.apiKeys.decisionApi.title" as const,
           },
-          { id: "agents" as const, label: t("settings.tabs.agents"), icon: BotIcon },
+          { id: "agents" as const, label: "Agents", icon: BotIcon },
         ]
       : []),
   ];
@@ -104,9 +100,9 @@ export function ApiExampleTabNav({
   className?: string;
 }): ReactElement {
   const t = useT();
-  const kinds = useApiExampleKinds(kind);
+  const kinds = useApiExampleKinds();
   return (
-    <nav aria-label={t("settings.apiKeys.exampleKind")} className={cn("flex flex-wrap gap-1", className)}>
+    <nav aria-label="Example" className={cn("flex flex-wrap gap-1", className)}>
       {kinds.map((entry) => (
         <button
           key={entry.id}

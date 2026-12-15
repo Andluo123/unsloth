@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 
 import {
   Tooltip,
@@ -65,7 +65,7 @@ export function InfoHint({
           onPointerLeave={hoverOnly ? () => setHovered(false) : undefined}
           type="button"
           data-slot="info-hint"
-          aria-label={t("ui.moreInfo")}
+          aria-label={t("chatExtras.infoHint.moreInfo")}
           className="inline-flex size-3 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-[#383835] dark:hover:text-[#e8e8e8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <HugeiconsIcon

@@ -43,6 +43,10 @@ import {
   stripFrontmatter,
 } from "../lib/hf-readme";
 import { useHubPageUrl } from "../lib/hub-page-url";
+import {
+  rehypeReadmeAnchors,
+  scrollToReadmeAnchor,
+} from "../lib/readme-anchors";
 import { rehypeReadmeUrls } from "../lib/rehype-readme-urls";
 import { badgeRowsRef } from "../lib/badge-rows";
 import { useT, translate } from "@/i18n";
@@ -156,6 +160,7 @@ const PROSE = cn(
   "[&_audio]:my-1 [&_audio]:max-w-full [&_audio]:h-9 [&_audio]:align-middle",
   "[&_video]:my-2 [&_video]:max-w-full [&_video]:rounded-lg",
   "[&_hr]:my-4 [&_hr]:border-border/40",
+  "[&_[id]]:scroll-mt-16",
 );
 
 function ReadmeLink({
@@ -186,6 +191,22 @@ function ReadmeLink({
       >
         {children}
       </span>
+    );
+  }
+  if (rawHref.startsWith("#")) {
+    return (
+      <a
+        {...props}
+        href={rawHref}
+        className={className}
+        title={title}
+        onClick={(event) => {
+          event.preventDefault();
+          scrollToReadmeAnchor(event.currentTarget, rawHref);
+        }}
+      >
+        {children}
+      </a>
     );
   }
   return (
@@ -427,8 +448,11 @@ export function ModelReadme({
       withLiteralUnknownTags(
         README_ALLOWED_TAGS,
         current.baseUrl
-          ? [[rehypeReadmeUrls, { baseUrl: current.baseUrl }]]
-          : [],
+          ? [
+              rehypeReadmeAnchors,
+              [rehypeReadmeUrls, { baseUrl: current.baseUrl }],
+            ]
+          : [rehypeReadmeAnchors],
         { dataImages: true },
       ),
     [current.baseUrl],

@@ -39,6 +39,7 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
     ],
     portHint: translate("chat.matchTheHttpPortInMcp"),
     sandboxWarning: true,
+    more: true,
   },
   unreal: {
     name: translate("chat.unrealEngine"),

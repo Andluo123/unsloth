@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
-import { translate, useT } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -77,19 +76,19 @@ function isAbsoluteFolderPath(path: string): boolean {
 }
 
 const PHASE_LABELS: Record<string, string> = {
-  idle: translate("studio.preview.ready"),
-  loading: translate("studio.progress.phase.loadingModel"),
-  exporting: translate("export.exporting"),
-  success: translate("chat.complete"),
-  error: translate("chat.failed"),
-  canceled: translate("export.canceled"),
+  idle: "Ready",
+  loading: "Loading model",
+  exporting: "Exporting",
+  success: "Complete",
+  error: "Failed",
+  canceled: "Canceled",
 };
 
 // The first worker line can lag seconds over a tunnel, so show the phase meanwhile.
 function waitingMessage(phase: string, stage: string | null): string {
   if (stage) return stage;
-  if (phase === "loading") return translate("export.loadingModelIntoTheExportWorker");
-  if (phase === "exporting") return translate("export.preparingExport");
+  if (phase === "loading") return "Loading model into the export worker...";
+  if (phase === "exporting") return "Preparing export...";
   return "Starting...";
 }
 
@@ -123,7 +122,6 @@ export interface ExportRunPanelProps {
 }
 
 export function ExportRunPanel(props: ExportRunPanelProps) {
-  const t = useT();
   const {
     exportMethod,
     quantLevels,
@@ -215,12 +213,12 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold">
-            {showConfig ? t("studio.training.exportModel") : t("browser.exportBookmarks")}
+            {showConfig ? "Export Model" : "Export"}
           </h3>
           <p className="text-xs text-muted-foreground">
             {showConfig
-              ? t("export.chooseWhereToSaveYourExported")
-              : t("export.runsInTheBackgroundYouCan")}
+              ? "Choose where to save your exported model."
+              : "Runs in the background. You can keep training and chatting while it exports."}
           </p>
         </div>
         {(showConfig || isTerminal) && (
@@ -228,7 +226,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t("export.closeExportPanel")}
+            aria-label="Close export panel"
             onClick={onClose}
           >
             <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
@@ -249,25 +247,33 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
               variant={destination === "local" ? "dark" : "outline"}
               onClick={() => onDestinationChange("local")}
               className="flex-1"
-            >{t("export.saveLocally")}</Button>
+            >
+              Save Locally
+            </Button>
             <Button
               variant={destination === "hub" ? "dark" : "outline"}
               onClick={() => onDestinationChange("hub")}
               className="flex-1"
-            >{t("export.pushToHub")}</Button>
+            >
+              Push to Hub
+            </Button>
           </div>
 
           {destination === "local" && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-muted-foreground">{t("export.saveFolder")}</label>
+                <label className="text-xs font-medium text-muted-foreground">
+                  Save folder
+                </label>
                 {saveDirectoryOverridden && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="xs"
                     onClick={() => onSaveDirectoryChange(null)}
-                  >{t("settings.resources.storage.resetAction")}</Button>
+                  >
+                    Use default
+                  </Button>
                 )}
               </div>
               <div className="flex items-stretch gap-2">
@@ -286,7 +292,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       variant="outline"
                       size="icon"
                       onClick={() => setFolderBrowserOpen(true)}
-                      aria-label={t("export.browseSaveFolder")}
+                      aria-label="Browse save folder"
                     >
                       <HugeiconsIcon
                         icon={FolderSearchIcon}
@@ -294,14 +300,17 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("studio.wizard.sourceBrowse")}</TooltipContent>
+                  <TooltipContent>Browse</TooltipContent>
                 </Tooltip>
               </div>
               <p className="text-ui-11 text-muted-foreground/70">
                 {saveDirectory !== defaultSaveDirectory ? (
                   <>Default: {defaultSaveDirectory}</>
                 ) : (
-                  <>{t("export.pasteAnAbsolutePathIfThe")}</>
+                  <>
+                    Paste an absolute path if the folder browser cannot reach
+                    the drive.
+                  </>
                 )}
               </p>
             </div>
@@ -321,7 +330,9 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">{t("export.modelName")}</label>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        Model Name
+                      </label>
                       <Input
                         placeholder="my-model-GGUF"
                         value={modelName}
@@ -330,18 +341,24 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     </div>
                   </div>
                   {hubRepoMissing && (
-                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">{t("export.enterAUsernameOrgAndModel")}</p>
+                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">
+                      Enter a Username / Org and Model Name to push to the Hub.
+                    </p>
                   )}
 
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-medium text-muted-foreground">{t("export.hfWriteToken")}</label>
+                      <label className="text-xs font-medium text-muted-foreground">
+                        HF Write Token
+                      </label>
                       <a
                         href="https://huggingface.co/settings/tokens"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 text-ui-11 text-emerald-600 hover:text-emerald-700 transition-colors"
-                      >{t("export.getToken")}<HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
+                      >
+                        Get token
+                        <HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
                       </a>
                     </div>
                     <InputGroup>
@@ -357,7 +374,9 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                         onChange={(e) => onHfTokenChange(e.target.value)}
                       />
                     </InputGroup>
-                    <p className="text-ui-11 text-muted-foreground/70">{t("export.leaveEmptyIfAlreadyLoggedIn")}</p>
+                    <p className="text-ui-11 text-muted-foreground/70">
+                      Leave empty if already logged in via CLI.
+                    </p>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -370,7 +389,9 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     <label
                       htmlFor="export-private-repo"
                       className="text-xs font-medium cursor-pointer"
-                    >{t("export.privateRepository")}</label>
+                    >
+                      Private Repository
+                    </label>
                   </div>
                 </div>
           )}
@@ -386,8 +407,8 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
           <div className="flex min-w-0 flex-col gap-1">
             <span>
               {run.result?.destination === "hub"
-                ? t("export.exportTextFinishedAndPushedToHugging")
-                : t("export.exportTextFinishedSuccessfully")}
+                ? "Export finished and pushed to Hugging Face Hub."
+                : "Export finished successfully."}
             </span>
             {(() => {
               const paths = run.result?.outputPaths ?? [];
@@ -430,7 +451,9 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             icon={CancelCircleIcon}
             className="mt-0.5 size-4 shrink-0"
           />
-          <span>{t("export.exportCanceledTrainingAndInferenceWere")}</span>
+          <span>
+            Export canceled. Training and inference were not affected.
+          </span>
         </div>
       )}
 
@@ -447,26 +470,28 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       {/* Summary */}
       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground flex flex-col gap-1">
         <div className="flex justify-between">
-          <span>{t("export.baseModel")}</span>
+          <span>Base Model</span>
           <span className="font-medium text-foreground">
             {summaryBaseModel}
           </span>
         </div>
         <div className="flex justify-between">
-          <span>{isAdapter ? t("studio.wizard.checkpointLabel") : t("settings.voice.dictation.customModelLabel")}</span>
+          <span>
+            {(summary?.isAdapter ?? isAdapter) ? "Checkpoint" : "Model"}
+          </span>
           <span className="font-medium text-foreground">
             {summaryCheckpoint}
           </span>
         </div>
         <div className="flex justify-between">
-          <span>{t("export.exportMethod")}</span>
+          <span>Export Method</span>
           <span className="font-medium text-foreground">
             {summaryMethodLabel}
           </span>
         </div>
         {summaryMethod === "merged" && summaryFormats.length > 0 && (
           <div className="flex justify-between gap-3">
-            <span>{t("export.formats")}</span>
+            <span>Formats</span>
             <span className="font-medium text-foreground text-right">
               {summaryFormats.join(", ")}
             </span>
@@ -474,7 +499,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
         )}
         {summaryMethod === "gguf" && summaryQuants.length > 0 && (
           <div className="flex justify-between">
-            <span>{t("export.quantizations")}</span>
+            <span>Quantizations</span>
             <span className="font-medium text-foreground">
               {summaryQuants.join(", ")}
             </span>
@@ -482,7 +507,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
         )}
         {summaryReap && (
           <div className="flex justify-between gap-3">
-            <span>{t("export.expertPruning")}</span>
+            <span>Expert pruning</span>
             <span className="font-medium text-foreground text-right">
               REAP, {summaryReap}
             </span>
@@ -497,7 +522,8 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
               {PHASE_LABELS[run.phase] ?? run.phase}
             </span>
             {summaryMethod === "gguf" && run.quantTotal > 1 && (
-              <span className="text-ui-10 tabular-nums text-muted-foreground">{t("assistantUi.quant")}{" "}
+              <span className="text-ui-10 tabular-nums text-muted-foreground">
+                Quant{" "}
                 {Math.min(
                   run.quantIndex + (isExporting ? 1 : 0),
                   run.quantTotal,
@@ -537,7 +563,9 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       {showLogPanel && (isExporting || run.hasLogs) && (
         <div className="flex flex-col gap-1.5 pt-1">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-muted-foreground">{t("export.exportTextOutput")}</label>
+                <label className="text-xs font-medium text-muted-foreground">
+                  Export output
+                </label>
                 <div className="flex items-center gap-2 text-ui-11 text-muted-foreground/80">
                   <span
                     className={
@@ -570,14 +598,20 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       <div className="flex justify-end gap-2">
         {showConfig && (
           <>
-            <Button variant="outline" onClick={onClose}>{t("browser.agentSettings.cancel")}</Button>
-            <Button variant="dark" onClick={onStart} disabled={hubRepoMissing}>{t("export.startExport")}</Button>
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button variant="dark" onClick={onStart} disabled={hubRepoMissing}>
+              Start Export
+            </Button>
           </>
         )}
         {isExporting && (
-          <Button variant="destructive" onClick={() => void requestCancel()}>{t("export.cancelExport")}</Button>
+          <Button variant="destructive" onClick={() => void requestCancel()}>
+            Cancel Export
+          </Button>
         )}
-        {isTerminal && <Button onClick={onClose}>{t("common.done")}</Button>}
+        {isTerminal && <Button onClick={onClose}>Done</Button>}
       </div>
 
       <FolderBrowser
@@ -684,10 +718,16 @@ const ExportLogBox = memo(function ExportLogBox({
 });
 
 function ExportDrafterNote({ drafter }: { drafter: ExportDrafterInfo }) {
-  const t = useT();
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span>{t("export.includesTrainedDrafter")}{drafter.strategy === "mtp" ? "MTP" : "EAGLE-3"})
+      <span>
+        Includes trained drafter (
+        {drafter.strategy === "mtp"
+          ? "MTP"
+          : drafter.strategy === "dspark"
+            ? "DSpark"
+            : "EAGLE-3"}
+        )
       </span>
       {drafter.vllm_command ? (
         <code

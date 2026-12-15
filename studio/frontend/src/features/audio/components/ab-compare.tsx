@@ -18,8 +18,7 @@ import {
 } from "./ab-compare-state";
 import { PlaybackTime, WaveformBarGlyphs } from "./waveform";
 import { computePeaks, formatSeconds } from "./waveform-peaks";
-import { PlayIcon } from "lucide-react";
-import { useT, translate } from "@/i18n";
+import { PlayIcon } from "@/lib/play-icon";
 
 const SEEK_STEP_SECONDS = 5;
 // Decoding holds every sample in memory; past this the bars stay flat.
@@ -94,7 +93,6 @@ export function ABCompare({
   autoFocusRef?: Ref<HTMLButtonElement>;
   className?: string;
 }) {
-  const t = useT();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [ab, setAb] = useState<ABState>(INITIAL_AB_STATE);
   const [mediaDuration, setMediaDuration] = useState<
@@ -168,15 +166,15 @@ export function ABCompare({
   return (
     <div className={cn("grid gap-2", className)}>
       <PillTabs
-        ariaLabel={t("shell.navigation.compare")}
+        ariaLabel="Compare"
         value={ab.side}
         onValueChange={(side) => choose(side as ABSide)}
         fit={true}
         compact={true}
         className="[&>button]:px-3"
         tabs={[
-          { value: "original", label: t("audio.original") },
-          { value: "edited", label: t("audio.edited") },
+          { value: "original", label: "Original" },
+          { value: "edited", label: "Edited" },
         ]}
       />
       <div className="flex items-center gap-2">
@@ -186,7 +184,7 @@ export function ABCompare({
           variant="muted"
           size="icon"
           className="size-[calc(32px*var(--ui-space-scale,1))] shrink-0"
-          title={ab.playing ? t("browser.video.pause") : t("browser.video.play")}
+          title={ab.playing ? "Pause" : "Play"}
           aria-label={
             ab.playing ? `Pause ${current.label}` : `Play ${current.label}`
           }

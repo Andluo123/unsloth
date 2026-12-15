@@ -3,6 +3,7 @@
 
 // Condensed row actions so pin, update and delete do not grow into an icon strip.
 
+import "@/i18n/en/surfaces";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { revealCachedModel } from "@/features/chat";
-import { translate, useT } from "@/i18n";
 import {
   DeleteConfirmDialog,
   DeleteImpactSummary,
@@ -21,6 +21,7 @@ import {
   useDeleteImpact,
 } from "@/features/hub";
 import { useRevealLabel } from "@/features/library";
+import { useT } from "@/i18n";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import { RefreshGlyph } from "@/lib/refresh-icon";
@@ -163,12 +164,12 @@ export function ModelRowMenu({
       setDeleteOpen(false);
     } catch (err) {
       toast.error(
-        err instanceof Error ? err.message : translate("hub.failedToDeleteModel"),
+        err instanceof Error ? err.message : t("composerModelPicker.rowMenu.deleteFailed"),
       );
     } finally {
       setDeleting(false);
     }
-  }, [onDeleteConfirm, onDeleted, deleteSuccessMessage]);
+  }, [onDeleteConfirm, onDeleted, deleteSuccessMessage, t]);
 
   const onUpdateConfirm = update?.onConfirm;
   const handleUpdateConfirm = useCallback(() => {
@@ -177,11 +178,11 @@ export function ModelRowMenu({
       .then(onUpdateConfirm)
       .catch((err) => {
         toast.error(
-          err instanceof Error ? err.message : translate("assistantUi.failedToStartUpdate"),
+          err instanceof Error ? err.message : t("composerModelPicker.rowMenu.updateFailed"),
         );
       });
     setUpdateOpen(false);
-  }, [onUpdateConfirm]);
+  }, [onUpdateConfirm, t]);
 
   const cachePathRepoId = cachePath?.repoId;
   const cachePathVariant = cachePath?.variant;
@@ -194,31 +195,31 @@ export function ModelRowMenu({
         : null;
     reveal?.catch((err) => {
       toast.error(
-        err instanceof Error ? err.message : translate("hub.failedToOpenFileManager"),
+        err instanceof Error ? err.message : t("composerModelPicker.rowMenu.revealFailed"),
       );
     });
-  }, [onReveal, cachePathRepoId, cachePathVariant, cachePathPath]);
+  }, [onReveal, cachePathRepoId, cachePathVariant, cachePathPath, t]);
 
   const hasSavedRunSettings = useHasRememberedRunSettings(runSettings ?? null);
   const handleResetRunSettings = useCallback(() => {
     if (!runSettings) return;
     const undo = forgetRunSettings(runSettings);
     if (!undo) {
-      toast.error(translate("toasts.modelPicker.resetRunSettingsFailed"));
+      toast.error(t("composerModelPicker.rowMenu.resetFailed"));
       return;
     }
-    toast.success(translate("modelPicker.runSettingsResetFor2", { v0: runSettings.displayName }), {
-      description: translate("modelPicker.takesEffectTheNextTimeIt"),
+    toast.success(t("composerModelPicker.rowMenu.resetDone", { name: runSettings.displayName }), {
+      description: t("composerModelPicker.rowMenu.resetDoneHint"),
       // Longer than a status toast: this one carries the only way back.
       duration: 10000,
       action: {
-        label: translate("browser.bookmarks.undo"),
+        label: t("composerModelPicker.rowMenu.undo"),
         onClick: () => {
-          if (!undo()) toast.error(translate("toasts.modelPicker.restoreRunSettingsFailed"));
+          if (!undo()) toast.error(t("composerModelPicker.rowMenu.restoreFailed"));
         },
       },
     });
-  }, [runSettings]);
+  }, [runSettings, t]);
 
   const canReveal = Boolean(revealLabel && (cachePath || onReveal));
   if (
@@ -309,7 +310,7 @@ export function ModelRowMenu({
                 strokeWidth={1.75}
                 className="size-icon"
               />
-              <span>{t("model-picker.resetRunSettings")}</span>
+              <span>{t("composerModelPicker.rowMenu.resetRunSettings")}</span>
             </DropdownMenuItem>
           )}
           {canReveal && (
@@ -336,7 +337,7 @@ export function ModelRowMenu({
               }}
             >
               <RefreshGlyph className="size-icon" />
-              <span>{t("settings.about.engines.update")}</span>
+              <span>{t("composerModelPicker.rowMenu.update")}</span>
             </DropdownMenuItem>
           )}
           {(del || destructiveItems.length > 0) &&

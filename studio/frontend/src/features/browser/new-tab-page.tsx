@@ -2,8 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { displayDay, useTimeFormat, useTimeZone, withTimeFormat } from "@/lib/time-format";
-import { ChevronDownStandardIcon, ChevronUpStandardIcon } from "@/lib/chevron-icons";
-import { translate, useLocale, useT } from "@/i18n";
+import { ChevronDownStandardIcon, ChevronRightStandardIcon, ChevronUpStandardIcon } from "@/lib/chevron-icons";
+import { useLocale, useT } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { TrashIcon } from "@/lib/hugeicons-derived";
 import {
@@ -11,12 +11,14 @@ import {
   Clock01Icon,
   StarIcon,
   Download01Icon,
+  ThreeDViewIcon,
   ViewOffSlashIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { CursorInWindowIcon } from "@/lib/browser-use-icon";
+import { useShortcutLabel } from "@/features/settings/hooks/use-shortcut";
 import { hostOf } from "./address";
 import { useBrowserAgentStore } from "./agent/agent-store";
 import { useBrowserAgentDisabled } from "./agent/composer-toggle";
@@ -33,7 +35,7 @@ type Site = { title: string; url: string; icon?: string };
 const UNSLOTH_SITES: Site[] = [
   { title: "Unsloth", url: "https://unsloth.ai", icon: "/sticker.png" },
   {
-    title: translate("browser.unslothDocs"),
+    title: "Unsloth Docs",
     url: "https://unsloth.ai/docs",
     icon: "/sticker.png",
   },
@@ -41,18 +43,18 @@ const UNSLOTH_SITES: Site[] = [
 
 const OTHER_SITES: Site[] = [
   {
-    title: translate("browser.unslothOnGithub"),
+    title: "Unsloth on GitHub",
     url: "https://github.com/unslothai/unsloth",
     icon: "https://github.com/fluidicon.png",
   },
-  { title: translate("picker.huggingFace"), url: "https://huggingface.co/unsloth" },
+  { title: "Hugging Face", url: "https://huggingface.co/unsloth" },
 ];
 
 const KNOWN_SITES = [...UNSLOTH_SITES, ...OTHER_SITES];
 
 // The proxied view keeps the docs; the unsloth.ai home page stays blocked.
 const PROXIED_SITES: Site[] = [
-  { title: translate("browser.unslothDocs"), url: "https://unsloth.ai/docs", icon: "/sticker.png" },
+  { title: "Unsloth Docs", url: "https://unsloth.ai/docs", icon: "/sticker.png" },
   ...OTHER_SITES,
 ];
 
@@ -242,6 +244,30 @@ function BrowserUseToggle() {
   );
 }
 
+function EditorPreviewCard() {
+  const t = useT();
+  const shortcut = useShortcutLabel("toggleEditorPreview");
+  return (
+    <button
+      type="button"
+      onClick={() => useBrowserStore.getState().openInternal("editor")}
+      className="flex min-w-0 cursor-pointer items-center gap-3 rounded-lg bg-[color-mix(in_oklab,var(--foreground)_calc(4%*var(--contrast-wash-gain,1)),transparent)] px-5 py-3 text-start transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(7%*var(--contrast-wash-gain,1)),transparent)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+    >
+      <HugeiconsIcon icon={ThreeDViewIcon} strokeWidth={1.75} className="me-1 size-6 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-ui-15 text-foreground">{t("browser.editorPreview")}</span>
+        <span className="block text-ui-13 text-muted-foreground">{t("browser.editorPreviewDescription")}</span>
+      </span>
+      {shortcut ? <span className="shrink-0 text-ui-12 text-muted-foreground">{shortcut}</span> : null}
+      <HugeiconsIcon
+        icon={ChevronRightStandardIcon}
+        strokeWidth={2}
+        className="size-4 shrink-0 text-muted-foreground rtl:-scale-x-100"
+      />
+    </button>
+  );
+}
+
 function PageButton({
   label,
   icon,
@@ -421,7 +447,10 @@ export function NewTabPage({ tabId }: { tabId: string }) {
           </div>
         </section>
         {visited ? recentsSection : suggestedSection}
-        <BrowserUseToggle />
+        <div className="flex flex-col gap-3">
+          <BrowserUseToggle />
+          <EditorPreviewCard />
+        </div>
         {visited ? suggestedSection : null}
       </div>
     </div>

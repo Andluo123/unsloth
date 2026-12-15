@@ -13,10 +13,10 @@ import {
   markLiteralThinkTags,
   unmarkLiteralThinkTags,
 } from "./parse-assistant-content.ts";
+import type { TranslationKey } from "@/i18n";
 import type { ProviderCompactionContentPart } from "../types/api";
 import { type PriorPassTiming, readPriorPassTiming } from "./continued-timing.ts";
 import { providerCompactionPart } from "./provider-compaction.ts";
-import { translate } from "@/i18n";
 
 /** Resuming a response that stopped early (`length`, `cancelled`, `interrupted`): the conversation is re-sent
  *  with the partial as the final assistant turn plus `continue_final_message`, so the prompt ends mid-sentence
@@ -131,27 +131,41 @@ export function restoredAssistantStatus(
 }
 
 const INCOMPLETE_LABELS: Record<IncompleteReason, string> = {
-  length: translate("chat.responseHitTheMaxTokensLimit"),
-  cancelled: translate("chat.responseStopped"),
-  interrupted: translate("chat.responseInterrupted"),
-  context_window: translate("chat.responseFilledTheModelSContext"),
-  empty: translate("chat.theModelReturnedAnEmptyResponse"),
-  quote_cut: translate("chat.thisTextResponseMayHaveEndedEarly"),
+  length: "Response hit the Max Tokens limit",
+  cancelled: "Response stopped",
+  interrupted: "Response interrupted",
+  context_window: "Response filled the model's context window",
+  empty: "The model returned an empty response",
+  quote_cut: "This response may have ended early",
 };
 
 export function incompleteLabel(reason: IncompleteReason): string {
   return INCOMPLETE_LABELS[reason];
 }
 
-const INCOMPLETE_REMEDIES: Partial<Record<IncompleteReason, string>> = {
-  context_window: translate("chat.startANewChatOrShorten"),
-  empty: translate("chat.tryTextAgainOrPickADifferent"),
-  quote_cut:
-    "The model may have emitted a special token while quoting it. Write special tokens with a space inside, like < |im_end|> or < end_of_turn>, ask the model to do the same, and try again",
+const INCOMPLETE_NOTICE_KEYS: Record<IncompleteReason, TranslationKey> = {
+  length: "chatExtras.continuation.notice.length",
+  cancelled: "chatExtras.continuation.notice.cancelled",
+  interrupted: "chatExtras.continuation.notice.interrupted",
+  context_window: "chatExtras.continuation.notice.contextWindow",
+  empty: "chatExtras.continuation.notice.empty",
+  quote_cut: "chatExtras.continuation.notice.quoteCut",
 };
 
-export function incompleteRemedy(reason: IncompleteReason): string | null {
-  return INCOMPLETE_REMEDIES[reason] ?? null;
+export function incompleteNoticeKey(reason: IncompleteReason): TranslationKey {
+  return INCOMPLETE_NOTICE_KEYS[reason];
+}
+
+const INCOMPLETE_REMEDY_KEYS: Partial<Record<IncompleteReason, TranslationKey>> = {
+  context_window: "chatExtras.continuation.remedy.contextWindow",
+  empty: "chatExtras.continuation.remedy.empty",
+  quote_cut: "chatExtras.continuation.remedy.quoteCut",
+};
+
+export function incompleteRemedyKey(
+  reason: IncompleteReason,
+): TranslationKey | null {
+  return INCOMPLETE_REMEDY_KEYS[reason] ?? null;
 }
 
 /** Providers ignoring assistant prefill can restate the last words; trim that leading overlap. */
@@ -348,8 +362,7 @@ export function rejectsAssistantPrefill(
   return providerType != null && PREFILL_REJECTING_PROVIDERS.has(providerType);
 }
 
-/** Mirrors `_CONTINUATION_FLAG_PROVIDERS` in external_provider.py; these resume token-exactly. */
-const EXACT_RESUME_PROVIDERS = new Set(["vllm", "llama_cpp"]);
+const EXACT_RESUME_PROVIDERS = new Set(["vllm", "llama_cpp", "unsloth_studio"]);
 
 export function resumesExactly(providerType: string | undefined): boolean {
   return providerType != null && EXACT_RESUME_PROVIDERS.has(providerType);
@@ -367,7 +380,7 @@ export function modeAllowsContinuation({
 }
 
 export const CONTINUE_INSTRUCTION =
-  translate("chat.continueTextYourPreviousResponseFromExactly") +
+  "Continue your previous response from exactly where it stopped. " +
   "Do not repeat any text you already wrote and do not restate the answer.";
 
 export const CONTINUATION_RUN_CONFIG_KEY = "unslothContinuation";

@@ -2,20 +2,54 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { type ChatSearch, useChatRuntimeStore } from "@/features/chat";
+import { usePlatformStore } from "@/config/env";
 import { toast } from "@/lib/toast";
 import { modelConfigDraftKey } from "../model-config/model-config-draft";
 import {
   clearModelConfigHandoff,
   requestModelConfigHandoff,
 } from "../model-config/model-config-handoff";
+import { isServedByMlx } from "../model-config/per-model-config";
 import {
   RunConfigResolutionError,
   resolveCachedRunConfigTarget,
 } from "./cached-target";
 import { type RunConfigRequest, runConfigInbox } from "./inbox";
 import { cancelEditedRunConfigImport } from "./receive-link";
-import { resolveRunConfigTarget } from "./target";
-import { translate } from "@/i18n";
+import {
+  MLX_MACHINE_ERROR,
+  resolveRunConfigTarget,
+  runConfigFormatError,
+} from "./target";
+
+type PlatformVerdict = Pick<
+  ReturnType<typeof usePlatformStore.getState>,
+  | "deviceType"
+  | "chatOnlyReason"
+  | "mlxInference"
+  | "fetched"
+  | "verdictStale"
+  | "detectionDeferred"
+  | "deviceTypeReported"
+>;
+
+/** null until known. Only a Mac serves MLX, so a reported non-Mac platform answers before detection. */
+export function platformServesMlx(platform: PlatformVerdict): boolean | null {
+  if (platform.verdictStale) {
+    return null;
+  }
+  if (platform.fetched && !platform.detectionDeferred) {
+    return isServedByMlx(
+      false,
+      platform.deviceType,
+      platform.chatOnlyReason,
+      platform.mlxInference,
+    );
+  }
+  return platform.deviceTypeReported && platform.deviceType !== "mac"
+    ? false
+    : null;
+}
 
 export type RunConfigNavigation = {
   id: string;
@@ -33,7 +67,7 @@ type LinkContext = {
 const newChatId = (pending: RunConfigRequest) =>
   pending.newChatId === undefined ? pending.id : pending.newChatId;
 
-function isOpenable(
+function isLive(
   context: LinkContext,
 ): context is LinkContext & { pending: RunConfigRequest } {
   const { pending } = context;
@@ -42,8 +76,20 @@ function isOpenable(
       !pending.draftKey &&
       context.canOpen &&
       context.settingsHydrated &&
-      runConfigInbox.getSnapshot() === pending &&
-      (pending.selectedModel ?? pending.value.model ?? context.currentModel),
+      runConfigInbox.getSnapshot() === pending,
+  );
+}
+
+function isOpenable(
+  context: LinkContext,
+): context is LinkContext & { pending: RunConfigRequest } {
+  return (
+    isLive(context) &&
+    Boolean(
+      context.pending.selectedModel ??
+        context.pending.value.model ??
+        context.currentModel,
+    )
   );
 }
 
@@ -118,8 +164,18 @@ export function openRunConfigTarget(
     routeReady: boolean;
     hfToken?: string;
     inventoryVersion: number;
+    mlxRefused?: boolean;
   },
 ): (() => void) | undefined {
+  if (
+    context.mlxRefused &&
+    context.pending &&
+    runConfigInbox.getSnapshot() === context.pending
+  ) {
+    runConfigInbox.clear(context.pending.id);
+    toast.error(MLX_MACHINE_ERROR);
+    return;
+  }
   if (!isOpenable(context)) {
     return;
   }
@@ -160,11 +216,15 @@ export function openRunConfigTarget(
   if (!target) {
     return;
   }
-  if (!target.meta.isGguf) {
+  const formatError = runConfigFormatError(
+    pending.value,
+    target,
+    runtime,
+    platformServesMlx(usePlatformStore.getState()) !== false,
+  );
+  if (formatError) {
     runConfigInbox.clear(pending.id);
-    toast.error(
-      translate("toasts.sharing.ggufModelOnly"),
-    );
+    toast.error(formatError);
     return;
   }
   const controller = new AbortController();
@@ -204,7 +264,7 @@ export function openRunConfigTarget(
       toast.error(
         error instanceof RunConfigResolutionError
           ? error.message
-          : translate("modelPicker.couldNotResolveTheSharedModel"),
+          : "Could not resolve the shared model. Reopen the link to try again.",
       );
     })
     .finally(() => toast.dismiss(loadingToast));

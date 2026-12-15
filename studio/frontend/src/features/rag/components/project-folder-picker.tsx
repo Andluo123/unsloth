@@ -2,12 +2,12 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { translate, useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
 import {
   pickNativeDocumentFolder,
   useNativePathLeasesSupported,
 } from "@/features/native-intents";
+import { useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,6 @@ import {
   useState,
 } from "react";
 import { FOLDER_CARD_CLASS, FOLDER_ROW_CLASS } from "./linked-folders-manager";
-import { sourceFolderDescription, sourceFolderUnavailableMessage } from "./source-folder-copy";
 import { EXPIRY_GRACE_MS } from "./staged-source";
 import {
   isFolderExpired,
@@ -66,15 +65,17 @@ export function ProjectFolderPicker({
         onChange((current) => current.filter((f) => !expired.includes(f)));
         toast.info(
           expired.length === 1
-            ? translate("rag.aPickedFolderExpired")
-            : `${expired.length} picked folders expired`,
-          { description: translate("rag.addThemAgainToLinkThem") },
+            ? t("projectDialog.sourceFolders.expiredOne")
+            : t("projectDialog.sourceFolders.expiredOther", {
+                count: expired.length,
+              }),
+          { description: t("projectDialog.sourceFolders.expiredDescription") },
         );
       },
       Math.max(0, soonest - EXPIRY_GRACE_MS - Date.now()),
     );
     return () => clearTimeout(timer);
-  }, [folders, onChange]);
+  }, [folders, onChange, t]);
 
   async function add() {
     if (!supported || picking || disabled) return;
@@ -85,7 +86,7 @@ export function ProjectFolderPicker({
       if (!selected || !mounted.current) return;
       onChange((current) => [...current, stageFolder(selected)]);
     } catch (error) {
-      toast.error(translate("toasts.rag.couldNotAddFolder"), {
+      toast.error(t("projectDialog.sourceFolders.addFailed"), {
         description: error instanceof Error ? error.message : String(error),
       });
     } finally {
@@ -96,9 +97,15 @@ export function ProjectFolderPicker({
     }
   }
 
+  const unavailable = isTauri
+    ? t("projectDialog.sourceFolders.unavailableDesktop")
+    : t("projectDialog.sourceFolders.unavailableWeb");
+
   return (
     <div className="min-w-0 space-y-2.5">
-      <p className="text-ui-15 font-medium text-foreground">{t("rag.sourceFolders")}</p>
+      <p className="text-ui-15 font-medium text-foreground">
+        {t("projectDialog.sourceFolders.title")}
+      </p>
       <div className={FOLDER_CARD_CLASS}>
         {folders.map((folder) => (
           <div key={folder.token} className={FOLDER_ROW_CLASS}>
@@ -119,7 +126,9 @@ export function ProjectFolderPicker({
               variant="ghost"
               className="shrink-0 rounded-full"
               disabled={disabled}
-              aria-label={`Remove ${folder.displayName}`}
+              aria-label={t("projectDialog.removeItem", {
+                name: folder.displayName,
+              })}
               onClick={() =>
                 onChange((current) =>
                   current.filter((f) => f.token !== folder.token),
@@ -134,11 +143,11 @@ export function ProjectFolderPicker({
           type="button"
           disabled={!supported || picking || disabled}
           onClick={() => void add()}
-          aria-label={t("rag.addFolder")}
+          aria-label={t("projectDialog.sourceFolders.add")}
           title={
             supported
-              ? t("rag.chooseALocalFolder")
-              : sourceFolderUnavailableMessage(isTauri)
+              ? t("projectDialog.sourceFolders.chooseLocal")
+              : unavailable
           }
           className={cn(
             FOLDER_ROW_CLASS,
@@ -154,13 +163,13 @@ export function ProjectFolderPicker({
               className="size-4 shrink-0 text-muted-foreground"
             />
           )}
-          <span>{t("rag.addFolder")}</span>
+          <span>{t("projectDialog.sourceFolders.add")}</span>
         </button>
       </div>
       <p className="px-1 text-ui-11 text-muted-foreground">
         {supported
-          ? sourceFolderDescription()
-          : sourceFolderUnavailableMessage(isTauri)}
+          ? t("projectDialog.sourceFolders.description")
+          : unavailable}
       </p>
     </div>
   );

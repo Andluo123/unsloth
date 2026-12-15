@@ -2,8 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
+import { useT } from "@/i18n";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { NpuCatalog } from "./use-npu-catalog";
@@ -19,7 +19,7 @@ export function NpuSetupNotice({ catalog }: { catalog: NpuCatalog }) {
       className="flex flex-col gap-2 px-2.5 pb-2 text-xs"
     >
       {setUp ? (
-        <p className="text-muted-foreground">{t("npu.theseModelsRunOnTheAmd")}</p>
+        <p className="text-muted-foreground">{t("composerModelPicker.npu.setup.ready")}</p>
       ) : (
         <NpuEnableCard catalog={catalog} />
       )}
@@ -37,7 +37,9 @@ export function NpuSetupNotice({ catalog }: { catalog: NpuCatalog }) {
                 target="_blank"
                 rel="noreferrer"
                 className="underline underline-offset-2"
-              >{t("npu.npuDriverSetup")}</a>
+              >
+                {t("composerModelPicker.npu.setup.driverSetup")}
+              </a>
             ) : null}
           </div>
         </div>
@@ -59,19 +61,19 @@ function NpuEnableCard({ catalog }: { catalog: NpuCatalog }) {
   const { status, enabling, enable } = catalog;
   const action =
     status.state === "failed"
-      ? t("browser.error.retry")
+      ? t("composerModelPicker.hubFailure.tryAgain")
       : status.runtime_installed
-        ? t("npu.startNpuRuntime")
-        : t("npu.enableNpu");
+        ? t("composerModelPicker.npu.setup.startRuntime")
+        : t("composerModelPicker.npu.setup.enable");
   return (
     <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-3">
-      <p className="font-medium text-foreground">{t("npu.thisPcHasAnAmdRyzen")}</p>
-      <p className="text-muted-foreground">{t("npu.theNpuRunsItsOwnBuilds")}</p>
+      <p className="font-medium text-foreground">{t("composerModelPicker.npu.setup.title")}</p>
+      <p className="text-muted-foreground">{t("composerModelPicker.npu.setup.body")}</p>
       <div className="flex items-center justify-between gap-3">
         <span className="text-muted-foreground">
           {status.runtime_installed
-            ? t("npu.finishesSetupAndChecksTheNpu")
-            : t("npu.oneTimeSetupDownloadsAbout40")}
+            ? t("composerModelPicker.npu.setup.finishHint")
+            : t("composerModelPicker.npu.setup.oneTimeHint")}
         </span>
         <Button size="sm" onClick={() => void enable()} disabled={enabling}>
           {enabling ? <Spinner className="size-3.5" /> : null}

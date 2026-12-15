@@ -5,21 +5,23 @@ import { isValidRepoId as isShareableModelId } from "@/features/deep-links";
 import type { PerModelConfig } from "../model-config/per-model-config";
 import {
   SHARED_CONFIG_FIELDS,
-  SHARED_CONFIG_KEYS,
   type SharedConfigKey,
   isSharedConfigKey,
+  sharedConfigKeys,
+  validSharedField,
 } from "./fields";
 import {
   MAX_RUN_CONFIG_URL_LENGTH,
   isRunConfigLink,
   nativeRunAddress,
 } from "./inbox";
-import { translate } from "@/i18n";
 
 export const DESKTOP_RUN_CONFIG_URL_WARNING_LENGTH = 2_083;
 export type SharedRunConfig = {
   model?: string;
   ggufVariant?: string;
+  /** Absent for GGUF, so GGUF links read the same in older Unsloth builds. */
+  format?: "mlx";
   config: Partial<PerModelConfig>;
 };
 export type RunConfigLinkResult =
@@ -50,28 +52,28 @@ function validVariant(value: string): boolean {
 
 function fieldError(key: SharedConfigKey): Error {
   const field = SHARED_CONFIG_FIELDS[key];
-  return new Error(field.error ?? translate("modelPicker.theSettingIsInvalid2", { v0: field.label }));
+  return new Error(field.error ?? `The setting “${field.label}” is invalid.`);
 }
 
 function linkQuery(raw: string, url: URL, native: boolean): string {
   if (invalidUrlCharacters(raw)) {
-    throw new Error(translate("modelPicker.thisTextLinkContainsInvalidUrlCharacters"));
+    throw new Error("This link contains invalid URL characters.");
   }
   if (
     url.username ||
     url.password ||
     (native && (url.port || url.hash || !nativeRunAddress.test(raw)))
   ) {
-    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasAn"));
+    throw new Error("This run configuration link has an invalid address.");
   }
   const query = native ? url.search.slice(1) : url.hash.slice(5);
   if (malformedEscape.test(query)) {
-    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasInvalid"));
+    throw new Error("This run configuration link has invalid URL encoding.");
   }
   try {
     decodeURIComponent(query);
   } catch {
-    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkHasInvalid2"));
+    throw new Error("This run configuration link has invalid text encoding.");
   }
   return query;
 }
@@ -80,23 +82,35 @@ function readParameter(
   result: SharedRunConfig,
   key: string,
   value: string,
+  mlx: boolean,
 ): void {
   if (key === "v") {
     if (value !== "1") {
       throw new Error(
-        translate("modelPicker.thisTextRunConfigurationLinkUsesAn"),
+        "This run configuration link uses an unsupported version.",
       );
     }
   } else if (key === "model") {
     if (!isShareableModelId(value)) {
-      throw new Error(translate("modelPicker.useAHuggingFaceModelId"));
+      throw new Error("Use a Hugging Face model ID such as owner/model.");
     }
     result.model = value;
   } else if (key === "ggufVariant") {
     if (!validVariant(value)) {
-      throw new Error(translate("modelPicker.theGgufVariantIsInvalid"));
+      throw new Error(
+        mlx
+          ? "The MLX precision folder is invalid."
+          : "The GGUF variant is invalid.",
+      );
     }
     result.ggufVariant = value;
+  } else if (key === "format") {
+    if (value !== "mlx") {
+      throw new Error(
+        "This run configuration link names an unsupported model format.",
+      );
+    }
+    result.format = value;
   } else if (isSharedConfigKey(key)) {
     const { valid } = SHARED_CONFIG_FIELDS[key];
     let decoded: unknown = value;
@@ -111,7 +125,7 @@ function readParameter(
     Object.assign(result.config, { [key]: decoded });
   } else {
     throw new Error(
-      translate("modelPicker.thisTextRunConfigurationLinkContainsAn"),
+      "This run configuration link contains an unsupported setting.",
     );
   }
 }
@@ -119,17 +133,38 @@ function readParameter(
 function parseParameters(query: string): SharedRunConfig {
   const seen = new Set<string>();
   const result: SharedRunConfig = { config: {} };
-  for (const [key, value] of new URLSearchParams(query)) {
+  const params = new URLSearchParams(query);
+  const mlx = params.get("format") === "mlx";
+  for (const [key, value] of params) {
     if (seen.has(key)) {
       throw new Error(
-        translate("modelPicker.thisTextRunConfigurationLinkContainsA"),
+        "This run configuration link contains a repeated setting.",
       );
     }
     seen.add(key);
-    readParameter(result, key, value);
+    readParameter(result, key, value, mlx);
   }
   if (!seen.has("v")) {
-    throw new Error(translate("modelPicker.thisTextRunConfigurationLinkIsMissing"));
+    throw new Error("This run configuration link is missing its version.");
+  }
+  const format = result.format ?? "gguf";
+  const allowed = sharedConfigKeys(format);
+  if (
+    Object.keys(result.config).some(
+      (key) => !allowed.includes(key as SharedConfigKey),
+    )
+  ) {
+    throw new Error(
+      "This run configuration link contains an unsupported setting.",
+    );
+  }
+  for (const key of allowed) {
+    if (
+      Object.hasOwn(result.config, key) &&
+      !validSharedField(format, key, result.config[key])
+    ) {
+      throw fieldError(key);
+    }
   }
   return result;
 }
@@ -155,7 +190,7 @@ export function parseRunConfigLink(raw: string): RunConfigLinkResult {
   if (raw.length > MAX_RUN_CONFIG_URL_LENGTH) {
     return {
       kind: "invalid",
-      error: translate("modelPicker.thisTextRunConfigurationLinkIsToo"),
+      error: "This run configuration link is too long.",
     };
   }
   const url = new URL(raw);
@@ -168,7 +203,7 @@ export function parseRunConfigLink(raw: string): RunConfigLinkResult {
       error:
         error instanceof Error
           ? error.message
-          : translate("modelPicker.invalidRunConfigurationLink"),
+          : "Invalid run configuration link.",
     };
   }
 }
@@ -181,7 +216,10 @@ function encodeParameters(value: SharedRunConfig): URLSearchParams {
   if (value.ggufVariant !== undefined) {
     params.set("ggufVariant", value.ggufVariant);
   }
-  for (const key of SHARED_CONFIG_KEYS) {
+  if (value.format !== undefined) {
+    params.set("format", value.format);
+  }
+  for (const key of sharedConfigKeys(value.format ?? "gguf")) {
     const field = value.config[key];
     if (field !== undefined) {
       if (!SHARED_CONFIG_FIELDS[key].valid(field)) {
@@ -203,7 +241,7 @@ function browserLink(params: URLSearchParams, address: string): string {
     url.username ||
     url.password
   ) {
-    throw new Error(translate("modelPicker.useAnHttpOrHttpsUnsloth"));
+    throw new Error("Use an HTTP or HTTPS Unsloth Web address.");
   }
   url.pathname = "/chat";
   // Force document navigation: link intake ignores same-document hash changes.

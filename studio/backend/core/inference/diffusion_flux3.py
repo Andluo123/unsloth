@@ -916,14 +916,20 @@ class _Flux3KleinPipelineMixin:
             transformer = getattr(self, "transformer", None)
             if not self.is_distilled:
                 cond_blocks.begin_render(transformer, guided = lambda: _guider_runs_both(mp))
+            else:
+                cond_blocks.seed_klein_prefetch(transformer, kwargs.get("image") is not None)
             token = _ROW_TEXT.set(rows) if rows is not None else None
             try:
                 _reset_guider_step(mp)
-                with self._step_hooks(
-                    mp,
-                    callback_on_step_end,
-                    num_inference_steps = int(num_inference_steps),
-                    first_call = first,
+                from .diffusion_multigpu import flux3_split_room
+                with (
+                    flux3_split_room(self, int(num_inference_steps), kwargs),
+                    self._step_hooks(
+                        mp,
+                        callback_on_step_end,
+                        num_inference_steps = int(num_inference_steps),
+                        first_call = first,
+                    ),
                 ):
                     return mp(**kwargs, output = "images")
             finally:
@@ -1494,6 +1500,11 @@ def load_flux3_pipeline(
         raise RuntimeError("FLUX.3 needs a diffusers build with the FLUX.3 modular blocks.")
     import diffusers
     from transformers import AutoProcessor, Qwen3VLForConditionalGeneration
+
+    # A Hub 429 / offline answer in transformers' Mistral regex probe must not fail a cached tokenizer load.
+    from .tokenizer_hub_probe import install as _guard_tokenizer_hub_probe
+
+    _guard_tokenizer_hub_probe()
 
     token = hf_token or None
     common: dict[str, Any] = {"local_files_only": local_files_only, "cache_dir": _live_cache_dir()}

@@ -60,6 +60,12 @@ function describeOverride(
       translate("apiMonitor.gpuMemory2", { v0: String(Math.round(override.engine_gpu_memory_utilization * 100)) }),
     );
   }
+  if (override.engine_mtp && override.engine_mtp !== "auto") {
+    parts.push(`MTP ${override.engine_mtp}`);
+  }
+  if (override.engine_parallel_requests != null) {
+    parts.push(`${plural(override.engine_parallel_requests, "parallel request")}`);
+  }
   if (override.load_in_4bit === false && (override.engine ?? "auto") === "auto") {
     parts.push("16-bit");
   }

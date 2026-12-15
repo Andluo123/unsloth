@@ -1,8 +1,12 @@
-
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 // Plain module so the node suite can import it.
+
+import "../../../i18n/en/surfaces.ts";
+import type { InterpolationValues, TranslationKey } from "@/i18n";
+
+type Translate = (key: TranslationKey, values?: InterpolationValues) => string;
 
 export const formatTokenCount = (n: number): string => {
   if (n >= 999_950) return `${(n / 1_000_000).toFixed(1)}M`;
@@ -154,23 +158,26 @@ export function compactMarkPercent(
 }
 
 // An unmeasured prompt must not read as 0% of the window.
-export function deriveContextUsageBar({
-  used,
-  total,
-  cached,
-  cacheWrites,
-  promptTokens,
-  completionTokens,
-  isMlx,
-  contextEnforced,
-  contextUnboundedWhenBatched,
-  parallelSlots,
-  contextBudget,
-  estimated,
-  cloud,
-  compactAt,
-}: ContextUsageBarInput): ContextUsageBarState | null {
-  const state = deriveUsageFace({
+export function deriveContextUsageBar(
+  {
+    used,
+    total,
+    cached,
+    cacheWrites,
+    promptTokens,
+    completionTokens,
+    isMlx,
+    contextEnforced,
+    contextUnboundedWhenBatched,
+    parallelSlots,
+    contextBudget,
+    estimated,
+    cloud,
+    compactAt,
+  }: ContextUsageBarInput,
+  t: Translate,
+): ContextUsageBarState | null {
+  const state = deriveUsageFace(t, {
     used,
     total,
     cached,
@@ -193,7 +200,7 @@ export function deriveContextUsageBar({
   };
 }
 
-function deriveUsageFace({
+function deriveUsageFace(t: Translate, {
   used,
   total,
   cached,
@@ -216,10 +223,10 @@ function deriveUsageFace({
     const approxFull = `~${formatTokenCountFull(usedTokens)}`;
     if (limit === null) {
       return {
-        face: `${approx} tokens`,
+        face: t("chatExtras.contextUsage.tokensFace", { count: approx }),
         compactFace: approx,
-        label: translate("chat.estimatedContextUsageTokens2", { v0: approx }),
-        totalRowName: translate("chat.estimatedTokens"),
+        label: t("chatExtras.contextUsage.estimatedLabel", { used: approx }),
+        totalRowName: t("chatExtras.contextUsage.estimatedTokens"),
         totalRowValue: approxFull,
         percent: null,
         hasUsageDetails: false,
@@ -229,8 +236,11 @@ function deriveUsageFace({
     return {
       face: `${approx} / ${formatTokenCount(limit)}`,
       compactFace: null,
-      label: translate("chat.estimatedContextUsageOfTokens2", { v0: approx, v1: String(formatTokenCount(limit)) }),
-      totalRowName: translate("chat.estimatedTotal"),
+      label: t("chatExtras.contextUsage.estimatedOfLabel", {
+        used: approx,
+        total: formatTokenCount(limit),
+      }),
+      totalRowName: t("chatExtras.contextUsage.estimatedTotal"),
       totalRowValue: `${approxFull} / ${formatTokenCountFull(limit)}`,
       percent: Math.min((usedTokens / limit) * 100, 100),
       hasUsageDetails: false,
@@ -247,10 +257,14 @@ function deriveUsageFace({
     if (usedTokens === null) return null;
     if (usedTokens <= 0 && !hasUsageDetails) return null;
     return {
-      face: `${formatTokenCount(usedTokens)} tokens`,
+      face: t("chatExtras.contextUsage.tokensFace", {
+        count: formatTokenCount(usedTokens),
+      }),
       compactFace: formatTokenCount(usedTokens),
-      label: translate("chat.tokenUsageTokens2", { v0: String(formatTokenCount(usedTokens)) }),
-      totalRowName: translate("settings.profile.stats.totalTokens"),
+      label: t("chatExtras.contextUsage.tokenUsageLabel", {
+        used: formatTokenCount(usedTokens),
+      }),
+      totalRowName: t("chatExtras.contextUsage.totalTokens"),
       totalRowValue: formatTokenCountFull(usedTokens),
       percent: null,
       hasUsageDetails,
@@ -262,8 +276,10 @@ function deriveUsageFace({
     return {
       face: `— / ${formatTokenCount(limit)}`,
       compactFace: null,
-      label: translate("chat.contextWindowTokensUsageNotCounted2", { v0: String(formatTokenCount(limit)) }),
-      totalRowName: translate("model-picker.contextWindow"),
+      label: t("chatExtras.contextUsage.windowLabel", {
+        total: formatTokenCount(limit),
+      }),
+      totalRowName: t("chatExtras.contextUsage.contextWindow"),
       totalRowValue: formatTokenCountFull(limit),
       percent: null,
       hasUsageDetails,
@@ -275,8 +291,11 @@ function deriveUsageFace({
   return {
     face: `${formatTokenCount(usedTokens)} / ${formatTokenCount(limit)}`,
     compactFace: null,
-    label: translate("chat.contextUsageOfTokens2", { v0: String(formatTokenCount(usedTokens)), v1: String(formatTokenCount(limit)) }),
-    totalRowName: translate("generationStats.timing.total"),
+    label: t("chatExtras.contextUsage.usageLabel", {
+      used: formatTokenCount(usedTokens),
+      total: formatTokenCount(limit),
+    }),
+    totalRowName: t("chatExtras.contextUsage.total"),
     totalRowValue: `${formatTokenCountFull(usedTokens)} / ${formatTokenCountFull(limit)}`,
     percent,
     hasUsageDetails,

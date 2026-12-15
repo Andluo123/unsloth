@@ -2,7 +2,6 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { translate, useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -19,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useT } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
@@ -27,13 +27,15 @@ import type { ModelPickTarget } from "../components/model-selector/types";
 import {
   DEFAULT_PER_MODEL_CONFIG,
   type PerModelConfig,
+  savedContextPin,
 } from "../model-config/per-model-config";
 import { sharedExtraArgsError } from "./extra-args";
 import {
   SHARED_CONFIG_FIELDS,
-  SHARED_CONFIG_KEYS,
   type SharedConfigKey,
   formatSharedConfigValue,
+  sharedConfigKeys,
+  validSharedField,
 } from "./fields";
 import {
   DESKTOP_RUN_CONFIG_URL_WARNING_LENGTH,
@@ -66,7 +68,7 @@ function linkPreview(value: SharedRunConfig, destination: string) {
     return {
       link: "",
       error:
-        cause instanceof Error ? cause.message : translate("modelPicker.couldNotCreateThisLink"),
+        cause instanceof Error ? cause.message : "Could not create this link.",
     };
   }
 }
@@ -82,36 +84,40 @@ export function ShareRunConfigDialog({
 }) {
   const t = useT();
   const id = useId();
+  const format = target.isGguf ? "gguf" : "mlx";
   const config = useMemo(
     () => ({
       ...sourceConfig,
       llamaExtraArgs: sourceConfig.llamaExtraArgs ?? null,
+      ...(format === "mlx" && {
+        customContextLength: savedContextPin(sourceConfig),
+      }),
     }),
-    [sourceConfig],
+    [sourceConfig, format],
   );
   const model = target.configId ?? target.id;
   const shareableModel = isShareableModelId(model);
   const fields = useMemo(
     () =>
-      SHARED_CONFIG_KEYS.filter((key) => config[key] !== undefined).map(
-        (key) => {
+      sharedConfigKeys(format)
+        .filter((key) => config[key] !== undefined)
+        .map((key) => {
           const error =
             key === "llamaExtraArgs" && config[key] !== null
               ? sharedExtraArgsError(config[key])
-              : SHARED_CONFIG_FIELDS[key].valid(config[key])
+              : validSharedField(format, key, config[key])
                 ? null
                 : (SHARED_CONFIG_FIELDS[key].error ??
-                  translate("modelPicker.thisTextValueCannotBeShared"));
+                  "This value cannot be shared.");
           const detail =
             error === null
-              ? formatSharedConfigValue(key, config)
+              ? formatSharedConfigValue(key, config, t)
               : key === "llamaExtraArgs"
                 ? `Excluded: ${error} Edit Extra Arguments in Run settings to share them.`
                 : error;
           return { key, valid: error === null, detail };
-        },
-      ),
-    [config],
+        }),
+    [config, format, t],
   );
   const [includeModel, setIncludeModel] = useState(shareableModel);
   const [includeVariant, setIncludeVariant] = useState(
@@ -146,6 +152,7 @@ export function ShareRunConfigDialog({
           ...(includeVariant && target.ggufVariant
             ? { ggufVariant: target.ggufVariant }
             : {}),
+          ...(format === "mlx" ? { format } : {}),
           config: Object.fromEntries(
             [...selected].map((key) => [key, config[key]]),
           ),
@@ -159,6 +166,7 @@ export function ShareRunConfigDialog({
       model,
       includeVariant,
       target.ggufVariant,
+      format,
       destination,
     ],
   );
@@ -219,20 +227,26 @@ export function ShareRunConfigDialog({
     >
       <DialogContent className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("model-picker.shareRunSettings")}</DialogTitle>
-          <DialogDescription>{t("model-picker.chooseWhatToIncludeOmittedSettings")}</DialogDescription>
+          <DialogTitle>Share run settings</DialogTitle>
+          <DialogDescription>
+            Choose what to include. Omitted settings use the recipient’s
+            existing defaults. Opening a link shows the settings before running.
+          </DialogDescription>
         </DialogHeader>
         <div className="@container flex min-h-0 flex-col border-y border-border/60">
           <div className="border-b border-border/60 py-2">
             {shareableModel ? (
-              choice("model", t("settings.voice.dictation.customModelLabel"), includeModel, setIncludeModel, model)
+              choice("model", "Model", includeModel, setIncludeModel, model)
             ) : (
-              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{t("model-picker.thisModelUsesALocalPath")}</p>
+              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">
+                This model uses a local path. The recipient can choose their own
+                model.
+              </p>
             )}
             {target.ggufVariant &&
               choice(
                 "variant",
-                t("modelPicker.ggufVariant"),
+                format === "mlx" ? "Precision folder" : "GGUF variant",
                 includeVariant,
                 setIncludeVariant,
                 target.ggufVariant,
@@ -266,8 +280,10 @@ export function ShareRunConfigDialog({
             <div className="flex min-h-9 items-center justify-between gap-4">
               {isTauri ? (
                 <>
-                  <span className="text-ui-13 font-medium">{t("model-picker.openIn")}</span>
-                  <span className="text-ui-13 text-muted-foreground">{t("modelPicker.desktop")}</span>
+                  <span className="text-ui-13 font-medium">Open in</span>
+                  <span className="text-ui-13 text-muted-foreground">
+                    Desktop
+                  </span>
                 </>
               ) : (
                 <>
@@ -275,14 +291,14 @@ export function ShareRunConfigDialog({
                     htmlFor={`${id}-destination`}
                     className="text-ui-13 font-medium"
                   >
-                    {t("model-picker.openIn")}
+                    Open in
                   </label>
                   <Select value={destination} onValueChange={setDestination}>
                     <SelectTrigger id={`${id}-destination`} className="w-32">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="desktop">{t("modelPicker.desktop")}</SelectItem>
+                      <SelectItem value="desktop">Desktop</SelectItem>
                       <SelectItem value="browser">Web</SelectItem>
                     </SelectContent>
                   </Select>
@@ -297,10 +313,10 @@ export function ShareRunConfigDialog({
               }
             >
               {destination !== "browser"
-                ? t("modelPicker.theRecipientNeedsUnslothDesktopInstalled")
+                ? "The recipient needs Unsloth Desktop installed."
                 : remoteAddress
                   ? "This link contains this Unsloth server's network address. Anyone with it and your password can sign in and control this computer. Share it only with people who should use this Unsloth server; otherwise share a Desktop link."
-                  : t("modelPicker.thisTextLinkContainsYourUnslothWeb")}
+                  : "This link contains your Unsloth Web address. Recipients need access to that address. A localhost address opens Unsloth Web on their own computer."}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -309,7 +325,7 @@ export function ShareRunConfigDialog({
                 htmlFor={`${id}-link`}
                 className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
               >
-                <span className="sr-only">{t("model-picker.shareableLink")}</span>
+                <span className="sr-only">Shareable link</span>
                 <Textarea
                   id={`${id}-link`}
                   readOnly={true}
@@ -331,17 +347,19 @@ export function ShareRunConfigDialog({
                   setCopying(true);
                   try {
                     if (await copyToClipboard(link)) {
-                      toast.success(translate("modelPicker.runSettingsLinkCopied"));
+                      toast.success("Run settings link copied");
                     } else {
                       toast.error(
-                        translate("components.couldNotCopyTheLinkSelect"),
+                        "Could not copy the link. Select and copy it from the link field.",
                       );
                     }
                   } finally {
                     setCopying(false);
                   }
                 }}
-              >{t("linkMenu.copyLink")}</Button>
+              >
+                Copy link
+              </Button>
             </div>
             {error && (
               <p role="alert" className="text-ui-12 text-destructive">
@@ -352,10 +370,14 @@ export function ShareRunConfigDialog({
               link.length > DESKTOP_RUN_CONFIG_URL_WARNING_LENGTH && (
                 <output className="block text-ui-12 text-amber-700 dark:text-amber-300">
                   Long Desktop links may not open on Windows. Include fewer
-                  settings{!isTauri && t("modelPicker.orOpenInWeb")}.
+                  settings{!isTauri && " or open in Web"}.
                 </output>
               )}
-            <p className="text-ui-12 leading-snug text-muted-foreground">{t("model-picker.anyoneWithTheLinkCanRead")}</p>
+            <p className="text-ui-12 leading-snug text-muted-foreground">
+              Anyone with the link can read the included settings. Custom text,
+              template code and file, network or tool arguments cannot be
+              shared.
+            </p>
           </div>
         </div>
       </DialogContent>

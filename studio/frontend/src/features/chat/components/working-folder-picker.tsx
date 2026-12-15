@@ -2,8 +2,8 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { translate, useT } from "@/i18n";
 import { useIsAccountOwner } from "@/features/auth";
+import { useT } from "@/i18n";
 import {
   type NativeDocumentFolderSelection,
   pickNativeDocumentFolder,
@@ -23,7 +23,6 @@ import { Alert02Icon, GitBranchIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { getProjectFolderAccess } from "../api/chat-api";
-import { MANAGED_FOLDER_LABEL } from "../utils/project-folder-state";
 
 const FolderBrowser = lazy(() =>
   import(
@@ -114,7 +113,7 @@ export function WorkingFolderPicker({
       if (mounted.current && (!choose || selected)) await onChange(selected);
     } catch (error) {
       if (mounted.current) {
-        toast.error(translate("toasts.chat.changeWorkingFolderFailed"), {
+        toast.error(t("projectDialog.workingFolder.changeFailed"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -131,9 +130,14 @@ export function WorkingFolderPicker({
   const problem = detail?.problem && !needsReselect ? detail.problem : null;
 
   return (
-    <section className="min-w-0 space-y-2" aria-label={t("chat.workingFolder")}>
-      <h3 className="text-ui-15 font-medium text-foreground">{t("chat.workingFolder")}</h3>
-      <p className="text-ui-13 text-muted-foreground">{t("chat.whereCodeAndFileToolsRun")}</p>
+    <section className="min-w-0 space-y-2" aria-label={t("projectDialog.workingFolder.title")}
+    >
+      <h3 className="text-ui-15 font-medium text-foreground">
+        {t("projectDialog.workingFolder.title")}
+      </h3>
+      <p className="text-ui-13 text-muted-foreground">
+        {t("projectDialog.workingFolder.description")}
+      </p>
       <div
         className={cn(FOLDER_CARD_CLASS, problem && "border-amber-500/60")}
         data-folder-problem={problem ? "true" : undefined}
@@ -158,7 +162,7 @@ export function WorkingFolderPicker({
               title={detail?.path ?? value ?? undefined}
               dir={chosen && detail?.path ? "rtl" : undefined}
             >
-              <bdi dir="ltr">{value ?? MANAGED_FOLDER_LABEL}</bdi>
+              <bdi dir="ltr">{value ?? t("projectDialog.workingFolder.managedFolder")}</bdi>
             </span>
             {problem ? (
               <span
@@ -170,15 +174,17 @@ export function WorkingFolderPicker({
             ) : (
               <span className="truncate text-ui-12 text-muted-foreground">
                 {chosen
-                  ? t("chat.toolsReadAndWriteFilesHere")
-                  : t("chat.unslothKeepsThisProjectSFiles")}
+                  ? t("projectDialog.workingFolder.chosenHint")
+                  : t("projectDialog.workingFolder.managedHint")}
               </span>
             )}
           </div>
           {chosen && detail?.branch && (
             <span
               className="hidden max-w-32 min-w-0 shrink-0 items-center gap-1 text-muted-foreground sm:flex"
-              title={`Branch ${detail.branch}`}
+              title={t("projectDialog.workingFolder.branch", {
+                name: detail.branch,
+              })}
             >
               <HugeiconsIcon
                 icon={GitBranchIcon}
@@ -196,14 +202,16 @@ export function WorkingFolderPicker({
               variant="ghost"
               size="icon-sm"
               className="shrink-0 rounded-full"
-              aria-label={t("chat.copyFolderPath")}
-              title={t("chat.copyFolderPath")}
+              aria-label={t("projectDialog.workingFolder.copyPath")}
+              title={t("projectDialog.workingFolder.copyPath")}
               onClick={() => {
                 const path = detail.path;
                 if (!path) return;
                 void copyToClipboard(path).then((copied) => {
-                  if (copied) toast.success(translate("chat.folderPathCopied"));
-                  else toast.error(translate("chat.couldNotCopyTheFolderPath"));
+                  if (copied)
+                    toast.success(t("projectDialog.workingFolder.pathCopied"));
+                  else
+                    toast.error(t("projectDialog.workingFolder.copyFailed"));
                 });
               }}
             >
@@ -226,7 +234,9 @@ export function WorkingFolderPicker({
               className="shrink-0"
               disabled={disabled || picking}
               onClick={() => void change(false)}
-            >{t("chat.useManagedFolder")}</Button>
+            >
+              {t("projectDialog.workingFolder.useManaged")}
+            </Button>
           )}
           <Button
             type="button"
@@ -236,7 +246,11 @@ export function WorkingFolderPicker({
             disabled={!available || disabled || picking}
             onClick={() => void change(true)}
           >
-            {picking ? "Choosing…" : value ? t("chat.changeFolder") : t("chat.chooseFolder")}
+            {picking
+              ? t("projectDialog.workingFolder.choosing")
+              : value
+                ? t("projectDialog.workingFolder.change")
+                : t("projectDialog.workingFolder.choose")}
           </Button>
         </div>
       </div>
@@ -246,14 +260,14 @@ export function WorkingFolderPicker({
           role={needsReselect ? "alert" : undefined}
         >
           {needsReselect
-            ? t("chat.chooseTheFolderAgainToRetry")
+            ? t("projectDialog.workingFolder.reselect")
             : !isTauri
               ? isOwner
-                ? t("chat.choosingAFolderHereWorksOn")
-                : t("chat.onlyTheOwnerCanChooseA")
+                ? t("projectDialog.workingFolder.remoteHint")
+                : t("projectDialog.workingFolder.ownerOnly")
               : !isOwner
-                ? t("chat.onlyTheOwnerCanChooseA")
-                : t("chat.folderSelectionIsUnavailableWithThis")}
+                ? t("projectDialog.workingFolder.ownerOnly")
+                : t("projectDialog.workingFolder.unavailable")}
         </p>
       )}
       {browsing && (
@@ -272,9 +286,9 @@ export function WorkingFolderPicker({
               })
             }
             initialPath={(value && detail?.path) || undefined}
-            title={t("chat.chooseAWorkingFolder")}
-            description={t("chat.codeAndFileToolsWill")}
-            confirmLabel={t("chat.useThisFolder")}
+            title={t("projectDialog.workingFolder.browserTitle")}
+            description={t("projectDialog.workingFolder.browserDescription")}
+            confirmLabel={t("projectDialog.workingFolder.browserConfirm")}
             showModelHints={false}
           />
         </Suspense>

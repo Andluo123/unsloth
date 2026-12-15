@@ -1,5 +1,4 @@
-
-import { translate } from "@/i18n";// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 /** Not a shell: quotes and backslashes exist only so a template or grammar can hold spaces. */
@@ -9,6 +8,8 @@ const NEEDS_QUOTING = /[\s"'\\]/;
 const DOUBLE_QUOTE_ESCAPES = /(["\\$`])/g;
 const DIGIT = /[0-9]/;
 const UNDERSCORE = /_/g;
+/** What an unquoted backslash can usefully escape: parseExtraArgs's separators, quotes, itself. */
+const ESCAPABLE_UNQUOTED = /[ \t\r\n"'\\]/;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: mirroring the backend's own check
 // Same rule as CONTROL_IN_ARGV below and the backend's check.
 const CONTROL_CHARACTERS = /[\u0000-\u0008\u000b-\u001f]/;
@@ -57,6 +58,8 @@ export type ExtraArgsParse = {
   unterminatedQuote: '"' | "'" | null;
   /** Quoted token indices: `--chat-template '- hello'` must not read the value as a flag. */
   quotedIndices: ReadonlySet<number>;
+  /** Tokens that lost an unquoted backslash before an ordinary character, as `C:\Users` does. */
+  droppedBackslashIndices: ReadonlySet<number>;
 };
 
 /** Port of CPython list2cmdline (used by Popen): backslash runs before a quote double. */
@@ -326,6 +329,7 @@ export function dropManagedExtraArgs(
 export function parseExtraArgs(input: string): ExtraArgsParse {
   const tokens: string[] = [];
   const quotedIndices = new Set<number>();
+  const droppedBackslashIndices = new Set<number>();
   let current = "";
   let started = false;
   let currentQuoted = false;
@@ -363,6 +367,9 @@ export function parseExtraArgs(input: string): ExtraArgsParse {
         i += 1;
         continue;
       }
+      if (quote === null && !ESCAPABLE_UNQUOTED.test(next)) {
+        droppedBackslashIndices.add(tokens.length);
+      }
       current += next;
       started = true;
       i += 1;
@@ -392,7 +399,12 @@ export function parseExtraArgs(input: string): ExtraArgsParse {
     }
     tokens.push(current);
   }
-  return { tokens, unterminatedQuote: quote, quotedIndices };
+  return {
+    tokens,
+    unterminatedQuote: quote,
+    quotedIndices,
+    droppedBackslashIndices,
+  };
 }
 
 /** Must round-trip: quote only what needs it, or each reopen adds escaping. */
@@ -459,101 +471,129 @@ export function extraArgFlags(tokens: readonly string[]): string[] {
 // Kept here: the node test harness has no bundler, so a tested helper cannot import a sibling.
 
 import type { LlamaFlagCatalog } from "../api/llama-flags";
+import { currentEnglishMessages } from "../../../i18n/english.ts";
+import type { TranslationKey } from "../../../i18n/messages.ts";
+import type { InterpolationValues } from "../../../i18n/types.ts";
+
+export type ExtraArgsTranslate = (
+  key: TranslationKey,
+  values?: InterpolationValues,
+) => string;
+
+const enTranslate: ExtraArgsTranslate = (key, values = {}) => {
+  let node: unknown = currentEnglishMessages();
+  for (const part of key.split(".")) {
+    node = (node as Record<string, unknown>)[part];
+  }
+  return String(node).replace(/\{(\w+)\}/g, (match, name: string) =>
+    Object.hasOwn(values, name) ? String(values[name] ?? "") : match,
+  );
+};
 
 /** `error` blocks the load, `warning` is unverifiable, `note` is correct usage worth stating. */
 export type ExtraArgsDiagnostic = {
   level: "error" | "warning" | "note";
   message: string;
+  format: (tr: ExtraArgsTranslate) => string;
 };
 
+type ExtraArgsMessage = ExtraArgsDiagnostic["format"];
+
+function diagnostic(
+  level: ExtraArgsDiagnostic["level"],
+  format: ExtraArgsMessage,
+): ExtraArgsDiagnostic {
+  return { level, message: format(enTranslate), format };
+}
+
 /** Hard-coded since the backend always denies these, even before the async catalogue loads. */
-const MANAGED_CONTROL_FLAGS: Record<string, string> = {
-  "--parallel": translate("model-picker.parallelSlots"),
-  "--n-parallel": translate("model-picker.parallelSlots"),
-  "-np": translate("model-picker.parallelSlots"),
+const MANAGED_CONTROL_FLAGS: Record<string, TranslationKey> = {
+  "--parallel": "modelConfigPage.parallel.label",
+  "--n-parallel": "modelConfigPage.parallel.label",
+  "-np": "modelConfigPage.parallel.label",
 };
 
 /** The backend appends these last and reconciles sizing ones, so this explains which value wins. */
-const CONTROL_OWNED_FLAGS: Record<string, string> = {
-  "--ctx-size": translate("context.title"),
-  "-c": translate("context.title"),
-  "--batch-size": translate("studio.params.batchSize"),
-  "-b": translate("studio.params.batchSize"),
-  "--ubatch-size": "Micro-batch Size",
-  "-ub": "Micro-batch Size",
-  "--cache-type-k": translate("model-picker.kvCacheDtype"),
-  "-ctk": translate("model-picker.kvCacheDtype"),
-  "--cache-type-v": translate("model-picker.kvCacheDtype"),
-  "-ctv": translate("model-picker.kvCacheDtype"),
-  "--gpu-layers": translate("model-picker.gpuLayers"),
-  "--n-gpu-layers": translate("model-picker.gpuLayers"),
-  "-ngl": translate("model-picker.gpuLayers"),
-  "--n-cpu-moe": translate("model-picker.moeLayersOnCpu"),
-  "-ncmoe": translate("model-picker.moeLayersOnCpu"),
-  "--split-mode": translate("model-picker.tensorParallelism"),
-  "-sm": translate("model-picker.tensorParallelism"),
-  "--spec-type": translate("model-picker.speculativeDecoding"),
-  "--spec-draft-n-max": translate("model-picker.draftTokens"),
-  "--chat-template": translate("model-picker.chatTemplate"),
-  "--chat-template-file": translate("model-picker.chatTemplate"),
-  "--load-mode": "Mmap/Mlock",
-  "-lm": "Mmap/Mlock",
+const CONTROL_OWNED_FLAGS: Record<string, TranslationKey> = {
+  "--ctx-size": "modelConfigPage.context.label",
+  "-c": "modelConfigPage.context.label",
+  "--batch-size": "modelConfigPage.batch.batchSize",
+  "-b": "modelConfigPage.batch.batchSize",
+  "--ubatch-size": "modelConfigPage.batch.microBatchSize",
+  "-ub": "modelConfigPage.batch.microBatchSize",
+  "--cache-type-k": "modelConfigPage.kvCache.label",
+  "-ctk": "modelConfigPage.kvCache.label",
+  "--cache-type-v": "modelConfigPage.kvCache.label",
+  "-ctv": "modelConfigPage.kvCache.label",
+  "--gpu-layers": "modelConfigPage.gpuMemory.gpuLayers",
+  "--n-gpu-layers": "modelConfigPage.gpuMemory.gpuLayers",
+  "-ngl": "modelConfigPage.gpuMemory.gpuLayers",
+  "--n-cpu-moe": "modelConfigPage.gpuMemory.moeLayers",
+  "-ncmoe": "modelConfigPage.gpuMemory.moeLayers",
+  "--split-mode": "modelConfigPage.tensorParallel.label",
+  "-sm": "modelConfigPage.tensorParallel.label",
+  "--spec-type": "modelConfigPage.speculative.label",
+  "--spec-draft-n-max": "modelConfigPage.speculative.draftTokens",
+  "--chat-template": "modelConfigPage.chatTemplate.label",
+  "--chat-template-file": "modelConfigPage.chatTemplate.label",
+  "--load-mode": "modelConfigPage.loadMode.label",
+  "-lm": "modelConfigPage.loadMode.label",
   // Both halves and both spellings, since builds differ.
-  "--spec-draft-type-k": translate("model-picker.specDecodingKvCacheDtype"),
-  "-ctkd": translate("model-picker.specDecodingKvCacheDtype"),
-  "--cache-type-k-draft": translate("model-picker.specDecodingKvCacheDtype"),
-  "--spec-draft-type-v": translate("model-picker.specDecodingKvCacheDtype"),
-  "-ctvd": translate("model-picker.specDecodingKvCacheDtype"),
-  "--cache-type-v-draft": translate("model-picker.specDecodingKvCacheDtype"),
-  "--ctx-checkpoints": translate("modelPicker.checkpoints"),
-  "-ctxcp": translate("modelPicker.checkpoints"),
+  "--spec-draft-type-k": "modelConfigPage.kvCache.draftLabel",
+  "-ctkd": "modelConfigPage.kvCache.draftLabel",
+  "--cache-type-k-draft": "modelConfigPage.kvCache.draftLabel",
+  "--spec-draft-type-v": "modelConfigPage.kvCache.draftLabel",
+  "-ctvd": "modelConfigPage.kvCache.draftLabel",
+  "--cache-type-v-draft": "modelConfigPage.kvCache.draftLabel",
+  "--ctx-checkpoints": "modelConfigPage.checkpoints.label",
+  "-ctxcp": "modelConfigPage.checkpoints.label",
   // Older upstream spelling.
-  "--swa-checkpoints": translate("modelPicker.checkpoints"),
-  "--cache-ram": translate("model-picker.cacheRam"),
-  "-cram": translate("model-picker.cacheRam"),
+  "--swa-checkpoints": "modelConfigPage.checkpoints.label",
+  "--cache-ram": "modelConfigPage.batch.cacheRam",
+  "-cram": "modelConfigPage.batch.cacheRam",
 };
 
 /** `_strip_device_extra_args` deletes these whenever gpu_ids is set. */
 const GPU_SELECTION_STRIPPED_FLAGS: Record<string, string> = {
-  "--device": translate("modelPicker.gpuSelection"),
-  "-dev": translate("modelPicker.gpuSelection"),
-  "--main-gpu": translate("modelPicker.gpuSelection"),
-  "-mg": translate("modelPicker.gpuSelection"),
+  "--device": "GPU selection",
+  "-dev": "GPU selection",
+  "--main-gpu": "GPU selection",
+  "-mg": "GPU selection",
 };
 
 /** strip_shadowing_flags(strip_offload=True) drops these in manual mode; -ngl is promoted instead. */
 const MANUAL_OFFLOAD_STRIPPED_FLAGS: Record<string, string> = {
-  "--n-cpu-moe": translate("model-picker.moeLayersOnCpu"),
-  "-ncmoe": translate("model-picker.moeLayersOnCpu"),
-  "--cpu-moe": translate("model-picker.moeLayersOnCpu"),
-  "-cmoe": translate("model-picker.moeLayersOnCpu"),
-  "--fit": translate("model-picker.gpuMemory"),
-  "-fit": translate("model-picker.gpuMemory"),
+  "--n-cpu-moe": "MoE Layers on CPU",
+  "-ncmoe": "MoE Layers on CPU",
+  "--cpu-moe": "MoE Layers on CPU",
+  "-cmoe": "MoE Layers on CPU",
+  "--fit": "GPU Memory",
+  "-fit": "GPU Memory",
 };
 
 /** apply_model_memory_policy strips these: keep-resident owns the load mode. */
-const KEEP_RESIDENT_STRIPPED_FLAGS: Record<string, string> = {
-  "--mlock": translate("settings.resources.modelMemory.keepResident"),
-  "-mlock": translate("settings.resources.modelMemory.keepResident"),
-  "--load-mode": translate("settings.resources.modelMemory.keepResident"),
-  "-lm": translate("settings.resources.modelMemory.keepResident"),
-  "--no-mmap": translate("settings.resources.modelMemory.keepResident"),
-  "-no-mmap": translate("settings.resources.modelMemory.keepResident"),
-  "--mmap": translate("settings.resources.modelMemory.keepResident"),
-  "--direct-io": translate("settings.resources.modelMemory.keepResident"),
-  "-dio": translate("settings.resources.modelMemory.keepResident"),
-  "--no-direct-io": translate("settings.resources.modelMemory.keepResident"),
-  "-ndio": translate("settings.resources.modelMemory.keepResident"),
+const KEEP_RESIDENT_STRIPPED_FLAGS: Record<string, TranslationKey> = {
+  "--mlock": "settings.resources.modelMemory.keepResident",
+  "-mlock": "settings.resources.modelMemory.keepResident",
+  "--load-mode": "settings.resources.modelMemory.keepResident",
+  "-lm": "settings.resources.modelMemory.keepResident",
+  "--no-mmap": "settings.resources.modelMemory.keepResident",
+  "-no-mmap": "settings.resources.modelMemory.keepResident",
+  "--mmap": "settings.resources.modelMemory.keepResident",
+  "--direct-io": "settings.resources.modelMemory.keepResident",
+  "-dio": "settings.resources.modelMemory.keepResident",
+  "--no-direct-io": "settings.resources.modelMemory.keepResident",
+  "-ndio": "settings.resources.modelMemory.keepResident",
 };
 
 /** mmap and dio hold no full host copy, so they stay. */
-const NO_RAM_RESERVE_STRIPPED_FLAGS: Record<string, string> = {
-  "--mlock": translate("modelPicker.donTReserveSystemRam"),
-  "-mlock": translate("modelPicker.donTReserveSystemRam"),
-  "--no-mmap": translate("modelPicker.donTReserveSystemRam"),
-  "-no-mmap": translate("modelPicker.donTReserveSystemRam"),
-  "--no-direct-io": translate("modelPicker.donTReserveSystemRam"),
-  "-ndio": translate("modelPicker.donTReserveSystemRam"),
+const NO_RAM_RESERVE_STRIPPED_FLAGS: Record<string, TranslationKey> = {
+  "--mlock": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
+  "-mlock": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
+  "--no-mmap": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
+  "-no-mmap": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
+  "--no-direct-io": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
+  "-ndio": "modelConfigPage.extraArgs.diag.noRamReserveSetting",
 };
 
 /** Mirrors parse_ctx_override / parse_gpu_layers_override minimums. */
@@ -650,45 +690,47 @@ function ratioValueProblem(
   flag: string,
   value: string,
   reserialized: boolean,
-): string | null {
+): ExtraArgsMessage | null {
   const parts = value
     .split(RATIO_DELIMITER)
     .filter((part) => part.trim() !== "");
   if (parts.length === 0) {
-    return `${flag} takes a comma- or slash-separated list of numbers.`;
+    return (tr) => tr("modelConfigPage.extraArgs.diag.ratioList", { flag });
   }
   const trimmed = parts.map((part) => part.trim());
   // Readability follows Python's grammar, never Number().
   if (trimmed.some((part) => !PY_FLOAT.test(part) && !NON_FINITE.test(part))) {
-    return translate("modelPicker.takesACommaOrSlashSeparated2", { v0: flag, v1: value });
+    return (tr) => tr("modelConfigPage.extraArgs.diag.ratioListInvalid", { flag, value });
   }
   const numbers = trimmed.map((part) => Number(part.replace(/_/g, "")));
   if (numbers.some((entry) => !Number.isFinite(entry) || entry < 0)) {
-    return `${flag} entries must be finite and non-negative.`;
+    return (tr) => tr("modelConfigPage.extraArgs.diag.ratioNonNegative", { flag });
   }
   if (numbers.reduce((total, entry) => total + entry, 0) <= 0) {
-    return `${flag} must have a positive total.`;
+    return (tr) => tr("modelConfigPage.extraArgs.diag.ratioPositiveTotal", { flag });
   }
   // Pass-through keeps the user's text; only manual mode rewrites to six digits.
   const shares = numbers.map((entry) =>
     toFloat32(reserialized ? asEmitted(entry) : entry),
   );
   if (shares.some((share) => !Number.isFinite(share))) {
-    return translate("modelPicker.entriesMustFitInA322", { v0: flag, v1: String(FLOAT32_MAX.toExponential(4)) });
+    return (tr) =>
+      tr("modelConfigPage.extraArgs.diag.ratioFloatMax", { flag, max: FLOAT32_MAX.toExponential(4) });
   }
   if (
     shares.some(
       (share, at) => numbers[at] !== 0 && share < FLOAT32_MIN_NORMAL,
     )
   ) {
-    return translate("modelPicker.entriesMustBe0OrAt2", { v0: flag, v1: String(FLOAT32_MIN_NORMAL.toExponential(4)) });
+    return (tr) =>
+      tr("modelConfigPage.extraArgs.diag.ratioFloatMin", { flag, min: FLOAT32_MIN_NORMAL.toExponential(4) });
   }
   // Float32 step-by-step prefix sum, as llama.cpp does; a float64 reduction disagrees near the top.
   let running = 0;
   for (const share of shares) {
     running = toFloat32(running + share);
     if (!Number.isFinite(running)) {
-      return `${flag} adds up past the 32-bit float range.`;
+      return (tr) => tr("modelConfigPage.extraArgs.diag.ratioFloatSum", { flag });
     }
   }
   return null;
@@ -730,6 +772,8 @@ const REQUEST_SCOPED_FLAGS = new Set([
   "--predict",
   "--n-predict",
 ]);
+// The only request-scoped flags the server doesn't read back as the API default (inference_config.py).
+const TOKEN_LIMIT_FLAGS = new Set(["-n", "--predict", "--n-predict"]);
 
 export type ExtraArgsContext = {
   gpuSelectionActive?: boolean;
@@ -752,7 +796,8 @@ export function diagnoseExtraArgs(
   const keepResident = context.keepResident ?? false;
   const noRamReserve = context.noRamReserve ?? false;
   const out: ExtraArgsDiagnostic[] = [];
-  const { tokens, unterminatedQuote, quotedIndices } = parseExtraArgs(input);
+  const { tokens, unterminatedQuote, quotedIndices, droppedBackslashIndices } =
+    parseExtraArgs(input);
   // Mirrors _should_strip_tensor_split: an extras -ngl is promoted first.
   const nglOverride = lastGpuLayersValue(tokens);
   const resolvedGpuLayers = nglOverride ?? context.gpuLayers ?? -1;
@@ -761,48 +806,57 @@ export function diagnoseExtraArgs(
   const valueIndices = new Set<number>();
 
   if (unterminatedQuote) {
-    out.push({
-      level: "error",
-      message: translate("modelPicker.unclosedQuote2", { v0: String(unterminatedQuote === '"' ? "double" : "single") }),
-    });
+    out.push(
+      diagnostic("error", (tr) =>
+        unterminatedQuote === '"'
+          ? tr("modelConfigPage.extraArgs.diag.unclosedDouble")
+          : tr("modelConfigPage.extraArgs.diag.unclosedSingle"),
+      ),
+    );
+  }
+  if (droppedBackslashIndices.size > 0) {
+    // Usually a Windows path, and llama-server would only report a missing file.
+    const passed = [...droppedBackslashIndices]
+      .map((index) => `"${tokens[index]}"`)
+      .join(", ");
+    out.push(
+      // Single, not double: double quotes still fold the \\ of a UNC path into one backslash.
+      diagnostic("warning", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.droppedBackslash", { passed }),
+      ),
+    );
   }
   if (tokens.length > EXTRA_ARGS_MAX_TOKENS) {
-    out.push({
-      level: "error",
-      message: translate("modelPicker.tooManyArgumentsLimit2", { v0: tokens.length, v1: EXTRA_ARGS_MAX_TOKENS }),
-    });
+    out.push(
+      diagnostic("error", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.tooMany", { count: tokens.length, limit: EXTRA_ARGS_MAX_TOKENS }),
+      ),
+    );
   }
   // A grammar or schema can fit the token cap yet exceed the byte cap (smaller on Windows).
   const maxBytes = catalog?.maxBytes || EXTRA_ARGS_MAX_BYTES;
   const bytes = TEXT_ENCODER.encode(tokens.join("")).length;
   if (bytes > maxBytes) {
-    out.push({
-      level: "error",
-      message: translate("modelPicker.argumentsTextAreTooLargeBytesLimit2", { v0: bytes, v1: maxBytes }),
-    });
+    out.push(
+      diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.tooLarge", { bytes, limit: maxBytes })),
+    );
   }
   // Windows quoting doubles backslash runs, so bytes alone do not say whether it fits.
   if (catalog?.windowsCommandBudget) {
     const quoted = windowsCommandLength(tokens);
     if (quoted > catalog.windowsCommandBudget) {
-      out.push({
-        level: "error",
-        message: translate("modelPicker.argumentsTextAreTooLongForA2", { v0: quoted, v1: catalog.windowsCommandBudget }),
-      });
+      const limit = catalog.windowsCommandBudget;
+      out.push(
+        diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.tooLongWindows", { quoted, limit })),
+      );
     }
   }
 
   if (tokens.some((token) => CONTROL_CHARACTERS.test(token))) {
-    out.push({
-      level: "error",
-      message: translate("modelPicker.argumentsTextCannotContainControlCharacters"),
-    });
+    out.push(diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.controlCharacters")));
   } else if (tokens.some((token) => isUnusableInArgv(token))) {
     // Unpaired surrogate (truncated paste): Popen raises encoding argv. Emoji pairs are fine.
-    out.push({
-      level: "error",
-      message: translate("modelPicker.argumentsTextContainAnIncompleteCharacter"),
-    });
+    out.push(diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.incompleteCharacter")));
   }
 
   // Ownerless tokens: llama-server refuses to start and validate_extra_args refuses them.
@@ -828,10 +882,9 @@ export function diagnoseExtraArgs(
     const flag = quotedValue ? null : extraArgFlagName(token);
     if (flag === null) {
       if (pendingValues <= 0) {
-        out.push({
-          level: "error",
-          message: translate("modelPicker.belongsToNoFlagEveryValue2", { v0: token }),
-        });
+        out.push(
+          diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.orphanValue", { token })),
+        );
         break;
       }
       valueIndices.add(index);
@@ -868,10 +921,10 @@ export function diagnoseExtraArgs(
 
   const seen = new Set<string>();
   const unknown: string[] = [];
-  const shadowed: string[] = [];
+  const shadowed: [string, TranslationKey][] = [];
   const stripped: string[] = [];
   const manualStripped: string[] = [];
-  const memoryStripped: [string, string][] = [];
+  const memoryStripped: [string, TranslationKey][] = [];
   const reportedValues = new Set<string>();
   for (const [index, token] of tokens.entries()) {
     // Judged as the walk above did, or a quoted hyphen value reads as an unknown flag.
@@ -892,22 +945,22 @@ export function diagnoseExtraArgs(
           extraArgFlagName(value) !== null);
       const minimum = INTEGER_VALUE_MINIMUM[flag];
       const numeric = INTEGER_VALUE_FLAGS.has(flag);
-      let message: string | null = null;
+      let message: ExtraArgsMessage | null = null;
       if (missing) {
         message = numeric
-          ? `${flag} needs a number after it.`
-          : `${flag} needs a value after it.`;
+          ? (tr) => tr("modelConfigPage.extraArgs.diag.needsNumber", { flag })
+          : (tr) => tr("modelConfigPage.extraArgs.diag.needsValue", { flag });
       } else if (RATIO_VALUE_FLAGS.has(flag)) {
         message = ratioValueProblem(flag, value, reserializesSplit);
       } else if (!numeric || isGpuLayersKeyword(flag, value)) {
         message = null;
       } else if (!INTEGER.test(value.trim())) {
-        message = translate("modelPicker.takesANumberAndIsNot2", { v0: flag, v1: value });
+        message = (tr) => tr("modelConfigPage.extraArgs.diag.notANumber", { flag, value });
       } else if (minimum !== undefined && Number(value.trim()) < minimum) {
         message =
           minimum === 0
-            ? `${flag} cannot be negative.`
-            : `${flag} takes ${minimum} or more.`;
+            ? (tr) => tr("modelConfigPage.extraArgs.diag.notNegative", { flag })
+            : (tr) => tr("modelConfigPage.extraArgs.diag.atLeast", { flag, minimum });
       } else if (
         BATCH_SIZE_FLAGS.has(flag) &&
         Number(value.trim()) < Math.max(2, batchFloor)
@@ -916,12 +969,15 @@ export function diagnoseExtraArgs(
         const floor = Math.max(2, batchFloor);
         message =
           floor > 2
-            ? `${flag} takes ${floor} or more here: llama-server aborts on a batch below the ${floor} parallel slot(s) it serves.`
-            : translate("modelPicker.takes2OrMoreLlamaServer2", { v0: flag });
+            ? (tr) => tr("modelConfigPage.extraArgs.diag.batchBelowSlots", { flag, floor })
+            : (tr) => tr("modelConfigPage.extraArgs.diag.batchBelowTwo", { flag });
       }
-      if (message !== null && !reportedValues.has(message)) {
-        reportedValues.add(message);
-        out.push({ level: "error", message });
+      if (message !== null) {
+        const entry = diagnostic("error", message);
+        if (!reportedValues.has(entry.message)) {
+          reportedValues.add(entry.message);
+          out.push(entry);
+        }
       }
     }
     if (seen.has(flag)) {
@@ -934,26 +990,25 @@ export function diagnoseExtraArgs(
 
     if (token !== token.trim()) {
       // Padding is part of the looked-up token, so a quoted "--top-k " fails as an invalid argument.
-      out.push({
-        level: "error",
-        message: translate("modelPicker.removeTheSpacesAroundLlamaServer2", { v0: token }),
-      });
+      out.push(
+        diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.spacesAround", { token })),
+      );
     } else if (token.includes("=") && !isManaged) {
       // llama.cpp rejects "--flag=value" as an invalid argument (e.g. "--top-k=20").
-      out.push({
-        level: "error",
-        message: `llama-server does not read "${flag}=value". Write ${flag} and its value as two arguments.`,
-      });
+      out.push(
+        diagnostic("error", (tr) => tr("modelConfigPage.extraArgs.diag.equalsForm", { flag })),
+      );
     }
 
     if (isManaged) {
       const control = managedControl ?? CONTROL_OWNED_FLAGS[flag];
-      out.push({
-        level: "error",
-        message: control
-          ? `${flag} is set by ${control} above and cannot be passed here.`
-          : translate("modelPicker.isManagedByUnslothAndCannot2", { v0: flag }),
-      });
+      out.push(
+        diagnostic("error", (tr) =>
+          control
+            ? tr("modelConfigPage.extraArgs.diag.setByControl", { flag, control: tr(control) })
+            : tr("modelConfigPage.extraArgs.diag.managed", { flag }),
+        ),
+      );
       continue;
     }
     if (gpuSelectionActive && GPU_SELECTION_STRIPPED_FLAGS[flag]) {
@@ -975,14 +1030,20 @@ export function diagnoseExtraArgs(
     }
     const control = CONTROL_OWNED_FLAGS[flag];
     if (control) {
-      shadowed.push(`${flag} (${control})`);
+      shadowed.push([flag, control]);
       continue;
     }
     if (REQUEST_SCOPED_FLAGS.has(flag)) {
-      out.push({
-        level: "note",
-        message: `${flag} only sets a default here. Sampling for a conversation lives in its chat settings.`,
-      });
+      out.push(
+        diagnostic("note", (tr) =>
+          tr(
+            TOKEN_LIMIT_FLAGS.has(flag)
+              ? "modelConfigPage.extraArgs.diag.requestScoped"
+              : "modelConfigPage.extraArgs.diag.requestScopedApi",
+            { flag },
+          ),
+        ),
+      );
       continue;
     }
     // Only when the catalogue was read, so an unprobed build's flags are not all called typos.
@@ -992,50 +1053,62 @@ export function diagnoseExtraArgs(
   }
 
   if (stripped.length > 0) {
-    out.push({
-      level: "warning",
-      message: translate("modelPicker.willBeRemovedTheGpuSelection2", { v0: String(stripped.join(", ")) }),
-    });
+    out.push(
+      diagnostic("warning", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.strippedGpuSelection", { flags: stripped.join(", ") }),
+      ),
+    );
   }
   for (const owner of owedValues) {
-    const message = TWO_VALUE_FLAGS.has(owner)
-      ? translate("modelPicker.needsTwoValuesAStartAnd2", { v0: owner })
-      : INTEGER_VALUE_FLAGS.has(owner)
-        ? `${owner} needs a number after it.`
-        : `${owner} needs a value after it.`;
-    if (!reportedValues.has(message)) {
-      reportedValues.add(message);
-      out.push({ level: "error", message });
+    const entry = diagnostic(
+      "error",
+      TWO_VALUE_FLAGS.has(owner)
+        ? (tr) => tr("modelConfigPage.extraArgs.diag.needsTwoValues", { flag: owner })
+        : INTEGER_VALUE_FLAGS.has(owner)
+          ? (tr) => tr("modelConfigPage.extraArgs.diag.needsNumber", { flag: owner })
+          : (tr) => tr("modelConfigPage.extraArgs.diag.needsValue", { flag: owner }),
+    );
+    if (!reportedValues.has(entry.message)) {
+      reportedValues.add(entry.message);
+      out.push(entry);
     }
   }
 
   if (memoryStripped.length > 0) {
     const setting = memoryStripped[0][1];
-    out.push({
-      level: "warning",
-      message: `${memoryStripped.map(([flag]) => flag).join(", ")} will be removed: ${setting} in Settings owns how the weights are held.`,
-    });
+    const flags = memoryStripped.map(([flag]) => flag).join(", ");
+    out.push(
+      diagnostic("warning", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.strippedMemory", { flags, setting: tr(setting) }),
+      ),
+    );
   }
   if (manualStripped.length > 0) {
-    out.push({
-      level: "warning",
-      message: translate("modelPicker.willBeRemovedGpuMemoryIs2", { v0: String(manualStripped.join(", ")) }),
-    });
+    out.push(
+      diagnostic("warning", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.strippedManual", { flags: manualStripped.join(", ") }),
+      ),
+    );
   }
   if (shadowed.length > 0) {
-    out.push({
-      level: "note",
-      message: translate("modelPicker.passedAfterTheControlsAboveSo2", { v0: String(shadowed.join(", ")) }),
-    });
+    out.push(
+      diagnostic("note", (tr) =>
+        tr("modelConfigPage.extraArgs.diag.shadowed", {
+          flags: shadowed
+            .map(([flag, control]) => tr("modelConfigPage.extraArgs.diag.shadowedFlag", { flag, control: tr(control) }))
+            .join(", "),
+        }),
+      ),
+    );
   }
   if (unknown.length > 0) {
-    out.push({
-      level: "warning",
-      message:
+    out.push(
+      diagnostic("warning", (tr) =>
         unknown.length === 1
-          ? translate("modelPicker.isNotInThisLlamaServer2", { v0: String(unknown[0]) })
-          : translate("modelPicker.areNotInThisLlamaServer2", { v0: String(unknown.join(", ")) }),
-    });
+          ? tr("modelConfigPage.extraArgs.diag.unknownOne", { flag: unknown[0] })
+          : tr("modelConfigPage.extraArgs.diag.unknownOther", { flags: unknown.join(", ") }),
+      ),
+    );
   }
   return out;
 }

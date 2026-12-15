@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
+import type { TranslationKey } from "@/i18n";
 import {
   DEFAULT_INFERENCE_PARAMS,
   type InferenceParams,
 } from "../types/runtime";
 import { effectiveMinPMode } from "../lib/min-p-policy.ts";
 import type { PresetLoadConfig } from "./preset-load-config";
-import { DEFAULT_PRESET_NAME } from "@/features/generation-presets/preset-policy";
-import { translate } from "@/i18n";
 
 export const defaultInferenceParams = DEFAULT_INFERENCE_PARAMS;
 
@@ -36,7 +35,7 @@ export type PresetOwnedParams = Pick<
 >;
 
 export const BUILTIN_PRESETS: Preset[] = [
-  { name: DEFAULT_PRESET_NAME, params: { ...defaultInferenceParams } },
+  { name: "Default", params: { ...defaultInferenceParams } },
 ];
 
 export const BUILTIN_PRESET_NAMES = new Set(
@@ -46,7 +45,7 @@ export const BUILTIN_PRESET_NAMES = new Set(
 export type ChatPresetSource = "builtin-default" | "custom" | "modified";
 
 export function getPresetSource(name: string): ChatPresetSource {
-  return name === DEFAULT_PRESET_NAME ? "builtin-default" : "custom";
+  return name === "Default" ? "builtin-default" : "custom";
 }
 
 /** The values a loaded model's recommendation (and the Qwen thinking table) can set. */
@@ -103,7 +102,7 @@ export function getUniquePresetName(
   baseName: string,
   usedNames: Set<string>,
 ): string {
-  const normalizedBase = baseName.trim() || translate("chat.importedPrompt");
+  const normalizedBase = baseName.trim() || "Imported Prompt";
   let nextName = normalizedBase;
   let suffix = 2;
   while (usedNames.has(nextName)) {
@@ -118,7 +117,7 @@ export function getBuiltinVariantName(
   baseName: string,
   usedNames: Set<string>,
 ): string {
-  const normalizedBase = baseName.trim() || translate("chat.importedPrompt");
+  const normalizedBase = baseName.trim() || "Imported Prompt";
   let suffix = 1;
   let nextName = `${normalizedBase} ${suffix}`;
   while (usedNames.has(nextName)) {
@@ -221,7 +220,7 @@ export function applyPresetForProvider(
   providerType: string | null | undefined,
 ): InferenceParams {
   const applied = applyPresetParams(current, preset.params);
-  if (preset.name !== DEFAULT_PRESET_NAME) return applied;
+  if (preset.name !== "Default") return applied;
   return {
     ...applied,
     minPMode: providerType === "vllm" ? "server-default" : effectiveMinPMode(current),
@@ -241,6 +240,8 @@ export interface PresetSaveState {
   isSaveReady: boolean;
   buttonLabel: string;
   title: string;
+  titleKey: TranslationKey;
+  titleName?: string;
 }
 
 export function getPresetSaveState({
@@ -260,8 +261,9 @@ export function getPresetSaveState({
       mode: "disabled",
       canSubmit: false,
       isSaveReady: false,
-      buttonLabel: translate("browser.downloadPrompt.save"),
-      title: translate("chat.enterAPresetName"),
+      buttonLabel: "Save",
+      title: "Enter a preset name",
+      titleKey: "runSettings.preset.enterName",
     };
   }
 
@@ -276,12 +278,17 @@ export function getPresetSaveState({
       isSaveReady: activePreset !== trimmedName || hasUnsavedPresetChanges,
       buttonLabel:
         activePreset === trimmedName && !hasUnsavedPresetChanges
-          ? translate("picker.hfToken.saved")
-          : translate("browser.downloadPrompt.save"),
+          ? "Saved"
+          : "Save",
       title:
         activePreset === trimmedName && !hasUnsavedPresetChanges
-          ? translate("chat.noUnsavedChanges")
-          : translate("chat.saveCurrentSettingsAs2", { v0: variantName }),
+          ? "No unsaved changes"
+          : `Save current settings as "${variantName}"`,
+      titleKey:
+        activePreset === trimmedName && !hasUnsavedPresetChanges
+          ? "runSettings.preset.noUnsavedChanges"
+          : "runSettings.preset.saveAs",
+      titleName: variantName,
     };
   }
 
@@ -292,12 +299,18 @@ export function getPresetSaveState({
       mode: isActiveMatch ? "overwrite-active" : "overwrite-other",
       canSubmit: !isActiveMatch || hasUnsavedPresetChanges,
       isSaveReady: !isActiveMatch || hasUnsavedPresetChanges,
-      buttonLabel: isActiveMatch && !hasUnsavedPresetChanges ? translate("picker.hfToken.saved") : translate("browser.downloadPrompt.save"),
+      buttonLabel: isActiveMatch && !hasUnsavedPresetChanges ? "Saved" : "Save",
       title: isActiveMatch
         ? hasUnsavedPresetChanges
-          ? translate("chat.saveCurrentSettingsToThisPreset")
-          : translate("chat.noUnsavedChanges")
-        : translate("chat.overwritePreset2", { v0: trimmedName }),
+          ? "Save current settings to this preset"
+          : "No unsaved changes"
+        : `Overwrite preset "${trimmedName}"`,
+      titleKey: isActiveMatch
+        ? hasUnsavedPresetChanges
+          ? "runSettings.preset.saveToThis"
+          : "runSettings.preset.noUnsavedChanges"
+        : "runSettings.preset.overwrite",
+      titleName: trimmedName,
     };
   }
 
@@ -305,8 +318,10 @@ export function getPresetSaveState({
     mode: "create",
     canSubmit: true,
     isSaveReady: true,
-    buttonLabel: translate("browser.downloadPrompt.save"),
-    title: translate("chat.saveCurrentSettingsAs2", { v0: trimmedName }),
+    buttonLabel: "Save",
+    title: `Save current settings as "${trimmedName}"`,
+    titleKey: "runSettings.preset.saveAs",
+    titleName: trimmedName,
   };
 }
 

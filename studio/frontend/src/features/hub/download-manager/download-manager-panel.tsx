@@ -19,7 +19,6 @@ import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
 import {
   Alert02Icon,
-  ArrowReloadHorizontalIcon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
   Download01Icon,
@@ -36,6 +35,7 @@ import {
 import { DownloadProgressBar } from "./download-progress-bar";
 import { presentedProgress } from "./download-presentation";
 import { isRetryableDownload } from "./retry-download";
+import { ReloadIcon } from "@/lib/reload-icon";
 import { retryDownload } from "./retry-start";
 import {
   type PendingStart,
@@ -252,7 +252,7 @@ function DownloadRow({
                 )}
               >
                 <HugeiconsIcon
-                  icon={ArrowReloadHorizontalIcon}
+                  icon={ReloadIcon}
                   strokeWidth={1.75}
                   className="size-3.5"
                 />

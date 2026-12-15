@@ -23,6 +23,11 @@ export type TaskReasoningEffort =
   | "xhigh"
   | "max";
 
+export type TaskTool = "web_search" | "code" | "computer";
+export type TaskSkills = "*" | string[];
+export type TaskAccess = "sandboxed" | "full";
+export type TaskSandboxLevel = "high" | "low";
+
 export interface ScheduledTaskRun {
   id: string;
   taskId: string;
@@ -58,7 +63,12 @@ export interface ScheduledTask {
   allowModelLoad: boolean;
   archiveSuccessful: boolean;
   projectId: string | null;
-  webSearch?: boolean;
+  tools?: TaskTool[];
+  skills?: TaskSkills | null;
+  access?: TaskAccess;
+  sandboxLevel?: TaskSandboxLevel;
+  maxToolCalls?: number;
+  maxRunMinutes?: number;
   mcpServerIds?: string[];
   threadId?: string | null;
   status: "active" | "paused" | "completed";
@@ -80,7 +90,12 @@ export interface ScheduledTaskInput {
   allowModelLoad?: boolean;
   archiveSuccessful?: boolean;
   projectId?: string | null;
-  webSearch?: boolean;
+  tools?: TaskTool[];
+  skills?: TaskSkills | null;
+  access?: TaskAccess;
+  sandboxLevel?: TaskSandboxLevel;
+  maxToolCalls?: number;
+  maxRunMinutes?: number;
   mcpServerIds?: string[];
   threadId?: string | null;
 }
@@ -122,6 +137,8 @@ function taskPath(id: string, suffix = ""): string {
 export interface ScheduledTaskList {
   tasks: ScheduledTask[];
   now: number;
+  computerUseUnavailable: string | null;
+  computerUseUnavailableCode?: "off" | "no_idle_time" | "other" | null;
 }
 
 export function listScheduledTasks(): Promise<ScheduledTaskList> {
