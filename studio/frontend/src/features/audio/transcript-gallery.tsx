@@ -72,6 +72,7 @@ import {
   formatTimestamp,
 } from "./transcript-model";
 import type { TranscriptRecord } from "./transcript-stream";
+import {useT, translate } from "@/i18n";
 
 export function TranscriptExportItems({
   timed,
@@ -82,6 +83,7 @@ export function TranscriptExportItems({
   label: (format: TranscriptExportFormat) => ReactNode;
   onExport: (format: TranscriptExportFormat) => void;
 }) {
+  const t = useT();
   return TRANSCRIPT_EXPORT_FORMATS.map((format) => {
     const blocked = !timed && (format === "srt" || format === "vtt");
     return (
@@ -92,9 +94,7 @@ export function TranscriptExportItems({
       >
         {label(format)}
         {blocked ? (
-          <span className="ml-auto pl-3 text-ui-11p5 text-muted-foreground">
-            Needs timestamps
-          </span>
+          <span className="ml-auto pl-3 text-ui-11p5 text-muted-foreground">{t("transcriptGalleryUi.needsTimestamps")}</span>
         ) : null}
       </DropdownMenuItem>
     );
@@ -111,7 +111,7 @@ async function downloadRecord(
       full = await getTranscript(record.id);
     } catch (error) {
       toast.error(
-        error instanceof Error ? error.message : "Could not load transcript.",
+        error instanceof Error ? error.message : translate("transcriptGalleryUi.couldNotLoadTranscript"),
       );
       return;
     }
@@ -122,6 +122,7 @@ async function downloadRecord(
 type CopyLoad = { id: string; text: Promise<string>; ready?: string };
 
 function preloadCopy(record: TranscriptRecord): CopyLoad | null {
+  const t = useT();
   if (!needsSavedTimings("txt", record)) return null;
   const load: CopyLoad = {
     id: record.id,
@@ -148,15 +149,16 @@ async function copyRecord(
     : load.ready !== undefined
       ? await copyToClipboard(load.ready)
       : await copyToClipboardFrom(() => load.text);
-  if (ok) toast.success("Transcript copied");
-  else toast.error("Could not copy transcript.");
+  if (ok) toast.success(translate("transcriptGalleryUi.transcriptCopied"));
+  else toast.error(translate("transcriptGalleryUi.couldNotCopyTranscript"));
 }
 
 function recordBadge(record: TranscriptRecord): string | null {
+  const t = useT();
   const speakers = record.speakers?.length ?? 0;
   if (speakers > 0)
     return speakers === 1 ? "1 speaker" : `${speakers} speakers`;
-  return (record.segment_count ?? 0) > 0 ? "Timestamps" : null;
+  return (record.segment_count ?? 0) > 0 ? t("transcriptGalleryUi.timestamps") : null;
 }
 
 export type TranscriptSendHandlers = (transcript: {
@@ -193,6 +195,7 @@ export function TranscriptGallery({
   canSelect: () => boolean;
   sendHandlersFor: TranscriptSendHandlers;
 }) {
+  const t = useT();
   const [records, setRecords] = useState<TranscriptRecord[]>([]);
   const [archived, setArchived] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -229,7 +232,7 @@ export function TranscriptGallery({
         setRecords([]);
         setCursor(null);
         toast.error(
-          error instanceof Error ? error.message : "Could not load transcripts.",
+          error instanceof Error ? error.message : t("transcriptGalleryUi.couldNotLoadTranscripts"),
         );
       })
       .finally(() => {
@@ -269,7 +272,7 @@ export function TranscriptGallery({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not load more transcripts.",
+          : t("transcriptGalleryUi.couldNotLoadMoreTranscripts"),
       );
     } finally {
       if (ticket === generation.current) {
@@ -291,7 +294,7 @@ export function TranscriptGallery({
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not update transcript history.",
+          : t("transcriptGalleryUi.couldNotUpdateTranscriptHistory"),
       );
     }
   };
@@ -302,8 +305,8 @@ export function TranscriptGallery({
             variant="ghost"
             size="icon"
             className={triggerClassName}
-            title="More"
-            aria-label="Transcript actions"
+            title={t("transcriptGalleryUi.more")}
+            aria-label={t("transcriptGalleryUi.transcriptActions")}
           >
             <HugeiconsIcon icon={MoreVerticalIcon} className="size-3.5" />
           </Button>
@@ -328,9 +331,7 @@ export function TranscriptGallery({
               )
             }
           >
-            <HugeiconsIcon icon={Copy01Icon} />
-            Copy
-          </DropdownMenuItem>
+            <HugeiconsIcon icon={Copy01Icon} />{t("transcriptGalleryUi.copy")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() =>
@@ -341,7 +342,7 @@ export function TranscriptGallery({
             }
           >
             <HugeiconsIcon icon={ArchiveIcon} />
-            {record.archived ? "Unarchive" : "Archive"}
+            {record.archived ? t("transcriptGalleryUi.unarchive") : t("transcriptGalleryUi.archive")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -364,7 +365,7 @@ export function TranscriptGallery({
     // `contents`: the card is the layout box; this wrapper only holds it and the confirm dialog.
     <div className="contents">
       <ClipsCard
-        label="Transcripts"
+        label={t("transcriptGalleryUi.transcripts")}
         title={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -380,12 +381,8 @@ export function TranscriptGallery({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => setArchived(false)}>
-                Transcripts
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setArchived(true)}>
-                Archived transcripts
-              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(false)}>{t("transcriptGalleryUi.transcripts")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(true)}>{t("transcriptGalleryUi.archivedTranscripts")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         }
@@ -402,9 +399,7 @@ export function TranscriptGallery({
                 "h-auto px-0 py-0 font-normal hover:bg-transparent dark:hover:bg-transparent",
               )}
             >
-              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />
-              Delete all
-            </Button>
+              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />{t("transcriptGalleryUi.deleteAll")}</Button>
           ) : null
         }
       >
@@ -412,7 +407,7 @@ export function TranscriptGallery({
         {!topRow && !archived && !loading && records.length === 0 ? (
           <ClipsCardEmpty
             icon={audioWorkflowTab("transcribe").icon}
-            title="Transcripts will appear here"
+            title={t("transcriptGalleryUi.transcriptsWillAppearHere")}
             text={emptyText}
           />
         ) : null}
@@ -464,9 +459,7 @@ export function TranscriptGallery({
           </div>
         ))}
         {archived && !loading && !records.length ? (
-          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">
-            No archived transcripts.
-          </p>
+          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">{t("transcriptGalleryUi.noArchivedTranscripts")}</p>
         ) : null}
         {cursor && (
           <Button
@@ -475,7 +468,7 @@ export function TranscriptGallery({
             disabled={loading}
             onClick={() => void loadMore()}
           >
-            {loading ? "Loading…" : "Load more"}
+            {loading ? t("transcriptGalleryUi.loading") : t("transcriptGalleryUi.loadMore")}
           </Button>
         )}
       </div>
@@ -484,14 +477,11 @@ export function TranscriptGallery({
       <AlertDialog open={active && confirmingClear} onOpenChange={setConfirmingClear}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete all transcripts?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This permanently deletes all transcripts on this page. Archived transcripts are kept. This
-              cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{t("transcriptGalleryUi.deleteAllTranscripts")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("transcriptGalleryUi.thisPermanentlyDeletesAllTranscriptsOnThisPageArch")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("transcriptGalleryUi.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => void mutate(() => deleteTranscript(), null)}

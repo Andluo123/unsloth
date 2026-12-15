@@ -41,14 +41,15 @@ import { ChangePasswordDialog } from "./change-password-dialog";
 import { CompactRowsContext, SettingsRow } from "./settings-row";
 import { SettingsSection } from "./settings-section";
 import { UrlPill } from "./url-pill";
+import { useT, translate } from "@/i18n";
 
 type RemoteAccessOperation = "start" | "stop" | "restart" | "auto" | "allow";
 
 const STATE_LABEL: Record<RemoteAccessStatus["state"], string> = {
   off: "Off",
-  starting: "Starting",
-  online: "Online",
-  stopping: "Stopping",
+  starting: translate("remoteAccessSectionUi.starting"),
+  online: translate("remoteAccessSectionUi.online"),
+  stopping: translate("remoteAccessSectionUi.stopping"),
   error: "Error",
 };
 
@@ -56,9 +57,9 @@ const OWNER_LABEL: Record<
   Exclude<RemoteAccessStatus["managedBy"], null>,
   string
 > = {
-  launch: "Launch managed",
-  settings: "Settings managed",
-  colab: "Colab managed",
+  launch: translate("remoteAccessSectionUi.launchManaged"),
+  settings: translate("remoteAccessSectionUi.settingsManaged"),
+  colab: translate("remoteAccessSectionUi.colabManaged"),
 };
 
 function stateDotClass(state?: RemoteAccessStatus["state"]): string {
@@ -72,6 +73,7 @@ function stateDotClass(state?: RemoteAccessStatus["state"]): string {
 }
 
 function AccessStatus({ status }: { status: RemoteAccessStatus | null }) {
+  const t = useT();
   const owner = status?.managedBy ? OWNER_LABEL[status.managedBy] : null;
   return (
     <output
@@ -81,13 +83,14 @@ function AccessStatus({ status }: { status: RemoteAccessStatus | null }) {
       <span
         className={cn("size-2 rounded-full", stateDotClass(status?.state))}
       />
-      {status ? STATE_LABEL[status.state] : "Unavailable"}
+      {status ? STATE_LABEL[status.state] : t("remoteAccessSectionUi.unavailable")}
       {owner ? ` · ${owner}` : ""}
     </output>
   );
 }
 
 function RemoteUrlQrButton({ url }: { url: string }) {
+  const t = useT();
   return (
     <Dialog>
       <DialogTrigger asChild={true}>
@@ -98,10 +101,8 @@ function RemoteUrlQrButton({ url }: { url: string }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-xs">
         <DialogHeader>
-          <DialogTitle>Open on your phone</DialogTitle>
-          <DialogDescription>
-            Scan to open the remote URL in your phone’s browser.
-          </DialogDescription>
+          <DialogTitle>{t("remoteAccessSectionUi.openOnYourPhone")}</DialogTitle>
+          <DialogDescription>{t("remoteAccessSectionUi.scanToOpenTheRemoteUrlInYourPhoneSBrowser")}</DialogDescription>
         </DialogHeader>
         <div className="mx-auto mt-2 rounded-lg bg-white p-3">
           <QRCode value={url} size={192} />
@@ -149,6 +150,7 @@ function RemoteUrlPanel({
   compact: boolean;
   highlight?: boolean;
 }) {
+  const t = useT();
   if (!status?.url) {
     return null;
   }
@@ -156,31 +158,29 @@ function RemoteUrlPanel({
     <CompactRowsContext.Provider value={compact}>
       <div className="flex flex-col pb-1">
         {highlight ? (
-          <span className="pt-2 text-sm font-medium text-foreground">
-            New remote URL
-          </span>
+          <span className="pt-2 text-sm font-medium text-foreground">{t("remoteAccessSectionUi.newRemoteUrl")}</span>
         ) : null}
         <UrlPill url={status.url} />
         <SettingsRow
-          label="Allow tool calls"
-          description="Let tool calls run while this URL is on. They can run code on this computer."
+          label={t("remoteAccessSectionUi.allowToolCalls")}
+          description={t("remoteAccessSectionUi.letToolCallsRunWhileThisUrlIsOnTheyCanRunCodeOnThi")}
         >
           <Switch
             checked={status.allowTools}
             disabled={busy}
             onCheckedChange={(tools) => onAllow({ tools })}
-            aria-label="Allow tool calls"
+            aria-label={t("remoteAccessSectionUi.allowToolCalls")}
           />
         </SettingsRow>
         <SettingsRow
-          label="Allow MCP"
-          description="Let MCP servers that run local commands work while this URL is on."
+          label={t("remoteAccessSectionUi.allowMcp")}
+          description={t("remoteAccessSectionUi.letMcpServersThatRunLocalCommandsWorkWhileThisUrlI")}
         >
           <Switch
             checked={status.allowMcp}
             disabled={busy}
             onCheckedChange={(mcp) => onAllow({ mcp })}
-            aria-label="Allow MCP"
+            aria-label={t("remoteAccessSectionUi.allowMcp")}
           />
         </SettingsRow>
       </div>
@@ -196,17 +196,18 @@ function RemotePasswordRow({
   status: RemoteAccessStatus | null;
   onDone: () => void;
 }) {
+  const t = useT();
   const multi = useLoginMode() === "multi";
   if (!(isTauri && status)) {
     return null;
   }
   return (
     <SettingsRow
-      label="Remote password"
+      label={t("remoteAccessSectionUi.remotePassword")}
       description={
         multi
-          ? "This changes the installation owner's password. Every other account signs in with its own."
-          : "Remote browsers sign in as unsloth. The Unsloth Desktop App keeps signing in automatically."
+          ? t("remoteAccessSectionUi.thisChangesTheInstallationOwnerSPasswordEveryOther")
+          : t("remoteAccessSectionUi.remoteBrowsersSignInAsUnslothTheUnslothDesktopAppK")
       }
     >
       <ChangePasswordDialog initial={status.passwordPending} onDone={onDone} />
@@ -214,11 +215,13 @@ function RemotePasswordRow({
   );
 }
 
-// `title`: the API screens show this same control as "Global HTTPS".
+// `title`: the API screens show this same control as t("remoteAccessSectionUi.globalHttps").
 export function RemoteAccessSection({
-  title = "Remote access",
+  title,
   inline = false,
 }: { title?: string; inline?: boolean } = {}) {
+  const t = useT();
+  const heading = title ?? t("remoteAccessSectionUi.remoteAccess");
   const [status, setStatus] = useState<RemoteAccessStatus | null>(null);
   const [busy, setBusy] = useState<RemoteAccessOperation | null>(null);
   const [pollRevision, setPollRevision] = useState(0);
@@ -363,9 +366,9 @@ export function RemoteAccessSection({
     busy !== null || (stopAction ? !status?.canStop : !status?.canStart);
   const actionLabel =
     busy === "start"
-      ? "Starting…"
+      ? t("remoteAccessSectionUi.starting")
       : busy === "stop"
-        ? "Stopping…"
+        ? t("remoteAccessSectionUi.stopping")
         : stopAction
           ? "Stop"
           : "Start";
@@ -405,7 +408,7 @@ export function RemoteAccessSection({
           onClick={restart}
           disabled={actionDisabled || Boolean(status?.blockReason)}
         >
-          {busy === "restart" ? "Restarting…" : "Restart"}
+          {busy === "restart" ? t("remoteAccessSectionUi.restarting") : t("remoteAccessSectionUi.restart")}
         </Button>
       ) : null}
       {action}
@@ -446,10 +449,10 @@ export function RemoteAccessSection({
   }
 
   return (
-    <SettingsSection title={title} badge={<AccessStatus status={status} />}>
+    <SettingsSection title={heading} badge={<AccessStatus status={status} />}>
       <SettingsRow
-        label="Cloudflare URL"
-        description="Use Unsloth and its APIs from other devices over a secure, temporary Cloudflare URL."
+        label={t("remoteAccessSectionUi.cloudflareUrl")}
+        description={t("remoteAccessSectionUi.useUnslothAndItsApisFromOtherDevicesOverASecureTem")}
       >
         {actions}
       </SettingsRow>
@@ -459,14 +462,14 @@ export function RemoteAccessSection({
       <RemotePasswordRow status={status} onDone={refreshStatus} />
 
       <SettingsRow
-        label="Start automatically"
-        description="Create a new remote URL each time Unsloth starts. Stopping now won’t turn this off."
+        label={t("remoteAccessSectionUi.startAutomatically")}
+        description={t("remoteAccessSectionUi.createANewRemoteUrlEachTimeUnslothStartsStoppingNo")}
       >
         <Switch
           checked={status?.autoStart ?? false}
           disabled={busy !== null || remoteAccessAutoStartReadOnly(status)}
           onCheckedChange={setAutoStart}
-          aria-label="Start automatically"
+          aria-label={t("remoteAccessSectionUi.startAutomatically")}
         />
       </SettingsRow>
     </SettingsSection>

@@ -29,6 +29,7 @@ import { useChatRuntimeStore } from "./stores/chat-runtime-store";
 
 /** Epic's Unreal MCP can build a level but not save it; this installs Unsloth's save tools into the project. */
 function UnrealToolsInstaller() {
+  const t = useT();
   const [projectPath, setProjectPath] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -38,7 +39,7 @@ function UnrealToolsInstaller() {
     setResult(null);
     try {
       await installUnrealTools(projectPath.trim());
-      setResult({ ok: true, text: "Installed. Restart Unreal Editor to load the level save tools." });
+      setResult({ ok: true, text: t("editorMcpSetupUi.installedRestartUnrealEditorToLoadTheLevelSaveTool") });
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : String(err) });
     } finally {
@@ -49,10 +50,10 @@ function UnrealToolsInstaller() {
   return (
     <div className="space-y-2 border-t pt-3">
       <p>Unreal MCP cannot save levels. Install Unsloth&apos;s level save tools into your project so the model can save what it builds.</p>
-      <Label htmlFor="unreal-tools-project">Unreal project folder</Label>
+      <Label htmlFor="unreal-tools-project">{t("editorMcpSetupUi.unrealProjectFolder")}</Label>
       <div className="flex flex-wrap items-center gap-2">
-        <Input id="unreal-tools-project" className="min-w-0 flex-1" value={projectPath} disabled={busy} placeholder="Folder that holds your .uproject file" onChange={(event) => { setProjectPath(event.target.value); setResult(null); }} />
-        <Button size="sm" variant="outline" disabled={busy || !projectPath.trim()} onClick={() => void install()}>Install level save tools</Button>
+        <Input id="unreal-tools-project" className="min-w-0 flex-1" value={projectPath} disabled={busy} placeholder={t("editorMcpSetupUi.folderThatHoldsYourUprojectFile")} onChange={(event) => { setProjectPath(event.target.value); setResult(null); }} />
+        <Button size="sm" variant="outline" disabled={busy || !projectPath.trim()} onClick={() => void install()}>{t("editorMcpSetupUi.installLevelSaveTools")}</Button>
       </div>
       {result && <p role={result.ok ? "status" : "alert"} className={`text-xs ${result.ok ? "" : "text-destructive"}`}>{result.text}</p>}
     </div>
@@ -134,7 +135,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       if (action === "test") {
         const result = await testEditorMcp(editorId, { ...settings, consent });
         if (!mounted.current) return;
-        if (!result.ok) throw new Error(result.error ?? "MCP connection failed. Retry or check the Unsloth backend.");
+        if (!result.ok) throw new Error(result.error ?? t("editorMcpSetupUi.mcpConnectionFailedRetryOrCheckTheUnslothBackend"));
         setConnection(result.editor_ready ? "ready" : "partial");
         setMessage(`MCP connected (${result.tool_count} tools). ${result.editor_ready
           ? `${copy.name} ready.`
@@ -166,7 +167,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
 
   const portInput = (
     <div className="space-y-1">
-      <Label htmlFor={`${editorId}-mcp-port`}>Port</Label>
+      <Label htmlFor={`${editorId}-mcp-port`}>{t("editorMcpSetupUi.port")}</Label>
       <Input id={`${editorId}-mcp-port`} inputMode="numeric" value={port} disabled={locked || !config} onChange={(event) => { setPort(event.target.value); setMessage(null); setConnection(null); }} />
     </div>
   );
@@ -183,14 +184,14 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
                   : connection === "failed" ? "text-destructive" : "text-muted-foreground"
             }`}>
               <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-current ${connection === "checking" ? "motion-safe:animate-pulse" : ""}`} />
-              {connection === "ready" ? "Connected"
-                : connection === "partial" ? "MCP only"
-                  : connection === "failed" ? "Connection failed" : "Testing…"}
+              {connection === "ready" ? t("editorMcpSetupUi.connected")
+                : connection === "partial" ? t("editorMcpSetupUi.mcpOnly")
+                  : connection === "failed" ? t("editorMcpSetupUi.connectionFailed") : t("editorMcpSetupUi.testing")}
             </span>
           )}
         </div>
         <span className="text-xs text-muted-foreground">
-          {!config ? "Loading…" : config.is_enabled ? "Enabled" : !config.available ? "Unavailable" : "Disabled"}
+          {!config ? t("editorMcpSetupUi.loading") : config.is_enabled ? t("editorMcpSetupUi.enabled") : !config.available ? t("editorMcpSetupUi.unavailable") : t("editorMcpSetupUi.disabled")}
         </span>
       </div>
       {!config?.is_enabled && <p className="text-sm leading-relaxed text-muted-foreground">
@@ -201,7 +202,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       {config?.installed === false && !config.is_enabled && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs leading-relaxed text-muted-foreground">{copy.name} was not found on this computer.</p>
-          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide(copy.guide, onClose)}>Guide to Install</Button>
+          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide(copy.guide, onClose)}>{t("editorMcpSetupUi.guideToInstall")}</Button>
         </div>
       )}
       {duplicate && <p className="text-xs leading-relaxed text-amber-600">A custom {copy.name} server also exists. Disable it in Manage MCP servers if you prefer Unsloth’s managed setup.</p>}
@@ -230,13 +231,13 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
         {config && !config.is_enabled && (
           <Button size="sm" disabled={locked || !config.available || !ready || !consent} onClick={() => void act("enable")}>Enable {copy.name} MCP</Button>
         )}
-        <Button size="sm" variant="outline" disabled={locked || !config?.available || !ready || (!config.is_enabled && !consent)} onClick={() => void act("test")}>Test connection</Button>
-        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>Disable</Button>}
-        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />Checking MCP…</span>}
+        <Button size="sm" variant="outline" disabled={locked || !config?.available || !ready || (!config.is_enabled && !consent)} onClick={() => void act("test")}>{t("editorMcpSetupUi.testConnection")}</Button>
+        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>{t("editorMcpSetupUi.disable")}</Button>}
+        {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />{t("editorMcpSetupUi.checkingMcp")}</span>}
       </div>
       {!hosted && <Collapsible className="border-t pt-3">
         <CollapsibleTrigger className="group flex items-center gap-1 rounded-full py-1 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {config?.server_id ? "Setup help" : `Set up ${copy.name}`}
+          {config?.server_id ? t("editorMcpSetupUi.setupHelp") : `Set up ${copy.name}`}
           <HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
@@ -253,9 +254,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       </Collapsible>}
 
       {!hosted && <Collapsible className="border-t pt-3">
-        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          Advanced settings
-          <HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("editorMcpSetupUi.advancedSettings")}<HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4">
@@ -273,7 +272,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
       </Collapsible>}
       {config?.unavailable_reason && <p className="text-xs text-muted-foreground">{config.unavailable_reason}</p>}
       {message && <p role="status" className="text-xs">{message}</p>}
-      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>Retry</Button>}</div>}
+      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>{t("editorMcpSetupUi.retry")}</Button>}</div>}
     </section>
   );
 }

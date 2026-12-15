@@ -69,6 +69,7 @@ import {
   type GenerateBlocker,
 } from "./tts-workspace";
 import { ArrowUpIcon } from "lucide-react";
+import { useT, translate } from "@/i18n";
 
 // Radix Select cannot hold an empty value, so "detect" travels as this.
 const AUTO = "__auto__";
@@ -89,6 +90,7 @@ function SwitchRow({
   /** The rail says this hint once for all its options; keep it for screen readers only. */
   hintShared?: boolean;
 }) {
+  const t = useT();
   const id = `transcribe-${name}`;
   return (
     <div className="grid gap-2">
@@ -101,9 +103,7 @@ function SwitchRow({
           <span
             id={id}
             className="text-ui-11p5 font-normal text-muted-foreground"
-          >
-            Always on
-          </span>
+          >{t("transcribePageUi.alwaysOn")}</span>
         ) : (
           <Switch
             id={id}
@@ -157,6 +157,7 @@ export function TranscribeRail({
   languages: readonly { code: string; name: string }[];
   onUseSpeakersModel?: () => void;
 }) {
+  const t = useT();
   const source = useAudioTranscribeStore((state) => state.source);
   const language = useAudioTranscribeStore((state) => state.language);
   const speakerAccent = useAudioTranscribeStore((state) => state.speakerAccent);
@@ -172,7 +173,7 @@ export function TranscribeRail({
       <div data-tour="audio-record">
         <AudioSourceInput
           id="transcribe-source"
-          label="Audio"
+          label={t("transcribePageUi.audio")}
           hint={switches.sourceHint}
           value={source}
           onChange={(next) => useAudioTranscribeStore.setState({ source: next })}
@@ -180,17 +181,17 @@ export function TranscribeRail({
           handleRef={sourceHandle}
           onStatusChange={onSourceStatusChange}
           maxRecordSeconds={RECORDING_MAX_SECONDS}
-          expiredMessage="This upload expired. Add it again."
+          expiredMessage={t("transcribePageUi.thisUploadExpiredAddItAgain")}
           usesFirstSeconds={null}
-          recordHint="Record up to 30 minutes, then transcribe it."
+          recordHint={t("transcribePageUi.recordUpTo30MinutesThenTranscribeIt")}
         />
       </div>
 
       {languages.length > 1 ? (
         <Field
-          label="Language"
+          label={t("transcribePageUi.language")}
           htmlFor="transcribe-language"
-          hint="Picking the spoken language helps with short or noisy clips."
+          hint={t("transcribePageUi.pickingTheSpokenLanguageHelpsWithShortOrNoisyClips")}
         >
           <Select
             value={languageValue}
@@ -220,7 +221,7 @@ export function TranscribeRail({
       ) : null}
 
       <Field
-        label="Speaker accent"
+        label={t("transcribePageUi.speakerAccent")}
         optional
         htmlFor="transcribe-accent"
         hint={sharedHint ? undefined : switches.accent.hint}
@@ -233,7 +234,7 @@ export function TranscribeRail({
               speakerAccent: event.target.value,
             })
           }
-          placeholder="For example, Chinese-accented English"
+          placeholder={t("transcribePageUi.forExampleChineseAccentedEnglish")}
           maxLength={200}
           autoComplete="off"
           spellCheck={false}
@@ -247,7 +248,7 @@ export function TranscribeRail({
           <SwitchRow
             key={name}
             name={name}
-            label={name === "timestamps" ? "Timestamps" : "Speakers"}
+            label={name === "timestamps" ? t("transcribePageUi.timestamps") : t("transcribePageUi.speakers")}
             value={switches[name]}
             disabled={disabled}
             hintShared={sharedHint !== null}
@@ -272,10 +273,10 @@ export function TranscribeRail({
 }
 
 const FORMAT_LABELS: Record<TranscriptExportFormat, string> = {
-  txt: "Text (.txt)",
-  srt: "Subtitles (.srt)",
-  vtt: "Web subtitles (.vtt)",
-  json: "JSON with timings (.json)",
+  txt: translate("transcribePageUi.textTxt"),
+  srt: translate("transcribePageUi.subtitlesSrt"),
+  vtt: translate("transcribePageUi.webSubtitlesVtt"),
+  json: translate("transcribePageUi.jsonWithTimingsJson"),
 };
 
 export function TranscribeOutput({
@@ -329,6 +330,7 @@ export function TranscribeOutput({
   Pick<AudioHostState, "busy" | "active" | "mode"> & {
     sendHandlersFor: TranscriptSendHandlers;
   }) {
+  const t = useT();
   const language = transcriptDetails.language ?? transcriptRecord?.language;
   const duration = transcriptDetails.duration ?? transcriptRecord?.duration;
   const sendHandlers = sendHandlersFor({
@@ -359,7 +361,7 @@ export function TranscribeOutput({
       <section
         id="transcribe-result"
         tabIndex={-1}
-        aria-label="Transcript"
+        aria-label={t("transcribePageUi.transcript")}
         aria-busy={busy === "loading" ? true : undefined}
         className={cn(
           CLIPS_TOP_ROW,
@@ -397,8 +399,8 @@ export function TranscribeOutput({
                 variant="ghost"
                 size="icon"
                 className={iconAction}
-                aria-label="Copy transcript"
-                title="Copy"
+                aria-label={t("transcribePageUi.copyTranscript")}
+                title={t("transcribePageUi.copy")}
                 onClick={handleCopyTranscript}
               >
                 <HugeiconsIcon icon={Copy01Icon} className="size-4" />
@@ -409,8 +411,8 @@ export function TranscribeOutput({
                     variant="ghost"
                     size="icon"
                     className={iconAction}
-                    aria-label="Download transcript"
-                    title="Download"
+                    aria-label={t("transcribePageUi.downloadTranscript")}
+                    title={t("transcribePageUi.download")}
                   >
                     <HugeiconsIcon icon={Download01Icon} className="size-4" />
                   </Button>
@@ -430,8 +432,8 @@ export function TranscribeOutput({
                       variant="ghost"
                       size="icon"
                       className={iconAction}
-                      aria-label="Send transcript to"
-                      title="Send to"
+                      aria-label={t("transcribePageUi.sendTranscriptTo")}
+                      title={t("transcribePageUi.sendTo")}
                     >
                       <ArrowUpIcon className="size-4" />
                     </Button>
@@ -458,7 +460,7 @@ export function TranscribeOutput({
     <>
         <TranscriptGallery
           top={top}
-          emptyText="Record or upload audio, then press Transcribe. Finished transcripts are kept here."
+          emptyText={t("transcribePageUi.recordOrUploadAudioThenPressTranscribeFinishedTran")}
           autoSelect={!transcript && !transcribedName && busy === null}
           active={active && mode === "transcribe"}
           currentId={transcriptRecord?.id ?? null}
@@ -500,6 +502,7 @@ export function TranscribeFooter({
   modelName: string;
   progress: TranscriptProgress | null;
 }) {
+  const t = useT();
   const running = busy === "transcribing";
   const working = running || busy === "loading";
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -519,10 +522,10 @@ export function TranscribeFooter({
     busy === "loading" || progress?.phase === "loading"
       ? `Loading ${modelName || "the model"}…`
       : progress?.phase === "downloading_aligner"
-        ? "Downloading the timing aligner…"
+        ? t("transcribePageUi.downloadingTheTimingAligner")
         : stopping
-          ? "Stopping…"
-          : "Transcribing…";
+          ? t("transcribePageUi.stopping")
+          : t("transcribePageUi.transcribing");
   // Progress from the previous run survives until a reload finishes.
   const progressPercent = running ? transcriptProgressPercent(progress) : null;
   return (
@@ -543,7 +546,7 @@ export function TranscribeFooter({
           <Progress
             value={progressPercent ?? undefined}
             indeterminate={progressPercent === null}
-            aria-label="Transcription in progress"
+            aria-label={t("transcribePageUi.transcriptionInProgress")}
             className="h-1.5"
           />
         </>
@@ -573,9 +576,9 @@ export function TranscribeFooter({
               {stopping ? "Stopping…" : "Stop"}
             </>
           ) : busy === "loading" ? (
-            "Loading model…"
+            t("transcribePageUi.loadingModel")
           ) : (
-            "Transcribe"
+            t("transcribePageUi.transcribe")
           )}
         </Button>
       </div>

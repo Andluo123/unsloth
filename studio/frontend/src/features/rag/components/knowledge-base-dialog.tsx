@@ -52,6 +52,7 @@ import { embeddedSummary } from "./source-folder-copy";
 import { type RagUploadItem, useRagDocuments } from "./use-rag-documents";
 import { useSourceDrop } from "./use-source-drop";
 import { useUploadQueue } from "./use-upload-queue";
+import { useT } from "@/i18n";
 
 type View =
   | { kind: "list" }
@@ -115,6 +116,7 @@ export function KnowledgeBaseManager({
   frame = (content) => content,
   listFooter,
 }: KnowledgeBaseManagerProps) {
+  const t = useT();
   const [kbs, setKbs] = useState<KnowledgeBase[]>([]);
   const [loading, setLoading] = useState(false);
   const [view, setView] = useState<View>({ kind: "list" });
@@ -145,7 +147,7 @@ export function KnowledgeBaseManager({
       return rows;
     } catch (err) {
       if (!quiet) {
-        toast.error("Failed to load knowledge bases", {
+        toast.error(t("knowledgeBaseDialogUi.failedToLoadKnowledgeBases"), {
           description: err instanceof Error ? err.message : String(err),
         });
       }
@@ -202,8 +204,8 @@ export function KnowledgeBaseManager({
       const kb = rows?.find((row) => row.id === focus.kbId);
       if (!kb) {
         if (uploads.length && rows) {
-          toast.error("Knowledge base not found", {
-            description: "Open or create one below and the files go there.",
+          toast.error(t("knowledgeBaseDialogUi.knowledgeBaseNotFound"), {
+            description: t("knowledgeBaseDialogUi.openOrCreateOneBelowAndTheFilesGoThere"),
           });
         }
         return;
@@ -258,14 +260,14 @@ export function KnowledgeBaseManager({
   async function submitForm() {
     // The form is reachable by keyboard and the verdict can land while it is open.
     if (ragUnavailable) {
-      toast.error("Knowledge bases are unavailable", {
+      toast.error(t("knowledgeBaseDialogUi.knowledgeBasesAreUnavailable"), {
         description: ragUnavailableReason ?? undefined,
       });
       return;
     }
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error("Name is required");
+      toast.error(t("knowledgeBaseDialogUi.nameIsRequired"));
       return;
     }
     setSaving(true);
@@ -276,7 +278,7 @@ export function KnowledgeBaseManager({
           name: trimmed,
           description: description.trim(),
         });
-        toast.success("Knowledge base updated");
+        toast.success(t("knowledgeBaseDialogUi.knowledgeBaseUpdated"));
       } else {
         createdId = (
           await createKnowledgeBase({
@@ -284,13 +286,13 @@ export function KnowledgeBaseManager({
             description: description.trim() || undefined,
           })
         ).id;
-        toast.success("Knowledge base created");
+        toast.success(t("knowledgeBaseDialogUi.knowledgeBaseCreated"));
       }
       const created = (await refresh())?.find((row) => row.id === createdId);
       if (created) openDocuments(created);
       else setView({ kind: "list" });
     } catch (err) {
-      toast.error("Save failed", {
+      toast.error(t("knowledgeBaseDialogUi.saveFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     } finally {
@@ -303,7 +305,7 @@ export function KnowledgeBaseManager({
       await deleteKnowledgeBase(kb.id);
       await refresh();
     } catch (err) {
-      toast.error("Delete failed", {
+      toast.error(t("knowledgeBaseDialogUi.deleteFailed"), {
         description: err instanceof Error ? err.message : String(err),
       });
     }
@@ -316,10 +318,10 @@ export function KnowledgeBaseManager({
       {frame(
         <>
           {renderHeader(
-            view.kind === "documents" ? view.kb.name : "Knowledge bases",
+            view.kind === "documents" ? view.kb.name : t("knowledgeBaseDialogUi.knowledgeBases"),
             view.kind === "documents"
-              ? "Upload documents to index for retrieval in chat."
-              : "Group documents into a reusable knowledge base for chat retrieval.",
+              ? t("knowledgeBaseDialogUi.uploadDocumentsToIndexForRetrievalInChat")
+              : t("knowledgeBaseDialogUi.groupDocumentsIntoAReusableKnowledgeBaseForChatRet"),
             view.kind === "documents",
           )}
 
@@ -333,31 +335,29 @@ export function KnowledgeBaseManager({
           ) : showForm ? (
             <div className="flex flex-col gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="kb-name">Name</Label>
+                <Label htmlFor="kb-name">{t("knowledgeBaseDialogUi.name")}</Label>
                 <Input
                   id="kb-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Product docs"
+                  placeholder={t("knowledgeBaseDialogUi.eGProductDocs")}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="kb-description">Description</Label>
+                <Label htmlFor="kb-description">{t("knowledgeBaseDialogUi.description")}</Label>
                 <Textarea
                   id="kb-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Optional. What this knowledge base contains."
+                  placeholder={t("knowledgeBaseDialogUi.optionalWhatThisKnowledgeBaseContains")}
                   rows={3}
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="ghost" onClick={backToList} disabled={saving}>
-                  Cancel
-                </Button>
+                <Button variant="ghost" onClick={backToList} disabled={saving}>{t("knowledgeBaseDialogUi.cancel")}</Button>
                 <Button onClick={submitForm} disabled={saving || ragUnavailable}>
                   {saving ? <Spinner /> : null}
-                  {view.kind === "edit" ? "Save changes" : "Create"}
+                  {view.kind === "edit" ? t("knowledgeBaseDialogUi.saveChanges") : t("knowledgeBaseDialogUi.create")}
                 </Button>
               </div>
             </div>
@@ -371,9 +371,7 @@ export function KnowledgeBaseManager({
                   disabled={ragUnavailable}
                   title={ragUnavailableHint}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                  New knowledge base
-                </Button>
+                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("knowledgeBaseDialogUi.newKnowledgeBase")}</Button>
               </div>
               {loading ? (
                 <div className="flex justify-center py-6">
@@ -382,12 +380,10 @@ export function KnowledgeBaseManager({
               ) : ragUnavailable ? (
                 // An empty list on this host is not an empty store, so say which one it is.
                 <div className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                  {ragUnavailableReason ?? "Knowledge bases are unavailable."}
+                  {ragUnavailableReason ?? t("knowledgeBaseDialogUi.knowledgeBasesAreUnavailable")}
                 </div>
               ) : kbs.length === 0 ? (
-                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">
-                  No knowledge bases yet.
-                </div>
+                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{t("knowledgeBaseDialogUi.noKnowledgeBasesYet")}</div>
               ) : (
                 <ul className="flex max-h-[60dvh] flex-col divide-y overflow-y-auto scroll-rounded rounded-xl border">
                   {kbs.map((kb) => (
@@ -398,7 +394,7 @@ export function KnowledgeBaseManager({
                       <button
                         type="button"
                         onClick={() => openDocuments(kb)}
-                        title="Open to add or remove documents"
+                        title={t("knowledgeBaseDialogUi.openToAddOrRemoveDocuments")}
                         className="-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         <span className="block min-w-0 flex-1">
@@ -424,7 +420,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => startEdit(kb)}
-                          aria-label="Rename knowledge base"
+                          aria-label={t("knowledgeBaseDialogUi.renameKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
                         </Button>
@@ -433,7 +429,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => setConfirmingDelete(kb)}
-                          aria-label="Delete knowledge base"
+                          aria-label={t("knowledgeBaseDialogUi.deleteKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
                         </Button>
@@ -455,7 +451,7 @@ export function KnowledgeBaseManager({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete knowledge base</AlertDialogTitle>
+            <AlertDialogTitle>{t("knowledgeBaseDialogUi.deleteKnowledgeBase")}</AlertDialogTitle>
             <AlertDialogDescription>
               Delete{" "}
               <span className="font-medium text-foreground">
@@ -494,6 +490,7 @@ function KnowledgeBaseDocuments({
   onUploadsStarted: () => void;
   onBack: () => void;
 }) {
+  const t = useT();
   const lister = useCallback(() => listKnowledgeBaseDocuments(kb.id), [kb.id]);
   const { documents, loading, uploading, refresh, upload, remove, retry, canRetry } =
     useRagDocuments({ type: "kb", kbId: kb.id }, lister);
@@ -529,9 +526,7 @@ function KnowledgeBaseDocuments({
     >
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={onBack}>
-          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />
-          All knowledge bases
-        </Button>
+          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />{t("knowledgeBaseDialogUi.allKnowledgeBases")}</Button>
         <Button size="sm" onClick={() => fileInputRef.current?.click()}>
           {uploading ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
           Upload
@@ -560,10 +555,7 @@ function KnowledgeBaseDocuments({
             dragging &&
               "border-wash-30 bg-wash-3 dark:border-wash-60 dark:bg-wash-5 text-foreground",
           )}
-        >
-          No documents yet. Upload or drop documents, spreadsheets, slides,
-          e-books, email, text, code, images or videos.
-        </div>
+        >{t("knowledgeBaseDialogUi.noDocumentsYetUploadOrDropDocumentsSpreadsheetsSli")}</div>
       ) : (
         <div
           className={cn(
