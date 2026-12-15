@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { isTauri } from "@/lib/api-base";
 import {
   FOLDER_SYNC_HELP,
-  SOURCE_FOLDER_DESCRIPTION,
+  sourceFolderDescription,
   folderSyncLabel,
   folderSyncProgress,
   sourceFolderUnavailableMessage,
@@ -417,7 +417,7 @@ export function LinkedFoldersManager({
           </h3>
           <p className="text-xs leading-snug text-muted-foreground">
             {canLink
-              ? SOURCE_FOLDER_DESCRIPTION
+              ? sourceFolderDescription()
               : `${sourceFolderUnavailableMessage(isTauri)} Existing source folders continue to sync.`}
           </p>
         </div>

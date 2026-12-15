@@ -6176,7 +6176,7 @@ export function ImagesPage({
       // Not for a compare cell: the queued retry would run after the grid has ended, as a plain form generation.
       if (offerAnyway && compare) {
         toast.error(MEMORY_REFUSAL_TITLE, {
-          description: `${msg} To run the grid anyway, turn on "${ALLOW_OVERSIZED_LABEL}" and generate it again.`,
+          description: `${msg} To run the grid anyway, turn on "${ALLOW_OVERSIZED_LABEL()}" and generate it again.`,
           duration: 20_000,
         });
       } else if (report && err instanceof LoraReloadRefusalError) {
@@ -6190,7 +6190,7 @@ export function ImagesPage({
           description: msg,
           duration: 20_000,
           action: {
-            label: GENERATE_ANYWAY_LABEL,
+            label: GENERATE_ANYWAY_LABEL(),
             onClick: () => {
               varyOnce.current = vary;
               setOversizedRetryQueued(true);
@@ -6636,7 +6636,7 @@ export function ImagesPage({
       />
       <AdvancedSelect
         label={INT8_ATTENTION_LABEL}
-        hint={INT8_ATTENTION_HINT}
+        hint={INT8_ATTENTION_HINT()}
         badge={<ResolvedBadge status={status} controlKey="int8_attention" />}
         value={int8Attention}
         onValueChange={(v) => setInt8Attention(v as Int8AttentionChoice)}
@@ -6715,13 +6715,13 @@ export function ImagesPage({
       )}
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
-          {ALLOW_OVERSIZED_LABEL}
-          <InfoHint>{ALLOW_OVERSIZED_HINT}</InfoHint>
+          {ALLOW_OVERSIZED_LABEL()}
+          <InfoHint>{ALLOW_OVERSIZED_HINT()}</InfoHint>
         </span>
         <Switch
           checked={allowOversized}
           onCheckedChange={setAllowOversized}
-          aria-label={ALLOW_OVERSIZED_LABEL}
+          aria-label={ALLOW_OVERSIZED_LABEL()}
         />
       </div>
       <div className="flex items-center justify-between">

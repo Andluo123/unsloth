@@ -4,7 +4,6 @@
 import { Button } from "@/components/ui/button";
 import { translate, useT } from "@/i18n";
 import { Spinner } from "@/components/ui/spinner";
-import { translate } from "@/i18n";
 import {
   NPU_CATALOG_TAG,
   NPU_TAG_TEXT,

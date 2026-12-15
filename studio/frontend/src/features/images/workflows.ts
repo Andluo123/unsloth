@@ -121,4 +121,9 @@ export const WORKFLOW_EXAMPLE_PROMPTS: Record<WorkflowId, string> = {
   reference:
     "The character from the reference exploring a neon lit city street at night, cinematic lighting.",
 };
+/** Lookup used by the picker placeholder; kept alongside the record for lazy-label safety. */
+export function workflowExamplePrompt(workflow: WorkflowId): string {
+  return WORKFLOW_EXAMPLE_PROMPTS[workflow] ?? WORKFLOW_EXAMPLE_PROMPTS.create;
+}
+
 
