@@ -25,12 +25,24 @@ export function addToChatText(path: string): string {
 }
 
 export const CHANGE_STATUS_LABELS: Record<ProjectChangeStatus, string> = {
-  modified: translate("library.toolbar.sortModified"),
-  added: translate("chat.added"),
-  deleted: translate("browser.pages.deleted"),
-  renamed: translate("chat.renamed"),
-  untracked: translate("chat.untracked"),
-  conflicted: translate("chat.conflicted"),
+  get modified() {
+    return translate("library.toolbar.sortModified");
+  },
+  get added() {
+    return translate("chat.added");
+  },
+  get deleted() {
+    return translate("browser.pages.deleted");
+  },
+  get renamed() {
+    return translate("chat.renamed");
+  },
+  get untracked() {
+    return translate("chat.untracked");
+  },
+  get conflicted() {
+    return translate("chat.conflicted");
+  },
 };
 
 export type ChangeTone = "amber" | "green" | "red" | "neutral";

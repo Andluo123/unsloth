@@ -291,7 +291,9 @@ export const chatterboxConvertPanel: AudioToolPanel<ChatterboxConvertValue> = {
 
 // ---- Vevo2 -----------------------------------------------------------------------------------
 const VEVO2_HINTS = {
-  singing: translate("audio.singingKeepsTheRecordingSOwn"),
+  get singing() {
+    return translate("audio.singingKeepsTheRecordingSOwn");
+  },
   target:
     translate("audio.takesTheTargetSAccentAnd"),
   source: "Changes only the voice; the recording's delivery stays.",

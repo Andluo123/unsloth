@@ -859,11 +859,17 @@ export type ConvExportFormat =
   | "pdf";
 
 const EXPORT_FORMAT_LABELS: Record<ConvExportFormat, string> = {
-  "jsonl-raw": translate("promptStorageDialogUi.trainingJsonl"),
-  "jsonl-messages": translate("promptStorageDialogUi.messageJsonl"),
+  get "jsonl-raw"() {
+    return translate("promptStorageDialogUi.trainingJsonl");
+  },
+  get "jsonl-messages"() {
+    return translate("promptStorageDialogUi.messageJsonl");
+  },
   csv: "CSV",
   sharegpt: "ShareGPT JSONL",
-  markdown: translate("promptStorageDialogUi.markdown"),
+  get markdown() {
+    return translate("promptStorageDialogUi.markdown");
+  },
   html: "HTML",
   pdf: "PDF",
 };

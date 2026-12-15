@@ -15,23 +15,47 @@ import { countChanges } from "./edit-diff";
 import { translate } from "@/i18n";
 
 export const EDIT_COPY = {
-  recordingLabel: translate("audio.recording"),
-  recordingHint: translate("audio.upTo30SOfOne"),
-  transcriptLabel: translate("audio.n1CheckTheTranscript"),
+  get recordingLabel() {
+    return translate("audio.recording");
+  },
+  get recordingHint() {
+    return translate("audio.upTo30SOfOne");
+  },
+  get transcriptLabel() {
+    return translate("audio.n1CheckTheTranscript");
+  },
   transcriptHint:
     translate("audio.fixAnyWordTheRecognizerGot"),
-  changesLabel: translate("audio.n2MakeYourChanges"),
+  get changesLabel() {
+    return translate("audio.n2MakeYourChanges");
+  },
   changesPlaceholder: "The transcript appears here for you to change…",
-  changesHint: translate("audio.changeAddOrRemoveWordsEach"),
-  resetLabel: translate("audio.resetToTranscript"),
-  wordsTab: translate("audio.words"),
-  deliveryTab: translate("audio.delivery"),
-  speedLabel: translate("audio.words"),
-  pitchLabel: translate("audio.raisePitch"),
-  deliveryLabel: translate("audio.n2ChangeTheDelivery"),
+  get changesHint() {
+    return translate("audio.changeAddOrRemoveWordsEach");
+  },
+  get resetLabel() {
+    return translate("audio.resetToTranscript");
+  },
+  get wordsTab() {
+    return translate("audio.words");
+  },
+  get deliveryTab() {
+    return translate("audio.delivery");
+  },
+  get speedLabel() {
+    return translate("audio.words");
+  },
+  get pitchLabel() {
+    return translate("audio.raisePitch");
+  },
+  get deliveryLabel() {
+    return translate("audio.n2ChangeTheDelivery");
+  },
   pitchHint:
     "Below 1× is slower, above is faster. FireRedAudio can raise pitch, not lower it, and makes one pass per change.",
-  howItEditsTitle: translate("audio.howEditsApply"),
+  get howItEditsTitle() {
+    return translate("audio.howEditsApply");
+  },
   vevo2SwitchNote:
     translate("audio.vevo2ReloadsForEditingWhenIt"),
   emptyText:

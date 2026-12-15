@@ -37,40 +37,64 @@ const FUSED_DIFFERS =
 
 const LORA_FUSE_LABELS: Record<string, { label: string; detail: string }> = {
   fused: {
-    label: translate("images.fused"),
-    detail: translate("images.theLoraSetIsFoldedInto2", { v0: FUSED_DIFFERS }),
+    get label() {
+      return translate("images.fused");
+    },
+    get detail() {
+      return translate("images.theLoraSetIsFoldedInto2", { v0: FUSED_DIFFERS });
+    },
   },
   baked: {
-    label: translate("images.fusedAtLoad"),
-    detail: translate("images.theLoraSetWasMergedInto2", { v0: FUSED_DIFFERS }),
+    get label() {
+      return translate("images.fusedAtLoad");
+    },
+    get detail() {
+      return translate("images.theLoraSetWasMergedInto2", { v0: FUSED_DIFFERS });
+    },
   },
   side_branch: {
     label: "Unmerged (side branch)",
     detail: "The LoRA set runs as a separate low-rank branch beside the released denoiser weights (bf16 or the hosted int8), so the weights are never rewritten or rounded and every render computes the adapter math.",
   },
   pending: {
-    label: translate("images.notFusedYet"),
+    get label() {
+      return translate("images.notFusedYet");
+    },
     detail: "A new LoRA set runs unfused once; the next render with the same set can fold it.",
   },
   disabled: {
-    label: translate("images.notFusedFusionOff"),
+    get label() {
+      return translate("images.notFusedFusionOff");
+    },
     detail: "LoRA fusion is off on this load. Set Merge LoRA for speed to On and reload, or set UNSLOTH_DIFFUSION_LORA_FUSE=1 on this install.",
   },
   bit_exact: {
     label: "Not fused (bit-exact)",
-    detail: translate("images.speedModeOffKeepsTheUnfused"),
+    get detail() {
+      return translate("images.speedModeOffKeepsTheUnfused");
+    },
   },
   offload: {
-    label: translate("images.notFusedOffload"),
-    detail: translate("images.theDenoiserWeightsMoveBetweenCpu"),
+    get label() {
+      return translate("images.notFusedOffload");
+    },
+    get detail() {
+      return translate("images.theDenoiserWeightsMoveBetweenCpu");
+    },
   },
   quantized: {
-    label: translate("images.notFusedQuantized"),
+    get label() {
+      return translate("images.notFusedQuantized");
+    },
     detail: "A quantized transformer keeps the adapters it baked in at load.",
   },
   unsupported: {
-    label: translate("images.notFused"),
-    detail: translate("images.theseAdaptersOrWeightsCannotBe"),
+    get label() {
+      return translate("images.notFused");
+    },
+    get detail() {
+      return translate("images.theseAdaptersOrWeightsCannotBe");
+    },
   },
 };
 

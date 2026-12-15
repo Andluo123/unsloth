@@ -132,12 +132,24 @@ export function loadedModelTarget(
 }
 
 export const LOADED_MODEL_KIND_LABELS: Record<LoadedModelKind, string> = {
-  text: translate("shell.commandPalette.chat"),
-  tts: translate("assistantUi.speech"),
-  image: translate("imageViewer.title"),
-  video: translate("shell.navigation.video"),
-  stt: translate("settings.keyboardShortcuts.actions.startDictation.label"),
-  embedding: translate("hub.embeddings"),
+  get text() {
+    return translate("shell.commandPalette.chat");
+  },
+  get tts() {
+    return translate("assistantUi.speech");
+  },
+  get image() {
+    return translate("imageViewer.title");
+  },
+  get video() {
+    return translate("shell.navigation.video");
+  },
+  get stt() {
+    return translate("settings.keyboardShortcuts.actions.startDictation.label");
+  },
+  get embedding() {
+    return translate("hub.embeddings");
+  },
 };
 
 const AUDIO_WORKFLOW_KIND_LABELS: Partial<Record<AudioWorkflowId, string>> = {

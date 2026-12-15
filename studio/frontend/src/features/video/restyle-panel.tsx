@@ -32,11 +32,21 @@ const MAX_FRAMES = 121;
 const IMAGE_RE = /\.(png|jpe?g|webp|bmp)$/i;
 
 const PHASE_LABEL: Record<string, string> = {
-  edges: translate("video.tracingEdges"),
-  loading: translate("video.loadingCosmos3AboutAMinute"),
-  generate: translate("video.restyling"),
-  decode: translate("video.decodingVideo"),
-  export: translate("images.saving"),
+  get edges() {
+    return translate("video.tracingEdges");
+  },
+  get loading() {
+    return translate("video.loadingCosmos3AboutAMinute");
+  },
+  get generate() {
+    return translate("video.restyling");
+  },
+  get decode() {
+    return translate("video.decodingVideo");
+  },
+  get export() {
+    return translate("images.saving");
+  },
 };
 
 const CLIPS = [

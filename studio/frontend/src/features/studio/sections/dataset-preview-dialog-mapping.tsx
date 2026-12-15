@@ -21,18 +21,40 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 const ROLE_LABELS: Record<string, string> = {
-  system: translate("context.system"),
-  user: translate("chat.user"),
-  assistant: translate("chat.assistant"),
-  human: translate("studio.human"),
+  get system() {
+    return translate("context.system");
+  },
+  get user() {
+    return translate("chat.user");
+  },
+  get assistant() {
+    return translate("chat.assistant");
+  },
+  get human() {
+    return translate("studio.human");
+  },
   gpt: "GPT",
-  instruction: translate("audio.instruction"),
-  input: translate("recipeStudio.input"),
-  output: translate("generationStats.timing.output"),
-  image: translate("imageViewer.title"),
-  text: translate("assistantUi.text"),
-  audio: translate("shell.navigation.audio"),
-  speaker_id: translate("studio.speakerId"),
+  get instruction() {
+    return translate("audio.instruction");
+  },
+  get input() {
+    return translate("recipeStudio.input");
+  },
+  get output() {
+    return translate("generationStats.timing.output");
+  },
+  get image() {
+    return translate("imageViewer.title");
+  },
+  get text() {
+    return translate("assistantUi.text");
+  },
+  get audio() {
+    return translate("shell.navigation.audio");
+  },
+  get speaker_id() {
+    return translate("studio.speakerId");
+  },
 };
 
 export function HeaderRolePicker({

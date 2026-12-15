@@ -40,11 +40,21 @@ export const ASPECT_RATIOS: Record<string, [number, number]> = {
 };
 export const ASPECT_OPTIONS = ["custom", ...Object.keys(ASPECT_RATIOS)];
 export const ASPECT_LABELS: Record<string, string> = {
-  "1:1": translate("settings.library.square"),
-  "3:2": translate("components.photo"),
-  "4:3": translate("components.landscape"),
-  "16:9": translate("components.widescreen"),
-  "21:9": translate("components.ultrawide"),
+  get "1:1"() {
+    return translate("settings.library.square");
+  },
+  get "3:2"() {
+    return translate("components.photo");
+  },
+  get "4:3"() {
+    return translate("components.landscape");
+  },
+  get "16:9"() {
+    return translate("components.widescreen");
+  },
+  get "21:9"() {
+    return translate("components.ultrawide");
+  },
 };
 
 // The ratio key is compared long:short, so it survives orientation.

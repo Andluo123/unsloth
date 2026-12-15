@@ -83,7 +83,11 @@ export const CHANNEL_TO_SECTION: Record<ChannelId, HubSection> = {
 };
 
 export const HUB_SECTION_TITLE: Record<HubSection, string> = {
-  trending: translate("hub.trendingNow"),
-  latest: translate("hub.latestUnslothModels"),
+  get trending() {
+    return translate("hub.trendingNow");
+  },
+  get latest() {
+    return translate("hub.latestUnslothModels");
+  },
   finetune: "Fine-tune Ready",
 };

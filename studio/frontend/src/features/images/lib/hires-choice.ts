@@ -216,7 +216,9 @@ function labelOf(id: string, cap?: HiresCapability | null): string {
 
 export const HIRES_UPSCALER_LABELS: Record<string, string> = {
   latent: "Latent (nearest-exact)",
-  lanczos: translate("images.lanczos"),
+  get lanczos() {
+    return translate("images.lanczos");
+  },
   realesrgan_x4plus: "R-ESRGAN 4x+",
   realesrgan_x4plus_anime_6b: "R-ESRGAN 4x+ Anime6B",
 };

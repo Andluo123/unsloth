@@ -642,10 +642,18 @@ const CONDITIONED_WORKFLOW_INPUTS: Record<string, string> = {
 
 // Friendly labels for ControlNet control types; unknown types fall back to a capitalized "(map)" label.
 const CONTROL_TYPE_LABELS: Record<string, string> = {
-  passthrough: translate("images2.passthroughAlreadyAMap"),
-  canny: translate("images2.cannyTraceEdges"),
-  depth: translate("images2.depthMap"),
-  pose: translate("images2.poseMap"),
+  get passthrough() {
+    return translate("images2.passthroughAlreadyAMap");
+  },
+  get canny() {
+    return translate("images2.cannyTraceEdges");
+  },
+  get depth() {
+    return translate("images2.depthMap");
+  },
+  get pose() {
+    return translate("images2.poseMap");
+  },
 };
 
 // The number box accepts higher typed values on purpose.
@@ -6911,8 +6919,8 @@ export function ImagesPage({
               fit={true}
               className="h-[calc(34px*var(--ui-space-scale,1))] [&>button]:h-[calc(34px*var(--ui-space-scale,1))] [&>button]:px-7 @[68rem]:[&>button]:px-14 [[data-media-header-tight]_&]:[&>button]:px-4 @max-[30rem]:[&>button]:px-2.5 @max-[30rem]:[&>button>[data-pill-tab-label]]:sr-only"
               tabs={[
-                { value: "create", label: "Create", icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
-                { value: "train", label: "Train", icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
+                { value: "create", label: translate("imagesPageUi.create"), icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
+                { value: "train", label: translate("imagesPageUi.train"), icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
               ]}
             />
           </div>

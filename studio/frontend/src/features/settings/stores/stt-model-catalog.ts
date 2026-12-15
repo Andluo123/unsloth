@@ -128,13 +128,27 @@ export function migrateVoiceSettings(
 
 // Separate name and size so lists can right-align the size.
 export const STT_MODEL_NAMES: Record<DefaultSttModel, string> = {
-  tiny: translate("modelPicker.whisperTiny"),
-  base: translate("modelPicker.whisperBase"),
-  small: translate("modelPicker.whisperSmall"),
-  "large-v3-turbo": translate("modelPicker.whisperLargeV3Turbo"),
-  "large-v3": translate("modelPicker.whisperLargeV3"),
-  "qwen3-asr-0.6b": translate("audio.qwen3Asr06b"),
-  "qwen3-asr-1.7b": translate("modelPicker.qwen3Asr17b"),
+  get tiny() {
+    return translate("modelPicker.whisperTiny");
+  },
+  get base() {
+    return translate("modelPicker.whisperBase");
+  },
+  get small() {
+    return translate("modelPicker.whisperSmall");
+  },
+  get "large-v3-turbo"() {
+    return translate("modelPicker.whisperLargeV3Turbo");
+  },
+  get "large-v3"() {
+    return translate("modelPicker.whisperLargeV3");
+  },
+  get "qwen3-asr-0.6b"() {
+    return translate("audio.qwen3Asr06b");
+  },
+  get "qwen3-asr-1.7b"() {
+    return translate("modelPicker.qwen3Asr17b");
+  },
   ...(Object.fromEntries(
     AUDIO_CPP_DICTATION_MODELS.map((model) => [
       model.key,

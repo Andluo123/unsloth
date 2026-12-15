@@ -13,8 +13,12 @@ import { translate } from "@/i18n";
 
 // history is scoped per page, so these actions appear only on Music.
 const SEND_LABEL: Record<SendAction, string> = {
-  edit: translate("shell.sections.edit"),
-  extend: translate("audio.extend"),
+  get edit() {
+    return translate("shell.sections.edit");
+  },
+  get extend() {
+    return translate("audio.extend");
+  },
 };
 
 const SEND_ICON = {

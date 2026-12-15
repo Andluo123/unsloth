@@ -28,7 +28,9 @@ type EditorCopy = {
 
 export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
   unity: {
-    name: translate("chat.unity"),
+    get name() {
+      return translate("chat.unity");
+    },
     duplicate: /unity/i,
     consent: "Allow editing your Unity project, running menu items and C# code in the Editor. Results may be sent to your model provider. Cancelling may not undo changes.",
     link: { label: translate("chat.getMcpForUnity"), url: "https://github.com/CoplayDev/unity-mcp" },
@@ -37,14 +39,20 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
       <>{translate("chat.inTextUnityOpen")}{strong("Window → Package Manager")}, click {strong("+ → Add package from git URL")} and paste <code className="break-all">https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main</code>.</>,
       <>{translate("browser.suggestedMenu.open")}{strong("Window → MCP for Unity")}, keep the transport on {strong("HTTP")} and start the server.</>,
     ],
-    portHint: translate("chat.matchTheHttpPortInMcp"),
+    get portHint() {
+      return translate("chat.matchTheHttpPortInMcp");
+    },
     sandboxWarning: true,
     more: true,
   },
   unreal: {
-    name: translate("chat.unrealEngine"),
+    get name() {
+      return translate("chat.unrealEngine");
+    },
     duplicate: /unreal/i,
-    consent: translate("chat.allowChangingLevelsAssetsAndBlueprints"),
+    get consent() {
+      return translate("chat.allowChangingLevelsAssetsAndBlueprints");
+    },
     link: { label: translate("chat.unrealMcpDocs"), url: "https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor" },
     guide: "unreal-engine",
     steps: [
@@ -57,9 +65,13 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
     installTools: true,
   },
   godot: {
-    name: translate("chat.godot"),
+    get name() {
+      return translate("chat.godot");
+    },
     duplicate: /godot/i,
-    consent: translate("chat.allowEditingScenesScriptsAndProject"),
+    get consent() {
+      return translate("chat.allowEditingScenesScriptsAndProject");
+    },
     sandboxWarning: true,
     link: { label: translate("chat.getGodotMcpNative"), url: "https://github.com/yurineko73/Godot-MCP-Native" },
     guide: "godot",
@@ -68,26 +80,36 @@ export const EDITOR_MCP: Record<EditorMcpId, EditorCopy> = {
       <>{translate("chat.enableItIn")}{strong("Project → Project Settings → Plugins")}.</>,
       <>{translate("chat.openThe")}{strong("MCP")} tab at the top of the editor, keep the transport on {strong("HTTP")} and click {strong(translate("desktopStartup.startServer"))}. Tick {strong(translate("chat.autoStart"))} to start it with the editor next time.</>,
     ],
-    portHint: translate("chat.matchThePortInGodotS"),
+    get portHint() {
+      return translate("chat.matchThePortInGodotS");
+    },
     more: true,
   },
   figma: {
     name: "Figma",
     duplicate: /figma/i,
-    consent: translate("chat.allowReadingYourOpenFigmaDesign"),
+    get consent() {
+      return translate("chat.allowReadingYourOpenFigmaDesign");
+    },
     link: { label: translate("chat.figmaMcpServerGuide"), url: "https://help.figma.com/hc/en-us/articles/39216419318551-Get-started-with-the-Figma-MCP-server" },
     guide: "figma",
     steps: [
       <>{translate("chat.openADesignFileInThe")}{strong(translate("chat.figmaDesktopApp"))} (needs a Dev or Full seat).</>,
       <>{translate("chat.withTextNothingSelectedSwitchTo")}{strong(translate("chat.devMode"))} and click {strong(translate("chat.enableDesktopMcpServer"))} in the right sidebar.</>,
     ],
-    portHint: translate("chat.theFigmaDesktopServerUsesPort"),
+    get portHint() {
+      return translate("chat.theFigmaDesktopServerUsesPort");
+    },
     more: true,
   },
   roblox: {
-    name: translate("chat.robloxStudio"),
+    get name() {
+      return translate("chat.robloxStudio");
+    },
     duplicate: /roblox/i,
-    consent: translate("chat.allowReadingAndChangingYourOpen"),
+    get consent() {
+      return translate("chat.allowReadingAndChangingYourOpen");
+    },
     link: { label: translate("chat.robloxStudioMcpDocs"), url: "https://create.roblox.com/docs/studio/mcp" },
     guide: "roblox-studio",
     steps: [

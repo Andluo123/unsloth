@@ -17919,4 +17919,14 @@ export const zhCN = {
     loadingTrainedModelIntoMemory: "正在将训练好的模型载入内存。",
     loadingWithAWarning: "正在加载，但有警告",
   },
+  imagesPageUi: {
+    create: "创建",
+    edit: "编辑",
+    train: "训练",
+  },
+  videoPageUi: {
+    create: "创建",
+    restyle: "重绘风格",
+    train: "训练",
+  },
 } satisfies DeepPartialMessageTree<typeof en>;

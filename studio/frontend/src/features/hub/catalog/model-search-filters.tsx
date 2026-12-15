@@ -174,14 +174,28 @@ const DATASET_ROWS: RangeSpec = {
 
 const MODALITY_LABELS: Record<DatasetModality, string> = {
   "3d": "3D",
-  audio: translate("shell.navigation.audio"),
-  document: translate("hub.document"),
-  geospatial: translate("hub.geospatial"),
-  image: translate("imageViewer.title"),
-  tabular: translate("hub.tabular"),
-  text: translate("assistantUi.text"),
+  get audio() {
+    return translate("shell.navigation.audio");
+  },
+  get document() {
+    return translate("hub.document");
+  },
+  get geospatial() {
+    return translate("hub.geospatial");
+  },
+  get image() {
+    return translate("imageViewer.title");
+  },
+  get tabular() {
+    return translate("hub.tabular");
+  },
+  get text() {
+    return translate("assistantUi.text");
+  },
   timeseries: "Time-series",
-  video: translate("shell.navigation.video"),
+  get video() {
+    return translate("shell.navigation.video");
+  },
 };
 
 const MODALITY_ICONS: Record<DatasetModality, IconSvgElement> = {

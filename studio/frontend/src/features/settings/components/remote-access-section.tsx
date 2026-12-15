@@ -47,9 +47,15 @@ type RemoteAccessOperation = "start" | "stop" | "restart" | "auto" | "allow";
 
 const STATE_LABEL: Record<RemoteAccessStatus["state"], string> = {
   off: "Off",
-  starting: translate("remoteAccessSectionUi.starting"),
-  online: translate("remoteAccessSectionUi.online"),
-  stopping: translate("remoteAccessSectionUi.stopping"),
+  get starting() {
+    return translate("remoteAccessSectionUi.starting");
+  },
+  get online() {
+    return translate("remoteAccessSectionUi.online");
+  },
+  get stopping() {
+    return translate("remoteAccessSectionUi.stopping");
+  },
   error: "Error",
 };
 

@@ -26,14 +26,30 @@ export interface ConnectionStatus {
 }
 
 const FAILED_CHECK_LABELS: Record<ProviderTestErrorKind, string> = {
-  auth: translate("chat.keyRejected"),
-  billing: translate("chat.noCredit"),
-  rate_limit: translate("chat.rateLimited"),
-  not_found: translate("chat.noModelsEndpoint"),
-  unreachable: translate("chat.unreachable"),
-  timeout: translate("chat.timedOut"),
-  invalid_url: translate("chat.invalidBaseUrl"),
-  other: translate("chat.checkFailed"),
+  get auth() {
+    return translate("chat.keyRejected");
+  },
+  get billing() {
+    return translate("chat.noCredit");
+  },
+  get rate_limit() {
+    return translate("chat.rateLimited");
+  },
+  get not_found() {
+    return translate("chat.noModelsEndpoint");
+  },
+  get unreachable() {
+    return translate("chat.unreachable");
+  },
+  get timeout() {
+    return translate("chat.timedOut");
+  },
+  get invalid_url() {
+    return translate("chat.invalidBaseUrl");
+  },
+  get other() {
+    return translate("chat.checkFailed");
+  },
 };
 
 const FAILED_CHECK_HINTS: Partial<Record<ProviderTestErrorKind, string>> = {

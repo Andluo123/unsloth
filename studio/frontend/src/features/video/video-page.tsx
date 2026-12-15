@@ -600,11 +600,21 @@ function formatTimestamp(iso: string): string {
 }
 
 const CONDITIONING_LABELS: Record<string, string> = {
-  i2va: translate("video2.fromStartFrame"),
-  l2va: translate("video2.toEndFrame"),
-  fl2va: translate("video2.startToEndFrame"),
-  ref2va: translate("video2.fromReferences"),
-  v2v: translate("video2.continuedAClip"),
+  get i2va() {
+    return translate("video2.fromStartFrame");
+  },
+  get l2va() {
+    return translate("video2.toEndFrame");
+  },
+  get fl2va() {
+    return translate("video2.startToEndFrame");
+  },
+  get ref2va() {
+    return translate("video2.fromReferences");
+  },
+  get v2v() {
+    return translate("video2.continuedAClip");
+  },
 };
 
 const CONDITIONING_INPUTS: Record<string, string> = {
@@ -4848,9 +4858,9 @@ function VideoGenerator({
               fit={true}
               className="h-[calc(34px*var(--ui-space-scale,1))] [&>button]:h-[calc(34px*var(--ui-space-scale,1))] [&>button]:px-7 @[68rem]:[&>button]:px-14 [[data-media-header-tight]_&]:[&>button]:px-4 @max-[30rem]:[&>button]:px-2.5 @max-[30rem]:[&>button>[data-pill-tab-label]]:sr-only"
               tabs={[
-                { value: "create", label: "Create", icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
-                { value: "restyle", label: "Restyle", icon: <HugeiconsIcon icon={PaintBrush02Icon} className="size-3.5" /> },
-                { value: "train", label: "Train", icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
+                { value: "create", label: translate("videoPageUi.create"), icon: <HugeiconsIcon icon={SparklesIcon} className="size-3.5" /> },
+                { value: "restyle", label: translate("videoPageUi.restyle"), icon: <HugeiconsIcon icon={PaintBrush02Icon} className="size-3.5" /> },
+                { value: "train", label: translate("videoPageUi.train"), icon: <HugeiconsIcon icon={TestTubeOutlineIcon} className="size-3.5" /> },
               ]}
             />
           </div>

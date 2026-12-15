@@ -38,10 +38,16 @@ export type RestyleSetupView =
     };
 
 const PHASE_LABEL: Record<string, string> = {
-  engine: translate("video.installingTheStableDiffusionCppServer"),
+  get engine() {
+    return translate("video.installingTheStableDiffusionCppServer");
+  },
   download: "Downloading Cosmos3-Nano-Sim-Transfer",
-  merge: translate("video.mergingTheTransformerIntoOneFile"),
-  vae: translate("video.preparingTheWan22Vae"),
+  get merge() {
+    return translate("video.mergingTheTransformerIntoOneFile");
+  },
+  get vae() {
+    return translate("video.preparingTheWan22Vae");
+  },
   quantize: "Making the 8-bit copy for this GPU",
 };
 

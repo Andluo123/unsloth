@@ -68,15 +68,33 @@ const UNSUPPORTED_LIBRARY_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 const FORMAT_TAG_LABEL: Record<string, string> = {
-  gptq: translate("hub.gptqQuantization"),
-  awq: translate("hub.awqQuantization"),
-  exl2: translate("hub.exl2Quantization"),
-  mlx: translate("hub.mlxFormatWeights"),
-  onnx: translate("hub.onnxFormatWeights"),
-  openvino: translate("hub.openvinoFormatWeights"),
-  coreml: translate("hub.coreMlFormatWeights"),
-  tflite: translate("hub.tfliteFormatWeights"),
-  ctranslate2: translate("hub.ctranslate2FormatWeights"),
+  get gptq() {
+    return translate("hub.gptqQuantization");
+  },
+  get awq() {
+    return translate("hub.awqQuantization");
+  },
+  get exl2() {
+    return translate("hub.exl2Quantization");
+  },
+  get mlx() {
+    return translate("hub.mlxFormatWeights");
+  },
+  get onnx() {
+    return translate("hub.onnxFormatWeights");
+  },
+  get openvino() {
+    return translate("hub.openvinoFormatWeights");
+  },
+  get coreml() {
+    return translate("hub.coreMlFormatWeights");
+  },
+  get tflite() {
+    return translate("hub.tfliteFormatWeights");
+  },
+  get ctranslate2() {
+    return translate("hub.ctranslate2FormatWeights");
+  },
 };
 
 const FORMAT_ALIAS_TAGS: Record<string, string> = {
@@ -96,29 +114,73 @@ const FORMAT_NAME_PATTERNS: ReadonlyArray<{ key: string; pattern: RegExp }> = [
 ];
 
 const UNSUPPORTED_QUANT_METHODS: Record<string, string> = {
-  awq: translate("hub.awqQuantization"),
-  gptq: translate("hub.gptqQuantization"),
-  exl2: translate("hub.exl2Quantization"),
-  "compressed-tensors": translate("hub.compressedTensorsQuantization"),
-  aqlm: translate("hub.aqlmQuantization"),
-  eetq: translate("hub.eetqQuantization"),
-  hqq: translate("hub.hqqQuantization"),
-  fbgemm_fp8: translate("hub.fbgemmFp8Quantization"),
-  finegrained_fp8: translate("hub.finegrainedFp8Quantization"),
-  quark: translate("hub.quarkQuantization"),
-  vptq: translate("hub.vptqQuantization"),
-  spqr: translate("hub.spqrQuantization"),
-  higgs: translate("hub.higgsQuantization"),
-  sinq: translate("hub.sinqQuantization"),
-  torchao: translate("hub.torchaoQuantization"),
-  quanto: translate("hub.optimumQuantoQuantization"),
+  get awq() {
+    return translate("hub.awqQuantization");
+  },
+  get gptq() {
+    return translate("hub.gptqQuantization");
+  },
+  get exl2() {
+    return translate("hub.exl2Quantization");
+  },
+  get "compressed-tensors"() {
+    return translate("hub.compressedTensorsQuantization");
+  },
+  get aqlm() {
+    return translate("hub.aqlmQuantization");
+  },
+  get eetq() {
+    return translate("hub.eetqQuantization");
+  },
+  get hqq() {
+    return translate("hub.hqqQuantization");
+  },
+  get fbgemm_fp8() {
+    return translate("hub.fbgemmFp8Quantization");
+  },
+  get finegrained_fp8() {
+    return translate("hub.finegrainedFp8Quantization");
+  },
+  get quark() {
+    return translate("hub.quarkQuantization");
+  },
+  get vptq() {
+    return translate("hub.vptqQuantization");
+  },
+  get spqr() {
+    return translate("hub.spqrQuantization");
+  },
+  get higgs() {
+    return translate("hub.higgsQuantization");
+  },
+  get sinq() {
+    return translate("hub.sinqQuantization");
+  },
+  get torchao() {
+    return translate("hub.torchaoQuantization");
+  },
+  get quanto() {
+    return translate("hub.optimumQuantoQuantization");
+  },
   // transformers writes "auto-round"; the other spellings are older AutoRound exports.
-  "auto-round": translate("hub.autoroundQuantization"),
-  auto_round: translate("hub.autoroundQuantization"),
-  autoround: translate("hub.autoroundQuantization"),
-  metal: translate("hub.metalKernelQuantization"),
-  fouroversix: translate("hub.fourOverSixQuantization"),
-  fp_quant: translate("hub.fpQuantQuantization"),
+  get "auto-round"() {
+    return translate("hub.autoroundQuantization");
+  },
+  get auto_round() {
+    return translate("hub.autoroundQuantization");
+  },
+  get autoround() {
+    return translate("hub.autoroundQuantization");
+  },
+  get metal() {
+    return translate("hub.metalKernelQuantization");
+  },
+  get fouroversix() {
+    return translate("hub.fourOverSixQuantization");
+  },
+  get fp_quant() {
+    return translate("hub.fpQuantQuantization");
+  },
 };
 
 export type UnslothSupportStatus = "supported" | "unsupported";

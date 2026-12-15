@@ -10,22 +10,44 @@ import type {
 import { translate } from "@/i18n";
 
 export const MUSIC_EDIT_ACTION_LABEL: Record<MusicEditAction, string> = {
-  repaint: translate("audio.repaint"),
-  extend: translate("audio.extend"),
-  cover: translate("audio.cover"),
-  continue: translate("audio.addParts"),
-  inpaint: translate("audio.inpaint"),
-  restyle: translate("audio.restyle"),
+  get repaint() {
+    return translate("audio.repaint");
+  },
+  get extend() {
+    return translate("audio.extend");
+  },
+  get cover() {
+    return translate("audio.cover");
+  },
+  get continue() {
+    return translate("audio.addParts");
+  },
+  get inpaint() {
+    return translate("audio.inpaint");
+  },
+  get restyle() {
+    return translate("audio.restyle");
+  },
 };
 
 export const MUSIC_EDIT_ACTION_HINT: Record<MusicEditAction, string> = {
   repaint:
     translate("audio.regenerateTheSelectedPartKeepThe"),
-  extend: translate("audio.addNewMusicAfterTheEnd"),
-  cover: translate("audio.sameStructureNewStyle"),
-  continue: translate("audio.addsNewPartsAcrossTheWhole"),
-  inpaint: translate("audio.regenerateTheSelectedParts"),
-  restyle: translate("audio.reRenderTheWholeClipIn"),
+  get extend() {
+    return translate("audio.addNewMusicAfterTheEnd");
+  },
+  get cover() {
+    return translate("audio.sameStructureNewStyle");
+  },
+  get continue() {
+    return translate("audio.addsNewPartsAcrossTheWhole");
+  },
+  get inpaint() {
+    return translate("audio.regenerateTheSelectedParts");
+  },
+  get restyle() {
+    return translate("audio.reRenderTheWholeClipIn");
+  },
 };
 
 export const REPAINT_BEYOND_END_S = 30;

@@ -101,8 +101,12 @@ export const YUE_COT_LABELS: Record<YueCot, { label: string; hint: string }> = {
   off: { label: translate("chatBackground.materialSolid"), hint: translate("audio.fastestWritesTheAudioDirectly") },
   melody: { label: translate("audio.melody"), hint: translate("audio.plansTheMelodyFirst") },
   full: {
-    label: translate("audio.full"),
-    hint: translate("audio.plansMelodyAndArrangementFirstSlowest"),
+    get label() {
+      return translate("audio.full");
+    },
+    get hint() {
+      return translate("audio.plansMelodyAndArrangementFirstSlowest");
+    },
   },
 };
 

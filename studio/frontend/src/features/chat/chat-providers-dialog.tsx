@@ -194,7 +194,9 @@ const PROVIDER_FORM_EASE: [number, number, number, number] = [
 ];
 const PROVIDER_FORM_DURATION = 0.2;
 const NEW_MODEL_CHECK_LABELS: Record<NewModelCheckInterval, string> = {
-  launch: translate("chatProviders.everyLaunch"),
+  get launch() {
+    return translate("chatProviders.everyLaunch");
+  },
   daily: "Daily",
   weekly: "Weekly",
   off: "Off",
@@ -331,7 +333,9 @@ const EMPTY_CATALOG_HINTS: Record<string, { title: string; description: string }
   };
 
 const SYSTEM_ONE_EMPTY_CATALOG_HINT = {
-  title: translate("chatProviders.noDecisionModelsFoundOnThisServer"),
+  get title() {
+    return translate("chatProviders.noDecisionModelsFoundOnThisServer");
+  },
   description:
     translate("chatProviders.typeTheModelNameInTheBoxBelowForAnotherUnslothServer"),
 };

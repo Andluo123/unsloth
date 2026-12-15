@@ -41,8 +41,12 @@ type RecipeStudioHeaderProps = {
 };
 
 const STATUS_MESSAGE_CLASS: Record<StatusTone, string> = {
-  success: translate("picker.hfToken.saved"),
-  error: translate("recipeStudio.needsSaving"),
+  get success() {
+    return translate("picker.hfToken.saved");
+  },
+  get error() {
+    return translate("recipeStudio.needsSaving");
+  },
 };
 
 export function RecipeStudioHeader({

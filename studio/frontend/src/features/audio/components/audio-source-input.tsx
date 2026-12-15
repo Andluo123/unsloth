@@ -59,9 +59,15 @@ const AUDIO_EXTS = "wav mp3 flac ogg oga opus m4a aac webm mp4".split(" ");
 const AUDIO_ACCEPT = `audio/*,${AUDIO_EXTS.map((ext) => `.${ext}`).join(",")}`;
 
 const SOURCE_LABEL: Record<AudioSourceSelection["kind"], string> = {
-  input: translate("settings.appearance.custom.importFont.upload"),
-  clip: translate("audio.fromHistory"),
-  voice: translate("settings.voice.readAloud.studioVoiceSaved"),
+  get input() {
+    return translate("settings.appearance.custom.importFont.upload");
+  },
+  get clip() {
+    return translate("audio.fromHistory");
+  },
+  get voice() {
+    return translate("settings.voice.readAloud.studioVoiceSaved");
+  },
 };
 
 export interface AudioSourcePreviewView {

@@ -59,7 +59,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     dark: { accent: "#17b88b", background: "#181818", foreground: "#fcfcfc" },
   },
   matcha: {
-    name: translate("settings.matcha"),
+    get name() {
+      return translate("settings.matcha");
+    },
     light: {
       accent: "#437a22",
       background: "#f6f8f1",
@@ -74,7 +76,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   espresso: {
-    name: translate("settings.espressoAmore"),
+    get name() {
+      return translate("settings.espressoAmore");
+    },
     light: {
       accent: "#8a5a33",
       background: "#faf6f2",
@@ -89,7 +93,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   blueberry: {
-    name: translate("settings.blueberry"),
+    get name() {
+      return translate("settings.blueberry");
+    },
     light: {
       accent: "#4a5bdc",
       background: "#f6f7fc",
@@ -104,7 +110,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   cherry: {
-    name: translate("settings.cherry"),
+    get name() {
+      return translate("settings.cherry");
+    },
     light: {
       accent: "#c8102e",
       background: "#fdf6f6",
@@ -119,7 +127,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   honey: {
-    name: translate("settings.honey"),
+    get name() {
+      return translate("settings.honey");
+    },
     light: {
       accent: "#c98a00",
       background: "#fdf9ef",
@@ -134,7 +144,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "neon-cyberpunk": {
-    name: translate("settings.neonCyberpunk"),
+    get name() {
+      return translate("settings.neonCyberpunk");
+    },
     light: {
       accent: "#0a0a0f",
       background: "#f0fbfc",
@@ -149,7 +161,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   macaron: {
-    name: translate("settings.macaron"),
+    get name() {
+      return translate("settings.macaron");
+    },
     light: {
       accent: "#d61f55",
       background: "#fdf6f8",
@@ -164,7 +178,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "pina-paraiso": {
-    name: translate("settings.piAParaSo"),
+    get name() {
+      return translate("settings.piAParaSo");
+    },
     light: {
       accent: "#f2b800",
       background: "#fffcf0",
@@ -179,7 +195,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   mint: {
-    name: translate("settings.mint"),
+    get name() {
+      return translate("settings.mint");
+    },
     light: {
       accent: "#0f9e80",
       background: "#f3f9f7",
@@ -194,7 +212,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   taro: {
-    name: translate("settings.ubeChiffon"),
+    get name() {
+      return translate("settings.ubeChiffon");
+    },
     light: {
       accent: "#7b5fc4",
       background: "#f9f7fc",
@@ -209,7 +229,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   licorice: {
-    name: translate("settings.licorice"),
+    get name() {
+      return translate("settings.licorice");
+    },
     light: {
       accent: "#d12d34",
       background: "#fafafa",
@@ -224,7 +246,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "butterfly-pea": {
-    name: translate("settings.butterflyPea"),
+    get name() {
+      return translate("settings.butterflyPea");
+    },
     light: {
       accent: "#0077c8",
       background: "#f4f9fd",
@@ -239,7 +263,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   tangerine: {
-    name: translate("settings.tangerineDreams"),
+    get name() {
+      return translate("settings.tangerineDreams");
+    },
     light: {
       accent: "#e36a00",
       background: "#fdf8f3",
@@ -254,7 +280,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "earl-grey": {
-    name: translate("settings.earlGrey"),
+    get name() {
+      return translate("settings.earlGrey");
+    },
     light: {
       accent: "#4f6b8a",
       background: "#f6f7f9",
@@ -269,7 +297,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   plum: {
-    name: translate("settings.plumPraline"),
+    get name() {
+      return translate("settings.plumPraline");
+    },
     light: {
       accent: "#8b3fd1",
       background: "#fbf7fd",
@@ -284,7 +314,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   wasabi: {
-    name: translate("settings.lime"),
+    get name() {
+      return translate("settings.lime");
+    },
     light: {
       accent: "#4f7d00",
       background: "#f8faf2",
@@ -314,7 +346,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   cinnamon: {
-    name: translate("settings.cinnamon"),
+    get name() {
+      return translate("settings.cinnamon");
+    },
     light: {
       accent: "#a8461f",
       background: "#fcf7f4",
@@ -329,7 +363,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "dragon-fruit": {
-    name: translate("settings.dragonFruit"),
+    get name() {
+      return translate("settings.dragonFruit");
+    },
     light: {
       accent: "#c2127f",
       background: "#fdf6fa",
@@ -344,7 +380,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   peach: {
-    name: translate("settings.peach"),
+    get name() {
+      return translate("settings.peach");
+    },
     light: {
       accent: "#e0703d",
       background: "#fdf7f3",
@@ -359,7 +397,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   yuzu: {
-    name: translate("settings.yuzu"),
+    get name() {
+      return translate("settings.yuzu");
+    },
     light: {
       accent: "#d4c400",
       background: "#fcfcf2",
@@ -374,7 +414,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "cotton-candy": {
-    name: translate("settings.cottonCandy"),
+    get name() {
+      return translate("settings.cottonCandy");
+    },
     light: {
       accent: "#c2378f",
       background: "#fdf8fb",
@@ -389,7 +431,9 @@ export const COLOR_THEMES: Record<ColorThemeId, ColorThemeMeta> = {
     },
   },
   "trick-or-treat": {
-    name: translate("settings.trickOrTreat"),
+    get name() {
+      return translate("settings.trickOrTreat");
+    },
     light: {
       accent: "#f0b400",
       background: "#f8f2ff",

@@ -36,10 +36,18 @@ export function formatContextWindow(tokens: number): string {
 }
 
 const INPUT_LABELS: Record<string, string> = {
-  text: translate("assistantUi.text"),
-  image: translate("imageViewer.title"),
-  audio: translate("shell.navigation.audio"),
-  video: translate("shell.navigation.video"),
+  get text() {
+    return translate("assistantUi.text");
+  },
+  get image() {
+    return translate("imageViewer.title");
+  },
+  get audio() {
+    return translate("shell.navigation.audio");
+  },
+  get video() {
+    return translate("shell.navigation.video");
+  },
   pdf: "PDF",
 };
 

@@ -18,13 +18,27 @@ export const STEM_ORDER: readonly string[] = [
 ];
 
 const STEM_LABELS: Record<string, string> = {
-  vocals: translate("audio.vocals"),
-  drums: translate("audio.drums"),
-  bass: translate("audio.vocals"),
-  guitar: translate("audio.guitar"),
-  piano: translate("audio.piano"),
-  other: translate("settings.resources.storage.segmentOther"),
-  instrumental: translate("audio.instrumental"),
+  get vocals() {
+    return translate("audio.vocals");
+  },
+  get drums() {
+    return translate("audio.drums");
+  },
+  get bass() {
+    return translate("audio.vocals");
+  },
+  get guitar() {
+    return translate("audio.guitar");
+  },
+  get piano() {
+    return translate("audio.piano");
+  },
+  get other() {
+    return translate("settings.resources.storage.segmentOther");
+  },
+  get instrumental() {
+    return translate("audio.instrumental");
+  },
 };
 
 export function stemLabel(id: string): string {

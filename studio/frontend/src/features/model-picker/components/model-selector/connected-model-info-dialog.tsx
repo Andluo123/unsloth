@@ -26,10 +26,18 @@ import { type ReactNode, useSyncExternalStore } from "react";
 import { connectedModelMarks } from "./connected-model-meta";
 
 const MODALITY_LABELS: Record<string, string> = {
-  text: translate("assistantUi.text"),
-  image: translate("shell.navigation.images"),
-  audio: translate("shell.navigation.audio"),
-  video: translate("shell.navigation.video"),
+  get text() {
+    return translate("assistantUi.text");
+  },
+  get image() {
+    return translate("shell.navigation.images");
+  },
+  get audio() {
+    return translate("shell.navigation.audio");
+  },
+  get video() {
+    return translate("shell.navigation.video");
+  },
   pdf: "PDF",
 };
 

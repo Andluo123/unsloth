@@ -135,9 +135,13 @@ const DEFAULT_SANS_NAME =
 
 const DEFAULT_FONT_NAMES = {
   ui: DEFAULT_SANS_NAME,
-  heading: translate("settings.hellix"),
+  get heading() {
+    return translate("settings.hellix");
+  },
   chat: DEFAULT_SANS_NAME,
-  code: translate("settings.jetbrainsMono"),
+  get code() {
+    return translate("settings.jetbrainsMono");
+  },
 } as const;
 
 const BUNDLED_FONTS = [

@@ -21,9 +21,15 @@ import { ChevronDownStandardIcon } from "@/lib/chevron-icons";
 import { cn } from "@/lib/utils";
 
 const MODE_LABEL: Record<RagMode, string> = {
-  hybrid: translate("rag.hybrid"),
-  dense: translate("rag.semanticOnly"),
-  lexical: translate("rag.bm25Only"),
+  get hybrid() {
+    return translate("rag.hybrid");
+  },
+  get dense() {
+    return translate("rag.semanticOnly");
+  },
+  get lexical() {
+    return translate("rag.bm25Only");
+  },
 };
 
 function SliderRow({

@@ -70,16 +70,28 @@ export function compactionNoticeKind(
 }
 
 export const COMPACTION_NOTICE_LABEL: Record<CompactionNoticeKind, string> = {
-  compacted: translate("assistantUi.contextCompacted"),
-  summarized: translate("chat.earlierMessagesSummarized"),
-  "summarized-by-provider": translate("chat.earlierMessagesSummarized"),
-  dropped: translate("chat.olderMessagesDropped"),
-  "dropped-after-failed-summary": translate("chat.olderMessagesDropped"),
+  get compacted() {
+    return translate("assistantUi.contextCompacted");
+  },
+  get summarized() {
+    return translate("chat.earlierMessagesSummarized");
+  },
+  get "summarized-by-provider"() {
+    return translate("chat.earlierMessagesSummarized");
+  },
+  get dropped() {
+    return translate("chat.olderMessagesDropped");
+  },
+  get "dropped-after-failed-summary"() {
+    return translate("chat.olderMessagesDropped");
+  },
 };
 
 /** One sentence on what happened; the divider and the toast add what stays available. */
 export const COMPACTION_NOTICE_TEXT: Record<CompactionNoticeKind, string> = {
-  compacted: translate("chat.olderMessagesWereDroppedFromThe"),
+  get compacted() {
+    return translate("chat.olderMessagesWereDroppedFromThe");
+  },
   summarized:
     translate("chat.theModelWroteASummaryOf"),
   "summarized-by-provider":
@@ -106,8 +118,12 @@ export function isCompactionFailureReason(
 export const COMPACTION_FAILURE_TEXT: Record<CompactionFailureReason, string> = {
   cut_off: "The model hit its length limit before it finished the summary.",
   timed_out: "The model took too long to start or continue the summary.",
-  empty: translate("chat.theModelReturnedAnEmptySummary"),
-  error: translate("chat.theSummaryRequestFailed"),
+  get empty() {
+    return translate("chat.theModelReturnedAnEmptySummary");
+  },
+  get error() {
+    return translate("chat.theSummaryRequestFailed");
+  },
 };
 
 /** afterToolCallId is null when the fit ran before the reply began. */

@@ -21,15 +21,27 @@ import type {
 import { translate } from "@/i18n";
 
 export const MUSIC_MODE_LABELS: Record<MusicMode, string> = {
-  song: translate("audio.song"),
-  sfx: translate("audio.soundEffect"),
-  edit: translate("shell.sections.edit"),
+  get song() {
+    return translate("audio.song");
+  },
+  get sfx() {
+    return translate("audio.soundEffect");
+  },
+  get edit() {
+    return translate("shell.sections.edit");
+  },
 };
 
 export const MUSIC_MODE_HINTS: Record<MusicMode, string> = {
-  song: translate("audio.aSongOrAnInstrumentalFrom"),
-  sfx: translate("audio.aShortSoundFromADescription"),
-  edit: translate("audio.changePartOfAClipExtend"),
+  get song() {
+    return translate("audio.aSongOrAnInstrumentalFrom");
+  },
+  get sfx() {
+    return translate("audio.aShortSoundFromADescription");
+  },
+  get edit() {
+    return translate("audio.changePartOfAClipExtend");
+  },
 };
 
 export function musicModeLabel(rule: MusicModeRule): string {
@@ -202,35 +214,57 @@ export function reloadNotice(
 export const MUSIC_EXAMPLES = {
   description: [
     {
-      label: translate("audio.acousticPop"),
-      text: translate("audio.upbeatAcousticPopBrightFemaleVocals"),
+      get label() {
+        return translate("audio.acousticPop");
+      },
+      get text() {
+        return translate("audio.upbeatAcousticPopBrightFemaleVocals");
+      },
     },
     {
       label: "Lo-fi hip hop",
-      text: translate("audio.loFiHipHopBeatWarm"),
+      get text() {
+        return translate("audio.loFiHipHopBeatWarm");
+      },
     },
     {
-      label: translate("audio.orchestral"),
-      text: translate("audio.epicOrchestralTrailerMusicBigDrums"),
+      get label() {
+        return translate("audio.orchestral");
+      },
+      get text() {
+        return translate("audio.epicOrchestralTrailerMusicBigDrums");
+      },
     },
   ],
   instrumental: [
     {
       label: "Lo-fi",
-      text: translate("audio.warmLoFiHipHopBeat"),
+      get text() {
+        return translate("audio.warmLoFiHipHopBeat");
+      },
     },
     {
-      label: translate("audio.house"),
-      text: translate("audio.upliftingHouseMusicWithBrightSynths"),
+      get label() {
+        return translate("audio.house");
+      },
+      get text() {
+        return translate("audio.upliftingHouseMusicWithBrightSynths");
+      },
     },
     {
-      label: translate("audio.orchestral"),
-      text: translate("audio.epicOrchestralTrailerMusicBigDrums"),
+      get label() {
+        return translate("audio.orchestral");
+      },
+      get text() {
+        return translate("audio.epicOrchestralTrailerMusicBigDrums");
+      },
     },
   ],
   lyrics: [
     {
-      label: translate("audio.riverSong"),
+      get label() {
+        return translate("audio.riverSong");
+      },
       text: "Sunlight on the river, golden in the morning\nWe walk along the water, singing as we go\n\nOh, oh, the river runs\nOh, oh, into the sun",
     },
   ],

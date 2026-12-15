@@ -19,9 +19,15 @@ const KEYLESS_KEY_PLACEHOLDER = "not-needed";
 const STATE = translate("settings.iWasChargedTwicePleaseFix");
 const INSTRUCTIONS = translate("settings.whatIsThisTicketAbout");
 const CRITERIA = {
-  billing: translate("settings.chargesRefundsOrInvoices"),
-  technical: translate("settings.bugsOrErrorsInTheProduct"),
-  other: translate("settings.anythingElse"),
+  get billing() {
+    return translate("settings.chargesRefundsOrInvoices");
+  },
+  get technical() {
+    return translate("settings.bugsOrErrorsInTheProduct");
+  },
+  get other() {
+    return translate("settings.anythingElse");
+  },
 };
 
 export function decisionApiKey(

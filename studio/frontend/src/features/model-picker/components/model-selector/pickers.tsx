@@ -3737,7 +3737,9 @@ type ConnectedModalityFilter = "all" | "vision" | "imageGen";
 const CONNECTED_MODALITY_LABELS: Record<ConnectedModalityFilter, string> = {
   all: "All",
   vision: "Vision",
-  imageGen: translate("pickersUi.imageGen"),
+  get imageGen() {
+    return translate("pickersUi.imageGen");
+  },
 };
 
 const CONNECTED_MODALITY_OPTIONS: HubOption<ConnectedModalityFilter>[] = (

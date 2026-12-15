@@ -355,7 +355,9 @@ export const METHOD_LABELS: Record<TrainingMethod, string> = {
   qlora: "QLoRA",
   lora: "LoRA",
   full: "Full Fine-tune",
-  cpt: translate("export.continuedPretraining"),
+  get cpt() {
+    return translate("export.continuedPretraining");
+  },
 };
 
 export const GUIDE_STEPS = [

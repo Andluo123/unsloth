@@ -62,8 +62,12 @@ export const INITIAL_AUDIO_SOURCE_STATE: AudioSourceState = {
 
 /** Mirrors `CONVERT_EXPIRED_DETAIL` on the server: which Convert side's upload expired. */
 export const CONVERT_EXPIRED_MESSAGE = {
-  source: translate("audio.thisRecordingExpiredAddIt"),
-  target: translate("audio.thisTextTargetVoiceExpiredAddIt"),
+  get source() {
+    return translate("audio.thisRecordingExpiredAddIt");
+  },
+  get target() {
+    return translate("audio.thisTextTargetVoiceExpiredAddIt");
+  },
 } as const;
 export const REFERENCE_EXPIRED_MESSAGE =
   translate("audio.thisTextReferenceExpiredAddItAgain");

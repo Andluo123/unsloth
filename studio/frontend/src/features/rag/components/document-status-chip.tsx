@@ -13,12 +13,24 @@ import { runningPercent } from "./source-folder-copy";
 import { useT, translate } from "@/i18n";
 
 export const STAGE_LABELS: Record<string, string> = {
-  parsing: translate("rag.readingDocument"),
-  ocr: translate("rag.readingScannedPages"),
-  captioning: translate("rag.readingChartsAndFigures"),
-  chunking: translate("rag.preparingText"),
-  embedding: translate("rag.indexingText"),
-  storing: translate("rag.savingDocument"),
+  get parsing() {
+    return translate("rag.readingDocument");
+  },
+  get ocr() {
+    return translate("rag.readingScannedPages");
+  },
+  get captioning() {
+    return translate("rag.readingChartsAndFigures");
+  },
+  get chunking() {
+    return translate("rag.preparingText");
+  },
+  get embedding() {
+    return translate("rag.indexingText");
+  },
+  get storing() {
+    return translate("rag.savingDocument");
+  },
 };
 
 export function DocumentStatusChip({

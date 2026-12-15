@@ -80,11 +80,19 @@ const PLAIN_TEXT = "text" as BundledLanguage;
 
 // Shiki names shells by grammar ("Shell" for bash and zsh); readers name them by the tag they typed.
 const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
-  bash: translate("assistantUi.bash"),
+  get bash() {
+    return translate("assistantUi.bash");
+  },
   zsh: "Zsh",
-  text: translate("assistantUi.text"),
-  plaintext: translate("assistantUi.text"),
-  txt: translate("assistantUi.text"),
+  get text() {
+    return translate("assistantUi.text");
+  },
+  get plaintext() {
+    return translate("assistantUi.text");
+  },
+  get txt() {
+    return translate("assistantUi.text");
+  },
   cuda: "CUDA",
 };
 const DISPLAY_NAMES = new Map(

@@ -9,30 +9,60 @@ import type {
 import { translate } from "@/i18n";
 
 const SAMPLER_LABELS: Record<SamplerType, string> = {
-  category: translate("recipeStudio.category"),
-  subcategory: translate("recipeStudio.subcategory"),
-  uniform: translate("recipeStudio.randomNumber"),
+  get category() {
+    return translate("recipeStudio.category");
+  },
+  get subcategory() {
+    return translate("recipeStudio.subcategory");
+  },
+  get uniform() {
+    return translate("recipeStudio.randomNumber");
+  },
   gaussian: "Bell-curve number",
   bernoulli: "Yes/no value",
-  datetime: translate("recipeStudio.dateAndTime"),
-  timedelta: translate("recipeStudio.timeOffset"),
-  uuid: translate("recipeStudio.uniqueId"),
-  person: translate("recipeStudio.syntheticPerson"),
-  person_from_faker: translate("recipeStudio.syntheticPerson"),
+  get datetime() {
+    return translate("recipeStudio.dateAndTime");
+  },
+  get timedelta() {
+    return translate("recipeStudio.timeOffset");
+  },
+  get uuid() {
+    return translate("recipeStudio.uniqueId");
+  },
+  get person() {
+    return translate("recipeStudio.syntheticPerson");
+  },
+  get person_from_faker() {
+    return translate("recipeStudio.syntheticPerson");
+  },
 };
 
 const LLM_LABELS: Record<LlmType, string> = {
-  text: translate("recipeStudio.aiText"),
-  structured: translate("recipeStudio.aiStructuredData"),
-  code: translate("recipeStudio.aiCode"),
-  judge: translate("recipeStudio.aiScorer"),
+  get text() {
+    return translate("recipeStudio.aiText");
+  },
+  get structured() {
+    return translate("recipeStudio.aiStructuredData");
+  },
+  get code() {
+    return translate("recipeStudio.aiCode");
+  },
+  get judge() {
+    return translate("recipeStudio.aiScorer");
+  },
 };
 
 const EXPRESSION_LABELS: Record<ExpressionDtype, string> = {
-  str: translate("assistantUi.text"),
+  get str() {
+    return translate("assistantUi.text");
+  },
   int: "Int",
-  float: translate("recipeStudio.float"),
-  bool: translate("recipeStudio.bool"),
+  get float() {
+    return translate("recipeStudio.float");
+  },
+  get bool() {
+    return translate("recipeStudio.bool");
+  },
 };
 
 export function labelForSampler(type: SamplerType): string {

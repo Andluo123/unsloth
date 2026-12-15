@@ -13,14 +13,20 @@ import { translate } from "@/i18n";
 const BACKEND_TRAINING_TYPE: Record<TrainingMethod, string> = {
   qlora: "LoRA/QLoRA",
   lora: "LoRA/QLoRA",
-  full: translate("training.fullFinetuning"),
-  cpt: translate("export.continuedPretraining"),
+  get full() {
+    return translate("training.fullFinetuning");
+  },
+  get cpt() {
+    return translate("export.continuedPretraining");
+  },
 };
 
 const TRAINING_METHOD_LABELS: Record<TrainingMethod, string> = {
   qlora: "QLoRA",
   lora: "LoRA",
-  full: translate("audio.full"),
+  get full() {
+    return translate("audio.full");
+  },
   cpt: "CPT",
 };
 

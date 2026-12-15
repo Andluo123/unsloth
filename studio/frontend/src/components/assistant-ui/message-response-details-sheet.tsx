@@ -107,21 +107,31 @@ function formatDate(value: Date | number | string | undefined): string | null {
 }
 
 const TOOL_CATEGORY_LABELS: Record<string, string> = {
-  search: translate("messageResponseDetailsSheetUi.search"),
+  get search() {
+    return translate("messageResponseDetailsSheetUi.search");
+  },
   fetch: "Fetch",
   code: "Tools",
-  images: translate("messageResponseDetailsSheetUi.images"),
+  get images() {
+    return translate("messageResponseDetailsSheetUi.images");
+  },
   mcp: "MCP",
   docs: "Docs",
-  artifacts: translate("messageResponseDetailsSheetUi.canvas"),
+  get artifacts() {
+    return translate("messageResponseDetailsSheetUi.canvas");
+  },
 };
 
 const TOOL_CALL_LABELS: Record<string, string> = {
   web_search: "Search",
   web_fetch: "Fetch",
   code_execution: "Code",
-  python: translate("messageResponseDetailsSheetUi.python"),
-  terminal: translate("messageResponseDetailsSheetUi.terminal"),
+  get python() {
+    return translate("messageResponseDetailsSheetUi.python");
+  },
+  get terminal() {
+    return translate("messageResponseDetailsSheetUi.terminal");
+  },
   edit_file: "Edit",
   image_generation: "Images",
   generate_image: "Images",

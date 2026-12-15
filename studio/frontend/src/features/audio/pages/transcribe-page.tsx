@@ -273,10 +273,18 @@ export function TranscribeRail({
 }
 
 const FORMAT_LABELS: Record<TranscriptExportFormat, string> = {
-  txt: translate("transcribePageUi.textTxt"),
-  srt: translate("transcribePageUi.subtitlesSrt"),
-  vtt: translate("transcribePageUi.webSubtitlesVtt"),
-  json: translate("transcribePageUi.jsonWithTimingsJson"),
+  get txt() {
+    return translate("transcribePageUi.textTxt");
+  },
+  get srt() {
+    return translate("transcribePageUi.subtitlesSrt");
+  },
+  get vtt() {
+    return translate("transcribePageUi.webSubtitlesVtt");
+  },
+  get json() {
+    return translate("transcribePageUi.jsonWithTimingsJson");
+  },
 };
 
 export function TranscribeOutput({

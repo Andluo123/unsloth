@@ -17,12 +17,20 @@ const modeStep: TourStep = {
 const MAIN_SLOT = translate("audio.loadingOneReplacesTheModelIn");
 
 const MODEL_STEP_BODY: Record<AudioWorkflowId, string> = {
-  speak: translate("audio.textToSpeechModelsIncludingVoices2", { v0: MAIN_SLOT }),
+  get speak() {
+    return translate("audio.textToSpeechModelsIncludingVoices2", { v0: MAIN_SLOT });
+  },
   clone: `Models that can speak in the voice of a short recording you give them. ${MAIN_SLOT}`,
   edit: `Models that can change words in a recording and keep the voice. ${MAIN_SLOT}`,
-  convert: translate("audio.voiceConversionModels2", { v0: MAIN_SLOT }),
-  music: translate("audio.musicModels2", { v0: MAIN_SLOT }),
-  separate: translate("audio.sourceSeparationModels2", { v0: MAIN_SLOT }),
+  get convert() {
+    return translate("audio.voiceConversionModels2", { v0: MAIN_SLOT });
+  },
+  get music() {
+    return translate("audio.musicModels2", { v0: MAIN_SLOT });
+  },
+  get separate() {
+    return translate("audio.sourceSeparationModels2", { v0: MAIN_SLOT });
+  },
   transcribe:
     translate("audio.speechRecognitionModelsTheyRunBeside"),
 };

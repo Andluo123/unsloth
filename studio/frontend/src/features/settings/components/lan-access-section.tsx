@@ -71,7 +71,9 @@ type AddressMode = "automatic" | "chosen";
 
 const STATE_LABEL: Record<LanAccessStatus["state"], string> = {
   off: "Off",
-  online: translate("lanAccessSectionUi.online"),
+  get online() {
+    return translate("lanAccessSectionUi.online");
+  },
   error: "Error",
 };
 

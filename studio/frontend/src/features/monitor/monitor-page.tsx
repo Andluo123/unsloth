@@ -16,7 +16,7 @@ import type {
 import { useMonitorOverlayStore } from "@/features/settings/stores/monitor-overlay-store";
 import { useSettingsDialogStore } from "@/features/settings/stores/settings-dialog-store";
 import type { GpuDevice, SystemInfoResponse } from "@/hooks/use-system";
-import { translate, useT } from "@/i18n";
+import { translate, useT, type TranslationKey } from "@/i18n";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { Settings01Icon } from "@/lib/hugeicons-derived";
 import { PauseIcon } from "@/lib/media-control-icons";
@@ -106,9 +106,9 @@ import {
 } from "./window-store";
 
 const VIEW_OPTIONS = [
-  { value: "overview", label: translate("monitor.overview") },
-  { value: "detailed", label: translate("monitor.detailed") },
-] as const satisfies readonly { value: MonitorView; label: string }[];
+  { value: "overview", labelKey: "monitor.overview" },
+  { value: "detailed", labelKey: "monitor.detailed" },
+] as const satisfies readonly { value: MonitorView; labelKey: TranslationKey }[];
 const MAX_CHART_POINTS = 900;
 
 type HeaderStatus = {
@@ -1660,7 +1660,7 @@ export function MonitorPage(): ReactElement {
           <Segmented
             legend={t("monitor.view")}
             value={view}
-            options={VIEW_OPTIONS}
+            options={VIEW_OPTIONS.map((option) => ({ value: option.value, label: translate(option.labelKey) }))}
             onChange={setView}
           />
           <Segmented

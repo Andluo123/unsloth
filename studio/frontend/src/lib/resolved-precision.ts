@@ -230,17 +230,23 @@ export function denseTextEncoderBuildLabel(status: { dtype?: string | null }): s
 
 const DENOISER_PLACEMENTS: Record<string, { label: string; detail: string }> = {
   resident: {
-    label: translate("lib.transformerOnGpu"),
+    get label() {
+      return translate("lib.transformerOnGpu");
+    },
     detail:
       translate("lib.theTransformerStaysOnTheGpu"),
   },
   partial: {
-    label: translate("lib.transformerPartlyStreamed"),
+    get label() {
+      return translate("lib.transformerPartlyStreamed");
+    },
     detail:
       translate("lib.partOfTheTransformerStaysOn"),
   },
   streamed: {
-    label: translate("lib.transformerStreamed"),
+    get label() {
+      return translate("lib.transformerStreamed");
+    },
     detail:
       translate("lib.everyTransformerBlockStreamsFromCpu"),
   },

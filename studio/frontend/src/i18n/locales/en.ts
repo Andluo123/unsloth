@@ -17916,4 +17916,14 @@ export const en = {
     loadingTrainedModelIntoMemory: "Loading trained model into memory.",
     loadingWithAWarning: "Loading with a warning",
   },
+  imagesPageUi: {
+    create: "Create",
+    edit: "Edit",
+    train: "Train",
+  },
+  videoPageUi: {
+    create: "Create",
+    restyle: "Restyle",
+    train: "Train",
+  },
 } as const;

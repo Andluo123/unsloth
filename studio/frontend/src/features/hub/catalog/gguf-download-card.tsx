@@ -127,37 +127,51 @@ interface FitBadgeMeta {
 
 const FIT_BADGE: Record<GgufFitClass, FitBadgeMeta> = {
   fits: {
-    label: translate("hub.fullGpuOffload"),
-    tooltip: translate("hub.fullOffloadLikelyPossibleOnYour"),
+    get label() {
+      return translate("hub.fullGpuOffload");
+    },
+    get tooltip() {
+      return translate("hub.fullOffloadLikelyPossibleOnYour");
+    },
     iconClassName: "text-emerald-600 dark:text-emerald-400",
   },
   marginal: {
-    label: translate("hub.overBudget"),
+    get label() {
+      return translate("hub.overBudget");
+    },
     // Unconditional: on an idle card this tier always loads with --fit. Matches the chat picker.
     tooltip:
       translate("hub.largerThanYourVramBudgetAllows"),
     iconClassName: "text-amber-600 dark:text-amber-400",
   },
   partial: {
-    label: translate("hub.partialOffload"),
+    get label() {
+      return translate("hub.partialOffload");
+    },
     tooltip:
       translate("hub.modelMayNotFitButStill"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   ram: {
-    label: translate("hub.ramFallback"),
+    get label() {
+      return translate("hub.ramFallback");
+    },
     tooltip:
       translate("hub.noGpuVramDetectedThisGguf"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   streamed: {
-    label: translate("hub.fitsLookupTablesStreamedFromDisk"),
+    get label() {
+      return translate("hub.fitsLookupTablesStreamedFromDisk");
+    },
     tooltip:
       translate("hub.fitsWithItsLookupTablesStreamed"),
     iconClassName: "text-sky-600 dark:text-sky-400",
   },
   oom: {
-    label: translate("hub.doesNotFit"),
+    get label() {
+      return translate("hub.doesNotFit");
+    },
     // Not "won't fit": llama-server never refuses on size, it uses --fit. Matches the chat picker.
     tooltip:
       translate("hub.modelMayNotFitButStill"),

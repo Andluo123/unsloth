@@ -99,8 +99,12 @@ const HUB_REPO_RE = /^[^/\s]+\/[^/\s]+$/;
 const GGUF_FILE_RE = /\.gguf$/i;
 const LISTING_WORKERS = 4;
 const LOCAL_SOURCE_HINT: Record<string, string> = {
-  hf_cache: translate("studio.datasetPicker.hfCacheLabel"),
-  custom: translate("chat.customFolders"),
+  get hf_cache() {
+    return translate("studio.datasetPicker.hfCacheLabel");
+  },
+  get custom() {
+    return translate("chat.customFolders");
+  },
 };
 const DEFAULT_SAVE_DIRECTORY = "q4nx";
 

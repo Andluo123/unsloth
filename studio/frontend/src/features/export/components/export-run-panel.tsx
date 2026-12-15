@@ -78,11 +78,21 @@ function isAbsoluteFolderPath(path: string): boolean {
 
 const PHASE_LABELS: Record<string, string> = {
   idle: "Ready",
-  loading: translate("exportRunPanelUi.loadingModel"),
-  exporting: translate("exportRunPanelUi.exporting"),
-  success: translate("exportRunPanelUi.complete"),
-  error: translate("exportRunPanelUi.failed"),
-  canceled: translate("exportRunPanelUi.canceled"),
+  get loading() {
+    return translate("exportRunPanelUi.loadingModel");
+  },
+  get exporting() {
+    return translate("exportRunPanelUi.exporting");
+  },
+  get success() {
+    return translate("exportRunPanelUi.complete");
+  },
+  get error() {
+    return translate("exportRunPanelUi.failed");
+  },
+  get canceled() {
+    return translate("exportRunPanelUi.canceled");
+  },
 };
 
 // The first worker line can lag seconds over a tunnel, so show the phase meanwhile.
