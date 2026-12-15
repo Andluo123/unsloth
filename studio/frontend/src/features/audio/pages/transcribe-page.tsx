@@ -361,7 +361,7 @@ export function TranscribeOutput({
       <section
         id="transcribe-result"
         tabIndex={-1}
-        aria-label={t("transcribePageUi.transcript")}
+        aria-label={translate("transcribePageUi.transcript")}
         aria-busy={busy === "loading" ? true : undefined}
         className={cn(
           CLIPS_TOP_ROW,
@@ -399,8 +399,8 @@ export function TranscribeOutput({
                 variant="ghost"
                 size="icon"
                 className={iconAction}
-                aria-label={t("transcribePageUi.copyTranscript")}
-                title={t("transcribePageUi.copy")}
+                aria-label={translate("transcribePageUi.copyTranscript")}
+                title={translate("transcribePageUi.copy")}
                 onClick={handleCopyTranscript}
               >
                 <HugeiconsIcon icon={Copy01Icon} className="size-4" />
@@ -411,8 +411,8 @@ export function TranscribeOutput({
                     variant="ghost"
                     size="icon"
                     className={iconAction}
-                    aria-label={t("transcribePageUi.downloadTranscript")}
-                    title={t("transcribePageUi.download")}
+                    aria-label={translate("transcribePageUi.downloadTranscript")}
+                    title={translate("transcribePageUi.download")}
                   >
                     <HugeiconsIcon icon={Download01Icon} className="size-4" />
                   </Button>
@@ -432,8 +432,8 @@ export function TranscribeOutput({
                       variant="ghost"
                       size="icon"
                       className={iconAction}
-                      aria-label={t("transcribePageUi.sendTranscriptTo")}
-                      title={t("transcribePageUi.sendTo")}
+                      aria-label={translate("transcribePageUi.sendTranscriptTo")}
+                      title={translate("transcribePageUi.sendTo")}
                     >
                       <ArrowUpIcon className="size-4" />
                     </Button>
@@ -460,7 +460,7 @@ export function TranscribeOutput({
     <>
         <TranscriptGallery
           top={top}
-          emptyText={t("transcribePageUi.recordOrUploadAudioThenPressTranscribeFinishedTran")}
+          emptyText={translate("transcribePageUi.recordOrUploadAudioThenPressTranscribeFinishedTran")}
           autoSelect={!transcript && !transcribedName && busy === null}
           active={active && mode === "transcribe"}
           currentId={transcriptRecord?.id ?? null}
@@ -522,10 +522,10 @@ export function TranscribeFooter({
     busy === "loading" || progress?.phase === "loading"
       ? `Loading ${modelName || "the model"}…`
       : progress?.phase === "downloading_aligner"
-        ? t("transcribePageUi.downloadingTheTimingAligner")
+        ? translate("transcribePageUi.downloadingTheTimingAligner")
         : stopping
-          ? t("transcribePageUi.stopping")
-          : t("transcribePageUi.transcribing");
+          ? translate("transcribePageUi.stopping")
+          : translate("transcribePageUi.transcribing");
   // Progress from the previous run survives until a reload finishes.
   const progressPercent = running ? transcriptProgressPercent(progress) : null;
   return (
@@ -546,7 +546,7 @@ export function TranscribeFooter({
           <Progress
             value={progressPercent ?? undefined}
             indeterminate={progressPercent === null}
-            aria-label={t("transcribePageUi.transcriptionInProgress")}
+            aria-label={translate("transcribePageUi.transcriptionInProgress")}
             className="h-1.5"
           />
         </>
@@ -576,9 +576,9 @@ export function TranscribeFooter({
               {stopping ? "Stopping…" : "Stop"}
             </>
           ) : busy === "loading" ? (
-            t("transcribePageUi.loadingModel")
+            translate("transcribePageUi.loadingModel")
           ) : (
-            t("transcribePageUi.transcribe")
+            translate("transcribePageUi.transcribe")
           )}
         </Button>
       </div>

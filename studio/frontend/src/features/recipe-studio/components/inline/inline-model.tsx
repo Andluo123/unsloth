@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Input } from "@/components/ui/input";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import {
   Select,
   SelectContent,
@@ -39,7 +39,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
     }
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <InlineField label={t("inlineModelUi.endpoint")}>
+        <InlineField label={translate("inlineModelUi.endpoint")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             placeholder="https://api.example.com/v1"
@@ -49,11 +49,11 @@ export function InlineModel(props: InlineModelProps): ReactElement {
             }
           />
         </InlineField>
-        <InlineField label={t("inlineModelUi.apiKey")}>
+        <InlineField label={translate("inlineModelUi.apiKey")}>
           <Input
             className="nodrag h-8 w-full text-xs"
             data-reload-snapshot-sensitive
-            placeholder={t("inlineModelUi.optional")}
+            placeholder={translate("inlineModelUi.optional")}
             value={props.config.api_key ?? ""}
             onChange={(event) =>
               props.onUpdate({
@@ -96,7 +96,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <InlineField label={t("inlineModelUi.generates")} className="sm:col-span-2">
+      <InlineField label={translate("inlineModelUi.generates")} className="sm:col-span-2">
         <Select
           value={isImage ? "image" : "text"}
           onValueChange={(value) =>
@@ -112,17 +112,17 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           </SelectContent>
         </Select>
       </InlineField>
-      <InlineField label={t("inlineModelUi.provider")}>
+      <InlineField label={translate("inlineModelUi.provider")}>
         <Input
           className="nodrag h-8 w-full text-xs"
-          placeholder={t("inlineModelUi.providerAlias")}
+          placeholder={translate("inlineModelUi.providerAlias")}
           value={modelConfig.provider}
           onChange={(event) => handleProviderChange(event.target.value)}
         />
       </InlineField>
-      <InlineField label={t("inlineModelUi.model")}>
+      <InlineField label={translate("inlineModelUi.model")}>
         {isLinkedToLocal && isImage ? (
-          <p className="flex h-8 items-center px-1 text-xs text-muted-foreground">{t("inlineModelUi.loadedImageModel")}</p>
+          <p className="flex h-8 items-center px-1 text-xs text-muted-foreground">{translate("inlineModelUi.loadedImageModel")}</p>
         ) : isLinkedToLocal ? (
           <LocalRecipeModelSelector
             compact={true}
@@ -157,7 +157,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
         )}
       </InlineField>
       {isImage ? (
-        <InlineField label={t("inlineModelUi.size")} className="sm:col-span-2">
+        <InlineField label={translate("inlineModelUi.size")} className="sm:col-span-2">
           <Input
             className="nodrag h-8 w-full text-xs"
             placeholder="1024x1024"
@@ -171,7 +171,7 @@ export function InlineModel(props: InlineModelProps): ReactElement {
           />
         </InlineField>
       ) : (
-        <InlineField label={t("inlineModelUi.temperature")} className="sm:col-span-2">
+        <InlineField label={translate("inlineModelUi.temperature")} className="sm:col-span-2">
           <Input
             className="nodrag h-8 w-full text-xs"
             type="number"

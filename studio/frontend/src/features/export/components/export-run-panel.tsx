@@ -216,12 +216,12 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-sm font-semibold">
-            {showConfig ? t("exportRunPanelUi.exportModel") : t("exportRunPanelUi.export")}
+            {showConfig ? translate("exportRunPanelUi.exportModel") : translate("exportRunPanelUi.export")}
           </h3>
           <p className="text-xs text-muted-foreground">
             {showConfig
-              ? t("exportRunPanelUi.chooseWhereToSaveYourExportedModel")
-              : t("exportRunPanelUi.runsInTheBackgroundYouCanKeepTrainingAndChattingWh")}
+              ? translate("exportRunPanelUi.chooseWhereToSaveYourExportedModel")
+              : translate("exportRunPanelUi.runsInTheBackgroundYouCanKeepTrainingAndChattingWh")}
           </p>
         </div>
         {(showConfig || isTerminal) && (
@@ -229,7 +229,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t("exportRunPanelUi.closeExportPanel")}
+            aria-label={translate("exportRunPanelUi.closeExportPanel")}
             onClick={onClose}
           >
             <HugeiconsIcon icon={CancelCircleIcon} className="size-4" />
@@ -250,25 +250,25 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
               variant={destination === "local" ? "dark" : "outline"}
               onClick={() => onDestinationChange("local")}
               className="flex-1"
-            >{t("exportRunPanelUi.saveLocally")}</Button>
+            >{translate("exportRunPanelUi.saveLocally")}</Button>
             <Button
               variant={destination === "hub" ? "dark" : "outline"}
               onClick={() => onDestinationChange("hub")}
               className="flex-1"
-            >{t("exportRunPanelUi.pushToHub")}</Button>
+            >{translate("exportRunPanelUi.pushToHub")}</Button>
           </div>
 
           {destination === "local" && (
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between gap-2">
-                <label className="text-xs font-medium text-muted-foreground">{t("exportRunPanelUi.saveFolder")}</label>
+                <label className="text-xs font-medium text-muted-foreground">{translate("exportRunPanelUi.saveFolder")}</label>
                 {saveDirectoryOverridden && (
                   <Button
                     type="button"
                     variant="ghost"
                     size="xs"
                     onClick={() => onSaveDirectoryChange(null)}
-                  >{t("exportRunPanelUi.useDefault")}</Button>
+                  >{translate("exportRunPanelUi.useDefault")}</Button>
                 )}
               </div>
               <div className="flex items-stretch gap-2">
@@ -287,7 +287,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       variant="outline"
                       size="icon"
                       onClick={() => setFolderBrowserOpen(true)}
-                      aria-label={t("exportRunPanelUi.browseSaveFolder")}
+                      aria-label={translate("exportRunPanelUi.browseSaveFolder")}
                     >
                       <HugeiconsIcon
                         icon={FolderSearchIcon}
@@ -295,14 +295,14 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       />
                     </Button>
                   </TooltipTrigger>
-                  <TooltipContent>{t("exportRunPanelUi.browse")}</TooltipContent>
+                  <TooltipContent>{translate("exportRunPanelUi.browse")}</TooltipContent>
                 </Tooltip>
               </div>
               <p className="text-ui-11 text-muted-foreground/70">
                 {saveDirectory !== defaultSaveDirectory ? (
                   <>Default: {defaultSaveDirectory}</>
                 ) : (
-                  <>{t("exportRunPanelUi.pasteAnAbsolutePathIfTheFolderBrowserCannotReachTh")}</>
+                  <>{translate("exportRunPanelUi.pasteAnAbsolutePathIfTheFolderBrowserCannotReachTh")}</>
                 )}
               </p>
             </div>
@@ -312,7 +312,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             <div className="flex flex-col gap-4 px-0.5">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">{t("exportRunPanelUi.usernameOrg")}</label>
+                      <label className="text-xs font-medium text-muted-foreground">{translate("exportRunPanelUi.usernameOrg")}</label>
                       <Input
                         placeholder="your-username"
                         value={hfUsername}
@@ -320,7 +320,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                       />
                     </div>
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">{t("exportRunPanelUi.modelName")}</label>
+                      <label className="text-xs font-medium text-muted-foreground">{translate("exportRunPanelUi.modelName")}</label>
                       <Input
                         placeholder="my-model-GGUF"
                         value={modelName}
@@ -329,18 +329,18 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     </div>
                   </div>
                   {hubRepoMissing && (
-                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">{t("exportRunPanelUi.enterAUsernameOrgAndModelNameToPushToTheHub")}</p>
+                    <p className="-mt-2 text-ui-11 text-muted-foreground/70">{translate("exportRunPanelUi.enterAUsernameOrgAndModelNameToPushToTheHub")}</p>
                   )}
 
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-medium text-muted-foreground">{t("exportRunPanelUi.hfWriteToken")}</label>
+                      <label className="text-xs font-medium text-muted-foreground">{translate("exportRunPanelUi.hfWriteToken")}</label>
                       <a
                         href="https://huggingface.co/settings/tokens"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 text-ui-11 text-emerald-600 hover:text-emerald-700 transition-colors"
-                      >{t("exportRunPanelUi.getToken")}<HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
+                      >{translate("exportRunPanelUi.getToken")}<HugeiconsIcon icon={ChevronRightStandardIcon} className="size-3" />
                       </a>
                     </div>
                     <InputGroup>
@@ -356,7 +356,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                         onChange={(e) => onHfTokenChange(e.target.value)}
                       />
                     </InputGroup>
-                    <p className="text-ui-11 text-muted-foreground/70">{t("exportRunPanelUi.leaveEmptyIfAlreadyLoggedInViaCli")}</p>
+                    <p className="text-ui-11 text-muted-foreground/70">{translate("exportRunPanelUi.leaveEmptyIfAlreadyLoggedInViaCli")}</p>
                   </div>
 
                   <div className="flex items-center gap-3">
@@ -369,7 +369,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
                     <label
                       htmlFor="export-private-repo"
                       className="text-xs font-medium cursor-pointer"
-                    >{t("exportRunPanelUi.privateRepository")}</label>
+                    >{translate("exportRunPanelUi.privateRepository")}</label>
                   </div>
                 </div>
           )}
@@ -385,8 +385,8 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
           <div className="flex min-w-0 flex-col gap-1">
             <span>
               {run.result?.destination === "hub"
-                ? t("exportRunPanelUi.exportFinishedAndPushedToHuggingFaceHub")
-                : t("exportRunPanelUi.exportFinishedSuccessfully")}
+                ? translate("exportRunPanelUi.exportFinishedAndPushedToHuggingFaceHub")
+                : translate("exportRunPanelUi.exportFinishedSuccessfully")}
             </span>
             {(() => {
               const paths = run.result?.outputPaths ?? [];
@@ -429,7 +429,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
             icon={CancelCircleIcon}
             className="mt-0.5 size-4 shrink-0"
           />
-          <span>{t("exportRunPanelUi.exportCanceledTrainingAndInferenceWereNotAffected")}</span>
+          <span>{translate("exportRunPanelUi.exportCanceledTrainingAndInferenceWereNotAffected")}</span>
         </div>
       )}
 
@@ -446,28 +446,28 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       {/* Summary */}
       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground flex flex-col gap-1">
         <div className="flex justify-between">
-          <span>{t("exportRunPanelUi.baseModel")}</span>
+          <span>{translate("exportRunPanelUi.baseModel")}</span>
           <span className="font-medium text-foreground">
             {summaryBaseModel}
           </span>
         </div>
         <div className="flex justify-between">
           <span>
-            {(summary?.isAdapter ?? isAdapter) ? t("exportRunPanelUi.checkpoint") : "Model"}
+            {(summary?.isAdapter ?? isAdapter) ? translate("exportRunPanelUi.checkpoint") : "Model"}
           </span>
           <span className="font-medium text-foreground">
             {summaryCheckpoint}
           </span>
         </div>
         <div className="flex justify-between">
-          <span>{t("exportRunPanelUi.exportMethod")}</span>
+          <span>{translate("exportRunPanelUi.exportMethod")}</span>
           <span className="font-medium text-foreground">
             {summaryMethodLabel}
           </span>
         </div>
         {summaryMethod === "merged" && summaryFormats.length > 0 && (
           <div className="flex justify-between gap-3">
-            <span>{t("exportRunPanelUi.formats")}</span>
+            <span>{translate("exportRunPanelUi.formats")}</span>
             <span className="font-medium text-foreground text-right">
               {summaryFormats.join(", ")}
             </span>
@@ -475,7 +475,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
         )}
         {summaryMethod === "gguf" && summaryQuants.length > 0 && (
           <div className="flex justify-between">
-            <span>{t("exportRunPanelUi.quantizations")}</span>
+            <span>{translate("exportRunPanelUi.quantizations")}</span>
             <span className="font-medium text-foreground">
               {summaryQuants.join(", ")}
             </span>
@@ -483,7 +483,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
         )}
         {summaryReap && (
           <div className="flex justify-between gap-3">
-            <span>{t("exportRunPanelUi.expertPruning")}</span>
+            <span>{translate("exportRunPanelUi.expertPruning")}</span>
             <span className="font-medium text-foreground text-right">
               REAP, {summaryReap}
             </span>
@@ -539,7 +539,7 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       {showLogPanel && (isExporting || run.hasLogs) && (
         <div className="flex flex-col gap-1.5 pt-1">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-medium text-muted-foreground">{t("exportRunPanelUi.exportOutput")}</label>
+                <label className="text-xs font-medium text-muted-foreground">{translate("exportRunPanelUi.exportOutput")}</label>
                 <div className="flex items-center gap-2 text-ui-11 text-muted-foreground/80">
                   <span
                     className={
@@ -572,14 +572,14 @@ export function ExportRunPanel(props: ExportRunPanelProps) {
       <div className="flex justify-end gap-2">
         {showConfig && (
           <>
-            <Button variant="outline" onClick={onClose}>{t("exportRunPanelUi.cancel")}</Button>
-            <Button variant="dark" onClick={onStart} disabled={hubRepoMissing}>{t("exportRunPanelUi.startExport")}</Button>
+            <Button variant="outline" onClick={onClose}>{translate("exportRunPanelUi.cancel")}</Button>
+            <Button variant="dark" onClick={onStart} disabled={hubRepoMissing}>{translate("exportRunPanelUi.startExport")}</Button>
           </>
         )}
         {isExporting && (
-          <Button variant="destructive" onClick={() => void requestCancel()}>{t("exportRunPanelUi.cancelExport")}</Button>
+          <Button variant="destructive" onClick={() => void requestCancel()}>{translate("exportRunPanelUi.cancelExport")}</Button>
         )}
-        {isTerminal && <Button onClick={onClose}>{t("exportRunPanelUi.done")}</Button>}
+        {isTerminal && <Button onClick={onClose}>{translate("exportRunPanelUi.done")}</Button>}
       </div>
 
       <FolderBrowser

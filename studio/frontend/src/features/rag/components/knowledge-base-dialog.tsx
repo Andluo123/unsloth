@@ -52,7 +52,7 @@ import { embeddedSummary } from "./source-folder-copy";
 import { type RagUploadItem, useRagDocuments } from "./use-rag-documents";
 import { useSourceDrop } from "./use-source-drop";
 import { useUploadQueue } from "./use-upload-queue";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 
 type View =
   | { kind: "list" }
@@ -318,10 +318,10 @@ export function KnowledgeBaseManager({
       {frame(
         <>
           {renderHeader(
-            view.kind === "documents" ? view.kb.name : t("knowledgeBaseDialogUi.knowledgeBases"),
+            view.kind === "documents" ? view.kb.name : translate("knowledgeBaseDialogUi.knowledgeBases"),
             view.kind === "documents"
-              ? t("knowledgeBaseDialogUi.uploadDocumentsToIndexForRetrievalInChat")
-              : t("knowledgeBaseDialogUi.groupDocumentsIntoAReusableKnowledgeBaseForChatRet"),
+              ? translate("knowledgeBaseDialogUi.uploadDocumentsToIndexForRetrievalInChat")
+              : translate("knowledgeBaseDialogUi.groupDocumentsIntoAReusableKnowledgeBaseForChatRet"),
             view.kind === "documents",
           )}
 
@@ -335,29 +335,29 @@ export function KnowledgeBaseManager({
           ) : showForm ? (
             <div className="flex flex-col gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="kb-name">{t("knowledgeBaseDialogUi.name")}</Label>
+                <Label htmlFor="kb-name">{translate("knowledgeBaseDialogUi.name")}</Label>
                 <Input
                   id="kb-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t("knowledgeBaseDialogUi.eGProductDocs")}
+                  placeholder={translate("knowledgeBaseDialogUi.eGProductDocs")}
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="kb-description">{t("knowledgeBaseDialogUi.description")}</Label>
+                <Label htmlFor="kb-description">{translate("knowledgeBaseDialogUi.description")}</Label>
                 <Textarea
                   id="kb-description"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder={t("knowledgeBaseDialogUi.optionalWhatThisKnowledgeBaseContains")}
+                  placeholder={translate("knowledgeBaseDialogUi.optionalWhatThisKnowledgeBaseContains")}
                   rows={3}
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
-                <Button variant="ghost" onClick={backToList} disabled={saving}>{t("knowledgeBaseDialogUi.cancel")}</Button>
+                <Button variant="ghost" onClick={backToList} disabled={saving}>{translate("knowledgeBaseDialogUi.cancel")}</Button>
                 <Button onClick={submitForm} disabled={saving || ragUnavailable}>
                   {saving ? <Spinner /> : null}
-                  {view.kind === "edit" ? t("knowledgeBaseDialogUi.saveChanges") : t("knowledgeBaseDialogUi.create")}
+                  {view.kind === "edit" ? translate("knowledgeBaseDialogUi.saveChanges") : translate("knowledgeBaseDialogUi.create")}
                 </Button>
               </div>
             </div>
@@ -371,7 +371,7 @@ export function KnowledgeBaseManager({
                   disabled={ragUnavailable}
                   title={ragUnavailableHint}
                 >
-                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{t("knowledgeBaseDialogUi.newKnowledgeBase")}</Button>
+                  <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{translate("knowledgeBaseDialogUi.newKnowledgeBase")}</Button>
               </div>
               {loading ? (
                 <div className="flex justify-center py-6">
@@ -380,10 +380,10 @@ export function KnowledgeBaseManager({
               ) : ragUnavailable ? (
                 // An empty list on this host is not an empty store, so say which one it is.
                 <div className="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-                  {ragUnavailableReason ?? t("knowledgeBaseDialogUi.knowledgeBasesAreUnavailable")}
+                  {ragUnavailableReason ?? translate("knowledgeBaseDialogUi.knowledgeBasesAreUnavailable")}
                 </div>
               ) : kbs.length === 0 ? (
-                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{t("knowledgeBaseDialogUi.noKnowledgeBasesYet")}</div>
+                <div className="rounded-xl border border-dashed py-6 text-center text-sm text-muted-foreground">{translate("knowledgeBaseDialogUi.noKnowledgeBasesYet")}</div>
               ) : (
                 <ul className="flex max-h-[60dvh] flex-col divide-y overflow-y-auto scroll-rounded rounded-xl border">
                   {kbs.map((kb) => (
@@ -394,7 +394,7 @@ export function KnowledgeBaseManager({
                       <button
                         type="button"
                         onClick={() => openDocuments(kb)}
-                        title={t("knowledgeBaseDialogUi.openToAddOrRemoveDocuments")}
+                        title={translate("knowledgeBaseDialogUi.openToAddOrRemoveDocuments")}
                         className="-my-1 -ml-2 flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                       >
                         <span className="block min-w-0 flex-1">
@@ -420,7 +420,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => startEdit(kb)}
-                          aria-label={t("knowledgeBaseDialogUi.renameKnowledgeBase")}
+                          aria-label={translate("knowledgeBaseDialogUi.renameKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={Edit03Icon} className="size-3.5" />
                         </Button>
@@ -429,7 +429,7 @@ export function KnowledgeBaseManager({
                           variant="ghost"
                           size="icon"
                           onClick={() => setConfirmingDelete(kb)}
-                          aria-label={t("knowledgeBaseDialogUi.deleteKnowledgeBase")}
+                          aria-label={translate("knowledgeBaseDialogUi.deleteKnowledgeBase")}
                         >
                           <HugeiconsIcon icon={TrashIcon} className="size-3.5" />
                         </Button>
@@ -451,7 +451,7 @@ export function KnowledgeBaseManager({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("knowledgeBaseDialogUi.deleteKnowledgeBase")}</AlertDialogTitle>
+            <AlertDialogTitle>{translate("knowledgeBaseDialogUi.deleteKnowledgeBase")}</AlertDialogTitle>
             <AlertDialogDescription>
               Delete{" "}
               <span className="font-medium text-foreground">
@@ -526,7 +526,7 @@ function KnowledgeBaseDocuments({
     >
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" onClick={onBack}>
-          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />{t("knowledgeBaseDialogUi.allKnowledgeBases")}</Button>
+          <HugeiconsIcon icon={ChevronLeftStandardIcon} className="size-4" />{translate("knowledgeBaseDialogUi.allKnowledgeBases")}</Button>
         <Button size="sm" onClick={() => fileInputRef.current?.click()}>
           {uploading ? <Spinner /> : <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />}
           Upload
@@ -555,7 +555,7 @@ function KnowledgeBaseDocuments({
             dragging &&
               "border-wash-30 bg-wash-3 dark:border-wash-60 dark:bg-wash-5 text-foreground",
           )}
-        >{t("knowledgeBaseDialogUi.noDocumentsYetUploadOrDropDocumentsSpreadsheetsSli")}</div>
+        >{translate("knowledgeBaseDialogUi.noDocumentsYetUploadOrDropDocumentsSpreadsheetsSli")}</div>
       ) : (
         <div
           className={cn(

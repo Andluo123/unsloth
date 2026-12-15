@@ -184,11 +184,11 @@ export function KeylessApiAccessSection({
 
   return (
     <SettingsSection
-      title={t("keylessApiAccessSectionUi.keylessApiAccess")}
-      description={t("keylessApiAccessSectionUi.useUnslothFromOtherAppsWithoutCreatingAnApiKeySign")}
+      title={translate("keylessApiAccessSectionUi.keylessApiAccess")}
+      description={translate("keylessApiAccessSectionUi.useUnslothFromOtherAppsWithoutCreatingAnApiKeySign")}
     >
       {settings?.suspendedByAccounts ? (
-        <p className="py-1.5 text-xs leading-snug text-muted-foreground">{t("keylessApiAccessSectionUi.offWhileThisInstallHasOtherAccountsEveryRequestNee")}</p>
+        <p className="py-1.5 text-xs leading-snug text-muted-foreground">{translate("keylessApiAccessSectionUi.offWhileThisInstallHasOtherAccountsEveryRequestNee")}</p>
       ) : null}
 
       {error ? (
@@ -196,8 +196,8 @@ export function KeylessApiAccessSection({
       ) : null}
 
       <SettingsRow
-        label={t("keylessApiAccessSectionUi.chatAndInference")}
-        description={t("keylessApiAccessSectionUi.serveTheApprovedOpenaiAndAnthropicInferenceEndpoin")}
+        label={translate("keylessApiAccessSectionUi.chatAndInference")}
+        description={translate("keylessApiAccessSectionUi.serveTheApprovedOpenaiAndAnthropicInferenceEndpoin")}
       >
         <Switch
           checked={scope !== "off"}
@@ -205,31 +205,31 @@ export function KeylessApiAccessSection({
           onCheckedChange={(on) =>
             request(on ? "inference" : "off", "inference")
           }
-          aria-label={t("keylessApiAccessSectionUi.chatAndInference")}
+          aria-label={translate("keylessApiAccessSectionUi.chatAndInference")}
         />
       </SettingsRow>
 
       <SettingsRow
-        label={t("keylessApiAccessSectionUi.everythingElse")}
-        description={t("keylessApiAccessSectionUi.alsoServeTrainingFilesAndSettingsButOnlyToLocalLoo")}
+        label={translate("keylessApiAccessSectionUi.everythingElse")}
+        description={translate("keylessApiAccessSectionUi.alsoServeTrainingFilesAndSettingsButOnlyToLocalLoo")}
       >
         <Switch
           checked={scope === "full"}
           disabled={busy}
           onCheckedChange={(on) => request(on ? "full" : "inference", "full")}
-          aria-label={t("keylessApiAccessSectionUi.everythingElse")}
+          aria-label={translate("keylessApiAccessSectionUi.everythingElse")}
         />
       </SettingsRow>
 
       <SettingsRow
-        label={t("keylessApiAccessSectionUi.allowTools")}
-        description={t("keylessApiAccessSectionUi.letKeylessCallersUseTheBuiltInPythonTerminalAndWeb")}
+        label={translate("keylessApiAccessSectionUi.allowTools")}
+        description={translate("keylessApiAccessSectionUi.letKeylessCallersUseTheBuiltInPythonTerminalAndWeb")}
       >
         <Switch
           checked={tools}
           disabled={busy || scope === "off"}
           onCheckedChange={requestTools}
-          aria-label={t("keylessApiAccessSectionUi.allowTools")}
+          aria-label={translate("keylessApiAccessSectionUi.allowTools")}
         />
       </SettingsRow>
 
@@ -249,7 +249,7 @@ export function KeylessApiAccessSection({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPending(null)}>{t("keylessApiAccessSectionUi.cancel")}</Button>
+            <Button variant="outline" onClick={() => setPending(null)}>{translate("keylessApiAccessSectionUi.cancel")}</Button>
             <Button
               variant={
                 pending === "full" || pending === "tools"

@@ -43,7 +43,7 @@ import type {
   LinkedFolderSkipReason,
 } from "../types/rag";
 import { useLinkedFolders } from "./use-linked-folders";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 
 export const FOLDER_CARD_CLASS =
   "overflow-hidden rounded-xl border border-border bg-background dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))]";
@@ -72,7 +72,7 @@ function jobSummary(job: FolderSyncJob): string {
   const processed = job.processedFiles ?? 0;
   const discovered = job.discoveredFiles;
   return discovered == null
-    ? job.stage || t("linkedFoldersManagerUi.scanningFolder")
+    ? job.stage || translate("linkedFoldersManagerUi.scanningFolder")
     : `${processed} of ${discovered} files`;
 }
 
@@ -176,8 +176,8 @@ export function LinkedFoldersManager({
     <Dialog open={serverPickerOpen} onOpenChange={setServerPickerOpen}>
       <DialogContent className="flex flex-col gap-4">
         <DialogHeader>
-          <DialogTitle>{t("linkedFoldersManagerUi.linkAServerFolder")}</DialogTitle>
-          <DialogDescription>{t("linkedFoldersManagerUi.chooseASourceFolderAvailableOnThisServer")}</DialogDescription>
+          <DialogTitle>{translate("linkedFoldersManagerUi.linkAServerFolder")}</DialogTitle>
+          <DialogDescription>{translate("linkedFoldersManagerUi.chooseASourceFolderAvailableOnThisServer")}</DialogDescription>
         </DialogHeader>
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
           {manager.serverFolders.map((folder) => (
@@ -269,7 +269,7 @@ export function LinkedFoldersManager({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t("linkedFoldersManagerUi.unlinkFolderAndRemoveIndexedDocuments")}</AlertDialogTitle>
+          <AlertDialogTitle>{translate("linkedFoldersManagerUi.unlinkFolderAndRemoveIndexedDocuments")}</AlertDialogTitle>
           <AlertDialogDescription>
             This will unlink &quot;{removeIndexFolder?.name}&quot; and remove all
             documents it manages from the index. The files on disk will not be
@@ -277,7 +277,7 @@ export function LinkedFoldersManager({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("linkedFoldersManagerUi.cancel")}</AlertDialogCancel>
+          <AlertDialogCancel>{translate("linkedFoldersManagerUi.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             onClick={() => {
@@ -285,7 +285,7 @@ export function LinkedFoldersManager({
               setRemoveIndexFolder(null);
               if (folder) void manager.remove(folder.id, true);
             }}
-          >{t("linkedFoldersManagerUi.unlinkAndRemove")}</AlertDialogAction>
+          >{translate("linkedFoldersManagerUi.unlinkAndRemove")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -367,10 +367,10 @@ export function LinkedFoldersManager({
               disabled={!canLink || manager.mutating}
               onClick={addFolder}
               // The title is the tooltip saying why it is disabled, which would otherwise be read as the name.
-              aria-label={t("linkedFoldersManagerUi.addFolder")}
+              aria-label={translate("linkedFoldersManagerUi.addFolder")}
               title={
                 canLink
-                  ? manager.desktopSupported ? t("linkedFoldersManagerUi.chooseALocalFolder") : t("linkedFoldersManagerUi.chooseAServerFolder")
+                  ? manager.desktopSupported ? translate("linkedFoldersManagerUi.chooseALocalFolder") : translate("linkedFoldersManagerUi.chooseAServerFolder")
                   : sourceFolderUnavailableMessage(isTauri)
               }
               className={cn(
@@ -387,7 +387,7 @@ export function LinkedFoldersManager({
                   className="size-4 shrink-0 text-muted-foreground"
                 />
               )}
-              <span>{t("linkedFoldersManagerUi.addFolder")}</span>
+              <span>{translate("linkedFoldersManagerUi.addFolder")}</span>
             </button>
           ) : null}
         </div>
@@ -407,7 +407,7 @@ export function LinkedFoldersManager({
     <section className={cn("flex min-w-0 flex-col gap-3", compact && "gap-2")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-medium text-foreground">{t("linkedFoldersManagerUi.sourceFolders")}</h3>
+          <h3 className="text-sm font-medium text-foreground">{translate("linkedFoldersManagerUi.sourceFolders")}</h3>
           <p className="text-xs leading-snug text-muted-foreground">
             {canLink
               ? sourceFolderDescription()
@@ -446,8 +446,8 @@ export function LinkedFoldersManager({
         <div className="rounded-lg border border-dashed px-4 py-5 text-center text-xs text-muted-foreground">
           {/* The unscoped list has no Add: a folder is linked to one project or knowledge base. */}
           {scope
-            ? t("linkedFoldersManagerUi.noSourceFolders")
-            : t("linkedFoldersManagerUi.noSourceFoldersLinkOneFromAProjectOrKnowledgeBase")}
+            ? translate("linkedFoldersManagerUi.noSourceFolders")
+            : translate("linkedFoldersManagerUi.noSourceFoldersLinkOneFromAProjectOrKnowledgeBase")}
         </div>
       ) : (
         <ul className="flex flex-col gap-1.5">

@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Badge } from "@/components/ui/badge";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -108,7 +108,7 @@ export function CorsOriginsSection() {
 
   return (
     <section
-      data-settings-label={t("corsOriginsSectionUi.browserAccess")}
+      data-settings-label={translate("corsOriginsSectionUi.browserAccess")}
       className="overflow-hidden rounded-xl border border-border/70"
     >
       <div className="flex items-start justify-between gap-4 bg-muted/30 p-4">
@@ -120,7 +120,7 @@ export function CorsOriginsSection() {
             />
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <h2 className="settings-heading text-base font-semibold font-heading">{t("corsOriginsSectionUi.browserAccessCors")}</h2>
+            <h2 className="settings-heading text-base font-semibold font-heading">{translate("corsOriginsSectionUi.browserAccessCors")}</h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
               Let a web page on another address, such as one running on
               localhost, call Unsloth from the browser. Unsloth Desktop itself
@@ -139,8 +139,8 @@ export function CorsOriginsSection() {
 
       {settings.blocked.length > 0 ? (
         <div className="border-t border-border/60 bg-amber-500/5 px-4 py-3">
-          <p className="text-sm font-medium text-foreground">{t("corsOriginsSectionUi.blockedJustNow")}</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">{t("corsOriginsSectionUi.thesePagesTriedToReachUnslothAndYourBrowserWasRefu")}</p>
+          <p className="text-sm font-medium text-foreground">{translate("corsOriginsSectionUi.blockedJustNow")}</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">{translate("corsOriginsSectionUi.thesePagesTriedToReachUnslothAndYourBrowserWasRefu")}</p>
           <div className="mt-1 divide-y divide-border/50">
             {settings.blocked.map(({ origin }) => (
               <OriginRow key={origin} origin={origin}>
@@ -149,7 +149,7 @@ export function CorsOriginsSection() {
                   variant="dark"
                   disabled={saving}
                   onClick={() => void allow(origin)}
-                >{t("corsOriginsSectionUi.allow")}</Button>
+                >{translate("corsOriginsSectionUi.allow")}</Button>
               </OriginRow>
             ))}
           </div>
@@ -157,7 +157,7 @@ export function CorsOriginsSection() {
       ) : null}
 
       <div className="border-t border-border/60 px-4 py-3">
-        <p className="text-sm font-medium text-foreground">{t("corsOriginsSectionUi.allowedAddresses")}</p>
+        <p className="text-sm font-medium text-foreground">{translate("corsOriginsSectionUi.allowedAddresses")}</p>
         {settings.origins.length === 0 && settings.envOrigins.length === 0 ? (
           <p className="pt-0.5 text-xs text-muted-foreground leading-relaxed">
             None yet. If a web app says it can&apos;t connect, come back here
@@ -167,7 +167,7 @@ export function CorsOriginsSection() {
           <div className="divide-y divide-border/50">
             {settings.envOrigins.map((origin) => (
               <OriginRow key={`env-${origin}`} origin={origin}>
-                <Badge variant="secondary">{t("corsOriginsSectionUi.setByUnslothCorsOrigins")}</Badge>
+                <Badge variant="secondary">{translate("corsOriginsSectionUi.setByUnslothCorsOrigins")}</Badge>
               </OriginRow>
             ))}
             {settings.origins.map((origin) => (
@@ -196,7 +196,7 @@ export function CorsOriginsSection() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="http://localhost:3000"
-            aria-label={t("corsOriginsSectionUi.webAddressToAllow")}
+            aria-label={translate("corsOriginsSectionUi.webAddressToAllow")}
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
@@ -207,24 +207,24 @@ export function CorsOriginsSection() {
             size="sm"
             variant="dark"
             disabled={saving || draft.trim() === ""}
-          >{t("corsOriginsSectionUi.add")}</Button>
+          >{translate("corsOriginsSectionUi.add")}</Button>
         </form>
       </div>
 
       <div className="border-t border-border/60 px-4 py-1">
         <SettingsRow
-          label={t("corsOriginsSectionUi.anyPageOnThisComputer")}
+          label={translate("corsOriginsSectionUi.anyPageOnThisComputer")}
           description={
             settings.envAllowLoopback
-              ? t("corsOriginsSectionUi.onForThisLaunchUnslothCorsAllowLoopback")
-              : t("corsOriginsSectionUi.allowEveryPageServedFromLocalhost127001Or1OnAnyPor")
+              ? translate("corsOriginsSectionUi.onForThisLaunchUnslothCorsAllowLoopback")
+              : translate("corsOriginsSectionUi.allowEveryPageServedFromLocalhost127001Or1OnAnyPor")
           }
         >
           <Switch
             checked={settings.allowLoopback || settings.envAllowLoopback}
             disabled={saving || settings.envAllowLoopback}
             onCheckedChange={(on) => void save({ allowLoopback: on })}
-            aria-label={t("corsOriginsSectionUi.anyPageOnThisComputer")}
+            aria-label={translate("corsOriginsSectionUi.anyPageOnThisComputer")}
           />
         </SettingsRow>
       </div>

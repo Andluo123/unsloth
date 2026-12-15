@@ -2,7 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -36,7 +36,7 @@ function getPromptVariablesError(raw: string): string | null {
   } catch {
     return 'Use valid JSON, for example { "env": "staging" }.';
   }
-  return t("systemPromptEditorDialogUi.variablesMustBeAJsonObject");
+  return translate("systemPromptEditorDialogUi.variablesMustBeAJsonObject");
 }
 
 export type SystemPromptEditorValue = {
@@ -174,7 +174,7 @@ function SystemPromptEditorBody({
       <div className="space-y-3">
         <div className="space-y-0.5 px-0.5">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-ui-11 font-medium">{t("systemPromptEditorDialogUi.promptEditor")}</div>
+            <div className="text-ui-11 font-medium">{translate("systemPromptEditorDialogUi.promptEditor")}</div>
             <Button
               type="button"
               variant="ghost"
@@ -183,7 +183,7 @@ function SystemPromptEditorBody({
               className="h-7 gap-1.5 rounded-full px-2.5 text-ui-11 text-muted-foreground"
               aria-expanded={variablesOpen}
             >
-              <HugeiconsIcon icon={BracesIcon} className="size-3.5" />{t("systemPromptEditorDialogUi.variables")}<HugeiconsIcon
+              <HugeiconsIcon icon={BracesIcon} className="size-3.5" />{translate("systemPromptEditorDialogUi.variables")}<HugeiconsIcon
                 icon={ChevronDownStandardIcon}
                 className={cn(
                   "size-3.5 transition-transform",
@@ -200,14 +200,14 @@ function SystemPromptEditorBody({
           <div className="space-y-2 px-0.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-0.5">
-                <div className="text-ui-11 font-medium">{t("systemPromptEditorDialogUi.promptVariables")}</div>
+                <div className="text-ui-11 font-medium">{translate("systemPromptEditorDialogUi.promptVariables")}</div>
                 <p className="text-ui-11 text-muted-foreground">
                   Define values as JSON below, then use each key in your
                   prompt, like {"{{ env }}"}.
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-ui-10 text-muted-foreground">{t("systemPromptEditorDialogUi.builtInFillInAutomatically")}</span>
+                <span className="text-ui-10 text-muted-foreground">{translate("systemPromptEditorDialogUi.builtInFillInAutomatically")}</span>
                 <div className="flex flex-wrap justify-end gap-1">
                   {["{{$date}}", "{{$time}}", "{{$now}}"].map((token) => (
                     <span
@@ -237,7 +237,7 @@ function SystemPromptEditorBody({
                   "ring-1 ring-destructive focus-visible:ring-destructive",
               )}
               rows={5}
-              aria-label={t("systemPromptEditorDialogUi.promptVariablesJson")}
+              aria-label={translate("systemPromptEditorDialogUi.promptVariablesJson")}
               aria-invalid={Boolean(variablesError)}
             />
             {variablesError ? (
@@ -259,7 +259,7 @@ function SystemPromptEditorBody({
             value={promptDraft}
             disabled={saving}
             onChange={(event) => setPromptDraft(event.target.value)}
-            placeholder={t("systemPromptEditorDialogUi.youAreAHelpfulAssistant")}
+            placeholder={translate("systemPromptEditorDialogUi.youAreAHelpfulAssistant")}
             fieldSizing="fixed"
             className="min-h-[min(calc(20rem*var(--ui-space-scale,1)),48dvh)] max-h-[48dvh] overflow-y-auto rounded-none border-0 text-sm leading-6 focus-visible:ring-0"
             rows={14}
@@ -289,17 +289,17 @@ function SystemPromptEditorBody({
                 checked={includeNewChats}
                 onCheckedChange={(checked) => setPromptDraft(promptDraft, checked === true)}
                 disabled={saving}
-              />{t("systemPromptEditorDialogUi.alsoClearForNewChats")}</label>
+              />{translate("systemPromptEditorDialogUi.alsoClearForNewChats")}</label>
           )}
         </div>
         <div className="ml-auto flex gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>{t("systemPromptEditorDialogUi.cancel")}</Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{translate("systemPromptEditorDialogUi.cancel")}</Button>
           <Button
             type="button"
             onClick={save}
             disabled={saveDisabled || saving || !dirty || Boolean(variablesError)}
           >
-            {saving ? t("systemPromptEditorDialogUi.saving") : "Save"}
+            {saving ? translate("systemPromptEditorDialogUi.saving") : "Save"}
           </Button>
         </div>
       </DialogFooter>

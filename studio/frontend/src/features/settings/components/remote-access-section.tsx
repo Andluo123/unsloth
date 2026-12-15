@@ -158,29 +158,29 @@ function RemoteUrlPanel({
     <CompactRowsContext.Provider value={compact}>
       <div className="flex flex-col pb-1">
         {highlight ? (
-          <span className="pt-2 text-sm font-medium text-foreground">{t("remoteAccessSectionUi.newRemoteUrl")}</span>
+          <span className="pt-2 text-sm font-medium text-foreground">{translate("remoteAccessSectionUi.newRemoteUrl")}</span>
         ) : null}
         <UrlPill url={status.url} />
         <SettingsRow
-          label={t("remoteAccessSectionUi.allowToolCalls")}
-          description={t("remoteAccessSectionUi.letToolCallsRunWhileThisUrlIsOnTheyCanRunCodeOnThi")}
+          label={translate("remoteAccessSectionUi.allowToolCalls")}
+          description={translate("remoteAccessSectionUi.letToolCallsRunWhileThisUrlIsOnTheyCanRunCodeOnThi")}
         >
           <Switch
             checked={status.allowTools}
             disabled={busy}
             onCheckedChange={(tools) => onAllow({ tools })}
-            aria-label={t("remoteAccessSectionUi.allowToolCalls")}
+            aria-label={translate("remoteAccessSectionUi.allowToolCalls")}
           />
         </SettingsRow>
         <SettingsRow
-          label={t("remoteAccessSectionUi.allowMcp")}
-          description={t("remoteAccessSectionUi.letMcpServersThatRunLocalCommandsWorkWhileThisUrlI")}
+          label={translate("remoteAccessSectionUi.allowMcp")}
+          description={translate("remoteAccessSectionUi.letMcpServersThatRunLocalCommandsWorkWhileThisUrlI")}
         >
           <Switch
             checked={status.allowMcp}
             disabled={busy}
             onCheckedChange={(mcp) => onAllow({ mcp })}
-            aria-label={t("remoteAccessSectionUi.allowMcp")}
+            aria-label={translate("remoteAccessSectionUi.allowMcp")}
           />
         </SettingsRow>
       </div>
@@ -203,11 +203,11 @@ function RemotePasswordRow({
   }
   return (
     <SettingsRow
-      label={t("remoteAccessSectionUi.remotePassword")}
+      label={translate("remoteAccessSectionUi.remotePassword")}
       description={
         multi
-          ? t("remoteAccessSectionUi.thisChangesTheInstallationOwnerSPasswordEveryOther")
-          : t("remoteAccessSectionUi.remoteBrowsersSignInAsUnslothTheUnslothDesktopAppK")
+          ? translate("remoteAccessSectionUi.thisChangesTheInstallationOwnerSPasswordEveryOther")
+          : translate("remoteAccessSectionUi.remoteBrowsersSignInAsUnslothTheUnslothDesktopAppK")
       }
     >
       <ChangePasswordDialog initial={status.passwordPending} onDone={onDone} />
@@ -215,7 +215,7 @@ function RemotePasswordRow({
   );
 }
 
-// `title`: the API screens show this same control as t("remoteAccessSectionUi.globalHttps").
+// `title`: the API screens show this same control as translate("remoteAccessSectionUi.globalHttps").
 export function RemoteAccessSection({
   title,
   inline = false,
@@ -366,9 +366,9 @@ export function RemoteAccessSection({
     busy !== null || (stopAction ? !status?.canStop : !status?.canStart);
   const actionLabel =
     busy === "start"
-      ? t("remoteAccessSectionUi.starting")
+      ? translate("remoteAccessSectionUi.starting")
       : busy === "stop"
-        ? t("remoteAccessSectionUi.stopping")
+        ? translate("remoteAccessSectionUi.stopping")
         : stopAction
           ? "Stop"
           : "Start";
@@ -408,7 +408,7 @@ export function RemoteAccessSection({
           onClick={restart}
           disabled={actionDisabled || Boolean(status?.blockReason)}
         >
-          {busy === "restart" ? t("remoteAccessSectionUi.restarting") : t("remoteAccessSectionUi.restart")}
+          {busy === "restart" ? translate("remoteAccessSectionUi.restarting") : translate("remoteAccessSectionUi.restart")}
         </Button>
       ) : null}
       {action}
@@ -451,8 +451,8 @@ export function RemoteAccessSection({
   return (
     <SettingsSection title={heading} badge={<AccessStatus status={status} />}>
       <SettingsRow
-        label={t("remoteAccessSectionUi.cloudflareUrl")}
-        description={t("remoteAccessSectionUi.useUnslothAndItsApisFromOtherDevicesOverASecureTem")}
+        label={translate("remoteAccessSectionUi.cloudflareUrl")}
+        description={translate("remoteAccessSectionUi.useUnslothAndItsApisFromOtherDevicesOverASecureTem")}
       >
         {actions}
       </SettingsRow>
@@ -462,14 +462,14 @@ export function RemoteAccessSection({
       <RemotePasswordRow status={status} onDone={refreshStatus} />
 
       <SettingsRow
-        label={t("remoteAccessSectionUi.startAutomatically")}
-        description={t("remoteAccessSectionUi.createANewRemoteUrlEachTimeUnslothStartsStoppingNo")}
+        label={translate("remoteAccessSectionUi.startAutomatically")}
+        description={translate("remoteAccessSectionUi.createANewRemoteUrlEachTimeUnslothStartsStoppingNo")}
       >
         <Switch
           checked={status?.autoStart ?? false}
           disabled={busy !== null || remoteAccessAutoStartReadOnly(status)}
           onCheckedChange={setAutoStart}
-          aria-label={t("remoteAccessSectionUi.startAutomatically")}
+          aria-label={translate("remoteAccessSectionUi.startAutomatically")}
         />
       </SettingsRow>
     </SettingsSection>

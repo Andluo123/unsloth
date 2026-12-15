@@ -4,7 +4,7 @@
 "use client";
 
 import { authFetch } from "@/features/auth";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import { embedSandboxImages } from "@/components/assistant-ui/sandbox-html-images";
 import { loadSandboxFile } from "@/components/assistant-ui/link-context-menu";
 import { saveSandboxFile } from "@/components/assistant-ui/sandbox-download";
@@ -225,14 +225,14 @@ function SandboxHtmlCard({
           </span>
           <span className={ARTIFACT_CARD_SUBTITLE_CLASS}>
             {busy ? (
-              <span className="shimmer motion-reduce:animate-none">{t("sandboxHtmlCardUi.opening")}</span>
+              <span className="shimmer motion-reduce:animate-none">{translate("sandboxHtmlCardUi.opening")}</span>
             ) : missing ? (
-              t("sandboxHtmlCardUi.noLongerAvailable")
+              translate("sandboxHtmlCardUi.noLongerAvailable")
             ) : folder ? (
-              <>{t("sandboxHtmlCardUi.htmlPreview")}<span translate="no">{folder}</span>
+              <>{translate("sandboxHtmlCardUi.htmlPreview")}<span translate="no">{folder}</span>
               </>
             ) : (
-              t("sandboxHtmlCardUi.htmlPreview")
+              translate("sandboxHtmlCardUi.htmlPreview")
             )}
           </span>
         </span>
@@ -243,13 +243,13 @@ function SandboxHtmlCard({
             onClick={() => open("preview")}
             aria-pressed={panelAvailable ? shownView !== null : undefined}
             className={ARTIFACT_CARD_SPLIT_PRIMARY_CLASS}
-          >{t("sandboxHtmlCardUi.openIn")}</button>
+          >{translate("sandboxHtmlCardUi.openIn")}</button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild={true}>
               <button
                 type="button"
                 disabled={busy}
-                aria-label={t("sandboxHtmlCardUi.moreWaysToOpen")}
+                aria-label={translate("sandboxHtmlCardUi.moreWaysToOpen")}
                 className={ARTIFACT_CARD_SPLIT_TRIGGER_CLASS}
               >
                 <HugeiconsIcon icon={ChevronDownStandardIcon} strokeWidth={1.75} className="size-4" />
@@ -258,20 +258,20 @@ function SandboxHtmlCard({
             <DropdownMenuContent align="end" sideOffset={8} className={ARTIFACT_CARD_MENU_CLASS}>
               {panelAvailable ? (
                 <DropdownMenuItem onSelect={() => void openInPanel("preview")}>
-                  <MenuGlyph icon={InternetIcon} />{t("sandboxHtmlCardUi.unslothBrowser")}</DropdownMenuItem>
+                  <MenuGlyph icon={InternetIcon} />{translate("sandboxHtmlCardUi.unslothBrowser")}</DropdownMenuItem>
               ) : null}
               <DropdownMenuItem onSelect={openDefault}>
-                <MenuGlyph icon={LinkSquare02Icon} />{t("sandboxHtmlCardUi.defaultBrowser")}</DropdownMenuItem>
+                <MenuGlyph icon={LinkSquare02Icon} />{translate("sandboxHtmlCardUi.defaultBrowser")}</DropdownMenuItem>
               {panelAvailable ? (
                 <DropdownMenuItem onSelect={() => void openInPanel("source")}>
                   {/* </> draws small, so one size up. */}
-                  <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />{t("sandboxHtmlCardUi.codeView")}</DropdownMenuItem>
+                  <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />{translate("sandboxHtmlCardUi.codeView")}</DropdownMenuItem>
               ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={copy}>
-                <MenuGlyph icon={Copy01Icon} />{t("sandboxHtmlCardUi.copyHtml")}</DropdownMenuItem>
+                <MenuGlyph icon={Copy01Icon} />{translate("sandboxHtmlCardUi.copyHtml")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={download}>
-                <MenuGlyph icon={Download01Icon} />{t("sandboxHtmlCardUi.downloadHtml")}</DropdownMenuItem>
+                <MenuGlyph icon={Download01Icon} />{translate("sandboxHtmlCardUi.downloadHtml")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

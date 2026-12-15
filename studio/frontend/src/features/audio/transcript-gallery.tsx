@@ -305,8 +305,8 @@ export function TranscriptGallery({
             variant="ghost"
             size="icon"
             className={triggerClassName}
-            title={t("transcriptGalleryUi.more")}
-            aria-label={t("transcriptGalleryUi.transcriptActions")}
+            title={translate("transcriptGalleryUi.more")}
+            aria-label={translate("transcriptGalleryUi.transcriptActions")}
           >
             <HugeiconsIcon icon={MoreVerticalIcon} className="size-3.5" />
           </Button>
@@ -331,7 +331,7 @@ export function TranscriptGallery({
               )
             }
           >
-            <HugeiconsIcon icon={Copy01Icon} />{t("transcriptGalleryUi.copy")}</DropdownMenuItem>
+            <HugeiconsIcon icon={Copy01Icon} />{translate("transcriptGalleryUi.copy")}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() =>
@@ -342,7 +342,7 @@ export function TranscriptGallery({
             }
           >
             <HugeiconsIcon icon={ArchiveIcon} />
-            {record.archived ? t("transcriptGalleryUi.unarchive") : t("transcriptGalleryUi.archive")}
+            {record.archived ? translate("transcriptGalleryUi.unarchive") : translate("transcriptGalleryUi.archive")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
@@ -365,7 +365,7 @@ export function TranscriptGallery({
     // `contents`: the card is the layout box; this wrapper only holds it and the confirm dialog.
     <div className="contents">
       <ClipsCard
-        label={t("transcriptGalleryUi.transcripts")}
+        label={translate("transcriptGalleryUi.transcripts")}
         title={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -381,8 +381,8 @@ export function TranscriptGallery({
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => setArchived(false)}>{t("transcriptGalleryUi.transcripts")}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setArchived(true)}>{t("transcriptGalleryUi.archivedTranscripts")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(false)}>{translate("transcriptGalleryUi.transcripts")}</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setArchived(true)}>{translate("transcriptGalleryUi.archivedTranscripts")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         }
@@ -399,7 +399,7 @@ export function TranscriptGallery({
                 "h-auto px-0 py-0 font-normal hover:bg-transparent dark:hover:bg-transparent",
               )}
             >
-              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />{t("transcriptGalleryUi.deleteAll")}</Button>
+              <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-3.5" />{translate("transcriptGalleryUi.deleteAll")}</Button>
           ) : null
         }
       >
@@ -407,7 +407,7 @@ export function TranscriptGallery({
         {!topRow && !archived && !loading && records.length === 0 ? (
           <ClipsCardEmpty
             icon={audioWorkflowTab("transcribe").icon}
-            title={t("transcriptGalleryUi.transcriptsWillAppearHere")}
+            title={translate("transcriptGalleryUi.transcriptsWillAppearHere")}
             text={emptyText}
           />
         ) : null}
@@ -459,7 +459,7 @@ export function TranscriptGallery({
           </div>
         ))}
         {archived && !loading && !records.length ? (
-          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">{t("transcriptGalleryUi.noArchivedTranscripts")}</p>
+          <p className="px-3 py-1.5 text-ui-13 text-muted-foreground">{translate("transcriptGalleryUi.noArchivedTranscripts")}</p>
         ) : null}
         {cursor && (
           <Button
@@ -468,7 +468,7 @@ export function TranscriptGallery({
             disabled={loading}
             onClick={() => void loadMore()}
           >
-            {loading ? t("transcriptGalleryUi.loading") : t("transcriptGalleryUi.loadMore")}
+            {loading ? translate("transcriptGalleryUi.loading") : translate("transcriptGalleryUi.loadMore")}
           </Button>
         )}
       </div>
@@ -477,11 +477,11 @@ export function TranscriptGallery({
       <AlertDialog open={active && confirmingClear} onOpenChange={setConfirmingClear}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("transcriptGalleryUi.deleteAllTranscripts")}</AlertDialogTitle>
-            <AlertDialogDescription>{t("transcriptGalleryUi.thisPermanentlyDeletesAllTranscriptsOnThisPageArch")}</AlertDialogDescription>
+            <AlertDialogTitle>{translate("transcriptGalleryUi.deleteAllTranscripts")}</AlertDialogTitle>
+            <AlertDialogDescription>{translate("transcriptGalleryUi.thisPermanentlyDeletesAllTranscriptsOnThisPageArch")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("transcriptGalleryUi.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>{translate("transcriptGalleryUi.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => void mutate(() => deleteTranscript(), null)}

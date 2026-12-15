@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import { isTauri } from "@/lib/api-base";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { toast } from "@/lib/toast";
@@ -228,20 +228,20 @@ export function ShareRunConfigDialog({
     >
       <DialogContent className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t("shareDialogUi.shareRunSettings")}</DialogTitle>
-          <DialogDescription>{t("shareDialogUi.chooseWhatToIncludeOmittedSettingsUseTheRecipientS")}</DialogDescription>
+          <DialogTitle>{translate("shareDialogUi.shareRunSettings")}</DialogTitle>
+          <DialogDescription>{translate("shareDialogUi.chooseWhatToIncludeOmittedSettingsUseTheRecipientS")}</DialogDescription>
         </DialogHeader>
         <div className="@container flex min-h-0 flex-col border-y border-border/60">
           <div className="border-b border-border/60 py-2">
             {shareableModel ? (
               choice("model", "Model", includeModel, setIncludeModel, model)
             ) : (
-              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{t("shareDialogUi.thisModelUsesALocalPathTheRecipientCanChooseTheirO")}</p>
+              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{translate("shareDialogUi.thisModelUsesALocalPathTheRecipientCanChooseTheirO")}</p>
             )}
             {target.ggufVariant &&
               choice(
                 "variant",
-                format === "mlx" ? t("shareDialogUi.precisionFolder") : t("shareDialogUi.ggufVariant"),
+                format === "mlx" ? translate("shareDialogUi.precisionFolder") : translate("shareDialogUi.ggufVariant"),
                 includeVariant,
                 setIncludeVariant,
                 target.ggufVariant,
@@ -275,8 +275,8 @@ export function ShareRunConfigDialog({
             <div className="flex min-h-9 items-center justify-between gap-4">
               {isTauri ? (
                 <>
-                  <span className="text-ui-13 font-medium">{t("shareDialogUi.openIn")}</span>
-                  <span className="text-ui-13 text-muted-foreground">{t("shareDialogUi.desktop")}</span>
+                  <span className="text-ui-13 font-medium">{translate("shareDialogUi.openIn")}</span>
+                  <span className="text-ui-13 text-muted-foreground">{translate("shareDialogUi.desktop")}</span>
                 </>
               ) : (
                 <>
@@ -292,7 +292,7 @@ export function ShareRunConfigDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="desktop">Desktop</SelectItem>
-                      <SelectItem value="browser">{t("shareDialogUi.web")}</SelectItem>
+                      <SelectItem value="browser">{translate("shareDialogUi.web")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </>
@@ -306,10 +306,10 @@ export function ShareRunConfigDialog({
               }
             >
               {destination !== "browser"
-                ? t("shareDialogUi.theRecipientNeedsUnslothDesktopInstalled")
+                ? translate("shareDialogUi.theRecipientNeedsUnslothDesktopInstalled")
                 : remoteAddress
                   ? "This link contains this Unsloth server's network address. Anyone with it and your password can sign in and control this computer. Share it only with people who should use this Unsloth server; otherwise share a Desktop link."
-                  : t("shareDialogUi.thisLinkContainsYourUnslothWebAddressRecipientsNee")}
+                  : translate("shareDialogUi.thisLinkContainsYourUnslothWebAddressRecipientsNee")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -318,7 +318,7 @@ export function ShareRunConfigDialog({
                 htmlFor={`${id}-link`}
                 className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
               >
-                <span className="sr-only">{t("shareDialogUi.shareableLink")}</span>
+                <span className="sr-only">{translate("shareDialogUi.shareableLink")}</span>
                 <Textarea
                   id={`${id}-link`}
                   readOnly={true}
@@ -350,7 +350,7 @@ export function ShareRunConfigDialog({
                     setCopying(false);
                   }
                 }}
-              >{t("shareDialogUi.copyLink")}</Button>
+              >{translate("shareDialogUi.copyLink")}</Button>
             </div>
             {error && (
               <p role="alert" className="text-ui-12 text-destructive">
@@ -364,7 +364,7 @@ export function ShareRunConfigDialog({
                   settings{!isTauri && " or open in Web"}.
                 </output>
               )}
-            <p className="text-ui-12 leading-snug text-muted-foreground">{t("shareDialogUi.anyoneWithTheLinkCanReadTheIncludedSettingsCustomT")}</p>
+            <p className="text-ui-12 leading-snug text-muted-foreground">{translate("shareDialogUi.anyoneWithTheLinkCanReadTheIncludedSettingsCustomT")}</p>
           </div>
         </div>
       </DialogContent>
