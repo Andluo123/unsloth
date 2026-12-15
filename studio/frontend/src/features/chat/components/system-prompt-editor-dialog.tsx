@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { useT } from "@/i18n";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -22,6 +23,7 @@ import { useEffect, useId, useRef, useState } from "react";
 const PROMPT_VARIABLE_PATTERN = /{{\s*[a-zA-Z_$][a-zA-Z0-9_$.-]*\s*}}/;
 
 function getPromptVariablesError(raw: string): string | null {
+  const t = useT();
   const trimmed = raw.trim();
   if (!trimmed) {
     return null;
@@ -34,7 +36,7 @@ function getPromptVariablesError(raw: string): string | null {
   } catch {
     return 'Use valid JSON, for example { "env": "staging" }.';
   }
-  return "Variables must be a JSON object.";
+  return t("systemPromptEditorDialogUi.variablesMustBeAJsonObject");
 }
 
 export type SystemPromptEditorValue = {
@@ -65,6 +67,7 @@ export function SystemPromptEditorDialog({
   onSave,
   ...bodyProps
 }: SystemPromptEditorDialogProps) {
+  const t = useT();
   const [saving, setSaving] = useState(false);
   const openSession = useRef(0);
   useEffect(() => {
@@ -80,7 +83,7 @@ export function SystemPromptEditorDialog({
       await onSave(value, clearDefault);
       if (openSession.current === session) onOpenChange(false);
     } catch (error) {
-      toast.error("Couldn’t save the system prompt", {
+      toast.error(t("systemPromptEditorDialogUi.couldnTSaveTheSystemPrompt"), {
         description: error instanceof Error ? error.message : undefined,
       });
     } finally {
@@ -120,6 +123,7 @@ function SystemPromptEditorBody({
   onClose: () => void;
   saving: boolean;
 }) {
+  const t = useT();
   const [promptDraft, setPromptState] = useState(
     draft?.systemPrompt ?? systemPrompt,
   );
@@ -150,7 +154,7 @@ function SystemPromptEditorBody({
 
   function save() {
     if (variablesError) {
-      toast.error("Fix prompt variables before saving", {
+      toast.error(t("systemPromptEditorDialogUi.fixPromptVariablesBeforeSaving"), {
         description: variablesError,
       });
       return;
@@ -170,7 +174,7 @@ function SystemPromptEditorBody({
       <div className="space-y-3">
         <div className="space-y-0.5 px-0.5">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-ui-11 font-medium">Prompt editor</div>
+            <div className="text-ui-11 font-medium">{t("systemPromptEditorDialogUi.promptEditor")}</div>
             <Button
               type="button"
               variant="ghost"
@@ -179,9 +183,7 @@ function SystemPromptEditorBody({
               className="h-7 gap-1.5 rounded-full px-2.5 text-ui-11 text-muted-foreground"
               aria-expanded={variablesOpen}
             >
-              <HugeiconsIcon icon={BracesIcon} className="size-3.5" />
-              Variables
-              <HugeiconsIcon
+              <HugeiconsIcon icon={BracesIcon} className="size-3.5" />{t("systemPromptEditorDialogUi.variables")}<HugeiconsIcon
                 icon={ChevronDownStandardIcon}
                 className={cn(
                   "size-3.5 transition-transform",
@@ -198,16 +200,14 @@ function SystemPromptEditorBody({
           <div className="space-y-2 px-0.5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="space-y-0.5">
-                <div className="text-ui-11 font-medium">Prompt variables</div>
+                <div className="text-ui-11 font-medium">{t("systemPromptEditorDialogUi.promptVariables")}</div>
                 <p className="text-ui-11 text-muted-foreground">
                   Define values as JSON below, then use each key in your
                   prompt, like {"{{ env }}"}.
                 </p>
               </div>
               <div className="flex flex-col items-end gap-1">
-                <span className="text-ui-10 text-muted-foreground">
-                  Built-in, fill in automatically
-                </span>
+                <span className="text-ui-10 text-muted-foreground">{t("systemPromptEditorDialogUi.builtInFillInAutomatically")}</span>
                 <div className="flex flex-wrap justify-end gap-1">
                   {["{{$date}}", "{{$time}}", "{{$now}}"].map((token) => (
                     <span
@@ -237,7 +237,7 @@ function SystemPromptEditorBody({
                   "ring-1 ring-destructive focus-visible:ring-destructive",
               )}
               rows={5}
-              aria-label="Prompt variables JSON"
+              aria-label={t("systemPromptEditorDialogUi.promptVariablesJson")}
               aria-invalid={Boolean(variablesError)}
             />
             {variablesError ? (
@@ -259,7 +259,7 @@ function SystemPromptEditorBody({
             value={promptDraft}
             disabled={saving}
             onChange={(event) => setPromptDraft(event.target.value)}
-            placeholder="You are a helpful assistant..."
+            placeholder={t("systemPromptEditorDialogUi.youAreAHelpfulAssistant")}
             fieldSizing="fixed"
             className="min-h-[min(calc(20rem*var(--ui-space-scale,1)),48dvh)] max-h-[48dvh] overflow-y-auto rounded-none border-0 text-sm leading-6 focus-visible:ring-0"
             rows={14}
@@ -289,21 +289,17 @@ function SystemPromptEditorBody({
                 checked={includeNewChats}
                 onCheckedChange={(checked) => setPromptDraft(promptDraft, checked === true)}
                 disabled={saving}
-              />
-              Also clear for new chats
-            </label>
+              />{t("systemPromptEditorDialogUi.alsoClearForNewChats")}</label>
           )}
         </div>
         <div className="ml-auto flex gap-2">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+          <Button type="button" variant="ghost" onClick={onClose}>{t("systemPromptEditorDialogUi.cancel")}</Button>
           <Button
             type="button"
             onClick={save}
             disabled={saveDisabled || saving || !dirty || Boolean(variablesError)}
           >
-            {saving ? "Saving…" : "Save"}
+            {saving ? t("systemPromptEditorDialogUi.saving") : "Save"}
           </Button>
         </div>
       </DialogFooter>

@@ -49,6 +49,7 @@ import {
   generatorName,
   useCreateImageStore,
 } from "./stores/create-image-store";
+import { useT } from "@/i18n";
 
 const CHIP =
   "inline-flex h-[calc(18px*var(--ui-space-scale,1))] shrink-0 items-center whitespace-nowrap rounded-md";
@@ -73,10 +74,11 @@ function PickerSection({ children }: { children: string }) {
 }
 
 function OnDeviceDot() {
+  const t = useT();
   return (
     <span
-      aria-label="On device"
-      title="On device"
+      aria-label={t("createImageModelPickerUi.onDevice")}
+      title={t("createImageModelPickerUi.onDevice")}
       className="size-[calc(5px*var(--ui-space-scale,1))] shrink-0 rounded-full bg-status-success"
     />
   );
@@ -183,6 +185,7 @@ function QuantRow({
   quant: ImageQuantRow;
   onPick: (pick: CreateImagePick) => void;
 }) {
+  const t = useT();
   return (
     <DropdownMenuItem
       className="create-image-quant"
@@ -198,7 +201,7 @@ function QuantRow({
       <span className={QUANT_CHIP}>{quant.quant}</span>
       {quant.downloaded ? <OnDeviceDot /> : null}
       {quant.isDefault ? (
-        <span className="plus-item-desc">Recommended</span>
+        <span className="plus-item-desc">{t("createImageModelPickerUi.recommended")}</span>
       ) : null}
       <span className="ml-auto flex shrink-0 items-center gap-1">
         <span className="w-[calc(42px*var(--ui-space-scale,1))] shrink-0 text-right font-mono text-ui-10 text-muted-foreground tabular-nums">
@@ -263,6 +266,7 @@ function quantPick(
 }
 
 export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const host = useHostClass();
   const denseQuantSchemes = useDenseQuantSchemes();
   const navigate = useNavigate();
@@ -405,9 +409,7 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
           <div
             key={`${choice.repoId}:loading`}
             className="plus-menu-empty pl-[calc(28px*var(--ui-space-scale,1))]"
-          >
-            Reading quantizations…
-          </div>
+          >{t("createImageModelPickerUi.readingQuantizations")}</div>
         ) : null,
         listing?.status === "error" ? (
           <div
@@ -439,8 +441,8 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
       >
         <button
           type="button"
-          aria-label="Back to the menu"
-          title="Back"
+          aria-label={t("createImageModelPickerUi.backToTheMenu")}
+          title={t("createImageModelPickerUi.back")}
           onClick={() => useCreateImagePickerStore.getState().setOpen(false)}
           className="-my-1 -ml-1.5 flex size-[calc(24px*var(--ui-space-scale,1))] shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-[rgb(0_0_0_/_calc(0.08*var(--contrast-wash-gain,1)))] hover:text-foreground dark:hover:bg-[rgb(255_255_255_/_calc(0.08*var(--contrast-wash-gain,1)))]"
         >
@@ -449,12 +451,10 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
             strokeWidth={1.75}
             className="size-[calc(14px*var(--ui-space-scale,1))]"
           />
-        </button>
-        Pick a model to create images:
-      </div>
-      {loadedChoice ? <PickerSection>Loaded</PickerSection> : null}
+        </button>{t("createImageModelPickerUi.pickAModelToCreateImages")}</div>
+      {loadedChoice ? <PickerSection>{t("createImageModelPickerUi.loaded")}</PickerSection> : null}
       {loadedChoice ? rows([loadedChoice], true) : null}
-      {onDevice.length > 0 ? <PickerSection>On device</PickerSection> : null}
+      {onDevice.length > 0 ? <PickerSection>{t("createImageModelPickerUi.onDevice")}</PickerSection> : null}
       {rows(onDevice, true)}
       <PickerSection>Recommended</PickerSection>
       {rows(recommended, false)}
@@ -465,8 +465,8 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
       >
         <HugeiconsIcon icon={Settings01Icon} strokeWidth={2} />
         <PlusItemText
-          label="Manage image models"
-          description="On the Images page"
+          label={t("createImageModelPickerUi.manageImageModels")}
+          description={t("createImageModelPickerUi.onTheImagesPage")}
         />
       </DropdownMenuItem>
       <div
@@ -474,14 +474,11 @@ export function CreateImageModelPicker({ onClose }: { onClose: () => void }) {
         aria-hidden="true"
       >
         <span>
-          <kbd className="plus-item-kbd">Esc</kbd> Close
-        </span>
+          <kbd className="plus-item-kbd">Esc</kbd>{t("createImageModelPickerUi.close")}</span>
         <span>
-          <kbd className="plus-item-kbd">↑↓</kbd> Select
-        </span>
+          <kbd className="plus-item-kbd">↑↓</kbd>{t("createImageModelPickerUi.select")}</span>
         <span>
-          <kbd className="plus-item-kbd">Enter</kbd> Pick
-        </span>
+          <kbd className="plus-item-kbd">Enter</kbd>{t("createImageModelPickerUi.pick")}</span>
       </div>
     </>
   );

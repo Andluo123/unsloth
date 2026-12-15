@@ -2,6 +2,7 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { Button } from "@/components/ui/button";
+import { translate, useT } from "@/i18n";
 import {
   Dialog,
   DialogContent,
@@ -45,22 +46,22 @@ const CONFIRM_COPY: Record<
   }
 > = {
   inference: {
-    title: "Allow chat without a key?",
+    title: translate("keylessApiAccessSectionUi.allowChatWithoutAKey"),
     body: (exposure) =>
       `Inference will work without a key on localhost and an active private LAN listener. Public URLs and Colab always require authentication; training, files and settings still require it.${activeExposureWarning(exposure)}`,
-    action: "Allow chat",
+    action: translate("keylessApiAccessSectionUi.allowChat"),
   },
   full: {
-    title: "Allow full localhost access without a key?",
+    title: translate("keylessApiAccessSectionUi.allowFullLocalhostAccessWithoutAKey"),
     body: (exposure) =>
       `Localhost callers will be able to chat, start training runs, and read, change and delete files and settings. Full keyless access is never honored over LAN, a public bind or URL, a tunnel, or Colab.${activeExposureWarning(exposure)}`,
-    action: "Allow everything",
+    action: translate("keylessApiAccessSectionUi.allowEverything"),
   },
   tools: {
-    title: "Let keyless callers run tools?",
+    title: translate("keylessApiAccessSectionUi.letKeylessCallersRunTools"),
     body: (exposure) =>
       `Eligible keyless callers will also be able to run Python, terminal and web-search tools through the model. This is a separate grant from API access.${activeExposureWarning(exposure)}`,
-    action: "Allow tools",
+    action: translate("keylessApiAccessSectionUi.allowTools"),
   },
 };
 
@@ -73,6 +74,7 @@ export function KeylessApiAccessSection({
     exposure: KeylessApiAccessSettings["exposure"];
   }) => void;
 }) {
+  const t = useT();
   const cloudflareUrl = usePlatformStore((state) => state.cloudflareUrl);
   const [settings, setSettings] = useState<KeylessApiAccessSettings | null>(
     null,
@@ -107,7 +109,7 @@ export function KeylessApiAccessSection({
           setError(
             cause instanceof Error
               ? cause.message
-              : "Couldn't load keyless API access.",
+              : t("keylessApiAccessSectionUi.couldnTLoadKeylessApiAccess"),
           );
         }
       });
@@ -127,7 +129,7 @@ export function KeylessApiAccessSection({
       setError(
         cause instanceof Error
           ? cause.message
-          : "Couldn't update keyless API access.",
+          : t("keylessApiAccessSectionUi.couldnTUpdateKeylessApiAccess"),
       );
     } finally {
       setSaving(false);
@@ -182,13 +184,11 @@ export function KeylessApiAccessSection({
 
   return (
     <SettingsSection
-      title="Keyless API access"
-      description="Use Unsloth from other apps without creating an API key. Signing in is unchanged; public URLs and Colab always require a key."
+      title={t("keylessApiAccessSectionUi.keylessApiAccess")}
+      description={t("keylessApiAccessSectionUi.useUnslothFromOtherAppsWithoutCreatingAnApiKeySign")}
     >
       {settings?.suspendedByAccounts ? (
-        <p className="py-1.5 text-xs leading-snug text-muted-foreground">
-          Off while this install has other accounts: every request needs a key.
-        </p>
+        <p className="py-1.5 text-xs leading-snug text-muted-foreground">{t("keylessApiAccessSectionUi.offWhileThisInstallHasOtherAccountsEveryRequestNee")}</p>
       ) : null}
 
       {error ? (
@@ -196,8 +196,8 @@ export function KeylessApiAccessSection({
       ) : null}
 
       <SettingsRow
-        label="Chat and inference"
-        description="Serve the approved OpenAI and Anthropic inference endpoints on localhost and an active private LAN."
+        label={t("keylessApiAccessSectionUi.chatAndInference")}
+        description={t("keylessApiAccessSectionUi.serveTheApprovedOpenaiAndAnthropicInferenceEndpoin")}
       >
         <Switch
           checked={scope !== "off"}
@@ -205,31 +205,31 @@ export function KeylessApiAccessSection({
           onCheckedChange={(on) =>
             request(on ? "inference" : "off", "inference")
           }
-          aria-label="Chat and inference"
+          aria-label={t("keylessApiAccessSectionUi.chatAndInference")}
         />
       </SettingsRow>
 
       <SettingsRow
-        label="Everything else"
-        description="Also serve training, files and settings, but only to local loopback callers."
+        label={t("keylessApiAccessSectionUi.everythingElse")}
+        description={t("keylessApiAccessSectionUi.alsoServeTrainingFilesAndSettingsButOnlyToLocalLoo")}
       >
         <Switch
           checked={scope === "full"}
           disabled={busy}
           onCheckedChange={(on) => request(on ? "full" : "inference", "full")}
-          aria-label="Everything else"
+          aria-label={t("keylessApiAccessSectionUi.everythingElse")}
         />
       </SettingsRow>
 
       <SettingsRow
-        label="Allow tools"
-        description="Let keyless callers use the built-in Python, terminal and web search tools. Off unless you turn it on."
+        label={t("keylessApiAccessSectionUi.allowTools")}
+        description={t("keylessApiAccessSectionUi.letKeylessCallersUseTheBuiltInPythonTerminalAndWeb")}
       >
         <Switch
           checked={tools}
           disabled={busy || scope === "off"}
           onCheckedChange={requestTools}
-          aria-label="Allow tools"
+          aria-label={t("keylessApiAccessSectionUi.allowTools")}
         />
       </SettingsRow>
 
@@ -249,9 +249,7 @@ export function KeylessApiAccessSection({
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPending(null)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setPending(null)}>{t("keylessApiAccessSectionUi.cancel")}</Button>
             <Button
               variant={
                 pending === "full" || pending === "tools"

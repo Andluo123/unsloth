@@ -4,6 +4,7 @@
 "use client";
 
 import { authFetch } from "@/features/auth";
+import { useT } from "@/i18n";
 import { embedSandboxImages } from "@/components/assistant-ui/sandbox-html-images";
 import { loadSandboxFile } from "@/components/assistant-ui/link-context-menu";
 import { saveSandboxFile } from "@/components/assistant-ui/sandbox-download";
@@ -83,11 +84,12 @@ function whileThisChatShows(): StillWanted {
 }
 
 function failureMessage(reason: Failure, name: string, panelAvailable: boolean): string {
+  const t = useT();
   if (reason === "missing") return `${name} is no longer available.`;
   if (reason === "too-large") {
     return panelAvailable
-      ? "This page is too large for your browser. Open it in the Unsloth Browser instead."
-      : "This page is too large for your browser. Download it instead.";
+      ? t("sandboxHtmlCardUi.thisPageIsTooLargeForYourBrowserOpenItInTheUnsloth")
+      : t("sandboxHtmlCardUi.thisPageIsTooLargeForYourBrowserDownloadItInstead");
   }
   return `Couldn't open ${name}.`;
 }
@@ -103,6 +105,7 @@ function SandboxHtmlCard({
   autoOpen: SandboxHtmlAutoOpen;
   autoOpenClaim: string;
 }) {
+  const t = useT();
   const { title, folder } = useMemo(() => sandboxHtmlLabels(file), [file]);
   const panelAvailable = useBrowserPanelAvailable();
   const shownView = useShownHtmlView(sandboxHtmlOpenKey(sessionId, file));
@@ -171,7 +174,7 @@ function SandboxHtmlCard({
       if (mountedRef.current) setMissing(!result.ok && result.reason === "missing");
       if (result.ok) return result.text;
       throw new Error(result.reason);
-    }).then((ok) => (ok ? toast.success("HTML copied") : toast.error("Couldn't copy the HTML.")));
+    }).then((ok) => (ok ? toast.success(t("sandboxHtmlCardUi.htmlCopied")) : toast.error(t("sandboxHtmlCardUi.couldnTCopyTheHtml"))));
 
   const download = () =>
     void saveSandboxFile(sessionId, file).then(
@@ -222,15 +225,14 @@ function SandboxHtmlCard({
           </span>
           <span className={ARTIFACT_CARD_SUBTITLE_CLASS}>
             {busy ? (
-              <span className="shimmer motion-reduce:animate-none">Opening…</span>
+              <span className="shimmer motion-reduce:animate-none">{t("sandboxHtmlCardUi.opening")}</span>
             ) : missing ? (
-              "No longer available"
+              t("sandboxHtmlCardUi.noLongerAvailable")
             ) : folder ? (
-              <>
-                HTML preview · <span translate="no">{folder}</span>
+              <>{t("sandboxHtmlCardUi.htmlPreview")}<span translate="no">{folder}</span>
               </>
             ) : (
-              "HTML preview"
+              t("sandboxHtmlCardUi.htmlPreview")
             )}
           </span>
         </span>
@@ -241,15 +243,13 @@ function SandboxHtmlCard({
             onClick={() => open("preview")}
             aria-pressed={panelAvailable ? shownView !== null : undefined}
             className={ARTIFACT_CARD_SPLIT_PRIMARY_CLASS}
-          >
-            Open in
-          </button>
+          >{t("sandboxHtmlCardUi.openIn")}</button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild={true}>
               <button
                 type="button"
                 disabled={busy}
-                aria-label="More ways to open"
+                aria-label={t("sandboxHtmlCardUi.moreWaysToOpen")}
                 className={ARTIFACT_CARD_SPLIT_TRIGGER_CLASS}
               >
                 <HugeiconsIcon icon={ChevronDownStandardIcon} strokeWidth={1.75} className="size-4" />
@@ -258,30 +258,20 @@ function SandboxHtmlCard({
             <DropdownMenuContent align="end" sideOffset={8} className={ARTIFACT_CARD_MENU_CLASS}>
               {panelAvailable ? (
                 <DropdownMenuItem onSelect={() => void openInPanel("preview")}>
-                  <MenuGlyph icon={InternetIcon} />
-                  Unsloth Browser
-                </DropdownMenuItem>
+                  <MenuGlyph icon={InternetIcon} />{t("sandboxHtmlCardUi.unslothBrowser")}</DropdownMenuItem>
               ) : null}
               <DropdownMenuItem onSelect={openDefault}>
-                <MenuGlyph icon={LinkSquare02Icon} />
-                Default browser
-              </DropdownMenuItem>
+                <MenuGlyph icon={LinkSquare02Icon} />{t("sandboxHtmlCardUi.defaultBrowser")}</DropdownMenuItem>
               {panelAvailable ? (
                 <DropdownMenuItem onSelect={() => void openInPanel("source")}>
                   {/* </> draws small, so one size up. */}
-                  <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />
-                  Code view
-                </DropdownMenuItem>
+                  <MenuGlyph icon={CodeXmlIcon} className="size-4.5" />{t("sandboxHtmlCardUi.codeView")}</DropdownMenuItem>
               ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={copy}>
-                <MenuGlyph icon={Copy01Icon} />
-                Copy HTML
-              </DropdownMenuItem>
+                <MenuGlyph icon={Copy01Icon} />{t("sandboxHtmlCardUi.copyHtml")}</DropdownMenuItem>
               <DropdownMenuItem onSelect={download}>
-                <MenuGlyph icon={Download01Icon} />
-                Download HTML
-              </DropdownMenuItem>
+                <MenuGlyph icon={Download01Icon} />{t("sandboxHtmlCardUi.downloadHtml")}</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

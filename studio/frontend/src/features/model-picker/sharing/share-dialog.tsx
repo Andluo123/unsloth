@@ -56,6 +56,7 @@ const SHARING_DEFAULTS: PerModelConfig = {
 const loopbackHostname = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/;
 
 function linkPreview(value: SharedRunConfig, destination: string) {
+  const t = useT();
   try {
     return {
       link: createRunConfigLink(
@@ -68,7 +69,7 @@ function linkPreview(value: SharedRunConfig, destination: string) {
     return {
       link: "",
       error:
-        cause instanceof Error ? cause.message : "Could not create this link.",
+        cause instanceof Error ? cause.message : t("shareDialogUi.couldNotCreateThisLink"),
     };
   }
 }
@@ -108,7 +109,7 @@ export function ShareRunConfigDialog({
               : validSharedField(format, key, config[key])
                 ? null
                 : (SHARED_CONFIG_FIELDS[key].error ??
-                  "This value cannot be shared.");
+                  t("shareDialogUi.thisValueCannotBeShared"));
           const detail =
             error === null
               ? formatSharedConfigValue(key, config, t)
@@ -227,26 +228,20 @@ export function ShareRunConfigDialog({
     >
       <DialogContent className="grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Share run settings</DialogTitle>
-          <DialogDescription>
-            Choose what to include. Omitted settings use the recipient’s
-            existing defaults. Opening a link shows the settings before running.
-          </DialogDescription>
+          <DialogTitle>{t("shareDialogUi.shareRunSettings")}</DialogTitle>
+          <DialogDescription>{t("shareDialogUi.chooseWhatToIncludeOmittedSettingsUseTheRecipientS")}</DialogDescription>
         </DialogHeader>
         <div className="@container flex min-h-0 flex-col border-y border-border/60">
           <div className="border-b border-border/60 py-2">
             {shareableModel ? (
               choice("model", "Model", includeModel, setIncludeModel, model)
             ) : (
-              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">
-                This model uses a local path. The recipient can choose their own
-                model.
-              </p>
+              <p className="py-1.5 text-ui-12 leading-snug text-muted-foreground">{t("shareDialogUi.thisModelUsesALocalPathTheRecipientCanChooseTheirO")}</p>
             )}
             {target.ggufVariant &&
               choice(
                 "variant",
-                format === "mlx" ? "Precision folder" : "GGUF variant",
+                format === "mlx" ? t("shareDialogUi.precisionFolder") : t("shareDialogUi.ggufVariant"),
                 includeVariant,
                 setIncludeVariant,
                 target.ggufVariant,
@@ -280,10 +275,8 @@ export function ShareRunConfigDialog({
             <div className="flex min-h-9 items-center justify-between gap-4">
               {isTauri ? (
                 <>
-                  <span className="text-ui-13 font-medium">Open in</span>
-                  <span className="text-ui-13 text-muted-foreground">
-                    Desktop
-                  </span>
+                  <span className="text-ui-13 font-medium">{t("shareDialogUi.openIn")}</span>
+                  <span className="text-ui-13 text-muted-foreground">{t("shareDialogUi.desktop")}</span>
                 </>
               ) : (
                 <>
@@ -299,7 +292,7 @@ export function ShareRunConfigDialog({
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="desktop">Desktop</SelectItem>
-                      <SelectItem value="browser">Web</SelectItem>
+                      <SelectItem value="browser">{t("shareDialogUi.web")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </>
@@ -313,10 +306,10 @@ export function ShareRunConfigDialog({
               }
             >
               {destination !== "browser"
-                ? "The recipient needs Unsloth Desktop installed."
+                ? t("shareDialogUi.theRecipientNeedsUnslothDesktopInstalled")
                 : remoteAddress
                   ? "This link contains this Unsloth server's network address. Anyone with it and your password can sign in and control this computer. Share it only with people who should use this Unsloth server; otherwise share a Desktop link."
-                  : "This link contains your Unsloth Web address. Recipients need access to that address. A localhost address opens Unsloth Web on their own computer."}
+                  : t("shareDialogUi.thisLinkContainsYourUnslothWebAddressRecipientsNee")}
             </p>
           </div>
           <div className="space-y-1.5">
@@ -325,7 +318,7 @@ export function ShareRunConfigDialog({
                 htmlFor={`${id}-link`}
                 className="flex h-9 min-w-0 flex-1 cursor-text items-center rounded-full border border-border bg-background px-3.5 transition-colors focus-within:border-ring dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:focus-within:bg-[rgb(255_255_255_/_calc(0.12*var(--contrast-wash-gain,1)))]"
               >
-                <span className="sr-only">Shareable link</span>
+                <span className="sr-only">{t("shareDialogUi.shareableLink")}</span>
                 <Textarea
                   id={`${id}-link`}
                   readOnly={true}
@@ -347,19 +340,17 @@ export function ShareRunConfigDialog({
                   setCopying(true);
                   try {
                     if (await copyToClipboard(link)) {
-                      toast.success("Run settings link copied");
+                      toast.success(t("shareDialogUi.runSettingsLinkCopied"));
                     } else {
                       toast.error(
-                        "Could not copy the link. Select and copy it from the link field.",
+                        t("shareDialogUi.couldNotCopyTheLinkSelectAndCopyItFromTheLinkField"),
                       );
                     }
                   } finally {
                     setCopying(false);
                   }
                 }}
-              >
-                Copy link
-              </Button>
+              >{t("shareDialogUi.copyLink")}</Button>
             </div>
             {error && (
               <p role="alert" className="text-ui-12 text-destructive">
@@ -373,11 +364,7 @@ export function ShareRunConfigDialog({
                   settings{!isTauri && " or open in Web"}.
                 </output>
               )}
-            <p className="text-ui-12 leading-snug text-muted-foreground">
-              Anyone with the link can read the included settings. Custom text,
-              template code and file, network or tool arguments cannot be
-              shared.
-            </p>
+            <p className="text-ui-12 leading-snug text-muted-foreground">{t("shareDialogUi.anyoneWithTheLinkCanReadTheIncludedSettingsCustomT")}</p>
           </div>
         </div>
       </DialogContent>
