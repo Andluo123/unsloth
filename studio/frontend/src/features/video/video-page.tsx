@@ -4599,7 +4599,7 @@ function VideoGenerator({
       />
       <AdvancedSelect
         label="Attention"
-        hint={ATTENTION_SELECT_HINT}
+        hint={ATTENTION_SELECT_HINT()}
         badge={<ResolvedBadge status={status} controlKey="attention_backend" />}
         value={attentionBackend}
         onValueChange={(v) => setAttentionBackend(v as typeof attentionBackend)}
@@ -4613,7 +4613,7 @@ function VideoGenerator({
       />
       <AdvancedSelect
         label={INT8_ATTENTION_LABEL}
-        hint={INT8_ATTENTION_HINT}
+        hint={INT8_ATTENTION_HINT()}
         badge={<ResolvedBadge status={status} controlKey="int8_attention" />}
         value={int8Attention}
         onValueChange={(v) => setInt8Attention(v as Int8AttentionChoice)}

@@ -190,10 +190,10 @@ import { isWorkflowEnabled, useImageWorkflowStore } from "./stores/image-workflo
 import { useVideoDeployStore } from "@/features/video/video-deploy-store";
 import {
   CONNECTION_WORKFLOWS,
-  WORKFLOW_EXAMPLE_PROMPTS,
   WORKFLOW_TABS,
   recipeWorkflowLabel,
   recipeWorkflowTab,
+  workflowExamplePrompt,
   type WorkflowId,
 } from "./workflows";
 import {
@@ -6610,7 +6610,7 @@ export function ImagesPage({
       />
       <AdvancedSelect
         label="Attention"
-        hint={ATTENTION_SELECT_HINT}
+        hint={ATTENTION_SELECT_HINT()}
         badge={<ResolvedBadge status={status} controlKey="attention_backend" />}
         value={attentionBackend}
         onValueChange={(v) => setAttentionBackend(v as typeof attentionBackend)}
@@ -7462,7 +7462,7 @@ export function ImagesPage({
                 rows={4}
                 className={cn(PROMPT_BOX_CLASS, "min-h-32")}
                 placeholder={
-                  examplesDismissed[workflow] ? undefined : WORKFLOW_EXAMPLE_PROMPTS[workflow]
+                  examplesDismissed[workflow] ? undefined : workflowExamplePrompt(workflow)
                 }
                 value={prompt}
                 onFocus={() => {
