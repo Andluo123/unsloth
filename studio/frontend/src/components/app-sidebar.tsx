@@ -471,7 +471,7 @@ const DROP_CUE_IN_FOLDER = "before:left-[calc(39px*var(--ui-space-scale,1))]";
 // A row dropped onto a folder or section joins it, so the whole target is tinted and outlined,
 // with the same border as the line. Kept inside the box for the same clipping reason.
 const DROP_INTO_CUE = `${DROP_CUE_CLASS} before:pointer-events-none before:absolute before:inset-x-1 before:inset-y-0 before:rounded-2xl before:bg-wash-8 before:border-[1.5px] before:border-foreground before:content-['']`;
-// "Move to": the whole submenu stays inside the window, and each group's list scrolls past about
+// t("appSidebarUi.moveTo"): the whole submenu stays inside the window, and each group's list scrolls past about
 // seven rows, the next one half showing, so a long list of projects keeps the Sections group, and
 // each group's Remove, in reach. No scrollbar: it would take its width out of the rows' right
 // padding and leave the hover pill off centre.
@@ -815,7 +815,7 @@ function ApprovalMark({ className, testId }: { className: string; testId?: strin
   );
 }
 
-const WORKFLOW_UNAVAILABLE = "The loaded model cannot do this";
+const WORKFLOW_UNAVAILABLE = translate("appSidebarUi.theLoadedModelCannotDoThis");
 
 // Re-read cadences for the hardware verdict below. An unmeasured verdict holds Train and Video on
 // a spinner, so it is re-read sooner than the background MLX self-heal check. A re-read outstanding
@@ -894,10 +894,11 @@ function MediaNavDisclosure({
   setExpanded: (expanded: boolean) => void;
   revealClassName: string;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
-      aria-label={expanded ? "Hide workflows" : "Show workflows"}
+      aria-label={expanded ? t("appSidebarUi.hideWorkflows") : t("appSidebarUi.showWorkflows")}
       aria-expanded={expanded}
       onClick={(e) => {
         e.stopPropagation();
@@ -1484,31 +1485,31 @@ export function AppSidebar() {
         // actionable to someone whose `unsloth studio update` has already run.
         chatOnlyDetail
         ? `Training needs MLX: ${chatOnlyDetail}. Run \`unsloth studio update\` to enable Train.`
-        : "Training needs MLX. Run `unsloth studio update` to enable Train."
+        : t("appSidebarUi.trainingNeedsMlxRunUnslothStudioUpdateToEnableTrai")
       : chatOnlyReason === "no_torch"
         ? // `unsloth studio update` keeps no-torch. chatOnlyHint: a Mac the MLX wheels skip.
           chatOnlyHint
           ? chatOnlyHint
           : canRepair
-            ? "Training was left out of this install (Chat only). Use Upgrade to full install in Settings to add it."
-            : "Training was left out of this install (--no-torch). Reinstall without --no-torch to enable Train."
+            ? t("appSidebarUi.trainingWasLeftOutOfThisInstallChatOnlyUseUpgradeT")
+            : t("appSidebarUi.trainingWasLeftOutOfThisInstallNoTorchReinstallWit")
         : chatOnlyReason === "rosetta"
-        ? "Unsloth is running under Rosetta (x86_64 Python). Re-run the installer from a native arm64 terminal to enable training."
+        ? t("appSidebarUi.unslothIsRunningUnderRosettaX8664PythonReRunTheIns")
         : chatOnlyReason === "intel_mac"
-        ? "Training needs Apple Silicon or a GPU. Intel Macs are chat-only."
+        ? t("appSidebarUi.trainingNeedsAppleSiliconOrAGpuIntelMacsAreChatOnl")
         : chatOnlyReason === "torch_cpu_build" ||
             chatOnlyReason === "torch_cuda_unavailable"
-          ? // The host HAS GPUs; this PyTorch cannot open them. "Get a GPU" is both wrong
+          ? // The host HAS GPUs; this PyTorch cannot open them. t("appSidebarUi.getAGpu") is both wrong
             // and unactionable here, so name the installed build and point at the repair.
             // A closed AMD device node is not fixed by a reinstall (#14067).
             chatOnlyHint
             ? `Training cannot use this machine's GPU. ${chatOnlyHint}`
             : chatOnlyDetail
               ? `Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch ${chatOnlyDetail} cannot use them; repair the installation.`
-              : "Training needs a working PyTorch GPU build. This machine's GPUs were detected but PyTorch cannot use them; repair the installation."
+              : t("appSidebarUi.trainingNeedsAWorkingPytorchGpuBuildThisMachineSGp")
           : chatOnlyReason === "no_gpu"
             ? // With PyTorch this host trains on CPU; without it there is nothing to train with.
-              "Training needs PyTorch, which is not installed. Reinstall without --no-torch to enable Train."
+              t("appSidebarUi.trainingNeedsPytorchWhichIsNotInstalledReinstallWi")
             : undefined;
   // Everything without a hint reaches VideoPage, which answers from the backend's video verdict.
   const videoDisabledHint = videoNavHint(chatOnlyMeasured, chatOnlyReason, videoCpuOptIn, cpuTraining);
@@ -1939,7 +1940,7 @@ export function AppSidebar() {
     setOpenedChatIds((opened) => keepOpenedChats(touchOpenedChat(opened, slotActiveId), running));
   }, [slotActiveId, runningRowKey]);
   const recentsPages = chatRowLists.recents;
-  // a failed first read is not an empty history: "No chats yet" waits for a read that worked
+  // a failed first read is not an empty history: t("appSidebarUi.noChatsYet") waits for a read that worked
   const chatItemsLoaded = Boolean(recentsPages?.loaded && !recentsPages.error);
   const folderPages = useCallback(
     (projectId: string) => chatRowLists[`folder:${projectId}`],
@@ -2178,7 +2179,7 @@ export function AppSidebar() {
     () => [...approvalWaitingElsewhere].some((id) => runningByThreadId[id]),
     [approvalWaitingElsewhere, runningByThreadId],
   );
-  // Where "Return to Chat" lands: a running chat, not an empty New Chat draft. Compare rows
+  // Where t("appSidebarUi.returnToChat") lands: a running chat, not an empty New Chat draft. Compare rows
   // resolve back to the pair id /chat expects.
   const runningTarget = useMemo(() => {
     const id = returnToChatThreadId(runningByThreadId, approvalWaitingElsewhere);
@@ -2338,7 +2339,7 @@ export function AppSidebar() {
   // Pinned is one list of folders and chats, in the order they were dropped into. Folders lead
   // until a drop says otherwise; a chat sort other than Manual keeps the chats after them.
   // Pinning is its own grouping: a pinned folder stays here whichever way the sidebar organizes,
-  // and "In one list" only takes the Projects section away.
+  // and t("appSidebarUi.inOneList") only takes the Projects section away.
   const pinnedHasMore = chatRowLists.pinned?.hasMore;
   const sectionHasMoreKey = customSections
     .filter((section) => chatRowLists[`section:${section.id}`]?.hasMore)
@@ -2476,7 +2477,7 @@ export function AppSidebar() {
     () => pinnedRows.flatMap((row) => (row.kind === "project" ? [row.project] : [])),
     [pinnedRows],
   );
-  // Whole lists, not visible slices, so a drop cannot lose rows hidden by "Show more".
+  // Whole lists, not visible slices, so a drop cannot lose rows hidden by t("appSidebarUi.showMore").
   // Mobile sheet excluded: it would strand the chords on narrow windows.
   const chatListsOnScreen =
     !isStudioRoute &&
@@ -2919,7 +2920,7 @@ export function AppSidebar() {
           if (writes.get(scope) !== write) return;
           writes.delete(scope);
           setPendingManualOrder(({ [scope]: _dropped, ...rest }) => rest);
-          toast.error("Couldn't save the new order");
+          toast.error(t("appSidebarUi.couldnTSaveTheNewOrder"));
         });
     },
     [setManualOrder, setCustomSectionSort, chatRowSlots, chatRowLists],
@@ -3541,7 +3542,7 @@ export function AppSidebar() {
       children: (
         <button
           type="button"
-          aria-label="New project"
+          aria-label={t("appSidebarUi.newProject")}
           onClick={(e) => {
             e.stopPropagation();
             setProjectCreateMoveTarget(null);
@@ -3603,10 +3604,10 @@ export function AppSidebar() {
       disabled: trainBlocked && !fullInstall,
       dimmed: trainBlocked && fullInstall !== null,
       tooltip: fullInstall
-        ? "Training is not installed. It needs at least 5 GB of disk space."
+        ? t("appSidebarUi.trainingIsNotInstalledItNeedsAtLeast5GbOfDiskSpace")
         : trainDisabledHint,
       tooltipAction: fullInstall
-        ? { label: "Install Training", onClick: () => setFullInstallOpen(true) }
+        ? { label: t("appSidebarUi.installTraining"), onClick: () => setFullInstallOpen(true) }
         : undefined,
       spinner: trainingInProgress,
       pending: capabilitiesUnknown && !detectionDeferred,
@@ -3951,9 +3952,7 @@ export function AppSidebar() {
           useSettingsDialogStore.getState().openArchivedChats();
         }}
         className="w-full cursor-pointer text-left"
-      >
-        You can view archived chats in Settings
-      </button>,
+      >{t("appSidebarUi.youCanViewArchivedChatsInSettings")}</button>,
       { closeButton: true },
     );
   }
@@ -3970,7 +3969,7 @@ export function AppSidebar() {
       });
       showArchivedChatsToast();
     } catch (err) {
-      toast.error("Failed to archive chat", {
+      toast.error(t("appSidebarUi.failedToArchiveChat"), {
         description: err instanceof Error ? err.message : undefined,
       });
     }
@@ -4255,7 +4254,7 @@ export function AppSidebar() {
           });
           deletedIds.add(project.id);
         } catch (err) {
-          toast.error("Failed to delete project", {
+          toast.error(t("appSidebarUi.failedToDeleteProject"), {
             description: err instanceof Error ? err.message : undefined,
           });
         }
@@ -4365,7 +4364,7 @@ export function AppSidebar() {
       }
       return true;
     } catch (err) {
-      toast.error("Failed to move chat", {
+      toast.error(t("appSidebarUi.failedToMoveChat"), {
         description: err instanceof Error ? err.message : undefined,
       });
       return false;
@@ -4398,11 +4397,11 @@ export function AppSidebar() {
       return markdown;
     });
     if (copied) {
-      toast.success("Chat copied as Markdown");
+      toast.success(t("appSidebarUi.chatCopiedAsMarkdown"));
     } else if (empty.value) {
-      toast.info("No exportable content.");
+      toast.info(t("appSidebarUi.noExportableContent"));
     } else {
-      toast.error("Could not copy this chat.");
+      toast.error(t("appSidebarUi.couldNotCopyThisChat"));
     }
   }
 
@@ -4410,7 +4409,7 @@ export function AppSidebar() {
     const threadIds = getSidebarItemThreadIds(item);
     const ids = threadIds.length > 0 ? threadIds : [item.id];
     // The chat's own history names the folder it wrote to, which is not where current membership points
-    // once it has moved between projects. Same read as "Open chat folder", and the same answer when it
+    // once it has moved between projects. Same read as t("appSidebarUi.openChatFolder"), and the same answer when it
     // names two, whether that is a compare row's two panes or one thread that outlived a move.
     const refusal: { value: { title: string; description?: string } | null } = {
       value: null,
@@ -4422,15 +4421,15 @@ export function AppSidebar() {
         const distinct = await sandboxSessionIdsHolding(ids);
         if (distinct.length > 1) {
           refusal.value = {
-            title: "This chat wrote to more than one folder.",
-            description: "Copy the session id from a tool card instead.",
+            title: t("appSidebarUi.thisChatWroteToMoreThanOneFolder"),
+            description: t("appSidebarUi.copyTheSessionIdFromAToolCardInstead"),
           };
           throw new Error("more than one folder");
         }
         sessionId = distinct[0];
       } catch (error) {
         refusal.value ??= {
-          title: "Could not read this chat's session id.",
+          title: t("appSidebarUi.couldNotReadThisChatSSessionId"),
           description: error instanceof Error ? error.message : String(error),
         };
         throw error;
@@ -4441,13 +4440,13 @@ export function AppSidebar() {
           ? sandboxSessionIdFor(ids[0], item.projectId)
           : undefined;
       if (!sessionId) {
-        refusal.value = { title: "This chat has no single session id" };
+        refusal.value = { title: t("appSidebarUi.thisChatHasNoSingleSessionId") };
         throw new Error("no session id");
       }
       return sessionId;
     });
     if (copied) {
-      toast.success("Session id copied");
+      toast.success(t("appSidebarUi.sessionIdCopied"));
       return;
     }
     if (refusal.value) {
@@ -4456,7 +4455,7 @@ export function AppSidebar() {
       });
       return;
     }
-    toast.error("Could not copy the session id.");
+    toast.error(t("appSidebarUi.couldNotCopyTheSessionId"));
   }
 
   function openChatItem(item: SidebarItem) {
@@ -4503,7 +4502,7 @@ export function AppSidebar() {
   );
   const withActiveChat = (fn: (item: SidebarItem) => void) => {
     if (!activeChatItem) {
-      toast.info("Open a chat first");
+      toast.info(t("appSidebarUi.openAChatFirst"));
       return;
     }
     fn(activeChatItem);
@@ -4715,7 +4714,7 @@ export function AppSidebar() {
       const state = useChatNavigationStore.getState();
       const cleared = countUnreadRows(state);
       if (state.unreadThreadIds.size === 0) {
-        toast.info("No unread chats");
+        toast.info(t("appSidebarUi.noUnreadChats"));
         return;
       }
       const threadIds = [...state.unreadThreadIds];
@@ -5096,9 +5095,7 @@ export function AppSidebar() {
               { closed: !pinnedOpen },
             )}
           >
-            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">
-              Pinned
-              <HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
+            <CollapsibleTrigger className="cursor-pointer flex min-w-0 flex-1 items-center gap-1 group/sb-collap">{t("appSidebarUi.pinned")}<HugeiconsIcon icon={ChevronDownStandardIcon} className="size-3.5 opacity-0 transition-[transform,opacity] duration-200 group-hover/sb-section:opacity-100 group-hover/sb-collap:opacity-100 group-focus-visible/sb-collap:opacity-100 data-[state=open]:rotate-0 [[data-state=closed]_&]:rotate-[-90deg] [[data-state=closed]_&]:opacity-100" />
             </CollapsibleTrigger>
             {renderSidebarHeaderMenu({
               ariaLabel: t("shell.organize.sortPinnedChats"),
@@ -5356,7 +5353,7 @@ export function AppSidebar() {
             </CollapsibleTrigger>
             <button
               type="button"
-              aria-label="New project"
+              aria-label={t("appSidebarUi.newProject")}
               onClick={() => {
                 setProjectCreateMoveTarget(null);
                 setCreatingProject(true);
@@ -5505,7 +5502,7 @@ export function AppSidebar() {
     );
   }
 
-  /** "Section" for rows that only sections take: a folder, or a selection. A chat's own menu
+  /** t("appSidebarUi.section") for rows that only sections take: a folder, or a selection. A chat's own menu
    *  has "Move to", which adds its projects. */
   function renderSectionSubmenu(
     P: RowMenuParts,
@@ -5670,7 +5667,7 @@ export function AppSidebar() {
               onSelect={() => openRenameChat(item)}
             >
               <HugeiconsIcon icon={Edit03Icon} strokeWidth={1.75} className="size-icon" />
-              <span>Rename</span>
+              <span>{t("appSidebarUi.rename")}</span>
             </P.Item>
             <P.Item onSelect={() => togglePinnedChat(item.id)}>
               <HugeiconsIcon icon={isPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
@@ -5694,7 +5691,7 @@ export function AppSidebar() {
             <P.Separator />
             <P.Item
               disabled={!canForkChatRow(item) || isGenerating || forkInFlight}
-              title="Copy this chat into a new one, from its last message"
+              title={t("appSidebarUi.copyThisChatIntoANewOneFromItsLastMessage")}
               onSelect={() => void forkChatFromRow(item)}
             >
               <HugeiconsIcon icon={ForkIcon} strokeWidth={1.75} className="size-icon" />
@@ -5718,7 +5715,7 @@ export function AppSidebar() {
                   }}
                 >
                   <HugeiconsIcon icon={PlusSignIcon} strokeWidth={1.75} className="size-icon" />
-                  <span>New project</span>
+                  <span>{t("appSidebarUi.newProject")}</span>
                 </P.Item>
                 {moveProjects.length > 0 && (
                   <div className={MOVE_TO_LIST}>
@@ -5761,7 +5758,7 @@ export function AppSidebar() {
             <P.Separator />
             <P.Item onSelect={() => void handleArchiveThread(item)}>
               <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-              <span>Archive</span>
+              <span>{t("appSidebarUi.archive")}</span>
             </P.Item>
             <P.Item
               variant="destructive"
@@ -5973,7 +5970,7 @@ export function AppSidebar() {
                     label={
                       isGenerating
                         ? translate("shell.navigation.chatGenerating")
-                        : "Queued"
+                        : t("appSidebarUi.queued")
                     }
                     className="size-3.5 shrink-0 text-muted-foreground"
                   />
@@ -6013,7 +6010,7 @@ export function AppSidebar() {
               // In the trailing column the spinner uses, and yields it to the pin and kebab like the unread dot.
               <span
                 role="img"
-                aria-label="Forked chat"
+                aria-label={t("appSidebarUi.forkedChat")}
                 className={cn(
                   "pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 text-muted-foreground transition-opacity [@media(pointer:coarse)]:hidden",
                   variant === "project"
@@ -6031,7 +6028,7 @@ export function AppSidebar() {
                   e.stopPropagation();
                   togglePinnedChat(item.id);
                 }}
-                aria-label={isPinned ? "Unpin chat" : "Pin chat"}
+                aria-label={isPinned ? t("appSidebarUi.unpinChat") : t("appSidebarUi.pinChat")}
                 className={cn(
                   "sidebar-row-action sidebar-touch-reveal is-unpin-action group-hover/project-chat-item:opacity-100 group-hover/project-chat-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto",
                   REVEAL_WITH_OPEN_MENU_PROJECT_CHAT,
@@ -6072,7 +6069,7 @@ export function AppSidebar() {
                   ref={triggerRef}
                   type="button"
                   onClick={(e) => e.stopPropagation()}
-                  aria-label="Chat options"
+                  aria-label={t("appSidebarUi.chatOptions")}
                   className={actionClass}
                 >
                   <span className="sidebar-row-action-glyph">
@@ -6115,7 +6112,7 @@ export function AppSidebar() {
       <>
           <P.Item onSelect={() => openProject(project.id)}>
             <HugeiconsIcon icon={ProjectIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Project home</span>
+            <span>{t("appSidebarUi.projectHome")}</span>
           </P.Item>
           <P.Item onSelect={() => toggleProjectPin(project.id)}>
             <HugeiconsIcon icon={isProjectPinned ? PinOffIcon : PinIcon} strokeWidth={1.75} className="size-icon" />
@@ -6123,7 +6120,7 @@ export function AppSidebar() {
           </P.Item>
           <P.Item onSelect={() => setEditingProject(project)}>
             <HugeiconsIcon icon={Settings01Icon} strokeWidth={1.75} className="size-icon" />
-            <span>Edit</span>
+            <span>{t("appSidebarUi.edit")}</span>
           </P.Item>
           <P.Separator />
           {renderSectionSubmenu(P, {
@@ -6133,7 +6130,7 @@ export function AppSidebar() {
           })}
           <P.Item onSelect={() => void archiveProjectChats()}>
             <HugeiconsIcon icon={ArchiveIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Archive chats</span>
+            <span>{t("appSidebarUi.archiveChats")}</span>
           </P.Item>
           <P.Separator />
           <P.Item
@@ -6144,7 +6141,7 @@ export function AppSidebar() {
             }}
           >
             <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-            <span>Delete project</span>
+            <span>{t("appSidebarUi.deleteProject")}</span>
           </P.Item>
       </>
     );
@@ -6243,7 +6240,7 @@ export function AppSidebar() {
           </SidebarMenuButton>
           <button
             type="button"
-            aria-label="New chat"
+            aria-label={t("appSidebarUi.newChat")}
             onClick={(e) => {
               e.stopPropagation();
               openNewChat(project.id);
@@ -6267,7 +6264,7 @@ export function AppSidebar() {
                 ref={triggerRef}
                 type="button"
                 onClick={(e) => e.stopPropagation()}
-                aria-label="Project options"
+                aria-label={t("appSidebarUi.projectOptions")}
                 className="sidebar-row-action sidebar-touch-reveal group-hover/recent-item:opacity-100 group-hover/recent-item:pointer-events-auto focus-visible:opacity-100 focus-visible:pointer-events-auto"
               >
                 <span className="sidebar-row-action-glyph">
@@ -7067,7 +7064,7 @@ export function AppSidebar() {
                     hasMore={runsHaveMore}
                     onReachEnd={loadMoreRuns}
                     renderItem={(run) => {
-                    // Explicit selection wins. Otherwise highlight the active job only while the "Current Run"
+                    // Explicit selection wins. Otherwise highlight the active job only while the t("appSidebarUi.currentRun")
                     // tab is the view, keeping Configure unhighlighted even though activeJobId stays pinned.
                     const isActiveRun =
                       selectedHistoryRunId != null
@@ -7508,7 +7505,7 @@ export function AppSidebar() {
               <span className="block break-words text-xs leading-5 text-muted-foreground">
                 {confirmingDelete?.kind === "project"
                   ? (confirmingDelete.project.rootPath ??
-                    "The project workspace folder will be removed from disk.")
+                    t("appSidebarUi.theProjectWorkspaceFolderWillBeRemovedFromDisk"))
                   : confirmingDelete?.kind === "projects"
                     ? t("shell.selection.deleteProjectsFilesDescription")
                     : confirmingDelete?.kind === "chats" ||
@@ -7545,7 +7542,7 @@ export function AppSidebar() {
             {clearingAll
               ? t("settings.chat.clearingAction")
               : deleteTargetHasFiles(confirmingDelete) && deleteFilesOnDelete
-                ? "Delete all"
+                ? t("appSidebarUi.deleteAll")
                 : t("common.delete")}
           </Button>
         </DialogFooter>

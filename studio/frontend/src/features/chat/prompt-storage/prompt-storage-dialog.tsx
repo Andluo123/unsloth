@@ -138,6 +138,7 @@ import { renderConversationPdf } from "../api/chat-export-api";
 import { planChatItemSources } from "../utils/project-source-plan";
 import { stripSearchImageTokens } from "../search-images/search-images.ts";
 import { saveMarkdownAsProjectSource } from "@/features/rag/api/save-markdown-source";
+import { translate, useT } from "@/i18n";
 
 const promptHaystack = createHaystackCache((entry: PromptEntry) => [entry.name, entry.text]);
 const listHaystack = createHaystackCache((entry: PromptListEntry) => [entry.name, ...entry.items]);
@@ -224,6 +225,7 @@ function exportAllListsCsv(entries: PromptListEntry[]): Promise<void> {
 }
 
 function contentBlocksToText(content: unknown): string {
+  const t = useT();
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return JSON.stringify(content);
   const parts: string[] = [];
@@ -276,7 +278,7 @@ async function loadConversationMessages(
   } = {},
 ) {
   const {
-    emptyMessage = "No messages in this conversation to export.",
+    emptyMessage = translate("promptStorageDialogUi.noMessagesInThisConversationToExport"),
     includeSiblings = true,
     includeInstructions = true,
     liveBranch = liveThreadBranch(threadId),
@@ -407,6 +409,7 @@ type OAIMessage =
   | { role: "tool"; tool_call_id: string; name: string; content: string };
 
 function messageToOpenAI(msg: { role: unknown; content: unknown; attachments?: unknown }): OAIMessage[] {
+  const t = useT();
   const role = (msg.role as string) ?? "user";
   const blocks = Array.isArray(msg.content) ? msg.content : [];
   const attachments = Array.isArray(msg.attachments) ? msg.attachments : [];
@@ -516,6 +519,7 @@ export async function exportConversationShareGPT(
   threadId: string,
   liveBranch?: string[] | null,
 ): Promise<void> {
+  const t = useT();
   const messages = await loadConversationMessages(threadId, {
     includeSiblings: exportFormatIncludesSiblings("sharegpt"),
     liveBranch,
@@ -531,7 +535,7 @@ export async function exportConversationShareGPT(
     if (value.trim()) conversations.push({ from, value });
   }
 
-  if (conversations.length === 0) { toast.info("No exportable content."); return; }
+  if (conversations.length === 0) { toast.info(translate("promptStorageDialogUi.noExportableContent")); return; }
   await downloadBlob(
     ndjsonBody([JSON.stringify({ conversations })]),
     `${await conversationBasename(threadId)}.jsonl`,
@@ -638,7 +642,7 @@ async function loadConversationForHtml(
       ? await getStoredChatThread(threadId).catch(() => undefined)
       : undefined;
   return {
-    title: title ?? (thread?.title?.trim() || "Conversation"),
+    title: title ?? (thread?.title?.trim() || translate("promptStorageDialogUi.conversation")),
     model: format === "pdf" ? conversationModelLabel(thread?.modelId) || undefined : undefined,
     messages: await Promise.all(messages.map(async (msg) => {
       const images: string[] = [];
@@ -708,6 +712,7 @@ function blobDataUrl(blob: Blob): Promise<string> {
 }
 
 function takeDataImages(content: unknown, images: string[]): unknown {
+  const t = useT();
   if (!Array.isArray(content)) return content;
   return content.filter((part) => {
     const { type, image } = (part ?? {}) as { type?: unknown; image?: unknown };
@@ -720,7 +725,8 @@ function takeDataImages(content: unknown, images: string[]): unknown {
 }
 
 async function pdfBytes(title: string, body: string, model?: string): Promise<Uint8Array> {
-  const pending = toast.loading("Rendering PDF...");
+  const t = useT();
+  const pending = toast.loading(translate("promptStorageDialogUi.renderingPdf"));
   try {
     if (body.includes('<code class="language-')) {
       const { highlightPdfCode } = await import("../utils/pdf-code");
@@ -776,7 +782,7 @@ async function saveConversationAsProjectSource(
   title: string,
 ): Promise<SaveSourceOutcome> {
   const messages = await loadDisplayedBranchMessages(threadId, {
-    emptyMessage: "No messages in this conversation to save.",
+    emptyMessage: translate("promptStorageDialogUi.noMessagesInThisConversationToSave"),
     includeInstructions: false,
   });
   if (!messages) return "skipped";
@@ -788,7 +794,8 @@ async function saveConversationAsProjectSource(
     })),
   );
   if (!markdown) {
-    toast.info("No content to save.");
+  const t = useT();
+    toast.info(translate("promptStorageDialogUi.noContentToSave"));
     return "skipped";
   }
   const saved = await saveMarkdownAsProjectSource(projectId, markdown, title, {
@@ -801,6 +808,7 @@ export async function saveChatItemAsProjectSource(
   item: { id: string; title: string; type: string },
   projectId: string,
 ): Promise<void> {
+  const t = useT();
   const plans = planChatItemSources(
     item,
     item.type === "single" ? [] : await listStoredChatThreads({ pairId: item.id }),
@@ -815,7 +823,7 @@ export async function saveChatItemAsProjectSource(
     if (outcome === "failed") break;
     if (outcome === "saved") saved += 1;
   }
-  if (saved === 1) toast.success("Saved to project sources.");
+  if (saved === 1) toast.success(translate("promptStorageDialogUi.savedToProjectSources"));
   else if (saved > 1) {
     toast.success(`Saved ${saved} chats to project sources.`);
   }
@@ -851,11 +859,11 @@ export type ConvExportFormat =
   | "pdf";
 
 const EXPORT_FORMAT_LABELS: Record<ConvExportFormat, string> = {
-  "jsonl-raw": "Training JSONL",
-  "jsonl-messages": "Message JSONL",
+  "jsonl-raw": translate("promptStorageDialogUi.trainingJsonl"),
+  "jsonl-messages": translate("promptStorageDialogUi.messageJsonl"),
   csv: "CSV",
   sharegpt: "ShareGPT JSONL",
-  markdown: "Markdown",
+  markdown: translate("promptStorageDialogUi.markdown"),
   html: "HTML",
   pdf: "PDF",
 };
@@ -943,6 +951,7 @@ function exportExt(format: ConvExportFormat): string {
 }
 
 function exportMime(format: ConvExportFormat): string {
+  const t = useT();
   if (format === "csv") return CSV_MIME;
   if (format === "markdown") return CONVERSATION_MARKDOWN_MIME_TYPE;
   if (format === "html") return CONVERSATION_HTML_MIME_TYPE;
@@ -955,9 +964,11 @@ export async function exportBulkConversationsMerged(
   format: ConvExportFormat,
   basename: string,
 ): Promise<void> {
-  if (threadIds.length === 0) { toast.info("No conversations to export."); return; }
+  const t = useT();
+  if (threadIds.length === 0) { toast.info(translate("promptStorageDialogUi.noConversationsToExport")); return; }
   if (!canMergeConversationExport(format) && threadIds.length > 1) {
-    toast.info("Message JSONL is available per chat.");
+  const t = useT();
+    toast.info(translate("promptStorageDialogUi.messageJsonlIsAvailablePerChat"));
     return;
   }
 
@@ -1152,7 +1163,8 @@ export async function bulkExportConversationsByScope(
     }
   } catch (error) {
     if (!isDownloadCancelled(error)) {
-      toast.error("Export failed.");
+  const t = useT();
+      toast.error(translate("promptStorageDialogUi.exportFailed"));
     }
   }
 }
@@ -1285,6 +1297,7 @@ function turnsToFineTuneLines(
   turns: FineTuneMessage[],
   format: FineTuneFormat,
 ): string[] {
+  const t = useT();
   if (format === "sharegpt") {
     return [
       JSON.stringify({
@@ -1381,7 +1394,8 @@ export async function exportFineTuneJsonl(
   const { lines, conversations, skipped, mediaOnlyExchanges } =
     await buildFineTuneJsonl(format);
   if (conversations === 0) {
-    toast.info("No chats with a user and assistant exchange to export.");
+  const t = useT();
+    toast.info(translate("promptStorageDialogUi.noChatsWithAUserAndAssistantExchangeToExport"));
     return 0;
   }
   const suffix = format === "openai" ? "" : `-${format}`;
@@ -1447,6 +1461,7 @@ function exportListTrainingJsonl(entry: PromptListEntry): Promise<void> {
 }
 
 function exportListsTrainingJsonl(entries: PromptListEntry[]): Promise<void> {
+  const t = useT();
   const lines = entries
     .map((e) => {
       const conversations = e.items.flatMap((text) => [
@@ -1469,7 +1484,7 @@ async function importPromptsFromText(text: string, isCsv: boolean): Promise<{ co
       if (promptText) {
         entries.push({
           id: newId(),
-          name: name || "Imported",
+          name: name || translate("promptStorageDialogUi.imported"),
           text: promptText,
           createdAt: now(),
           updatedAt: now(),
@@ -1619,6 +1634,7 @@ function ExportModal({
   ctx: ExportModalCtx;
   onClose: () => void;
 }): ReactElement {
+  const t = useT();
   const [scope, setScope] = useState<ExportScope>("single");
   const [format, setFormat] = useState<ExportFormat>("jsonl");
 
@@ -1642,10 +1658,10 @@ function ExportModal({
         const { tab, prompts, lists } = ctx;
         if (scope === "training") {
           if (tab === "prompts") {
-            if (prompts.length === 0) { toast.info("No prompts to export"); return; }
+            if (prompts.length === 0) { toast.info(translate("promptStorageDialogUi.noPromptsToExport")); return; }
             await exportPromptsTrainingJsonl(prompts);
           } else {
-            if (lists.length === 0) { toast.info("No prompt lists to export"); return; }
+            if (lists.length === 0) { toast.info(translate("promptStorageDialogUi.noPromptListsToExport")); return; }
             await exportListsTrainingJsonl(lists);
           }
         } else if (tab === "prompts") {
@@ -1661,7 +1677,7 @@ function ExportModal({
       onClose();
     } catch (error) {
       if (!isDownloadCancelled(error)) {
-        toast.error("Could not save export.", {
+        toast.error(translate("promptStorageDialogUi.couldNotSaveExport"), {
           description: error instanceof Error ? error.message : String(error),
         });
       }
@@ -1670,33 +1686,31 @@ function ExportModal({
 
   const singleLabel =
     ctx.kind === "prompt"
-      ? "Single Prompt"
+      ? translate("promptStorageDialogUi.singlePrompt")
       : ctx.kind === "list"
-        ? "Prompt List"
+        ? translate("promptStorageDialogUi.promptList")
         : ctx.kind === "bulk" && ctx.tab === "prompts"
-          ? "All Prompts"
-          : "All Prompt Lists";
+          ? translate("promptStorageDialogUi.allPrompts")
+          : translate("promptStorageDialogUi.allPromptLists");
 
   const singleDesc =
     ctx.kind === "prompt"
-      ? "Export raw prompt name and text"
+      ? translate("promptStorageDialogUi.exportRawPromptNameAndText")
       : ctx.kind === "list"
-        ? "Export list name and all prompt items"
+        ? translate("promptStorageDialogUi.exportListNameAndAllPromptItems")
         : ctx.kind === "bulk" && ctx.tab === "prompts"
-          ? "One JSONL or CSV record per saved prompt"
-          : "One JSONL or CSV record per saved list";
+          ? translate("promptStorageDialogUi.oneJsonlOrCsvRecordPerSavedPrompt")
+          : translate("promptStorageDialogUi.oneJsonlOrCsvRecordPerSavedList");
 
   return (
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[calc(520px*var(--ui-space-scale,1))] gap-0 p-0 overflow-hidden">
         <div className="flex flex-col gap-5 p-6">
-          <DialogTitle className="text-base font-semibold tracking-tight">Export</DialogTitle>
-          <DialogDescription className="sr-only">Choose export type and format.</DialogDescription>
+          <DialogTitle className="text-base font-semibold tracking-tight">{translate("promptStorageDialogUi.export")}</DialogTitle>
+          <DialogDescription className="sr-only">{translate("promptStorageDialogUi.chooseExportTypeAndFormat")}</DialogDescription>
 
           <div className="flex flex-col gap-2">
-            <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">
-              Export as
-            </p>
+            <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">{translate("promptStorageDialogUi.exportAs")}</p>
             <div className="flex flex-col gap-2">
               <label
                 className={cn(
@@ -1737,7 +1751,7 @@ function ExportModal({
                   className="mt-0.5 accent-primary shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold leading-none">Training Style</p>
+                  <p className="text-sm font-semibold leading-none">{translate("promptStorageDialogUi.trainingStyle")}</p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     ShareGPT format for Unsloth fine-tuning
                   </p>
@@ -1750,9 +1764,7 @@ function ExportModal({
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">
-              Format
-            </p>
+            <p className="text-ui-11 font-semibold uppercase tracking-wider text-muted-foreground/60">{translate("promptStorageDialogUi.format")}</p>
             <div className="flex items-center gap-1 self-start rounded-full bg-muted/60 p-1">
               {(["jsonl", "csv"] as ExportFormat[]).map((f) => {
                 const disabled = f === "csv" && !csvAvailable;
@@ -1784,21 +1796,15 @@ function ExportModal({
               })}
             </div>
             {!csvAvailable && (
-              <p className="text-xs text-muted-foreground/60">
-                CSV is not available for this export type
-              </p>
+              <p className="text-xs text-muted-foreground/60">{translate("promptStorageDialogUi.csvIsNotAvailableForThisExportType")}</p>
             )}
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-border/50 px-6 py-4">
-          <Button variant="ghost" size="sm" onClick={onClose}>
-            Cancel
-          </Button>
+          <Button variant="ghost" size="sm" onClick={onClose}>{translate("promptStorageDialogUi.cancel")}</Button>
           <Button size="sm" onClick={handleExport}>
-            <HugeiconsIcon icon={Download01Icon} className="mr-1.5 size-3.5" />
-            Download
-          </Button>
+            <HugeiconsIcon icon={Download01Icon} className="mr-1.5 size-3.5" />{translate("promptStorageDialogUi.download")}</Button>
         </div>
       </DialogContent>
     </Dialog>
@@ -1848,6 +1854,7 @@ function RailRow({
   leading?: ReactElement | null;
   onSelect: () => void;
 }): ReactElement {
+  const t = useT();
   return (
     <button
       type="button"
@@ -1867,7 +1874,7 @@ function RailRow({
         {leading}
         <span className="flex-1 truncate text-xs font-medium tracking-tight">{title}</span>
         {dirty && (
-          <span className="size-1.5 shrink-0 rounded-full bg-primary" title="Unsaved changes" />
+          <span className="size-1.5 shrink-0 rounded-full bg-primary" title={translate("promptStorageDialogUi.unsavedChanges")} />
         )}
         {badge && (
           <span className="shrink-0 rounded-full bg-muted px-1.5 text-ui-11 tabular-nums text-muted-foreground">
@@ -1891,6 +1898,7 @@ function EmptyDetail({
   hint?: string;
   onClearSearch?: () => void;
 }): ReactElement {
+  const t = useT();
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
       <div className="flex size-12 items-center justify-center rounded-lg bg-muted/60">{icon}</div>
@@ -1898,9 +1906,7 @@ function EmptyDetail({
         <p className="text-sm font-medium text-muted-foreground">{title}</p>
         {hint && <p className="text-xs text-muted-foreground/60">{hint}</p>}
         {onClearSearch && (
-          <button type="button" onClick={onClearSearch} className="text-xs text-primary hover:underline">
-            Clear search
-          </button>
+          <button type="button" onClick={onClearSearch} className="text-xs text-primary hover:underline">{translate("promptStorageDialogUi.clearSearch")}</button>
         )}
       </div>
     </div>
@@ -1967,6 +1973,7 @@ function PromptDetail({
   pending: boolean;
   runMutation: (id: string, fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const pinnedPromptIds = usePlusMenuPrefsStore((s) => s.pinnedPromptIds);
   const togglePinnedPrompt = usePlusMenuPrefsStore((s) => s.togglePinnedPrompt);
   const isPinned = pinnedPromptIds.includes(entry.id);
@@ -1995,7 +2002,7 @@ function PromptDetail({
       try {
         await savePromptEntry({
           ...entry,
-          name: name.trim() || "Untitled Prompt",
+          name: name.trim() || translate("promptStorageDialogUi.untitledPrompt"),
           text: trimText,
           updatedAt: now(),
         });
@@ -2003,8 +2010,8 @@ function PromptDetail({
         await onRefresh();
         onSaved(submitted);
       } catch (err) {
-        toast.error("Could not save prompt", {
-          description: err instanceof Error ? err.message : "Please try again.",
+        toast.error(translate("promptStorageDialogUi.couldNotSavePrompt"), {
+          description: err instanceof Error ? err.message : translate("promptStorageDialogUi.pleaseTryAgain"),
         });
       }
     });
@@ -2015,7 +2022,7 @@ function PromptDetail({
       try {
         await deletePromptEntry(entry.id);
       } catch (err) {
-        toast.error("Could not delete prompt", {
+        toast.error(translate("promptStorageDialogUi.couldNotDeletePrompt"), {
           description: err instanceof Error ? err.message : "Please try again.",
         });
         return;
@@ -2039,7 +2046,7 @@ function PromptDetail({
       <input
         value={name}
         onChange={(e) => update({ name: e.target.value })}
-        placeholder="Prompt name..."
+        placeholder={translate("promptStorageDialogUi.promptName")}
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       {preview ? (
@@ -2051,7 +2058,7 @@ function PromptDetail({
         <textarea
           value={text}
           onChange={(e) => update({ text: e.target.value })}
-          placeholder="Prompt text..."
+          placeholder={translate("promptStorageDialogUi.promptText")}
           className="min-h-0 flex-1 w-full resize-none rounded-xl border-0 bg-background/80 px-3 py-2.5 text-sm ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow leading-relaxed"
         />
       )}
@@ -2062,7 +2069,7 @@ function PromptDetail({
         {dirty && (
           <>
             <span className="text-muted-foreground/30">·</span>
-            <span className="text-primary">unsaved changes</span>
+            <span className="text-primary">{translate("promptStorageDialogUi.unsavedChanges")}</span>
           </>
         )}
       </div>
@@ -2076,7 +2083,7 @@ function PromptDetail({
               ? "text-foreground hover:bg-wash-10"
               : "text-muted-foreground hover:bg-muted hover:text-foreground",
           )}
-          title={isPinned ? "Unpin from + menu" : "Pin to + menu"}
+          title={isPinned ? translate("promptStorageDialogUi.unpinFromMenu") : translate("promptStorageDialogUi.pinToMenu")}
         >
           <HugeiconsIcon icon={BookmarkIcon} className={cn("size-4", isPinned && "fill-primary")} />
         </button>
@@ -2084,7 +2091,7 @@ function PromptDetail({
           type="button"
           onClick={() => onExport(exportValue)}
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          title="Export"
+          title={translate("promptStorageDialogUi.export")}
         >
           <HugeiconsIcon icon={Download01Icon} className="size-4" />
         </button>
@@ -2100,22 +2107,19 @@ function PromptDetail({
         <div className="flex-1" />
         {dirty && (
           <Button size="sm" variant="ghost" onClick={() => onDraftChange(undefined)}>
-            <HugeiconsIcon icon={UndoIcon} className="size-3.5 mr-1" />Revert
-          </Button>
+            <HugeiconsIcon icon={UndoIcon} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.revert")}</Button>
         )}
         <Button size="sm" variant="outline" onClick={() => setPreview((v) => !v)}>
           {preview ? (
-            <><HugeiconsIcon icon={Edit03Icon} className="size-3.5 mr-1" />Edit</>
+            <><HugeiconsIcon icon={Edit03Icon} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.edit")}</>
           ) : (
-            <><HugeiconsIcon icon={ViewIcon} className="size-3.5 mr-1" />Preview</>
+            <><HugeiconsIcon icon={ViewIcon} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.preview")}</>
           )}
         </Button>
         <Button size="sm" variant="outline" disabled={pending || !dirty || !text.trim()} onClick={handleSave}>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />Save
-        </Button>
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.save")}</Button>
         <Button size="sm" onClick={() => onUse(text)} disabled={!text.trim()}>
-          <PlayIcon className="size-3 mr-1" />Use
-        </Button>
+          <PlayIcon className="size-3 mr-1" />{translate("promptStorageDialogUi.use")}</Button>
       </div>
     </div>
     <UnsavedDeleteConfirm
@@ -2170,6 +2174,7 @@ function NewPromptForm({
   creating: boolean;
   create: (fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const { name, text } = draft;
   const setName = (value: string) => onDraftChange({ ...draft, name: value });
   const setText = (value: string) => onDraftChange({ ...draft, text: value });
@@ -2199,7 +2204,7 @@ function NewPromptForm({
             updatedAt: ts,
           });
         } catch (err) {
-          toast.error("Could not create prompt", {
+          toast.error(translate("promptStorageDialogUi.couldNotCreatePrompt"), {
             description: err instanceof Error ? err.message : "Please try again.",
           });
           return;
@@ -2213,18 +2218,18 @@ function NewPromptForm({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">New Prompt</p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{translate("promptStorageDialogUi.newPrompt")}</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="Prompt name (optional)..."
+        placeholder={translate("promptStorageDialogUi.promptNameOptional")}
         autoFocus
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Write your prompt here..."
+        placeholder={translate("promptStorageDialogUi.writeYourPromptHere")}
         className="min-h-0 flex-1 w-full resize-none rounded-xl border-0 bg-background/80 px-3 py-2.5 text-sm ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow leading-relaxed"
       />
       <div className="flex shrink-0 flex-wrap gap-2 justify-end border-t border-border/50 pt-3">
@@ -2232,8 +2237,7 @@ function NewPromptForm({
           <HugeiconsIcon icon={Cancel01Icon} className="size-3.5 mr-1" />Cancel
         </Button>
         <Button size="sm" onClick={handleSave} disabled={creating || !text.trim()}>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />Save Prompt
-        </Button>
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.savePrompt")}</Button>
       </div>
     </div>
   );
@@ -2262,6 +2266,7 @@ function PromptListDetail({
   pending: boolean;
   runMutation: (id: string, fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const pinnedListIds = usePlusMenuPrefsStore((s) => s.pinnedListIds);
   const togglePinnedList = usePlusMenuPrefsStore((s) => s.togglePinnedList);
   const isPinned = pinnedListIds.includes(entry.id);
@@ -2298,14 +2303,14 @@ function PromptListDetail({
       try {
         await savePromptList({
           ...entry,
-          name: name.trim() || "Untitled List",
+          name: name.trim() || translate("promptStorageDialogUi.untitledList"),
           items: filtered,
           updatedAt: now(),
         });
         await onRefresh();
         onSaved(submitted);
       } catch (err) {
-        toast.error("Could not save list", {
+        toast.error(translate("promptStorageDialogUi.couldNotSaveList"), {
           description: err instanceof Error ? err.message : "Please try again.",
         });
       }
@@ -2317,7 +2322,7 @@ function PromptListDetail({
       try {
         await deletePromptList(entry.id);
       } catch (err) {
-        toast.error("Could not delete list", {
+        toast.error(translate("promptStorageDialogUi.couldNotDeleteList"), {
           description: err instanceof Error ? err.message : "Please try again.",
         });
         return;
@@ -2345,12 +2350,10 @@ function PromptListDetail({
       <input
         value={name}
         onChange={(e) => update({ name: e.target.value })}
-        placeholder="List name..."
+        placeholder={translate("promptStorageDialogUi.listName")}
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">
-        Prompts, loaded into the composer one at a time
-      </p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{translate("promptStorageDialogUi.promptsLoadedIntoTheComposerOneAtATime")}</p>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
         {editorMounted ? (
           <>
@@ -2365,8 +2368,7 @@ function PromptListDetail({
                 onClick={() => update({ items: [...items, ""] })}
                 className="flex items-center gap-1.5 self-start text-xs font-medium text-foreground hover:text-foreground/80 transition-colors"
               >
-                <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />Add prompt
-              </button>
+                <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{translate("promptStorageDialogUi.addPrompt")}</button>
             )}
           </>
         ) : (
@@ -2455,8 +2457,7 @@ function PromptListDetail({
         </Button>
         {onRunList && (
           <Button size="sm" onClick={() => onRunList(runnableItems)} disabled={runnableItems.length === 0}>
-            <PlayIcon className="size-3 mr-1" />Run
-          </Button>
+            <PlayIcon className="size-3 mr-1" />{translate("promptStorageDialogUi.run")}</Button>
         )}
       </div>
     </div>
@@ -2491,6 +2492,7 @@ function NewPromptListForm({
   creating: boolean;
   create: (fn: () => Promise<void>) => Promise<void>;
 }): ReactElement {
+  const t = useT();
   const { name, items } = draft;
   const setName = (value: string) => onDraftChange({ ...draft, name: value });
   const setItems = (value: string[]) => onDraftChange({ ...draft, items: value });
@@ -2519,7 +2521,7 @@ function NewPromptListForm({
             updatedAt: ts,
           });
         } catch (err) {
-          toast.error("Could not create list", {
+          toast.error(translate("promptStorageDialogUi.couldNotCreateList"), {
             description: err instanceof Error ? err.message : "Please try again.",
           });
           return;
@@ -2534,7 +2536,7 @@ function NewPromptListForm({
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">New Prompt List</p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{translate("promptStorageDialogUi.newPromptList")}</p>
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -2552,8 +2554,7 @@ function NewPromptListForm({
           onClick={addItem}
           className="flex items-center gap-1.5 self-start text-xs font-medium text-foreground hover:text-foreground/80 transition-colors"
         >
-          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />Add another prompt
-        </button>
+          <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />{translate("promptStorageDialogUi.addAnotherPrompt")}</button>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2 justify-end border-t border-border/50 pt-3">
         <Button size="sm" variant="ghost" onClick={onClose}>
@@ -2564,8 +2565,7 @@ function NewPromptListForm({
           onClick={handleSave}
           disabled={creating || items.filter((t) => t.trim()).length === 0}
         >
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />Save Prompt List
-        </Button>
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.savePromptList")}</Button>
       </div>
     </div>
   );
@@ -2584,6 +2584,7 @@ export function PromptStorageDialog({
   onUse: (text: string) => void;
   onRunList?: (items: string[]) => void;
 }): ReactElement {
+  const t = useT();
   const [activeTab, setActiveTab] = useState<Tab>("prompts");
   const [showNewPrompt, setShowNewPrompt] = useState(false);
   const [showNewList, setShowNewList] = useState(false);
@@ -2827,8 +2828,8 @@ export function PromptStorageDialog({
                     description: `${result.prompts} prompt${result.prompts !== 1 ? "s" : ""}, ${result.lists} list${result.lists !== 1 ? "s" : ""}`,
                   });
                 } else {
-                  toast.warning("No items imported", {
-                    description: "The file may be empty or in an unsupported format.",
+                  toast.warning(translate("promptStorageDialogUi.noItemsImported"), {
+                    description: translate("promptStorageDialogUi.theFileMayBeEmptyOrInAnUnsupportedFormat"),
                   });
                 }
                 e.target.value = "";
@@ -2861,7 +2862,7 @@ export function PromptStorageDialog({
           });
         }
       } catch {
-        toast.error("Import failed", { description: "Could not parse the file." });
+        toast.error(translate("promptStorageDialogUi.importFailed"), { description: translate("promptStorageDialogUi.couldNotParseTheFile") });
       }
       e.target.value = "";
     },
@@ -2887,12 +2888,8 @@ export function PromptStorageDialog({
           <DialogHeader className="px-6 pt-5 pb-4 shrink-0 border-b border-border/50">
             <div className="flex items-center gap-3">
               <div className="flex-1 min-w-0">
-                <DialogTitle className="text-base font-semibold tracking-tight">
-                  Prompt Storage
-                </DialogTitle>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Save and reuse prompts across conversations
-                </p>
+                <DialogTitle className="text-base font-semibold tracking-tight">{translate("promptStorageDialogUi.promptStorage")}</DialogTitle>
+                <p className="mt-0.5 text-xs text-muted-foreground">{translate("promptStorageDialogUi.saveAndReusePromptsAcrossConversations")}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <input
@@ -2907,11 +2904,9 @@ export function PromptStorageDialog({
                   size="sm"
                   onClick={() => importRef.current?.click()}
                   className="gap-1.5 text-xs"
-                  title="Import from JSONL, CSV, or collection JSONL"
+                  title={translate("promptStorageDialogUi.importFromJsonlCsvOrCollectionJsonl")}
                 >
-                  <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />
-                  Import
-                </Button>
+                  <HugeiconsIcon icon={Upload01Icon} className="size-3.5" />{translate("promptStorageDialogUi.import")}</Button>
                 <Button
                   variant="outline"
                   size="sm"
@@ -2926,14 +2921,12 @@ export function PromptStorageDialog({
                 <DialogClose asChild>
                   <Button variant="ghost" size="icon-sm">
                     <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
-                    <span className="sr-only">Close</span>
+                    <span className="sr-only">{translate("promptStorageDialogUi.close")}</span>
                   </Button>
                 </DialogClose>
               </div>
             </div>
-            <DialogDescription className="sr-only">
-              Save and manage reusable prompts and prompt lists.
-            </DialogDescription>
+            <DialogDescription className="sr-only">{translate("promptStorageDialogUi.saveAndManageReusablePromptsAndPromptLists")}</DialogDescription>
           </DialogHeader>
 
           {/* relative z-10: on WebKit glass each dialog child is its own layer, so the inline
@@ -2952,7 +2945,7 @@ export function PromptStorageDialog({
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  {tab === "prompts" ? "Saved Prompts" : "Prompt Lists"}
+                  {tab === "prompts" ? translate("promptStorageDialogUi.savedPrompts") : translate("promptStorageDialogUi.promptLists")}
                 </button>
               ))}
             </div>
@@ -2997,18 +2990,18 @@ export function PromptStorageDialog({
                 className="btn-fill flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-all"
               >
                 <HugeiconsIcon icon={PlusSignIcon} className="size-3.5" />
-                {activeTab === "prompts" ? "New prompt" : "New prompt list"}
+                {activeTab === "prompts" ? translate("promptStorageDialogUi.newPrompt") : translate("promptStorageDialogUi.newPromptList")}
                 {(activeTab === "prompts" ? newPromptStarted : newListStarted) && (
                   <span
                     className="size-1.5 shrink-0 rounded-full bg-primary"
-                    title="Unsaved draft"
+                    title={translate("promptStorageDialogUi.unsavedDraft")}
                   />
                 )}
               </button>
 
               <div
                 role="group"
-                aria-label={activeTab === "prompts" ? "Saved prompts" : "Prompt lists"}
+                aria-label={activeTab === "prompts" ? translate("promptStorageDialogUi.savedPrompts") : translate("promptStorageDialogUi.promptLists")}
                 onKeyDown={handleRailKeyDown}
                 className="min-h-0 flex-1 overflow-y-auto flex flex-col gap-0.5"
               >
@@ -3057,12 +3050,12 @@ export function PromptStorageDialog({
 
                 {activeTab === "prompts" && filteredPrompts.length === 0 && (
                   <p className="px-2 py-6 text-center text-ui-11 text-muted-foreground/60">
-                    {searchQuery.trim() ? "No prompts match" : "No saved prompts yet"}
+                    {searchQuery.trim() ? translate("promptStorageDialogUi.noPromptsMatch") : translate("promptStorageDialogUi.noSavedPromptsYet")}
                   </p>
                 )}
                 {activeTab === "lists" && filteredLists.length === 0 && (
                   <p className="px-2 py-6 text-center text-ui-11 text-muted-foreground/60">
-                    {searchQuery.trim() ? "No lists match" : "No prompt lists yet"}
+                    {searchQuery.trim() ? translate("promptStorageDialogUi.noListsMatch") : translate("promptStorageDialogUi.noPromptListsYet")}
                   </p>
                 )}
               </div>
@@ -3111,7 +3104,7 @@ export function PromptStorageDialog({
                   <EmptyDetail
                     icon={<HugeiconsIcon icon={BookmarkIcon} className="size-5 text-muted-foreground/40" />}
                     title={searchQuery.trim() ? `No prompts match “${searchQuery}”` : "No saved prompts yet"}
-                    hint={searchQuery.trim() ? undefined : "Save prompts you use often for quick reuse"}
+                    hint={searchQuery.trim() ? undefined : translate("promptStorageDialogUi.savePromptsYouUseOftenForQuickReuse")}
                     onClearSearch={searchQuery.trim() ? () => setSearchQuery("") : undefined}
                   />
                 ))}
@@ -3152,7 +3145,7 @@ export function PromptStorageDialog({
                   <EmptyDetail
                     icon={<HugeiconsIcon icon={LeftToRightListBulletIcon} className="size-5 text-muted-foreground/40" />}
                     title={searchQuery.trim() ? `No prompt lists match “${searchQuery}”` : "No prompt lists yet"}
-                    hint={searchQuery.trim() ? undefined : "A prompt list queues a sequence of prompts for quick reuse"}
+                    hint={searchQuery.trim() ? undefined : translate("promptStorageDialogUi.aPromptListQueuesASequenceOfPromptsForQuickReuse")}
                     onClearSearch={searchQuery.trim() ? () => setSearchQuery("") : undefined}
                   />
                 ))}
