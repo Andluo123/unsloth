@@ -28,6 +28,7 @@ import { useMessage, useMessageTiming } from "@assistant-ui/react";
 import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { type FC, type ReactNode, useEffect, useState } from "react";
+import { useT, translate } from "@/i18n";
 
 type ResponseDetailsMetadata = {
   modelId?: string;
@@ -106,21 +107,21 @@ function formatDate(value: Date | number | string | undefined): string | null {
 }
 
 const TOOL_CATEGORY_LABELS: Record<string, string> = {
-  search: "Search",
+  search: translate("messageResponseDetailsSheetUi.search"),
   fetch: "Fetch",
   code: "Tools",
-  images: "Images",
+  images: translate("messageResponseDetailsSheetUi.images"),
   mcp: "MCP",
   docs: "Docs",
-  artifacts: "Canvas",
+  artifacts: translate("messageResponseDetailsSheetUi.canvas"),
 };
 
 const TOOL_CALL_LABELS: Record<string, string> = {
   web_search: "Search",
   web_fetch: "Fetch",
   code_execution: "Code",
-  python: "Python",
-  terminal: "Terminal",
+  python: translate("messageResponseDetailsSheetUi.python"),
+  terminal: translate("messageResponseDetailsSheetUi.terminal"),
   edit_file: "Edit",
   image_generation: "Images",
   generate_image: "Images",
@@ -277,6 +278,7 @@ function DetailRow({
 }
 
 function useResponseModelDisplay() {
+  const t = useT();
   const message = useMessage();
   const models = useChatRuntimeStore((s) => s.models);
   const providers = useExternalProvidersStore((s) => s.providers);
@@ -305,7 +307,7 @@ function useResponseModelDisplay() {
     parsedExternal?.modelId ??
     modelSummary?.name ??
     recordedModelId ??
-    "Not recorded";
+    t("messageResponseDetailsSheetUi.notRecorded");
   const providerLabel =
     responseDetails?.providerName ??
     provider?.name ??
@@ -314,7 +316,7 @@ function useResponseModelDisplay() {
       : parsedExternal
         ? customProviderDisplayName(provider?.providerType)
         : recordedModelId
-          ? "Local model"
+          ? t("messageResponseDetailsSheetUi.localModel")
           : null);
 
   return {
@@ -410,7 +412,7 @@ const MessageResponseDetailsSheetContent: FC<{
   const totalTime =
     responseDetails?.durationMs ?? timing?.totalStreamTime ?? undefined;
   const summaryLabel =
-    modelLabel === "Not recorded" ? "Model not recorded" : `Used ${modelLabel}`;
+    modelLabel === "Not recorded" ? translate("messageResponseDetailsSheetUi.modelNotRecorded") : `Used ${modelLabel}`;
   const messageToolCalls = toolCallsFromContent(message.content);
   const mcpProvenance = mcpProvenanceFromContent(message.content);
   const toolCalls =
@@ -432,14 +434,10 @@ const MessageResponseDetailsSheetContent: FC<{
                 icon={InformationCircleIcon}
                 strokeWidth={1.75}
                 className="size-icon text-chat-icon-fg"
-              />
-              Response details
-            </SheetTitle>
+              />{translate("messageResponseDetailsSheetUi.responseDetails")}</SheetTitle>
             <SheetCloseButton className="absolute top-1/2 right-0 -translate-y-1/2" />
           </div>
-          <SheetDescription className="sr-only">
-            Timing, model, token, and tool details for this response.
-          </SheetDescription>
+          <SheetDescription className="sr-only">{translate("messageResponseDetailsSheetUi.timingModelTokenAndToolDetailsForThisResponse")}</SheetDescription>
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
@@ -454,10 +452,10 @@ const MessageResponseDetailsSheetContent: FC<{
             ) : null}
           </div>
 
-          <DetailSection title="Response">
-            <DetailRow label="Model" value={modelLabel} />
+          <DetailSection title={translate("messageResponseDetailsSheetUi.response")}>
+            <DetailRow label={translate("messageResponseDetailsSheetUi.model")} value={modelLabel} />
             <DetailRow
-              label="Requested"
+              label={translate("messageResponseDetailsSheetUi.requested")}
               value={
                 responseDetails?.modelId &&
                 responseDetails.modelId !== responseDetails.responseModelId
@@ -465,65 +463,65 @@ const MessageResponseDetailsSheetContent: FC<{
                   : null
               }
             />
-            <DetailRow label="Provider" value={providerLabel} />
-            <DetailRow label="Message ID" value={message.id} mono={true} />
-            <DetailRow label="Created" value={formatDate(message.createdAt)} />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.provider")} value={providerLabel} />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.messageId")} value={message.id} mono={true} />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.created")} value={formatDate(message.createdAt)} />
             <DetailRow
-              label="Started"
+              label={translate("messageResponseDetailsSheetUi.started")}
               value={formatDate(responseDetails?.startedAt)}
             />
             <DetailRow
-              label="Finished"
+              label={translate("messageResponseDetailsSheetUi.finished")}
               value={formatDate(responseDetails?.finishedAt)}
             />
           </DetailSection>
 
-          <DetailSection title="Tokens">
-            <DetailRow label="Prompt" value={formatNumber(promptTokens)} mono />
+          <DetailSection title={translate("messageResponseDetailsSheetUi.tokens")}>
+            <DetailRow label={translate("messageResponseDetailsSheetUi.prompt")} value={formatNumber(promptTokens)} mono />
             <DetailRow
-              label="Output"
+              label={translate("messageResponseDetailsSheetUi.output")}
               value={formatNumber(completionTokens)}
               mono
             />
-            <DetailRow label="Total" value={formatNumber(totalTokens)} mono />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.total")} value={formatNumber(totalTokens)} mono />
             <DetailRow
-              label="Cache hits"
+              label={translate("messageResponseDetailsSheetUi.cacheHits")}
               value={formatNumber(
                 usage?.cachedTokens ?? asNumber(serverTimings?.cache_n),
               )}
               mono
             />
             <DetailRow
-              label="Cache writes"
+              label={translate("messageResponseDetailsSheetUi.cacheWrites")}
               value={formatNumber(usage?.cacheWriteTokens)}
               mono
             />
           </DetailSection>
 
-          <DetailSection title="Timing">
+          <DetailSection title={translate("messageResponseDetailsSheetUi.timing")}>
             <DetailRow label="Total" value={formatMs(totalTime)} mono />
             <DetailRow
-              label="First token"
+              label={translate("messageResponseDetailsSheetUi.firstToken")}
               value={formatMs(timing?.firstTokenTime)}
               mono
             />
             <DetailRow
-              label="Prompt eval"
+              label={translate("messageResponseDetailsSheetUi.promptEval")}
               value={withApprox(approx, formatMs(asNumber(serverTimings?.prompt_ms)))}
               mono
             />
             <DetailRow
-              label="Prompt speed"
+              label={translate("messageResponseDetailsSheetUi.promptSpeed")}
               value={formatRate(promptSpeed)}
               mono
             />
             <DetailRow
-              label="Generation"
+              label={translate("messageResponseDetailsSheetUi.generation")}
               value={formatMs(asNumber(serverTimings?.predicted_ms))}
               mono
             />
             <DetailRow
-              label="Speed"
+              label={translate("messageResponseDetailsSheetUi.speed")}
               value={formatRate(
                 asNumber(serverTimings?.predicted_per_second) ??
                   timing?.tokensPerSecond,
@@ -531,25 +529,25 @@ const MessageResponseDetailsSheetContent: FC<{
               mono
             />
             <DetailRow
-              label="Chunks"
+              label={translate("messageResponseDetailsSheetUi.chunks")}
               value={formatNumber(timing?.totalChunks)}
               mono
             />
             <DetailRow
-              label="Tool calls"
+              label={translate("messageResponseDetailsSheetUi.toolCalls")}
               value={formatNumber(timing?.toolCallCount)}
               mono
             />
           </DetailSection>
 
-          <DetailSection title="Tools">
+          <DetailSection title={translate("messageResponseDetailsSheetUi.tools")}>
             <DetailRow
-              label="Enabled"
+              label={translate("messageResponseDetailsSheetUi.enabled")}
               value={enabledTools(responseDetails?.tools, toolCalls)}
             />
-            <DetailRow label="Called" value={calledTools(toolCalls, mcpProvenance)} />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.called")} value={calledTools(toolCalls, mcpProvenance)} />
             <DetailRow
-              label="Confirmation"
+              label={translate("messageResponseDetailsSheetUi.confirmation")}
               value={
                 responseDetails?.tools?.confirmToolCalls === true
                   ? "On"
@@ -559,7 +557,7 @@ const MessageResponseDetailsSheetContent: FC<{
               }
             />
             <DetailRow
-              label="Bypass"
+              label={translate("messageResponseDetailsSheetUi.bypass")}
               value={
                 responseDetails?.tools?.bypassPermissions === true
                   ? "On"
@@ -568,8 +566,8 @@ const MessageResponseDetailsSheetContent: FC<{
                     : null
               }
             />
-            <DetailRow label="Session" value={responseDetails?.sessionId} mono />
-            <DetailRow label="Run ID" value={responseDetails?.cancelId} mono />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.session")} value={responseDetails?.sessionId} mono />
+            <DetailRow label={translate("messageResponseDetailsSheetUi.runId")} value={responseDetails?.cancelId} mono />
           </DetailSection>
         </div>
       </SheetContent>
