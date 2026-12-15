@@ -426,17 +426,13 @@ export function ExecutionsView({
                 </div>
                 <Progress value={progressPercent} className="h-1" />
                 <div className="grid gap-2 text-xs md:grid-cols-4">
-                  <p className="text-muted-foreground">
-                    Done: <span className="text-foreground">{selectedExecution.progress?.done ?? "--"}</span>
+                  <p className="text-muted-foreground">{t("executionsViewUi.done")}<span className="text-foreground">{selectedExecution.progress?.done ?? "--"}</span>
                   </p>
-                  <p className="text-muted-foreground">
-                    Total: <span className="text-foreground">{selectedExecution.progress?.total ?? "--"}</span>
+                  <p className="text-muted-foreground">{t("executionsViewUi.total")}<span className="text-foreground">{selectedExecution.progress?.total ?? "--"}</span>
                   </p>
-                  <p className="text-muted-foreground">
-                    Rate: <span className="text-foreground">{selectedExecution.progress?.rate ?? "--"} rec/s</span>
+                  <p className="text-muted-foreground">{t("executionsViewUi.rate")}<span className="text-foreground">{selectedExecution.progress?.rate ?? "--"} rec/s</span>
                   </p>
-                  <p className="text-muted-foreground">
-                    ETA: <span className="text-foreground">{formatEta(selectedExecution.progress?.eta_sec)}</span>
+                  <p className="text-muted-foreground">{t("executionsViewUi.eta")}<span className="text-foreground">{formatEta(selectedExecution.progress?.eta_sec)}</span>
                   </p>
                 </div>
                 {selectedExecution.current_column && selectedExecution.column_progress && (
@@ -475,7 +471,7 @@ export function ExecutionsView({
                   <TabsTrigger value="data">{t("settings.tabs.data")}</TabsTrigger>
                   <TabsTrigger value="overview">{t("recipeStudio.overview")}</TabsTrigger>
                   <TabsTrigger value="columns">{t("studio.dataset.columns")}</TabsTrigger>
-                  <TabsTrigger value="raw">Raw</TabsTrigger>
+                  <TabsTrigger value="raw">{t("executionsViewUi.raw")}</TabsTrigger>
                 </TabsList>{t("studio.dataset.columns")}<div className="flex flex-wrap items-center gap-2">
                   {canDownload && (
                     <Button

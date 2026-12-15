@@ -11,6 +11,7 @@ import { useGgufVariantsCacheVersion } from "../inventory/use-gguf-variants-cach
 import { fingerprintToken } from "../lib/token-fingerprint";
 import { useHfTokenStore } from "../stores/hf-token-store";
 import { UpdateConfirmDialog } from "./download-card";
+import { useT } from "@/i18n";
 
 /** Whether a downloaded MLX copy's root weights are behind the Hub; false while unknown. */
 export function useMlxRootUpdate(
@@ -51,6 +52,7 @@ export function MlxUpdateAction({
   expectedBytes: number;
   cachePath?: string | null;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const target = variant ? `${repoId} (${variant})` : repoId;
   return (
@@ -61,9 +63,7 @@ export function MlxUpdateAction({
         aria-label={`Update ${target}`}
         className="hub-action-btn ml-1 text-amber-700 dark:text-amber-300"
       >
-        <HugeiconsIcon icon={Refresh01Icon} strokeWidth={1.75} />
-        Update
-      </button>
+        <HugeiconsIcon icon={Refresh01Icon} strokeWidth={1.75} />{t("mlxUpdateActionUi.update")}</button>
       <UpdateConfirmDialog
         open={open}
         onOpenChange={setOpen}

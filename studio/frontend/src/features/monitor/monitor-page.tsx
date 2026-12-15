@@ -401,9 +401,7 @@ function ModelCard({
             <span
               className="h-0.5 w-3 rounded-full"
               style={{ backgroundColor: COLORS.primary }}
-            />
-            Generation speed
-          </span>
+            />{t("monitorPageUi.generationSpeed")}</span>
           <span className="ml-auto tabular-nums">
             {formatTokens(max)} tok/s
           </span>
@@ -1130,7 +1128,7 @@ function ContextRing({
           ))}
           <li className={cn("flex items-center gap-2 border-t pt-2", DIVIDER)}>
             <span className="size-2 shrink-0 rounded-full bg-muted" />
-            <span className="text-muted-foreground">Free</span>
+            <span className="text-muted-foreground">{t("monitorPageUi.free")}</span>
             <span className="ml-auto tabular-nums text-foreground">
               {fill
                 ? formatTokens(Math.max(0, fill.contextLength - used))
@@ -1219,9 +1217,7 @@ function RequestsCard({
           <Link
             to="/api-monitor"
             className="group/link inline-flex items-center gap-1 text-ui-12 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Open API monitor
-            <HugeiconsIcon
+          >{t("monitorPageUi.openApiMonitor")}<HugeiconsIcon
               icon={ArrowRight01Icon}
               strokeWidth={1.75}
               className="size-3.5 transition-transform group-hover/link:translate-x-0.5"
@@ -1647,9 +1643,7 @@ export function MonitorPage(): ReactElement {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">
-              Monitor
-            </h1>
+            <h1 className="font-heading text-ui-30 font-semibold leading-[1.04] tracking-[-0.028em] text-foreground sm:text-ui-34">{t("monitorPageUi.monitor")}</h1>
             <span
               className="glass-inset inline-flex items-center gap-1.5 rounded-full border border-border/50 bg-muted/40 px-2.5 py-0.5 text-ui-12 font-medium text-foreground dark:border-transparent dark:bg-[rgb(255_255_255_/_calc(0.05*var(--contrast-wash-gain,1)))]"
               aria-live="polite"

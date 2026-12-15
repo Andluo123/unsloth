@@ -72,7 +72,7 @@ import {
   formatTimestamp,
 } from "./transcript-model";
 import type { TranscriptRecord } from "./transcript-stream";
-import {useT, translate } from "@/i18n";
+import { useT, translate } from "@/i18n";
 
 export function TranscriptExportItems({
   timed,
@@ -350,9 +350,7 @@ export function TranscriptGallery({
               void mutate(() => deleteTranscript(record.id), [record.id])
             }
           >
-            <HugeiconsIcon icon={TrashIcon} />
-            Delete
-          </DropdownMenuItem>
+            <HugeiconsIcon icon={TrashIcon} />{t("transcriptGalleryUi.delete")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
   );

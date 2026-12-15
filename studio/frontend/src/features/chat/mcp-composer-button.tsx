@@ -64,6 +64,7 @@ import {
 import { useChatActive } from "./runtime-provider";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
 import { useMcpServersDialogStore } from "./stores/mcp-servers-dialog-store";
+import { useT } from "@/i18n";
 
 type McpPreset = {
   id: string;
@@ -118,6 +119,7 @@ export function useMcpMenu({
   watch = true,
   openDialog = (open) => open(),
 }: { watch?: boolean; openDialog?: (open: () => void) => void } = {}) {
+  const t = useT();
   const closeRef = useRef<() => void>(() => {});
   const modelLoaded = useChatRuntimeStore(
     (s) => !!s.params.checkpoint && !s.modelLoading,
@@ -431,11 +433,9 @@ export function useMcpMenu({
     closeRef.current = onClose;
     return (
       <>
-        <DropdownMenuLabel>MCP Servers</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("mcpComposerButtonUi.mcpServers")}</DropdownMenuLabel>
         {usable ? null : (
-          <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
-            The loaded model cannot use MCP tools
-          </DropdownMenuLabel>
+          <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">{t("mcpComposerButtonUi.theLoadedModelCannotUseMcpTools")}</DropdownMenuLabel>
         )}
         {presets.map((preset) => {
           const norm = normalizeMcpUrl(preset.url);
@@ -459,7 +459,7 @@ export function useMcpMenu({
             blenderEnabled ? "relative text-primary font-medium" : "relative"
           }
         >
-          <span className="truncate">Blender</span>
+          <span className="truncate">{t("mcpComposerButtonUi.blender")}</span>
           {blenderEnabled ? (
             <HugeiconsIcon
               icon={MenuTickIcon}
@@ -472,7 +472,7 @@ export function useMcpMenu({
           .filter((id) => !EDITOR_MCP[id].more)
           .map(renderEditorRow)}
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger>More</DropdownMenuSubTrigger>
+          <DropdownMenuSubTrigger>{t("mcpComposerButtonUi.more")}</DropdownMenuSubTrigger>
           <McpMoreSubContent>
             {(Object.keys(EDITOR_MCP) as EditorMcpId[])
               .filter((id) => EDITOR_MCP[id].more)
@@ -497,9 +497,7 @@ export function useMcpMenu({
             closeRef.current();
             openDialog(() => setDialogOpen(true));
           }}
-        >
-          Manage MCP servers
-        </DropdownMenuItem>
+        >{t("mcpComposerButtonUi.manageMcpServers")}</DropdownMenuItem>
       </>
     );
   };
@@ -517,10 +515,8 @@ export function useMcpMenu({
           showCloseButton={!blenderBusy}
         >
           <DialogHeader>
-            <DialogTitle>Blender MCP</DialogTitle>
-            <DialogDescription>
-              Let the model control Blender through MCP.
-            </DialogDescription>
+            <DialogTitle>{t("mcpComposerButtonUi.blenderMcp")}</DialogTitle>
+            <DialogDescription>{t("mcpComposerButtonUi.letTheModelControlBlenderThroughMcp")}</DialogDescription>
           </DialogHeader>
           {blenderOpen && (
             <BlenderMcpSetup

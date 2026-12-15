@@ -107,8 +107,8 @@ export function InlineModel(props: InlineModelProps): ReactElement {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="text">Text</SelectItem>
-            <SelectItem value="image">Image</SelectItem>
+            <SelectItem value="text">{t("inlineModelUi.text")}</SelectItem>
+            <SelectItem value="image">{t("inlineModelUi.image")}</SelectItem>
           </SelectContent>
         </Select>
       </InlineField>

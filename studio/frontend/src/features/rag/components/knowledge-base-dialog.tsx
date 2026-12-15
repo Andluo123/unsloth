@@ -461,7 +461,7 @@ export function KnowledgeBaseManager({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("knowledgeBaseDialogUi.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -469,9 +469,7 @@ export function KnowledgeBaseManager({
                 setConfirmingDelete(null);
                 if (kb) void removeKb(kb);
               }}
-            >
-              Delete
-            </AlertDialogAction>
+            >{t("knowledgeBaseDialogUi.delete")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

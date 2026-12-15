@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useT } from "@/i18n";
 import {
   MAX_SPAN,
   type WidgetSize,
@@ -518,6 +519,7 @@ export function LayoutEditBar({
   widgets: readonly MonitorWidget[];
   onDone: () => void;
 }): ReactElement {
+  const t = useT();
   const hidden = useMonitorLayoutStore((state) => state.hidden);
   const { setHidden, reset } = useMonitorLayoutStore.getState();
   const hiddenSet = new Set(hidden);
@@ -528,12 +530,10 @@ export function LayoutEditBar({
       className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-dashed border-border px-4 py-2.5 text-ui-12 md:grid md:grid-cols-[1fr_auto_1fr]"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-muted-foreground">
-          Drag cards to reorder. Drag an edge to resize.
-        </span>
+        <span className="text-muted-foreground">{t("monitorGridUi.dragCardsToReorderDragAnEdgeToResize")}</span>
         {restorable.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-muted-foreground">Hidden:</span>
+            <span className="text-muted-foreground">{t("monitorGridUi.hidden")}</span>
             {restorable.map((widget) => (
               <button
                 key={widget.id}
@@ -554,17 +554,13 @@ export function LayoutEditBar({
           size="sm"
           className="rounded-full"
           onClick={reset}
-        >
-          Reset layout
-        </Button>
+        >{t("monitorGridUi.resetLayout")}</Button>
         <Button
           variant="dark"
           size="sm"
           className="rounded-full"
           onClick={onDone}
-        >
-          Done
-        </Button>
+        >{t("monitorGridUi.done")}</Button>
       </div>
     </div>
   );
@@ -577,6 +573,7 @@ export function HiddenCardsHint({
   widgets: readonly MonitorWidget[];
   onShow: () => void;
 }): ReactElement | null {
+  const t = useT();
   const hidden = useMonitorLayoutStore((state) => state.hidden);
   const hiddenSet = new Set(hidden);
   const count = widgets.filter((widget) => hiddenSet.has(widget.id)).length;
@@ -591,7 +588,7 @@ export function HiddenCardsHint({
     >
       <HugeiconsIcon icon={ViewOffSlashIcon} className="size-3.5" />
       {count === 1 ? "1 hidden card" : `${count} hidden cards`}
-      <span className="text-foreground">Show</span>
+      <span className="text-foreground">{t("monitorGridUi.show")}</span>
     </button>
   );
 }

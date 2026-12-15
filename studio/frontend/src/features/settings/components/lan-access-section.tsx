@@ -239,9 +239,7 @@ function LanUrlPanel({ status }: { status: LanAccessStatus | null }) {
         </span>
       )}
       <span className="text-xs text-muted-foreground leading-snug">
-        Can't connect from another device? Allow Unsloth through this computer's
-        firewall, and check both devices are on the same network (guest Wi-Fi
-        often keeps devices apart).
+        {translate("lanAccessSectionUi.canTConnectFromAnotherDeviceAllowUnslothThroughThisComputerSFirewallAndCheckBothDevicesAreOnTheSameNetworkGuestWiFiOftenKeepsDevicesApart")}
       </span>
     </div>
   );
@@ -569,7 +567,7 @@ export function LanAccessSection() {
         <>
           <SettingsRow
             label={translate("lanAccessSectionUi.addresses")}
-            description="Automatic uses every address this machine has, public ones included, and picks up new ones (for example a VPN that connects later). Choose limits it to the ones you tick, like a Tailscale address. Stop LAN access to change it; save before starting."
+            description={translate("lanAccessSectionUi.automaticUsesEveryAddressThisMachineHasPublicOnesIncludedAndPicksUpNewOnesForExampleAVpnThatConnectsLaterChooseLimitsItToTheOnesYouTickLikeATailscaleAddressStopLanAccessToChangeItSaveBeforeStarting")}
             below={
               <span
                 id={addressErrorId}
@@ -616,9 +614,7 @@ export function LanAccessSection() {
                 disabled={
                   addressesReadOnly || addressesEmpty || !addressesDirty
                 }
-              >
-                Save
-              </Button>
+              >{t("lanAccessSectionUi.save")}</Button>
             </div>
           </SettingsRow>
           {addressMode === "chosen" ? (

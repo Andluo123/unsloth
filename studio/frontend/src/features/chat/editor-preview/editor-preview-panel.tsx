@@ -31,6 +31,7 @@ import { ContractArrowsIcon, ExpandArrowsIcon } from "@/lib/expand-icons";
 import { downloadBlobStreaming, isDownloadCancelled } from "@/lib/native-files";
 import { cn } from "@/lib/utils";
 import { readFrames, readSocketFrames } from "./frame-stream";
+import { useT } from "@/i18n";
 
 const editors = {
   blender: "Blender",
@@ -87,6 +88,7 @@ function sessionPath(session: Session, action: string, params?: Record<string, s
 }
 
 export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void; threadId?: string | null }) {
+  const t = useT();
   const titleId = useId();
   const controlsId = useId();
   const cloudflare = window.location.hostname.endsWith(".trycloudflare.com");
@@ -455,9 +457,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
       >
         <HugeiconsIcon icon={ThreeDViewIcon} className="size-icon shrink-0 text-muted-foreground @max-[420px]:hidden" />
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h2 id={titleId} className={cn("truncate text-ui-13 font-medium", session && "sr-only")}>
-            Editor preview
-          </h2>
+          <h2 id={titleId} className={cn("truncate text-ui-13 font-medium", session && "sr-only")}>{t("editorPreviewPanelUi.editorPreview")}</h2>
           {session && (
             <>
               <span className="min-w-0 truncate text-ui-13 font-medium" title={`${editorName} viewport`}>
@@ -476,7 +476,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
                   {statusLabels[status]}
                 </span>
                 {status === "paused" && showFrame && (
-                  <span aria-hidden="true" className="@min-[501px]:hidden">Paused</span>
+                  <span aria-hidden="true" className="@min-[501px]:hidden">{t("editorPreviewPanelUi.paused")}</span>
                 )}
               </span>
             </>
@@ -506,15 +506,15 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
             </div>
             <Popover>
               <PopoverTrigger asChild>
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Camera controls">
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={t("editorPreviewPanelUi.cameraControls")}>
                   <HugeiconsIcon icon={HelpCircleIcon} />
                 </Button>
               </PopoverTrigger>
               <PopoverContent align="end" sideOffset={6} container={fullscreen ? panel.current : undefined} className="w-fit gap-1.5 px-3 py-2.5 text-ui-12">
-                <p className="font-medium">Camera controls</p>
+                <p className="font-medium">{t("editorPreviewPanelUi.cameraControls")}</p>
                 <ul className="space-y-1 text-muted-foreground">
-                  <li>Drag or use the arrow keys to orbit</li>
-                  <li>Hold Shift to pan</li>
+                  <li>{t("editorPreviewPanelUi.dragOrUseTheArrowKeysToOrbit")}</li>
+                  <li>{t("editorPreviewPanelUi.holdShiftToPan")}</li>
                   <li>Scroll or use + and − to zoom</li>
                 </ul>
               </PopoverContent>
@@ -574,8 +574,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
                 onClick={() => void download()}
               >
                 <HugeiconsIcon icon={Download01Icon} />
-                <span>
-                  Download<span className="@max-[475px]:hidden"> adapter</span>
+                <span>{t("editorPreviewPanelUi.download")}<span className="@max-[475px]:hidden"> adapter</span>
                 </span>
               </Button>
               {pairedSession ? (
@@ -590,9 +589,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
                     setStatus("waiting");
                     setError("");
                   }}
-                >
-                  Disconnect
-                </Button>
+                >{t("editorPreviewPanelUi.disconnect")}</Button>
               ) : (
                 <Button
                   type="button"
@@ -750,7 +747,7 @@ export function EditorPreviewPanel({ onClose, threadId }: { onClose?: () => void
         ) : null}
         {localPairing && copyStatus === "failed" ? (
           <div className="shrink-0 space-y-2 px-3 py-2 text-ui-12 text-muted-foreground">
-            <p role="alert">Select and copy the pairing code manually.</p>
+            <p role="alert">{t("editorPreviewPanelUi.selectAndCopyThePairingCodeManually")}</p>
             {showFrame ? pairingInput : null}
           </div>
         ) : null}

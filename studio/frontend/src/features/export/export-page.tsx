@@ -2100,9 +2100,7 @@ export function ExportPage() {
                                       size="sm"
                                       onClick={() => setGgufTarget("lora")}
                                       title={t("exportPageUi.exportJustTheAdapterAsAGgufLoraLlamaCppLoraTheBase")}
-                                    >
-                                      LoRA adapter
-                                    </Button>
+                                    >{t("exportPageUi.loraAdapter")}</Button>
                                   </div>
                                   <div className="text-xs text-muted-foreground">
                                     {ggufTarget === "lora"
@@ -2119,9 +2117,7 @@ export function ExportPage() {
 
                               {ggufAsLora ? (
                                 <div className="space-y-1.5">
-                                  <div className="text-sm font-medium">
-                                    Output type
-                                  </div>
+                                  <div className="text-sm font-medium">{t("exportPageUi.outputType")}</div>
                                   <Select
                                     value={loraGgufOuttype}
                                     onValueChange={(v) => setLoraGgufOuttype(v)}
@@ -2276,9 +2272,7 @@ export function ExportPage() {
                                 onClick={() =>
                                   setReapSettings((s) => ({ ...s, enabled: false }))
                                 }
-                              >
-                                Turn off expert pruning
-                              </Button>
+                              >{t("exportPageUi.turnOffExpertPruning")}</Button>
                             </div>
                           </div>
                         )}

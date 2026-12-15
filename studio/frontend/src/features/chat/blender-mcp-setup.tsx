@@ -22,6 +22,7 @@ import {
 } from "./api/mcp-servers-api";
 import { openInstallGuide } from "./mcp-install-guide";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
+import { useT } from "@/i18n";
 
 export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
   servers: McpServerConfig[];
@@ -29,6 +30,7 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
   onBusyChange: (busy: boolean) => void;
   onClose?: () => void;
 }) {
+  const t = useT();
   const [config, setConfig] = useState<McpBuiltinConfig | null>(null);
   const [port, setPort] = useState("9876");
   const [blenderPath, setBlenderPath] = useState("");
@@ -132,7 +134,7 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
     <section className="space-y-4 rounded-xl border p-4" aria-label="Blender MCP">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-sm font-medium">Blender</h3>
+          <h3 className="text-sm font-medium">{t("blenderMcpSetupUi.blender")}</h3>
           {connection && (
             <span role="status" className={`inline-flex items-center gap-1.5 text-xs ${
               connection === "ready" ? "text-emerald-600 dark:text-emerald-400"
@@ -156,7 +158,7 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
       {config?.installed === false && !config.is_enabled && (
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs leading-relaxed text-muted-foreground">Blender was not found on this computer. Install it, or set its path in Advanced settings.</p>
-          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide("blender", onClose)}>Guide to Install</Button>
+          <Button size="sm" variant="outline" disabled={locked} onClick={() => openInstallGuide("blender", onClose)}>{t("blenderMcpSetupUi.guideToInstall")}</Button>
         </div>
       )}
       {duplicate && <p className="text-xs leading-relaxed text-amber-600">A custom Blender server also exists. Disable it in Manage MCP servers if you prefer Unsloth’s managed setup.</p>}
@@ -172,10 +174,10 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
       )}
       <div className="flex flex-wrap items-center gap-2">
         {config && !config.is_enabled && (
-          <Button size="sm" disabled={locked || !config.available || !validPort || !consent} onClick={() => void act("enable")}>Enable Blender MCP</Button>
+          <Button size="sm" disabled={locked || !config.available || !validPort || !consent} onClick={() => void act("enable")}>{t("blenderMcpSetupUi.enableBlenderMcp")}</Button>
         )}
-        <Button size="sm" variant="outline" disabled={locked || !config?.available || !validPort || (!config.is_enabled && !consent)} onClick={() => void act("test")}>Test connection</Button>
-        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>Disable</Button>}
+        <Button size="sm" variant="outline" disabled={locked || !config?.available || !validPort || (!config.is_enabled && !consent)} onClick={() => void act("test")}>{t("blenderMcpSetupUi.testConnection")}</Button>
+        {config?.is_enabled && <Button size="sm" variant="outline" disabled={locked} onClick={() => void act("disable")}>{t("blenderMcpSetupUi.disable")}</Button>}
         {busy && <span role="status" className="inline-flex items-center gap-2 text-xs text-muted-foreground"><Spinner />Setting up / checking MCP…</span>}
       </div>
       <Collapsible className="border-t pt-3">
@@ -186,10 +188,10 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4 text-sm leading-relaxed text-muted-foreground">
           <p>Use Blender {config?.min_blender_version ?? "5.1.0"}+ on the Unsloth backend machine.</p>
-          <Button size="sm" variant="outline" onClick={() => openLink("https://www.blender.org/lab/mcp-server/")}>Download Blender add-on</Button>
+          <Button size="sm" variant="outline" onClick={() => openLink("https://www.blender.org/lab/mcp-server/")}>{t("blenderMcpSetupUi.downloadBlenderAddOn")}</Button>
           <ol className="list-decimal space-y-3 pl-5">
-            <li>In Blender, enable <strong className="font-medium text-foreground">Online Access</strong> in Preferences → System.</li>
-            <li>Drag the website’s install button into Blender to add the <strong className="font-medium text-foreground">Blender Lab</strong> repository.</li>
+            <li>{t("blenderMcpSetupUi.inBlenderEnable")}<strong className="font-medium text-foreground">{t("blenderMcpSetupUi.onlineAccess")}</strong> in Preferences → System.</li>
+            <li>Drag the website’s install button into Blender to add the <strong className="font-medium text-foreground">{t("blenderMcpSetupUi.blenderLab")}</strong> repository.</li>
             <li>Drag it in again and confirm the add-on installation. Or, after adding the repository, search <strong className="font-medium text-foreground">MCP</strong> in Preferences → Get Extensions.</li>
           </ol>
           <p>{config?.hosted
@@ -200,30 +202,28 @@ export function BlenderMcpSetup({ servers, disabled, onBusyChange, onClose }: {
       </Collapsible>
 
       {!config?.hosted && <Collapsible className="border-t pt-3">
-        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          Advanced settings
-          <HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+        <CollapsibleTrigger className="group flex w-full items-center justify-between rounded-full py-1 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("blenderMcpSetupUi.advancedSettings")}<HugeiconsIcon icon={ChevronDownStandardIcon} aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
         </CollapsibleTrigger>
         <CollapsibleContent className="[--duration:200ms] motion-reduce:animate-none">
         <div className="space-y-4 pt-4">
           <p className="text-xs leading-relaxed text-muted-foreground">Loopback only (127.0.0.1). Match the add-on’s port. Unsloth needs Python 3.10+.</p>
           <div className="grid gap-3 sm:grid-cols-[100px_1fr]">
             <div className="space-y-1">
-              <Label htmlFor="blender-mcp-port">Port</Label>
+              <Label htmlFor="blender-mcp-port">{t("blenderMcpSetupUi.port")}</Label>
               <Input id="blender-mcp-port" inputMode="numeric" value={port} disabled={locked || !config} onChange={(event) => { setPort(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="blender-mcp-path">Blender executable (optional)</Label>
+              <Label htmlFor="blender-mcp-path">{t("blenderMcpSetupUi.blenderExecutableOptional")}</Label>
               <Input id="blender-mcp-path" value={blenderPath} disabled={locked || !config} placeholder="Auto-detect Blender" onChange={(event) => { setBlenderPath(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
           </div>
-          <Button size="sm" variant="outline" disabled={locked || !config || !validPort} onClick={() => void act("save")}>Save &amp; disable</Button>
+          <Button size="sm" variant="outline" disabled={locked || !config || !validPort} onClick={() => void act("save")}>{t("blenderMcpSetupUi.saveAndDisable")}</Button>
         </div>
         </CollapsibleContent>
       </Collapsible>}
       {config?.unavailable_reason && <p className="text-xs text-muted-foreground">{config.unavailable_reason}</p>}
       {message && <p role="status" className="text-xs">{message}</p>}
-      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>Retry</Button>}</div>}
+      {(error || loadError) && <div role="alert" className="text-xs text-destructive">{error || loadError}{loadError && <Button size="sm" variant="ghost" onClick={() => void refresh()}>{t("blenderMcpSetupUi.retry")}</Button>}</div>}
     </section>
   );
 }

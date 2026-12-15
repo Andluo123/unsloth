@@ -5771,7 +5771,7 @@ export function AppSidebar() {
               }
             >
               <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-icon" />
-              <span>Delete</span>
+              <span>{t("appSidebarUi.delete")}</span>
             </P.Item>
       </>
     );

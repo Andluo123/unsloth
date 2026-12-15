@@ -18,7 +18,7 @@ import {
   AUTH_SESSION_STORED_EVENT,
 } from "@/features/auth";
 import { useOnboardingStore } from "@/features/onboarding/store";
-import { useT } from "@/i18n";
+import { useT, translate } from "@/i18n";
 import { browserAccountKey } from "@/lib/account-transition";
 import { ChevronRightStandardIcon } from "@/lib/chevron-icons";
 import { MicIcon } from "@/lib/mic-icon";
@@ -113,6 +113,7 @@ const openPlusMenu = () =>
 export const PlusMenuAnnouncement: FC<{ className?: string }> = ({
   className,
 }) => {
+  const t = useT();
   const source = useComposerModelPickerSource();
   const dismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
   // Beside the onboarding dialog's edge it read as a doubled border.
@@ -166,9 +167,7 @@ export const PlusMenuAnnouncement: FC<{ className?: string }> = ({
                 <span className="font-heading font-semibold text-base text-foreground tracking-[-0.01em]">
                   Meet the new + menu
                 </span>
-                <span className="inline-flex items-center gap-1 font-medium text-primary text-xs">
-                  Learn more
-                  <HugeiconsIcon
+                <span className="inline-flex items-center gap-1 font-medium text-primary text-xs">{t("plusMenuAnnouncementUi.learnMore")}<HugeiconsIcon
                     icon={ChevronRightStandardIcon}
                     strokeWidth={2}
                     className="size-3.5"
@@ -217,7 +216,7 @@ export const PlusMenuAnnouncement: FC<{ className?: string }> = ({
               className="absolute top-3 right-3 z-10 max-sm:fixed max-sm:top-[calc(0.75rem+var(--studio-window-chrome-top,0px))]"
             >
               <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t("plusMenuAnnouncementUi.close")}</span>
             </Button>
           </DialogClose>
           <div className="mt-4 flex flex-col items-center gap-2.5 px-4 text-center">
@@ -225,9 +224,7 @@ export const PlusMenuAnnouncement: FC<{ className?: string }> = ({
             <DialogTitle className="text-balance font-heading font-semibold text-[1.65rem] leading-tight tracking-[-0.02em]">
               Meet the new + menu
             </DialogTitle>
-            <DialogDescription className="text-balance">
-              Every chat feature in one place, beside the message box.
-            </DialogDescription>
+            <DialogDescription className="text-balance">{t("plusMenuAnnouncementUi.everyChatFeatureInOnePlaceBesideTheMessageBox")}</DialogDescription>
           </div>
           <div className="mt-8">
             <DialogHero />
@@ -256,9 +253,7 @@ export const PlusMenuAnnouncement: FC<{ className?: string }> = ({
 
 const NewBadge: FC = () => (
   <span className="inline-flex items-center gap-1 rounded-full bg-primary/12 px-2 py-0.5 font-bold text-primary text-ui-11 uppercase tracking-wide">
-    <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-3" />
-    New
-  </span>
+    <HugeiconsIcon icon={SparklesIcon} strokeWidth={2} className="size-3" />{translate("plusMenuAnnouncementUi.new")}</span>
 );
 
 const CARD_ART_ICONS = [

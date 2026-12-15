@@ -24,6 +24,7 @@ import { CollapsibleSectionTriggerButton } from "../shared/collapsible-section-t
 import { FieldLabel } from "../shared/field-label";
 import { NameField } from "../shared/name-field";
 import { LocalRecipeModelSelector } from "./local-recipe-model-selector";
+import { useT } from "@/i18n";
 
 type ModelConfigDialogProps = {
   config: ModelConfig;
@@ -105,6 +106,7 @@ export function ModelConfigDialog({
   localProviderNames,
   onUpdate,
 }: ModelConfigDialogProps): ReactElement {
+  const t = useT();
   const isLinkedToLocal = localProviderNames.has(config.provider);
   const isImage = config.generation === "image";
   const [optionalOpen, setOptionalOpen] = useState(false);
@@ -155,9 +157,7 @@ export function ModelConfigDialog({
         onChange={(value) => onUpdate({ name: value })}
       />
       <div className="rounded-lg border border-border/60 bg-muted/10 px-4 py-3">
-        <p className="text-sm font-semibold text-foreground">
-          Set up one reusable model choice for your AI steps
-        </p>
+        <p className="text-sm font-semibold text-foreground">{t("modelConfigDialogUi.setUpOneReusableModelChoiceForYourAiSteps")}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           Choose the provider connection, enter the exact model ID, then save
           any generation defaults you want to reuse.
@@ -175,8 +175,8 @@ export function ModelConfigDialog({
           }
         >
           <TabsList className="w-full">
-            <TabsTrigger value="text">Text</TabsTrigger>
-            <TabsTrigger value="image">Image</TabsTrigger>
+            <TabsTrigger value="text">{t("modelConfigDialogUi.text")}</TabsTrigger>
+            <TabsTrigger value="image">{t("modelConfigDialogUi.image")}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -211,7 +211,7 @@ export function ModelConfigDialog({
               }}
             />
             <ComboboxContent anchor={providerAnchorRef}>
-              <ComboboxEmpty>No providers found</ComboboxEmpty>
+              <ComboboxEmpty>{t("modelConfigDialogUi.noProvidersFound")}</ComboboxEmpty>
               <ComboboxList>
                 {(provider: string) => (
                   <ComboboxItem key={provider} value={provider}>
@@ -239,9 +239,7 @@ export function ModelConfigDialog({
           }
         />
         {isLinkedToLocal && isImage ? (
-          <p className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">
-            Uses the image model loaded on the Images page.
-          </p>
+          <p className="rounded-lg border border-border/60 bg-muted/10 px-3 py-2 text-xs text-muted-foreground">{t("modelConfigDialogUi.usesTheImageModelLoadedOnTheImagesPage")}</p>
         ) : isLinkedToLocal ? (
           <LocalRecipeModelSelector
             inputId={modelId}
@@ -281,12 +279,8 @@ export function ModelConfigDialog({
       </div>
       <div className="grid gap-3">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-foreground">
-            Default generation settings
-          </p>
-          <p className="text-xs text-muted-foreground">
-            These defaults are reused anywhere you choose this model preset.
-          </p>
+          <p className="text-sm font-semibold text-foreground">{t("modelConfigDialogUi.defaultGenerationSettings")}</p>
+          <p className="text-xs text-muted-foreground">{t("modelConfigDialogUi.theseDefaultsAreReusedAnywhereYouChooseThisModelPr")}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           {(isImage ? IMAGE_FIELDS : TEXT_FIELDS).map((field) => (
@@ -341,9 +335,7 @@ export function ModelConfigDialog({
               onCheckedChange={(value) =>
                 updateField("skip_health_check", Boolean(value))
               }
-            />
-            Skip connection check
-          </label>
+            />{t("modelConfigDialogUi.skipConnectionCheck")}</label>
         </CollapsibleContent>
       </Collapsible>
     </div>

@@ -266,7 +266,7 @@ export function EditorMcpSetup({ editorId, servers, onBusyChange, onClose }: {
               <Input id={`${editorId}-mcp-project`} value={projectPath} disabled={locked || !config} placeholder="Folder that holds your .uproject file" onChange={(event) => { setProjectPath(event.target.value); setMessage(null); setConnection(null); }} />
             </div>
           )}
-          <Button size="sm" variant="outline" disabled={locked || !config || !ready} onClick={() => void act("save")}>Save &amp; disable</Button>
+          <Button size="sm" variant="outline" disabled={locked || !config || !ready} onClick={() => void act("save")}>{t("editorMcpSetupUi.saveAndDisable")}</Button>
         </div>
         </CollapsibleContent>
       </Collapsible>}

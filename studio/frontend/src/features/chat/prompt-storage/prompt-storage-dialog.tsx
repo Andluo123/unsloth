@@ -1752,9 +1752,7 @@ function ExportModal({
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold leading-none">{translate("promptStorageDialogUi.trainingStyle")}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    ShareGPT format for Unsloth fine-tuning
-                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t("promptStorageDialogUi.sharegptFormatForUnslothFineTuning")}</p>
                   <code className="mt-2 block w-full truncate rounded-full bg-muted px-2 py-1 font-mono text-ui-10 text-muted-foreground/60">
                     {`{"conversations":[{"from":"human","value":"..."},{"from":"gpt","value":""}]}`}
                   </code>
@@ -1926,6 +1924,7 @@ function UnsavedDeleteConfirm({
   name: string;
   onConfirm: () => void;
 }): ReactElement {
+  const t = useT();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -1940,10 +1939,8 @@ function UnsavedDeleteConfirm({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
-            Delete
-          </AlertDialogAction>
+          <AlertDialogCancel>{t("promptStorageDialogUi.cancel")}</AlertDialogCancel>
+          <AlertDialogAction variant="destructive" onClick={onConfirm}>{t("promptStorageDialogUi.delete")}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -2100,7 +2097,7 @@ function PromptDetail({
           disabled={pending}
           onClick={() => (dirty ? setConfirmingDelete(true) : void handleDelete())}
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-          title="Delete"
+          title={t("promptStorageDialogUi.delete")}
         >
           <HugeiconsIcon icon={TrashIcon} strokeWidth={1.75} className="size-4" />
         </button>
@@ -2234,8 +2231,7 @@ function NewPromptForm({
       />
       <div className="flex shrink-0 flex-wrap gap-2 justify-end border-t border-border/50 pt-3">
         <Button size="sm" variant="ghost" onClick={onClose}>
-          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5 mr-1" />Cancel
-        </Button>
+          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5 mr-1" />{t("promptStorageDialogUi.cancel")}</Button>
         <Button size="sm" onClick={handleSave} disabled={creating || !text.trim()}>
           <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />{translate("promptStorageDialogUi.savePrompt")}</Button>
       </div>
@@ -2424,7 +2420,7 @@ function PromptListDetail({
           type="button"
           onClick={() => onExport(exportValue)}
           className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-          title="Export"
+          title={t("promptStorageDialogUi.export")}
         >
           <HugeiconsIcon icon={Download01Icon} className="size-4" />
         </button>
@@ -2440,21 +2436,19 @@ function PromptListDetail({
         <div className="flex-1" />
         {dirty && (
           <Button size="sm" variant="ghost" onClick={() => onDraftChange(undefined)}>
-            <HugeiconsIcon icon={UndoIcon} className="size-3.5 mr-1" />Revert
-          </Button>
+            <HugeiconsIcon icon={UndoIcon} className="size-3.5 mr-1" />{t("promptStorageDialogUi.revert")}</Button>
         )}
         {editorMounted && (
           <Button size="sm" variant="outline" onClick={() => setPreview((v) => !v)}>
             {preview ? (
-              <><HugeiconsIcon icon={Edit03Icon} className="size-3.5 mr-1" />Edit</>
+              <><HugeiconsIcon icon={Edit03Icon} className="size-3.5 mr-1" />{t("promptStorageDialogUi.edit")}</>
             ) : (
-              <><HugeiconsIcon icon={ViewIcon} className="size-3.5 mr-1" />Preview</>
+              <><HugeiconsIcon icon={ViewIcon} className="size-3.5 mr-1" />{t("promptStorageDialogUi.preview")}</>
             )}
           </Button>
         )}
         <Button size="sm" variant="outline" disabled={pending || !dirty || !savable} onClick={handleSave}>
-          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />Save
-        </Button>
+          <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="size-3.5 mr-1" />{t("promptStorageDialogUi.save")}</Button>
         {onRunList && (
           <Button size="sm" onClick={() => onRunList(runnableItems)} disabled={runnableItems.length === 0}>
             <PlayIcon className="size-3 mr-1" />{translate("promptStorageDialogUi.run")}</Button>
@@ -2544,9 +2538,7 @@ function NewPromptListForm({
         autoFocus
         className="w-full shrink-0 rounded-full border-0 bg-background/80 px-3 py-2 text-sm font-medium ring-1 ring-border/60 outline-none focus:ring-ring transition-shadow"
       />
-      <p className="shrink-0 text-xs font-semibold text-muted-foreground">
-        Prompts, loaded into the composer one at a time
-      </p>
+      <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t("promptStorageDialogUi.promptsLoadedIntoTheComposerOneAtATime")}</p>
       <div className="min-h-0 flex-1 overflow-y-auto pr-1 flex flex-col gap-2">
         <SortablePromptItems items={items} onChange={setItems} minItems={1} />
         <button
@@ -2558,8 +2550,7 @@ function NewPromptListForm({
       </div>
       <div className="flex shrink-0 flex-wrap gap-2 justify-end border-t border-border/50 pt-3">
         <Button size="sm" variant="ghost" onClick={onClose}>
-          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5 mr-1" />Cancel
-        </Button>
+          <HugeiconsIcon icon={Cancel01Icon} className="size-3.5 mr-1" />{t("promptStorageDialogUi.cancel")}</Button>
         <Button
           size="sm"
           onClick={handleSave}
@@ -2914,9 +2905,7 @@ export function PromptStorageDialog({
                   onClick={openBulkExport}
                   className="gap-1.5 text-xs"
                 >
-                  <HugeiconsIcon icon={Download01Icon} className="size-3.5" />
-                  Export
-                </Button>
+                  <HugeiconsIcon icon={Download01Icon} className="size-3.5" />{t("promptStorageDialogUi.export")}</Button>
                 <div className="ml-1 h-5 w-px bg-border/60 shrink-0" />
                 <DialogClose asChild>
                   <Button variant="ghost" size="icon-sm">

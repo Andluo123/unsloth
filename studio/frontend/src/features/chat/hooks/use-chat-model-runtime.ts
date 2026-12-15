@@ -237,6 +237,7 @@ import {
   engineLaunchFieldsFromParams,
   nonStackEngineFields,
 } from "../lib/engine-launch-fields";
+import { translate } from "@/i18n";
 import type {
   ChatLoraSummary,
   ChatModelRow,
@@ -1918,8 +1919,8 @@ export function useChatModelRuntime() {
       let loadingDescription = [
         currentCheckpoint ? switchingNote : null,
         extraLoadingDescription ?? null,
-        isDownloaded ? "Loading cached model into memory." : null,
-        !isDownloaded && isCachedLora ? "Loading trained model into memory." : null,
+        isDownloaded ? translate("chatRuntime.loadingCachedModelIntoMemory") : null,
+        !isDownloaded && isCachedLora ? translate("chatRuntime.loadingTrainedModelIntoMemory") : null,
       ]
         .filter(Boolean)
         .join(" ");
@@ -3520,7 +3521,7 @@ export function useChatModelRuntime() {
             if (prog?.warning && prog.warning !== shownPrelaunchWarning) {
               // Shown during the load; the load response replaces or dismisses it (same toast id).
               shownPrelaunchWarning = prog.warning;
-              showLoadWarning(prog.warning, "Loading with a warning");
+              showLoadWarning(prog.warning, translate("chatRuntime.loadingWithAWarning"));
             }
             if (!prog || prog.phase == null) return;
             if (prog.phase === "ready") {

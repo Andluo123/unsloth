@@ -25,6 +25,7 @@ import { SaveVoiceDialog } from "./save-voice-dialog";
 import { formatSeconds } from "./waveform-peaks";
 import { Tick02Icon } from "@/lib/tick-icon";
 import { PlayIcon } from "@/lib/play-icon";
+import { useT } from "@/i18n";
 
 // About 20 saved voices (30 s of 24 kHz mono each); older previews re-fetch.
 const voiceUrls = new BlobUrlCache(32 * 1024 * 1024);
@@ -42,6 +43,7 @@ export function VoicePicker({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const voices = useAudioVoicesStore((state) => state.voices);
   const loaded = useAudioVoicesStore((state) => state.loaded);
   const loading = useAudioVoicesStore((state) => state.loading);
@@ -134,9 +136,7 @@ export function VoicePicker({
                 variant="link"
                 className="h-auto p-0 text-ui-12 font-medium text-foreground"
                 onClick={() => void refresh()}
-              >
-                Try again
-              </Button>
+              >{t("voicePickerUi.tryAgain")}</Button>
             </>
           ) : loading || !loaded ? (
             "Loading saved voices…"
@@ -242,9 +242,7 @@ export function VoicePicker({
                         icon={TrashIcon}
                         strokeWidth={1.75}
                         className="size-icon"
-                      />
-                      Delete
-                    </DropdownMenuItem>
+                      />{t("voicePickerUi.delete")}</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </li>

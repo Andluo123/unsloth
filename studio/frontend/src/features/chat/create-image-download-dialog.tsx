@@ -37,6 +37,7 @@ import { useEffect, useRef, useState } from "react";
 import { deferImageLoadToTurn, stagingBytes } from "./create-image-mode";
 import { localCreateImageSwapAllowed, trackCreateImageLoad } from "./create-image-ready";
 import { useChatRuntimeStore } from "./stores/chat-runtime-store";
+import { useT } from "@/i18n";
 import {
   type CreateImagePick,
   generatorName,
@@ -108,6 +109,7 @@ async function loadPick(pick: CreateImagePick, plan: DiffusionDownloadPlan): Pro
 
 /** Mounted once, in the root layout. */
 export function CreateImageDownloads() {
+  const t = useT();
   const navigate = useNavigate();
   const pending = useCreateImageConfirmStore((s) => s.pending);
   const setPending = useCreateImageConfirmStore((s) => s.setPending);
@@ -272,9 +274,7 @@ export function CreateImageDownloads() {
             />
             View model details
           </Button>
-          <DialogClose className="px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-            Cancel
-          </DialogClose>
+          <DialogClose className="px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">{t("createImageDownloadDialogUi.cancel")}</DialogClose>
           <Button
             variant="dark"
             disabled={plan.status !== "ready" || refusal !== null}

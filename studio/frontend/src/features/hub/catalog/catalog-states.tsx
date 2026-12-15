@@ -179,9 +179,7 @@ export function NetworkErrorState({
             type="button"
             onClick={onSwitchDevice}
             className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-3 py-2 text-ui-12 [&_svg]:-my-2 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
-          >
-            On Device
-          </button>
+          >{t("catalogStatesUi.onDevice")}</button>
         ) : null}
         <button
           type="button"
@@ -262,6 +260,7 @@ export function DiscoverFetchMoreState({
   onFetchMore: () => void;
   onClearFilters: () => void;
 }) {
+  const t = useT();
   const hubName = useHubName();
   return (
     <div className="flex min-h-[calc(260px*var(--ui-space-scale,1))] flex-col items-center justify-center gap-3 px-6 text-center">
@@ -269,9 +268,7 @@ export function DiscoverFetchMoreState({
         <HugeiconsIcon icon={FilterIcon} strokeWidth={1.5} className="size-5" />
       </div>
       <div className="space-y-1">
-        <p className="text-ui-14 font-semibold tracking-tight text-foreground">
-          No matches yet
-        </p>
+        <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("catalogStatesUi.noMatchesYet")}</p>
         <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
           Scanned {scannedCount.toLocaleString()} results. Load another page to
           keep searching {hubName}.
@@ -283,9 +280,7 @@ export function DiscoverFetchMoreState({
             type="button"
             onClick={onClearFilters}
             className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_oklab,var(--foreground)_calc(6%*var(--contrast-wash-gain,1)),transparent)] px-3 py-2 text-ui-12 [&_svg]:-my-2 font-medium text-foreground transition-colors hover:bg-[color-mix(in_oklab,var(--foreground)_calc(10%*var(--contrast-wash-gain,1)),transparent)] dark:bg-[rgb(255_255_255_/_calc(0.06*var(--contrast-wash-gain,1)))] dark:hover:bg-[rgb(255_255_255_/_calc(0.1*var(--contrast-wash-gain,1)))]"
-          >
-            Clear filters
-          </button>
+          >{t("catalogStatesUi.clearFilters")}</button>
         )}
         <button
           type="button"
@@ -321,13 +316,12 @@ export function DiscoverFetchMoreFooter({
   failureText?: string;
   onRetry?: () => void;
 }) {
+  const t = useT();
   return (
     <div className="relative z-10 flex flex-col items-center gap-2 rounded-lg bg-card px-4 py-4 text-center">
       {/* Only warn about hidden results when a filter is actually narrowing them. */}
       {hasActiveFilters && (
-        <p className="text-ui-11p5 leading-4 text-muted-foreground">
-          Some results may be hidden by your filters.
-        </p>
+        <p className="text-ui-11p5 leading-4 text-muted-foreground">{t("catalogStatesUi.someResultsMayBeHiddenByYourFilters")}</p>
       )}
       {/* Rows stay on screen when the feed fails, so without this the outage is
           invisible and there is nothing left to click once the toast goes. The
@@ -362,6 +356,7 @@ export function InventoryErrorState({
   isDataset: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="flex min-h-[calc(260px*var(--ui-space-scale,1))] flex-col items-center justify-center gap-3 px-6 text-center">
       <div className="inline-flex size-11 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300">
@@ -372,9 +367,7 @@ export function InventoryErrorState({
         />
       </div>
       <div className="space-y-1">
-        <p className="text-ui-14 font-semibold tracking-tight text-foreground">
-          Couldn't load your library
-        </p>
+        <p className="text-ui-14 font-semibold tracking-tight text-foreground">{t("catalogStatesUi.couldnTLoadYourLibrary")}</p>
         <p className="max-w-md text-ui-12p5 leading-5 text-muted-foreground">
           Something went wrong reading your downloaded{" "}
           {isDataset ? "datasets" : "models"}. Check that the backend is running
@@ -390,9 +383,7 @@ export function InventoryErrorState({
           icon={Refresh01Icon}
           strokeWidth={1.75}
           className="size-3.5"
-        />
-        Try again
-      </button>
+        />{t("catalogStatesUi.tryAgain")}</button>
     </div>
   );
 }

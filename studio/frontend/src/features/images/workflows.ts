@@ -12,6 +12,7 @@ import { ExpandArrowsIcon } from "../../lib/expand-icons.ts";
 import { AiImageIcon } from "../../lib/hugeicons-derived.ts";
 import { ImagesIcon } from "../../lib/hugeicons-derived.ts";
 import { PaintbrushIcon } from "../../lib/paintbrush-icon.ts";
+import { translate } from "@/i18n";
 
 export type WorkflowId =
   | "create"
@@ -33,54 +34,54 @@ export const WORKFLOW_TABS: Array<{
 }> = [
   {
     id: "create",
-    label: "Create",
-    heading: "Create images",
+    label: translate("imagesWorkflows.create"),
+    heading: translate("imagesWorkflows.createImages"),
     requires: null,
     // Not the pencil: that is the sidebar's New chat icon.
     icon: AiImageIcon,
-    hint: "Generate images from prompts",
+    hint: translate("imagesWorkflows.generateImagesFromPrompts"),
   },
   {
     id: "edit",
-    label: "Edit",
+    label: translate("imagesWorkflows.edit"),
     icon: Edit03Icon,
     requires: "edit",
-    hint: "Change an image with an instruction",
+    hint: translate("imagesWorkflows.changeAnImageWithAnInstruction"),
   },
   {
     id: "transform",
-    label: "Transform",
+    label: translate("imagesWorkflows.transform"),
     icon: MagicWand01Icon,
     requires: "img2img",
-    hint: "Redraw an image from your prompt",
+    hint: translate("imagesWorkflows.redrawAnImageFromYourPrompt"),
   },
   {
     id: "inpaint",
-    label: "Inpaint",
+    label: translate("imagesWorkflows.inpaint"),
     icon: PaintbrushIcon,
     requires: "inpaint",
-    hint: "Regenerate a painted region",
+    hint: translate("imagesWorkflows.regenerateAPaintedRegion"),
   },
   {
     id: "extend",
-    label: "Extend",
+    label: translate("imagesWorkflows.extend"),
     icon: ExpandArrowsIcon,
     requires: "outpaint",
-    hint: "Grow the canvas and fill the edges",
+    hint: translate("imagesWorkflows.growTheCanvasAndFillTheEdges"),
   },
   {
     id: "upscale",
-    label: "Upscale",
+    label: translate("imagesWorkflows.upscale"),
     icon: ZoomInAreaIcon,
     requires: "upscale",
-    hint: "Enlarge and re-detail an image",
+    hint: translate("imagesWorkflows.enlargeAndReDetailAnImage"),
   },
   {
     id: "reference",
-    label: "Reference",
+    label: translate("imagesWorkflows.reference"),
     icon: ImagesIcon,
     requires: "reference",
-    hint: "Generate guided by a reference image",
+    hint: translate("imagesWorkflows.generateGuidedByAReferenceImage"),
   },
 ];
 
@@ -88,18 +89,18 @@ export const WORKFLOW_TABS: Array<{
 export const CONNECTION_WORKFLOWS: readonly WorkflowId[] = ["create", "edit"];
 
 export const BACKEND_WORKFLOW_RECIPE_LABELS: Record<string, string> = {
-  txt2img: "Create",
-  img2img: "Transform",
-  edit: "Edit",
-  inpaint: "Inpaint",
-  outpaint: "Extend",
-  upscale: "Upscale",
-  reference: "Reference",
+  txt2img: translate("imagesWorkflows.create"),
+  img2img: translate("imagesWorkflows.transform"),
+  edit: translate("imagesWorkflows.edit"),
+  inpaint: translate("imagesWorkflows.inpaint"),
+  outpaint: translate("imagesWorkflows.extend"),
+  upscale: translate("imagesWorkflows.upscale"),
+  reference: translate("imagesWorkflows.reference"),
   controlnet: "ControlNet",
 };
 
 export function recipeWorkflowLabel(workflow: string | null | undefined): string {
-  if (!workflow || workflow === "txt2img") return "Create";
+  if (!workflow || workflow === "txt2img") return translate("imagesWorkflows.create");
   return BACKEND_WORKFLOW_RECIPE_LABELS[workflow] ?? workflow;
 }
 
