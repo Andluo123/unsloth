@@ -90,6 +90,15 @@ import {
   useImageWorkflowStore,
 } from "@/features/images/stores/image-workflow-store";
 import { WORKFLOW_TABS, type WorkflowId } from "@/features/images/workflows";
+
+/** Labels resolve per render: WORKFLOW_TABS stores keys so a locale switch is picked up. */
+function workflowTabs() {
+  return WORKFLOW_TABS.map((tab) => ({
+    id: tab.id,
+    icon: tab.icon,
+    label: translate(tab.labelKey),
+  }));
+}
 import { useAudioWorkspaceStore } from "@/features/audio/stores/audio-workspace-store";
 import {
   AUDIO_WORKFLOWS,
@@ -981,7 +990,7 @@ function ImagesWorkflowList({
   const current = active && pageMode === "create" ? workflow : null;
   return (
     <MediaWorkflowList
-      tabs={WORKFLOW_TABS}
+      tabs={workflowTabs()}
       current={current}
       enabled={(id) => isWorkflowEnabled(id, supported)}
       listed={!collapsed && (active ? pageMode !== "train" : expanded)}
@@ -1210,7 +1219,7 @@ function ImagesMoreSubmenu(props: MediaMoreSubmenuProps<WorkflowId>) {
   return (
     <MediaMoreSubmenu
       {...props}
-      tabs={WORKFLOW_TABS}
+      tabs={workflowTabs()}
       current={current}
       enabled={(id) => isWorkflowEnabled(id, supported)}
     />
@@ -1359,7 +1368,7 @@ function ImagesRailFlyout(props: RailFlyoutProps<WorkflowId>) {
   return (
     <MediaRailFlyout
       {...props}
-      tabs={WORKFLOW_TABS}
+      tabs={workflowTabs()}
       current={current}
       enabled={(id) => isWorkflowEnabled(id, supported)}
     />

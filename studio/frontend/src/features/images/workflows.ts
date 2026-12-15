@@ -12,7 +12,7 @@ import { ExpandArrowsIcon } from "../../lib/expand-icons.ts";
 import { AiImageIcon } from "../../lib/hugeicons-derived.ts";
 import { ImagesIcon } from "../../lib/hugeicons-derived.ts";
 import { PaintbrushIcon } from "../../lib/paintbrush-icon.ts";
-import { translate } from "@/i18n";
+import { translate, type TranslationKey } from "@/i18n";
 
 export type WorkflowId =
   | "create"
@@ -26,82 +26,83 @@ export type WorkflowId =
 /** `requires` is the backend workflow id the loaded model must support; null = always. */
 export const WORKFLOW_TABS: Array<{
   id: WorkflowId;
-  label: string;
-  heading?: string;
+  labelKey: TranslationKey;
+  headingKey?: TranslationKey;
   requires: string | null;
   icon: IconSvgElement;
-  hint: string;
+  hintKey: TranslationKey;
 }> = [
   {
     id: "create",
-    label: translate("imagesWorkflows.create"),
-    heading: translate("imagesWorkflows.createImages"),
+    labelKey: "imagesWorkflows.create",
+    headingKey: "imagesWorkflows.createImages",
     requires: null,
     // Not the pencil: that is the sidebar's New chat icon.
     icon: AiImageIcon,
-    hint: translate("imagesWorkflows.generateImagesFromPrompts"),
+    hintKey: "imagesWorkflows.generateImagesFromPrompts",
   },
   {
     id: "edit",
-    label: translate("imagesWorkflows.edit"),
+    labelKey: "imagesWorkflows.edit",
     icon: Edit03Icon,
     requires: "edit",
-    hint: translate("imagesWorkflows.changeAnImageWithAnInstruction"),
+    hintKey: "imagesWorkflows.changeAnImageWithAnInstruction",
   },
   {
     id: "transform",
-    label: translate("imagesWorkflows.transform"),
+    labelKey: "imagesWorkflows.transform",
     icon: MagicWand01Icon,
     requires: "img2img",
-    hint: translate("imagesWorkflows.redrawAnImageFromYourPrompt"),
+    hintKey: "imagesWorkflows.redrawAnImageFromYourPrompt",
   },
   {
     id: "inpaint",
-    label: translate("imagesWorkflows.inpaint"),
+    labelKey: "imagesWorkflows.inpaint",
     icon: PaintbrushIcon,
     requires: "inpaint",
-    hint: translate("imagesWorkflows.regenerateAPaintedRegion"),
+    hintKey: "imagesWorkflows.regenerateAPaintedRegion",
   },
   {
     id: "extend",
-    label: translate("imagesWorkflows.extend"),
+    labelKey: "imagesWorkflows.extend",
     icon: ExpandArrowsIcon,
     requires: "outpaint",
-    hint: translate("imagesWorkflows.growTheCanvasAndFillTheEdges"),
+    hintKey: "imagesWorkflows.growTheCanvasAndFillTheEdges",
   },
   {
     id: "upscale",
-    label: translate("imagesWorkflows.upscale"),
+    labelKey: "imagesWorkflows.upscale",
     icon: ZoomInAreaIcon,
     requires: "upscale",
-    hint: translate("imagesWorkflows.enlargeAndReDetailAnImage"),
+    hintKey: "imagesWorkflows.enlargeAndReDetailAnImage",
   },
   {
     id: "reference",
-    label: translate("imagesWorkflows.reference"),
+    labelKey: "imagesWorkflows.reference",
     icon: ImagesIcon,
     requires: "reference",
-    hint: translate("imagesWorkflows.generateGuidedByAReferenceImage"),
+    hintKey: "imagesWorkflows.generateGuidedByAReferenceImage",
   },
 ];
 
 /** Create and Edit only: the others need a strength or mask, which servers' /images/edits do not take uniformly. */
 export const CONNECTION_WORKFLOWS: readonly WorkflowId[] = ["create", "edit"];
 
-export const BACKEND_WORKFLOW_RECIPE_LABELS: Record<string, string> = {
-  txt2img: translate("imagesWorkflows.create"),
-  img2img: translate("imagesWorkflows.transform"),
-  edit: translate("imagesWorkflows.edit"),
-  inpaint: translate("imagesWorkflows.inpaint"),
-  outpaint: translate("imagesWorkflows.extend"),
-  upscale: translate("imagesWorkflows.upscale"),
-  reference: translate("imagesWorkflows.reference"),
-  controlnet: "ControlNet",
+/** Keyed by the backend workflow id; resolved at call time so a locale switch is picked up. */
+const BACKEND_WORKFLOW_RECIPE_LABEL_KEYS: Record<string, TranslationKey> = {
+  txt2img: "imagesWorkflows.create",
+  img2img: "imagesWorkflows.transform",
+  edit: "imagesWorkflows.edit",
+  inpaint: "imagesWorkflows.inpaint",
+  outpaint: "imagesWorkflows.extend",
+  upscale: "imagesWorkflows.upscale",
+  reference: "imagesWorkflows.reference",
 };
 
 export function recipeWorkflowLabel(workflow: string | null | undefined): string {
-  if (!workflow || workflow === "txt2img") return translate("imagesWorkflows.create");
-  return BACKEND_WORKFLOW_RECIPE_LABELS[workflow] ?? workflow;
+  if (!workflow) return translate("imagesWorkflows.create");
+  const key = BACKEND_WORKFLOW_RECIPE_LABEL_KEYS[workflow];
+  return key ? translate(key) : workflow;
 }
 
 export function recipeWorkflowTab(workflow: string | null | undefined): WorkflowId {

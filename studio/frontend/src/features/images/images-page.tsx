@@ -6975,10 +6975,10 @@ export function ImagesPage({
                     icon={activeWorkflowTab.icon}
                     className="size-[calc(18px*var(--ui-space-scale,1))] shrink-0"
                   />
-                  {activeWorkflowTab.heading ?? activeWorkflowTab.label}
+                  {activeWorkflowTab.headingKey ? translate(activeWorkflowTab.headingKey) : translate(activeWorkflowTab.labelKey)}
                 </h2>
                 <p className="text-xs leading-snug text-muted-foreground">
-                  {activeWorkflowTab.hint}
+                  {translate(activeWorkflowTab.hintKey)}
                 </p>
               </div>
 
